@@ -48,9 +48,9 @@
   #over .big{font-size:32px;font-weight:900;color:#ffd75e;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
   #score{font-weight:900;opacity:.92}
   #rules{position:fixed;inset:0;background:rgba(10,40,25,.92);z-index:30;display:flex;align-items:center;justify-content:center;padding:18px}
-  #rules .panel{background:#fff;color:#263238;border-radius:20px;padding:14px 18px;max-height:calc(100dvh - 60px);overflow:hidden;width:min(92vw,420px);text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #rules .panel{background:#fff;color:#263238;border-radius:20px;padding:10px 16px;max-height:calc(100dvh - 60px);overflow:hidden;width:min(92vw,420px);text-align:left;box-shadow:0 18px 44px rgba(0,0,0,.5)}
   #rules h2{margin:0 0 6px;font-size:21px;text-align:center;color:#14532d}
-  .ruleRow{display:flex;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid #e5e5e5}
+  .ruleRow{display:flex;align-items:center;gap:12px;padding:5px 0;border-bottom:1px solid #e5e5e5}
   .ruleRow .tx{flex:1}.ruleRow .nm{font-weight:900}.ruleRow .ds{font-size:11.5px;color:#607d8b;line-height:1.45}
   .sw{width:56px;height:32px;border-radius:999px;background:#cfd8dc;border:none;cursor:pointer;position:relative;flex:none;transition:background .15s}
   .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .15s}
@@ -100,6 +100,7 @@
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="multiNum"></div><div class="ds" data-rd="multiNum"></div></div><button class="sw" type="button" data-sw="multiNum" aria-label="multiNum"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="symbolFinish"></div><div class="ds" data-rd="symbolFinish"></div></div><button class="sw" type="button" data-sw="symbolFinish" aria-label="symbolFinish"></button></div>
   <button id="startBtn" type="button">スタート</button>
 </div></div>
 <script>
@@ -115,7 +116,7 @@ const T={
   rSkip:'スキップで回す',rSkipD:'+2・+4を、同じ色のスキップで次の人へ回せる',
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
-  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じ数字をまとめて出す',rMultiD:'同じ数字のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じ数字をまとめて出す',rMultiD:'同じ数字のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -125,13 +126,13 @@ const T={
   rSkip:'Pass with Skip',rSkipD:'Pass +2/+4 to the next player with a same-color Skip',
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
-  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play same numbers together',rMultiD:'Play all cards with the same number at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play same numbers together',rMultiD:'Play all cards with the same number at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false;
-let RULES=Object.assign({skipPass:true,revPass:true,crossStack:true,points:true,multiNum:true},JSON.parse(localStorage.getItem('cm-rules')||'{}'));
+let RULES=Object.assign({skipPass:true,revPass:true,crossStack:true,points:true,multiNum:true,symbolFinish:true},JSON.parse(localStorage.getItem('cm-rules')||'{}'));
 let wins=+(localStorage.getItem('cm-wins')||0),losses=+(localStorage.getItem('cm-losses')||0);
 let audioCtx=null;
 function beep(f,d=.09,type='sine',v=.1){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -201,7 +202,14 @@ function newGame(resetMatch=true){
   msg(T[lang].yourTurn);render();
 }
 function afterPlay(p,card){
-  if(hands[p].length===0)return endGame(p);
+  if(hands[p].length===0){
+    if(card.v==='+2'||card.v==='+4'){
+      const k=card.v==='+2'?2:4;turn=p;nextPlayer(1);
+      drawCards(turn,k);msg(T[lang].plus(nameOf(turn),k));render();
+      setTimeout(()=>endGame(p),900);return;
+    }
+    return endGame(p);
+  }
   if(card.v==='⊘'){nextPlayer(1);msg(T[lang].skip(nameOf(turn)));nextPlayer(1);}
   else if(card.v==='⇄'){dir*=-1;msg(T[lang].rev);nextPlayer(1);}
   else if(card.v==='+4'){
@@ -266,6 +274,9 @@ function playCard(p,idx,chosenColor,multi){
   if(card.c==='wild')card.chosen=chosenColor||COLORS[rnd(4)];
   curColor=card.c==='wild'?card.chosen:card.c;
   discard.push(card);beep(card.c==='wild'?990:660,.1,'triangle',.12);
+  if(!RULES.symbolFinish&&hands[p].length===1&&!/^\d$/.test(hands[p][0].v)){
+    drawCards(p,3);msg(T[lang].symDraw(nameOf(p)));beep(240,.25,'square',.08);
+  }
   if(hands[p].length===1){
     if(p===0){unoArmed=true;$('unoBtn').style.display='';
       clearTimeout(unoTimer);
@@ -385,7 +396,7 @@ setInterval(()=>{
 function drawRules(){
   const t=T[lang];
   $('rulesTitle').textContent=t.rules;$('startBtn').textContent=t.start;$('rulesBtn').textContent=t.rules;
-  const names={skipPass:[t.rSkip,t.rSkipD],revPass:[t.rRev,t.rRevD],crossStack:[t.rCross,t.rCrossD],points:[t.rPts,t.rPtsD],multiNum:[t.rMulti,t.rMultiD]};
+  const names={skipPass:[t.rSkip,t.rSkipD],revPass:[t.rRev,t.rRevD],crossStack:[t.rCross,t.rCrossD],points:[t.rPts,t.rPtsD],multiNum:[t.rMulti,t.rMultiD],symbolFinish:[t.rSym,t.rSymD]};
   document.querySelectorAll('[data-r]').forEach(e=>e.textContent=names[e.dataset.r][0]);
   document.querySelectorAll('[data-rd]').forEach(e=>e.textContent=names[e.dataset.rd][1]);
   document.querySelectorAll('[data-sw]').forEach(b=>b.classList.toggle('on',!!RULES[b.dataset.sw]));
