@@ -91,17 +91,18 @@ const T={
   you:'あなた',cpu:n=>'CPU '+n,yourTurn:'あなたの番！同じ色か数字を出そう',drawn:'引いた。次へ',
   skip:n=>n+' はスキップ！',rev:'逆回り！',plus:(n,k)=>n+' が '+k+' 枚引く！',wild:n=>n+' が色を変えた',
   unoCall:n=>n+' が UNO! と言った',unoMiss:'UNO! を言い忘れて2枚引いた…',win:'勝ち！🎉',lose:n=>n+' の勝ち',
-  score:(w,l)=>'勝ち '+w+' / 負け '+l,pickColor:'色を選んでね',
+  score:(w,l)=>'勝ち '+w+' / 負け '+l,pts:p=>p+'点',roundWin:(n,p)=>n+' が +'+p+'点',matchWin:n=>n+' が500点到達！優勝🏆',nextRound:'次のラウンド ›',youPts:p=>'あなた '+p+'点',pickColor:'色を選んでね',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
   skip:n=>n+' is skipped!',rev:'Reverse!',plus:(n,k)=>n+' draws '+k+'!',wild:n=>n+' changed the color',
   unoCall:n=>n+' called UNO!',unoMiss:'Forgot to call UNO! Draw 2…',win:'You win! 🎉',lose:n=>n+' wins',
-  score:(w,l)=>'Wins '+w+' / Losses '+l,pickColor:'Pick a color',
+  score:(w,l)=>'Wins '+w+' / Losses '+l,pts:p=>p+' pts',roundWin:(n,p)=>n+' +'+p+' pts',matchWin:n=>n+' reached 500! Champion 🏆',nextRound:'Next round ›',youPts:p=>'You '+p+' pts',pickColor:'Pick a color',
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
+let scores=[0,0,0,0],matchOver=false;
 let wins=+(localStorage.getItem('cm-wins')||0),losses=+(localStorage.getItem('cm-losses')||0);
 let audioCtx=null;
 function beep(f,d=.09,type='sine',v=.1){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -138,12 +139,12 @@ function render(){
   const t=topCard();
   const topEl=$('top');topEl.className='card '+(t.c==='wild'?(t.chosen||'wild'):t.c);topEl.innerHTML=cardHTML(t);
   $('dir').textContent=dir===1?'↻':'↺';
-  $('score').textContent=T[lang].score(wins,losses);
+  $('score').textContent=T[lang].youPts(scores[0])+'　'+T[lang].score(wins,losses);
   const cpus=$('cpus');cpus.innerHTML='';
   for(let p=1;p<4;p++){
     const d=document.createElement('div');d.className='cpu'+(turn===p&&!over?' turn':'');
     d.innerHTML='<div class="nm">'+nameOf(p)+'</div><div class="cnt">🃏 '+hands[p].length+'</div>'+
-      '<div class="uno">'+(hands[p].length===1?'UNO!':'')+'</div>';
+      '<div class="uno">'+(hands[p].length===1?'UNO!':T[lang].pts(scores[p]))+'</div>';
     cpus.appendChild(d);
   }
   const hand=$('hand');hand.innerHTML='';
@@ -159,7 +160,8 @@ function render(){
 }
 function msg(s){$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
-function newGame(){
+function newGame(resetMatch=true){
+  if(resetMatch)scores=[0,0,0,0];
   deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;
   clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
@@ -230,12 +232,16 @@ function maybeCpu(){
     playCard(p,idx,card.c==='wild'?cpuColor(p):null);
   },850);
 }
+function cardPoints(c){return c.c==='wild'?50:(c.v==='⊘'||c.v==='⇄'||c.v==='+2')?20:+c.v;}
 function endGame(p){
   over=true;clearTimeout(unoTimer);$('unoBtn').style.display='none';
+  let gained=0;hands.forEach((h,i)=>{if(i!==p)h.forEach(c=>gained+=cardPoints(c));});
+  scores[p]+=gained;matchOver=scores[p]>=500;
   if(p===0){wins++;localStorage.setItem('cm-wins',wins);
     [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.16,'sine',.13),i*110));}
   else{losses++;localStorage.setItem('cm-losses',losses);beep(240,.4,'sawtooth',.07);}
-  $('overText').textContent=p===0?T[lang].win:T[lang].lose(nameOf(p));
+  $('overText').textContent=matchOver?T[lang].matchWin(nameOf(p)):T[lang].roundWin(nameOf(p),gained);
+  $('againBtn').textContent=matchOver?T[lang].again:T[lang].nextRound;
   $('over').style.display='block';msg('');render();
 }
 $('drawBtn').onclick=()=>{
@@ -248,8 +254,8 @@ $('unoBtn').onclick=()=>{
   if(!unoArmed)return;unoArmed=false;clearTimeout(unoTimer);
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(0)));beep(1180,.15,'triangle',.14);
 };
-$('newBtn').onclick=newGame;
-$('againBtn').onclick=newGame;
+$('newBtn').onclick=()=>newGame(true);
+$('againBtn').onclick=()=>newGame(matchOver);
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(wins);
   if(navigator.share){try{await navigator.share({text});}catch(e){}}
