@@ -359,10 +359,10 @@ $('unoBtn').onclick=()=>{
   if(!unoArmed)return;unoArmed=false;clearTimeout(unoTimer);
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(0)));beep(1180,.15,'triangle',.14);
 };
-$('newBtn').onclick=()=>{rulesReturn=false;drawRules();
+$('newBtn').onclick=()=>{rulesReturn=false;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('rules').style.display='flex';};
-$('againBtn').onclick=()=>{if(matchOver){rulesReturn=false;drawRules();
+$('againBtn').onclick=()=>{if(matchOver){rulesReturn=false;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('over').style.display='none';$('rules').style.display='flex';}
   else newGame(false);};
