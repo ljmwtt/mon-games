@@ -160,6 +160,21 @@
     text-shadow:2px 2px 0 #3c5f16,0 2px 9px rgba(10,40,0,.7);
   }
 
+  /* あゆもんくえすと — 夜の城と剣と星 */
+  .g-quest{
+    background:
+      radial-gradient(90% 160% at 92% -10%,rgba(255,215,94,.34),rgba(255,215,94,0) 52%),
+      radial-gradient(80% 140% at 0% 115%,rgba(90,140,255,.30),rgba(90,140,255,0) 55%),
+      linear-gradient(140deg,#141c44 0%,#1d2b52 55%,#0d1430 100%);
+    border-color:#54689e;
+    box-shadow:0 8px 26px rgba(80,110,220,.34),inset 0 1px 0 rgba(255,230,160,.35);
+  }
+  .g-quest .name{
+    font-family:"DotGothic16","Hiragino Sans",monospace;
+    font-size:25px;letter-spacing:.04em;color:#ffd75e;
+    text-shadow:2px 2px 0 #7a4a00,0 2px 9px rgba(0,0,40,.7);
+  }
+  html[lang="en"] .g-quest .name{font-size:21px;letter-spacing:.06em}
   html[lang="en"] .g-mon .name{font-size:21px;letter-spacing:.06em}
   html[lang="en"] .g-burn .name{font-size:26px;letter-spacing:.08em}
   html[lang="en"] .g-race .name{font-size:25px;letter-spacing:.06em}
@@ -447,6 +462,46 @@
       <span class="name" data-ja="カオスレース" data-en="CHAOS RACE">カオスレース</span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
+    <a class="game g-quest" data-url="https://ljmwtt.github.io/mon-games/mon-quest/" href="https://ljmwtt.github.io/mon-games/mon-quest/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <!-- 星 -->
+        <g fill="#ffffff">
+          <circle cx="30" cy="12" r="1.8"/><circle cx="86" cy="8" r="1.4" opacity=".8"/>
+          <circle cx="140" cy="16" r="2"/><circle cx="198" cy="9" r="1.5" opacity=".85"/>
+          <circle cx="252" cy="14" r="1.8"/><circle cx="60" cy="30" r="1.3" opacity=".7"/>
+          <circle cx="170" cy="30" r="1.4" opacity=".75"/><circle cx="290" cy="8" r="1.5"/>
+        </g>
+        <g fill="#ffd75e">
+          <path d="M112 22l1.8 4.2 4.2 1.8-4.2 1.8L112 34l-1.8-4.2L106 28l4.2-1.8Z"/>
+          <path d="M228 24l1.5 3.5 3.5 1.5-3.5 1.5L228 34l-1.5-3.5L223 29l3.5-1.5Z"/>
+        </g>
+        <!-- 月 -->
+        <path d="M386 8a13 13 0 1 0 8 22 16 16 0 0 1-8-22Z" fill="#ffe9a8"/>
+        <!-- 城 -->
+        <g fill="#0a1028">
+          <rect x="318" y="38" width="74" height="42"/>
+          <rect x="310" y="26" width="20" height="54"/>
+          <rect x="380" y="26" width="20" height="54"/>
+          <rect x="343" y="18" width="24" height="62"/>
+        </g>
+        <g fill="#ffd75e">
+          <polygon points="310,26 320,12 330,26"/>
+          <polygon points="380,26 390,12 400,26"/>
+          <polygon points="343,18 355,2 367,18"/>
+        </g>
+        <g fill="#ffe9a8">
+          <rect x="317" y="36" width="6" height="9"/><rect x="387" y="36" width="6" height="9"/>
+          <rect x="352" y="28" width="6" height="9"/><rect x="352" y="46" width="6" height="9"/>
+        </g>
+        <path d="M348 80v-14a7 7 0 0 1 14 0v14Z" fill="#ffd75e" opacity=".9"/>
+        <!-- 草原 -->
+        <path d="M-10 80 Q80 52 180 68 Q280 84 430 62 L430 80 Z" fill="#2e7d3b" opacity=".85"/>
+        <g fill="#ffd75e"><circle cx="52" cy="70" r="2.2"/><circle cx="132" cy="74" r="2"/><circle cx="226" cy="70" r="2.2"/></g>
+        <g fill="#ff9ecb"><circle cx="92" cy="74" r="2"/><circle cx="186" cy="76" r="2"/><circle cx="272" cy="72" r="2"/></g>
+      </svg>
+      <span class="name" data-ja="あゆもんくえすと" data-en="AYUMON QUEST">あゆもんくえすと</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
     </section>
   </nav>
 </main>
@@ -483,7 +538,7 @@ langBtn.addEventListener('click', function () {
 });
 applyLang(lang);
 
-/* Arrow keys move between the five games. */
+/* Arrow keys move between the games. */
 document.addEventListener('keydown', function (e) {
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
   var i = games.indexOf(document.activeElement);
