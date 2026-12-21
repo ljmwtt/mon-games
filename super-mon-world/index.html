@@ -1510,10 +1510,10 @@ function drawHUD(){
 
 var MAP_NODES=[{x:96,y:104},{x:398,y:88}];
 function drawTitle(){
-  ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,1);
   var keepTheme=theme; theme='hill';
   drawBackground();
   theme=keepTheme;
+  ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
   /* distant mountain with cave mouth (course 1-2) */
   ctx.fillStyle='#6d7fa8';
   ctx.beginPath(); ctx.moveTo(292,196); ctx.lineTo(398,34); ctx.lineTo(506,196); ctx.closePath(); ctx.fill();
@@ -1535,7 +1535,7 @@ function drawTitle(){
   circle(58,142,4,'#2c7a35'); circle(140,150,4,'#2c7a35');
   circle(76,124,3,'#ff8fab'); circle(122,132,3,'#fff3bf');
   /* ground band */
-  R(0,196,512,VH-196,'#37b24d'); R(0,196,512,8,'#69db7c');
+  R(0,196,512,220,'#37b24d'); R(0,196,512,8,'#69db7c');
   /* winding path between nodes */
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(MAP_NODES[0].x,MAP_NODES[0].y+14);
@@ -1656,7 +1656,7 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   overlay.classList.remove('hidden');
-  document.getElementById('controls').style.visibility='hidden'; setChrome(false); setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; document.getElementById('restartBtn').style.display='none'; setChrome(false); setChrome(false);
 }
 function refreshMapOverlay(){
   var c=COURSES[selectedCourse];
@@ -1668,7 +1668,7 @@ function refreshMapOverlay(){
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('courseNav').style.display='flex';
   overlay.classList.remove('hidden');
-  document.getElementById('controls').style.visibility='hidden'; setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; document.getElementById('restartBtn').style.display='none'; setChrome(false);
 }
 function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
@@ -1689,7 +1689,7 @@ function setChrome(play){
   if(b){ b.style.pointerEvents=play?'none':'auto'; b.style.opacity=play?'0.35':'1'; }
   if(l){ l.style.pointerEvents=play?'none':'auto'; l.style.opacity=play?'0.35':'1'; }
 }
-function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; setChrome(true); }
+function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; document.getElementById('pauseBtn').style.display=''; document.getElementById('restartBtn').style.display=''; setChrome(true); }
 function bigAction(){
   audio();
   if(state==='title'){
