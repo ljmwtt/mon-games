@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>モンクエスト</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#1d2b52 0%,#101a36 55%,#0a1024 100%);color:#fff;min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#mon-header{position:fixed;top:0;left:0;right:0;height:46px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(11,18,32,.94);border-bottom:1px solid #2b3d57;font-family:system-ui,sans-serif}
+#mon-header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:15px;white-space:nowrap}
+#mon-title{font-family:'DotGothic16',sans-serif;color:#ffd75e;font-size:20px;text-shadow:1px 1px 0 rgba(0,0,0,.6);white-space:nowrap}
+#langBtn{margin-left:auto;background:#1b2a47;color:#fff;border:1px solid #3a5480;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;cursor:pointer}
+#wrap{position:fixed;inset:46px 0 0 0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:min(100vw,calc((100dvh - 46px)*1.3333));aspect-ratio:4/3;max-height:calc(100dvh - 46px)}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background:#79c25f}
+#hud{position:absolute;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none}
+#hud .hpbar{width:110px;height:8px;background:#3a1020;border-radius:4px;overflow:hidden;margin-top:2px}
+#hud .hpfill{height:100%;background:linear-gradient(90deg,#57e389,#b6f09c)}
+#msg{position:absolute;left:3%;right:3%;bottom:3%;min-height:76px;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;display:none;z-index:5}
+#msg .next{position:absolute;right:14px;bottom:6px;animation:bob .7s infinite alternate;font-size:14px}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
+#title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(10,16,44,.25),rgba(10,16,44,.72) 78%);text-align:center;padding:16px}
+#title h1{font-family:'DotGothic16',sans-serif;font-size:clamp(44px,11vw,84px);margin:0;color:#ffd75e;text-shadow:3px 3px 0 #7a4a00,6px 6px 0 rgba(0,0,0,.45);letter-spacing:.04em}
+#title .sub{font-family:'DotGothic16',sans-serif;font-size:clamp(14px,3vw,19px);color:#dfe9ff;text-shadow:1px 1px 0 #000}
+#startBtn{font-family:'DotGothic16',sans-serif;font-size:clamp(19px,4vw,26px);background:#e8452c;color:#fff;border:3px solid #fff;border-radius:14px;padding:10px 34px;cursor:pointer;box-shadow:0 5px 0 #8f2413;animation:bob .8s infinite alternate}
+#startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2413}
+#pad{position:absolute;left:10px;bottom:10px;z-index:4;width:132px;height:132px;display:none}
+#pad button,#btnA{position:absolute;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.75);background:rgba(10,16,32,.55);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+#pad button:active,#btnA:active{background:rgba(255,215,94,.75);color:#222}
+#pad .u{left:44px;top:0}#pad .d{left:44px;bottom:0}#pad .l{left:0;top:44px}#pad .r{right:0;top:44px}
+#btnA{right:16px;bottom:34px;width:62px;height:62px;border-radius:50%;font-size:22px;display:none;z-index:4}
+@media(pointer:coarse){#pad.on,#btnA.on{display:block}}
+</style>
+</head>
+<body>
+<div id="mon-header">
+  <a id="backLink" href="https://ljmwtt.github.io/mon-games/">‹ もんげーむず</a>
+  <span id="mon-title">モンクエスト</span>
+  <button id="langBtn">EN</button>
+</div>
+<div id="wrap"><div id="stage">
+  <canvas id="cv" width="640" height="480"></canvas>
+  <div id="hud">シロ　Lv1<div class="hpbar"><div class="hpfill" style="width:100%"></div></div><span id="hudHp">HP 24/24</span></div>
+  <div id="msg"><span id="msgText"></span><span class="next">▼</span></div>
+  <div id="title">
+    <h1 id="titleName">モンクエスト</h1>
+    <div class="sub" id="titleSub">〜 サングラスの勇者 〜</div>
+    <button id="startBtn">▶ ぼうけんをはじめる</button>
+  </div>
+  <div id="pad">
+    <button class="u" data-dir="up">▲</button><button class="d" data-dir="down">▼</button>
+    <button class="l" data-dir="left">◀</button><button class="r" data-dir="right">▶</button>
+  </div>
+  <button id="btnA">A</button>
+</div></div>
+<script>
+"use strict";
+const T={
+ ja:{back:"‹ もんげーむず",name:"モンクエスト",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",hero:"シロ",
+  intro:["ここは モンの町。平和な町に、ある日 黒い雲が かかった…","長老「シロよ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「草原を こえ、洞窟を ぬけ、城へ むかってくれ。まずは 町で 準備じゃ」"],
+  elder:["長老「北の門から 草原へ 出られる。気をつけて 行くのじゃ」","長老「サングラスが 似合う勇者は、おぬしだけじゃ」"],
+  girl:["ミミ「シロ！ 魔王って、ほんとに いるのかな…」","ミミ「草原の スライム、かわいいけど 強いよ」"],
+  boy:["ポポ「ぼく、大きくなったら シロみたいに なる！」","ポポ「武器屋は まだ 開いてないみたい」"],
+  sign:"『モンの町』　北：草原　東：洞窟（まだ）",
+  gate:"北の門だ。草原へ つづいている…（明日の開発で 開く）",
+  door:"鍵が かかっている。"},
+ en:{back:"‹ MON-GAMES",name:"MON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",hero:"SHIRO",
+  intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: Shiro. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Cross the field, pass the cave, and head for the castle. First, get ready in town."],
+  elder:["Elder: The north gate leads to the field. Be careful out there.","Elder: No hero wears sunglasses like you do."],
+  girl:["Mimi: Shiro! Is the Demon King really real...?","Mimi: The field slimes are cute, but strong."],
+  boy:["Popo: When I grow up, I want to be just like you, Shiro!","Popo: The weapon shop isn't open yet."],
+  sign:"\"Mon Town\"  North: Field  East: Cave (soon)",
+  gate:"The north gate. The field lies beyond... (opens in tomorrow's update)",
+  door:"It's locked."}
+};
+let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+if(lang!=='en')lang='ja';
+const $=id=>document.getElementById(id);
+function applyLang(){
+  document.documentElement.lang=lang;
+  $('backLink').textContent=T[lang].back;
+  $('backLink').href='https://ljmwtt.github.io/mon-games/?lang='+lang;
+  $('mon-title').textContent=T[lang].name;
+  $('titleName').textContent=T[lang].name;
+  $('titleSub').textContent=T[lang].sub;
+  $('startBtn').textContent=T[lang].start;
+  $('langBtn').textContent=lang==='ja'?'EN':'日本語';
+  document.title=T[lang].name;
+  $('hud').firstChild.textContent=T[lang].hero+'　Lv1';
+}
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';localStorage.setItem('mon-lang',lang);applyLang();};
+applyLang();
+
+// ---- map ----
+// # tree  R roof  H wall  D door  ~ water  = path  F fence  S sign  G gate  . grass  , flowers
+const MAP=[
+"##########GG##########",
+"#........==........,.#",
+"#.RRRR...==...RRRR...#",
+"#.RHHHR..==...RHHHR..#",
+"#.HHHDH..==...HDHHH..#",
+"#.,......==......,...#",
+"#....FF..==..FF......#",
+"#....FF..==..FF..~~..#",
+"#........==......~~..#",
+"#..RRRR..====S.......#",
+"#..RHHHR.....==..,,..#",
+"#..HDHHH.....==......#",
+"#............==......#",
+"#.,....FF....==...,.##",
+"#......FF....==......#",
+"##########==##########"
+];
+const MW=MAP[0].length,MH=MAP.length,TS=32;
+const solid=new Set(['#','R','H','D','~','F','S','G']);
+const npcs=[
+ {x:11.5,y:6.5,c:'#8a6fd6',key:'elder',i:0},
+ {x:6.5,y:8.5,c:'#ff8fb3',key:'girl',i:0},
+ {x:15.5,y:11.5,c:'#5ec8e6',key:'boy',i:0}
+];
+const player={x:10.5,y:13.5,dir:'up',moving:false,frame:0};
+let started=false,msgQueue=null,msgCb=null;
+const keys={};
+function tileAt(x,y){const tx=Math.floor(x),ty=Math.floor(y);if(tx<0||ty<0||tx>=MW||ty>=MH)return '#';return MAP[ty][tx];}
+function blocked(x,y){
+  const r=.32;
+  for(const[dx,dy]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(solid.has(tileAt(x+dx,y+dy)))return true;
+  for(const n of npcs)if(Math.abs(n.x-x)<.7&&Math.abs(n.y-y)<.7)return true;
+  return false;
+}
+function showMsg(lines,cb){msgQueue=[...lines];msgCb=cb||null;$('msg').style.display='block';$('msgText').textContent=msgQueue[0];}
+function advanceMsg(){
+  if(!msgQueue)return false;
+  msgQueue.shift();
+  if(msgQueue.length){$('msgText').textContent=msgQueue[0];}
+  else{$('msg').style.display='none';msgQueue=null;if(msgCb){const c=msgCb;msgCb=null;c();}}
+  return true;
+}
+function interact(){
+  if(!started)return;
+  if(msgQueue){advanceMsg();return;}
+  const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir];
+  const fx=player.x+d[0]*.9,fy=player.y+d[1]*.9;
+  for(const n of npcs)if(Math.abs(n.x-fx)<.8&&Math.abs(n.y-fy)<.8){
+    const lines=T[lang][n.key];showMsg([lines[n.i%lines.length]]);n.i++;return;
+  }
+  const t=tileAt(fx,fy);
+  if(t==='S')showMsg([T[lang].sign]);
+  else if(t==='G')showMsg([T[lang].gate]);
+  else if(t==='D')showMsg([T[lang].door]);
+}
+function startGame(){
+  if(started)return;started=true;
+  $('title').style.display='none';
+  $('pad').classList.add('on');$('btnA').classList.add('on');
+  showMsg(T[lang].intro);
+}
+$('startBtn').onclick=startGame;
+$('msg').onclick=()=>advanceMsg();
+$('btnA').addEventListener('pointerdown',e=>{e.preventDefault();started?interact():startGame();});
+document.querySelectorAll('#pad button').forEach(b=>{
+  const dir=b.dataset.dir;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();keys[dir]=true;});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[dir]=false));
+});
+addEventListener('keydown',e=>{
+  const m={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  if(m[e.code]){keys[m[e.code]]=true;e.preventDefault();}
+  if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();started?interact():startGame();}
+});
+addEventListener('keyup',e=>{
+  const m={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  if(m[e.code])keys[m[e.code]]=false;
+});
+// gamepad (Switch controller etc.)
+let padPrev=[];
+function pollPad(){
+  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+  if(!gp)return;
+  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
+  keys.up=b(12)||gp.axes[1]<-.5;keys.down=b(13)||gp.axes[1]>.5;
+  keys.left=b(14)||gp.axes[0]<-.5;keys.right=b(15)||gp.axes[0]>.5;
+  const a=b(0)||b(1);
+  if(a&&!padPrev[0])started?interact():startGame();
+  padPrev[0]=a;
+}
+// ---- drawing ----
+const cv=$('cv'),ctx=cv.getContext('2d');
+function rnd(x,y){let n=(x*374761393+y*668265263)^0x5bf03635;n=(n^(n>>13))*1274126177;return((n^(n>>16))>>>0)/4294967295;}
+function drawTile(t,px,py,tx,ty){
+  ctx.fillStyle=(tx+ty)%2?'#7cc663':'#74bd5a';ctx.fillRect(px,py,TS,TS);
+  if(t===','){for(let i=0;i<5;i++){ctx.fillStyle=['#fff','#ffd75e','#ff9ecb'][i%3];ctx.beginPath();ctx.arc(px+5+rnd(tx*9+i,ty)*22,py+5+rnd(tx,ty*9+i)*22,2.2,0,7);ctx.fill();}}
+  if(t==='='){ctx.fillStyle='#e3cf9e';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#d4bd85';for(let i=0;i<4;i++)ctx.fillRect(px+rnd(tx+i,ty)*26,py+rnd(tx,ty+i)*26,4,3);}
+  if(t==='~'){ctx.fillStyle='#4aa3df';ctx.fillRect(px,py,TS,TS);ctx.strokeStyle='rgba(255,255,255,.65)';ctx.lineWidth=2;ctx.beginPath();const o=(performance.now()/600+tx+ty)%1;ctx.arc(px+8+o*14,py+11,4,Math.PI,0);ctx.arc(px+20-o*10,py+23,4,Math.PI,0);ctx.stroke();}
+  if(t==='#'){ctx.fillStyle='#6b4a2b';ctx.fillRect(px+13,py+20,6,10);ctx.fillStyle='#2e7d3b';ctx.beginPath();ctx.arc(px+16,py+14,14,0,7);ctx.fill();ctx.fillStyle='#3a9a4c';ctx.beginPath();ctx.arc(px+10,py+10,8,0,7);ctx.arc(px+22,py+9,7,0,7);ctx.fill();}
+  if(t==='R'){ctx.fillStyle='#c44b3a';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#a83a2c';ctx.fillRect(px,py+22,TS,4);ctx.fillStyle='rgba(255,255,255,.18)';ctx.fillRect(px,py,TS,5);}
+  if(t==='H'){ctx.fillStyle='#f2e3c2';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#8a6a45';ctx.fillRect(px,py,3,TS);ctx.fillRect(px+TS-3,py,3,TS);
+    if(rnd(tx,ty)>.45){ctx.fillStyle='#9fd8ef';ctx.fillRect(px+9,py+8,14,13);ctx.strokeStyle='#8a6a45';ctx.lineWidth=2;ctx.strokeRect(px+9,py+8,14,13);ctx.beginPath();ctx.moveTo(px+16,py+8);ctx.lineTo(px+16,py+21);ctx.stroke();}}
+  if(t==='D'){ctx.fillStyle='#f2e3c2';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#7a4a24';ctx.fillRect(px+7,py+4,18,28);ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(px+21,py+18,2.4,0,7);ctx.fill();}
+  if(t==='F'){ctx.fillStyle='#a97c4f';ctx.fillRect(px+3,py+8,5,20);ctx.fillRect(px+24,py+8,5,20);ctx.fillRect(px,py+13,TS,5);ctx.fillRect(px,py+22,TS,5);}
+  if(t==='S'){ctx.fillStyle='#7a4a24';ctx.fillRect(px+14,py+16,4,14);ctx.fillStyle='#c99a5b';ctx.fillRect(px+3,py+3,26,16);ctx.strokeStyle='#7a4a24';ctx.lineWidth=2;ctx.strokeRect(px+3,py+3,26,16);}
+  if(t==='G'){ctx.fillStyle='#e3cf9e';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#8d99ae';ctx.fillRect(px,py,6,TS);ctx.fillRect(px+TS-6,py,6,TS);ctx.fillStyle='#5b6b82';for(let i=0;i<3;i++)ctx.fillRect(px+6,py+6+i*10,TS-12,3);}
+}
+function drawBlob(x,y,color,hero,dir,frame){
+  const bob=frame?Math.abs(Math.sin(frame))*-2:0;
+  ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(x,y+13,11,4,0,0,7);ctx.fill();
+  ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y+bob,13,12,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;ctx.stroke();
+  if(hero){ // ears
+    ctx.fillStyle=color;
+    ctx.beginPath();ctx.moveTo(x-11,y-8+bob);ctx.lineTo(x-13,y-17+bob);ctx.lineTo(x-4,y-12+bob);ctx.fill();
+    ctx.beginPath();ctx.moveTo(x+11,y-8+bob);ctx.lineTo(x+13,y-17+bob);ctx.lineTo(x+4,y-12+bob);ctx.fill();
+  }
+  const fx=dir==='left'?-3:dir==='right'?3:0;
+  if(dir!=='up'){
+    if(hero){ // sunglasses
+      ctx.fillStyle='#14141c';ctx.fillRect(x-11+fx,y-6+bob,22,7);
+      ctx.fillStyle='rgba(255,255,255,.55)';ctx.fillRect(x-8+fx,y-5+bob,5,2);ctx.fillRect(x+3+fx,y-5+bob,5,2);
+    }else{
+      ctx.fillStyle='#222';ctx.beginPath();ctx.arc(x-4+fx,y-3+bob,1.8,0,7);ctx.arc(x+4+fx,y-3+bob,1.8,0,7);ctx.fill();
+    }
+    ctx.strokeStyle='#7a4a3a';ctx.lineWidth=1.6;ctx.beginPath();ctx.arc(x+fx,y+3+bob,3.4,.15*Math.PI,.85*Math.PI);ctx.stroke();
+    ctx.fillStyle='rgba(255,150,170,.75)';ctx.beginPath();ctx.arc(x-8+fx,y+2+bob,2.6,0,7);ctx.arc(x+8+fx,y+2+bob,2.6,0,7);ctx.fill();
+  }
+}
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000);last=now;
+  pollPad();
+  if(started&&!msgQueue){
+    let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
+    player.moving=!!(dx||dy);
+    if(player.moving){
+      if(dx&&dy){dx*=.707;dy*=.707;}
+      player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
+      const sp=4.2*dt;
+      if(!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;
+      if(!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
+      player.frame+=dt*11;
+    }
+  }else player.moving=false;
+  const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
+  const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++)
+    drawTile(MAP[ty][tx],tx*TS-camX,ty*TS-camY,tx,ty);
+  const actors=[...npcs.map(n=>({y:n.y,f:()=>drawBlob(n.x*TS-camX,n.y*TS-camY,n.c,false,'down',0)})),
+    {y:player.y,f:()=>drawBlob(player.x*TS-camX,player.y*TS-camY,'#ffffff',true,player.dir,player.moving?player.frame:0)}];
+  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
