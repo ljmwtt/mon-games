@@ -42,6 +42,9 @@
     margin:10px 0 34px;
     color:#93a2ba;font-size:14px;font-weight:700;letter-spacing:.22em;
   }
+  /* 日本語表示のときは見出しの下に何もなし */
+  html[lang="ja"] .sub{display:none}
+  html[lang="ja"] h1{margin-bottom:34px}
   nav{display:flex;flex-direction:column;gap:14px;text-align:left}
   .game{
     position:relative;isolation:isolate;overflow:hidden;
