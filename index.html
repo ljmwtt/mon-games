@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MON-GAMES</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@800&family=Rampart+One&family=Racing+Sans+One&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans",sans-serif;background:#101828;color:#fff;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:48px 20px}
@@ -12,6 +14,11 @@
   nav{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
   a{display:block;background:#1d2939;border:1px solid #344054;border-radius:16px;padding:20px 22px;color:#fff;text-decoration:none;font-size:20px;font-weight:700}
   a:active{background:#2a3a52}
+  .f-super{font-family:'DotGothic16',sans-serif}
+  .f-ayu{font-family:'M PLUS Rounded 1c',sans-serif}
+  .f-block{font-family:'Rampart One',sans-serif}
+  .f-chaos{font-family:'Racing Sans One',sans-serif;letter-spacing:.03em}
+  .f-durian{font-family:'Mochiy Pop One',sans-serif}
   a small{display:block;font-size:13px;font-weight:400;color:#98a2b3;margin-top:4px}
   #langBtn{position:fixed;top:10px;right:10px;background:rgba(16,24,40,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer}
 </style>
@@ -21,11 +28,11 @@
 <h1>MON-GAMES</h1>
 <p id="sub">PLAY THE GAME</p>
 <nav>
-  <a data-game href="https://ljmwtt.github.io/super-mon-world/"><span data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span></a>
-  <a data-game href="./ayumodoon/">Ayumodoon</a>
-  <a data-game href="./block-burn/"><span data-ja="ブロックバーン" data-en="Block Burn">ブロックバーン</span></a>
-  <a data-game href="./chaos-race/"><span data-ja="カオスレース" data-en="Chaos Race">カオスレース</span></a>
-  <a data-game href="./durian-game/"><span data-ja="ドリアンゲーム" data-en="Durian Game">ドリアンゲーム</span></a>
+  <a data-game class="f-super" href="https://ljmwtt.github.io/super-mon-world/"><span data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span></a>
+  <a data-game class="f-ayu" href="./ayumodoon/">Ayumodoon</a>
+  <a data-game class="f-block" href="./block-burn/"><span data-ja="ブロックバーン" data-en="Block Burn">ブロックバーン</span></a>
+  <a data-game class="f-chaos" href="./chaos-race/"><span data-ja="カオスレース" data-en="Chaos Race">カオスレース</span></a>
+  <a data-game class="f-durian" href="./durian-game/"><span data-ja="ドリアンゲーム" data-en="Durian Game">ドリアンゲーム</span></a>
 </nav>
 <script>
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
