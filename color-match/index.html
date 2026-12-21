@@ -117,7 +117,7 @@ const T={
   rSkip:'スキップで回す',rSkipD:'+2・+4を、同じ色のスキップで次の人へ回せる',
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
-  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じ数字をまとめて出す',rMultiD:'同じ数字のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じ数字をまとめて出す',rMultiD:'同じ数字のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -127,12 +127,12 @@ const T={
   rSkip:'Pass with Skip',rSkipD:'Pass +2/+4 to the next player with a same-color Skip',
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
-  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play same numbers together',rMultiD:'Play all cards with the same number at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play same numbers together',rMultiD:'Play all cards with the same number at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
-let scores=[0,0,0,0],matchOver=false,paused=false;
+let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null;
 function later(fn,ms){const t0=Date.now();const tick=()=>{
   if(paused)return void setTimeout(tick,200);
   const left=ms-(Date.now()-t0);if(left>0)return void setTimeout(tick,Math.min(left,200));
@@ -185,13 +185,13 @@ function render(){
   const hand=$('hand');hand.innerHTML='';
   hands[0].forEach((card,i)=>{
     const d=document.createElement('div');
-    const can=turn===0&&!over&&!busy&&playable(card);
+    const can=defendState?defendable(card):(turn===0&&!over&&!busy&&playable(card));
     d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'');
     d.innerHTML=cardHTML(card);
     d.onclick=()=>{cursor=i;playHuman(i);};
     hand.appendChild(d);
   });
-  $('drawBtn').style.display=(turn===0&&!over&&!busy)?'':'none';
+  $('drawBtn').style.display=(!defendState&&turn===0&&!over&&!busy)?'':'none';
 }
 function msg(s){$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
@@ -225,12 +225,15 @@ function afterPlay(p,card){
   render();maybeCpu();
 }
 
+function defendable(c){
+  if(c.v==='⊘'&&!RULES.skipPass)return false;
+  if(c.v==='⇄'&&!RULES.revPass)return false;
+  if((c.v==='+2'||c.v==='+4')&&c.v!==topCard().v&&!RULES.crossStack)return false;
+  if(!['⊘','⇄','+2','+4'].includes(c.v))return false;
+  return c.v==='+4'||c.v===topCard().v||c.c===curColor;
+}
 function defendChain(defender,total){
-  const has=v=>{
-    if(v==='⊘'&&!RULES.skipPass)return false;
-    if(v==='⇄'&&!RULES.revPass)return false;
-    if((v==='+2'||v==='+4')&&v!==topCard().v&&!RULES.crossStack)return false;
-    return hands[defender].some(c=>c.v===v&&(v==='+4'||v===topCard().v||c.c===curColor));};
+  const has=v=>hands[defender].some(c=>c.v===v&&defendable(c));
   const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
   if(!canDefend||(defender!==0&&Math.random()>=0.85)){
     drawCards(defender,total);msg(T[lang].plus(nameOf(defender),total));
@@ -240,8 +243,8 @@ function defendChain(defender,total){
   const kinds=['⊘','⇄','+2','+4'].filter(has);
   doDefend(defender,kinds[rnd(kinds.length)],total);
 }
-function doDefend(defender,kind,total,chosen){
-  const idx=hands[defender].findIndex(c=>c.v===kind&&(kind==='+4'||kind===topCard().v||c.c===curColor));
+function doDefend(defender,kind,total,chosen,idx){
+  if(idx===undefined)idx=hands[defender].findIndex(c=>c.v===kind&&defendable(c));
   const c=hands[defender].splice(idx,1)[0];
   if(c.c==='wild')c.chosen=chosen||cpuColor(defender);
   discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
@@ -255,18 +258,14 @@ function doDefend(defender,kind,total,chosen){
   later(()=>defendChain(nxt,total),850);
 }
 function defendPrompt(total,has){
-  busy=true;msg(T[lang].defendQ(total));render();
+  busy=false;defendState={total};
+  msg(T[lang].defendQ(total));render();
   const box=$('defend');box.innerHTML='';box.style.display='flex';
-  const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
-    b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
-  if(has('⊘'))mk(T[lang].defSkip,()=>doDefend(0,'⊘',total));
-  if(has('⇄'))mk(T[lang].defRev,()=>doDefend(0,'⇄',total));
-  if(has('+2'))mk(T[lang].defPlus,()=>doDefend(0,'+2',total));
-  if(has('+4'))mk(T[lang].defPlus4,()=>{busy=true;msg(T[lang].pickColor);
-    $('colorPick').style.display='flex';render();
-    document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
-      $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c);});});
-  mk(T[lang].defDraw(total),()=>{drawCards(0,total);msg(T[lang].plus(nameOf(0),total));turn=0;nextPlayer(1);render();maybeCpu();});
+  const b=document.createElement('button');b.className='act';b.type='button';
+  b.textContent=T[lang].defDraw(total);
+  b.onclick=()=>{box.style.display='none';defendState=null;
+    drawCards(0,total);msg(T[lang].plus(nameOf(0),total));turn=0;nextPlayer(1);render();maybeCpu();};
+  box.appendChild(b);
 }
 function playCard(p,idx,chosenColor,multi){
   const card=hands[p][idx];
@@ -293,6 +292,16 @@ function playCard(p,idx,chosenColor,multi){
   later(()=>afterPlay(p,card),650);
 }
 function playHuman(i){
+  if(defendState){
+    const card=hands[0][i];
+    if(!card||!defendable(card)){beep(220,.08,'square',.06);return;}
+    const total=defendState.total;defendState=null;$('defend').style.display='none';
+    if(card.v==='+4'){busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
+      document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+        $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c,i);});
+      return;}
+    doDefend(0,card.v,total,null,i);return;
+  }
   if(turn!==0||over||busy)return;
   const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
   if(RULES.multiNum&&/^\d$/.test(card.v)&&hands[0].filter(c=>c.v===card.v).length>1){
