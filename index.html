@@ -178,6 +178,21 @@
     text-shadow:2px 2px 0 #3c5f16,0 2px 9px rgba(10,40,0,.7);
   }
 
+  /* ねこならべ — パステルの盤面と猫 */
+  .g-neko{
+    background:
+      radial-gradient(90% 160% at 92% -10%,rgba(255,183,213,.5),rgba(255,183,213,0) 52%),
+      radial-gradient(80% 140% at 0% 115%,rgba(160,220,255,.4),rgba(160,220,255,0) 55%),
+      linear-gradient(140deg,#fff3e2 0%,#ffe3ee 55%,#e2f0ff 100%);
+    border-color:#e8a8c8;
+    box-shadow:0 8px 26px rgba(240,150,190,.35),inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .g-neko .name{
+    font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:24px;letter-spacing:.04em;color:#c2541a;
+    text-shadow:2px 2px 0 #ffffff,0 2px 9px rgba(200,120,60,.35);
+  }
+  .g-neko .arrow{color:#c2541a}
   /* あゆもんくえすと — 夜の城と剣と星 */
   .g-quest{
     background:
@@ -312,6 +327,31 @@
         </g>
       </svg>
       <span class="name" data-ja="ドリアンゲーム" data-en="DURIAN GAME">ドリアンゲーム</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-neko" data-url="https://ljmwtt.github.io/mon-games/neko-narabe/" href="https://ljmwtt.github.io/mon-games/neko-narabe/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <g opacity=".55">
+          <rect x="250" y="6" width="34" height="34" rx="8" fill="#ffd6d6"/>
+          <rect x="288" y="6" width="34" height="34" rx="8" fill="#fff7ae"/>
+          <rect x="326" y="6" width="34" height="34" rx="8" fill="#bdeeda"/>
+          <rect x="250" y="44" width="34" height="34" rx="8" fill="#bfe3ff"/>
+          <rect x="288" y="44" width="34" height="34" rx="8" fill="#ffc7e8"/>
+          <rect x="326" y="44" width="34" height="34" rx="8" fill="#d3f2c2"/>
+        </g>
+        <g>
+          <polygon points="352,34 344,14 364,26" fill="#ffffff" stroke="#e8a8c8" stroke-width="2"/>
+          <polygon points="396,34 404,14 384,26" fill="#ffffff" stroke="#e8a8c8" stroke-width="2"/>
+          <ellipse cx="374" cy="48" rx="30" ry="24" fill="#ffffff" stroke="#e8a8c8" stroke-width="2"/>
+          <circle cx="363" cy="46" r="3" fill="#4a3428"/><circle cx="385" cy="46" r="3" fill="#4a3428"/>
+          <path d="M368 56 Q374 61 380 56" fill="none" stroke="#c2541a" stroke-width="2.4" stroke-linecap="round"/>
+          <ellipse cx="352" cy="54" rx="6" ry="4" fill="#ffb3c8"/><ellipse cx="396" cy="54" rx="6" ry="4" fill="#ffb3c8"/>
+        </g>
+        <g fill="#e06a2c" opacity=".5">
+          <circle cx="40" cy="18" r="3"/><circle cx="90" cy="62" r="2.6"/><circle cx="150" cy="14" r="2.4"/><circle cx="205" cy="66" r="3"/>
+        </g>
+      </svg>
+      <span class="name" data-ja="ねこならべ" data-en="NEKO NARABE">ねこならべ</span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
     </section>
