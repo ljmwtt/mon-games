@@ -13,9 +13,9 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
 body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#1d2b52 0%,#101a36 55%,#0a1024 100%);color:#fff;min-height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-#mon-header{position:fixed;top:0;left:0;right:0;height:46px;z-index:50;display:flex;align-items:center;gap:14px;padding:0 14px;background:rgba(11,18,32,.94);border-bottom:1px solid #2b3d57;font-family:system-ui,sans-serif}
+#mon-header{position:fixed;top:0;left:0;right:0;height:46px;z-index:50;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(11,18,32,.94);border-bottom:1px solid #2b3d57;font-family:system-ui,sans-serif}
 #mon-header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:15px;white-space:nowrap}
-#mon-title{font-family:'DotGothic16',sans-serif;color:#ffd75e;font-size:20px;text-shadow:1px 1px 0 rgba(0,0,0,.6);white-space:nowrap}
+#mon-title{font-family:'DotGothic16',sans-serif;color:#ffd75e;font-size:17px;text-shadow:1px 1px 0 rgba(0,0,0,.6);white-space:nowrap}
 #langBtn,#muteBtn{margin-left:auto;background:#1b2a47;color:#fff;border:1px solid #3a5480;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;cursor:pointer}
 #muteBtn{margin-left:0;padding:5px 10px}
 #wrap{position:fixed;inset:46px 0 0 0;display:flex;align-items:center;justify-content:center}
@@ -395,7 +395,7 @@ function startBattle(kind){
   battle={kind,name:T[lang].enemies[kind],hp:Math.round(base.hp*scale),maxhp:Math.round(base.hp*scale),
     atk:base.atk+Math.floor((hero.lv-1)/2),def:base.def,exp:base.exp,gold:base.gold,weak:base.weak,
     phase:'intro',sel:0,t:0,shake:0,flash:0,lunge:0,heroLunge:0,heroFlash:0,dead:0,popups:[],fx:[]};
-  $('battleUI').style.display='flex';
+  $('battleUI').style.display='flex';$('pad').style.visibility='hidden';$('btnA').style.visibility='hidden';
   $('bmenu').style.display='none';
   bmsg(T[lang].appear(battle.name));
   tone(57,.3,'sawtooth',.05);tone(60,.3,'sawtooth',.05,.12);
@@ -516,7 +516,7 @@ async function defeat(){
   });
 }
 function endBattle(how){
-  battle=null;grace=3;stepAcc=0;
+  battle=null;grace=3;stepAcc=0;$('pad').style.visibility='visible';$('btnA').style.visibility='visible';
   $('battleUI').style.display='none';
   updateHud();save();
 }
