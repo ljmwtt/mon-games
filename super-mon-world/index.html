@@ -1656,7 +1656,7 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   overlay.classList.remove('hidden');
-  document.getElementById('util').style.display='none'; document.getElementById('controls').style.visibility='hidden'; setChrome(false); setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; setChrome(false); setChrome(false);
 }
 function refreshMapOverlay(){
   var c=COURSES[selectedCourse];
@@ -1668,7 +1668,7 @@ function refreshMapOverlay(){
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('courseNav').style.display='flex';
   overlay.classList.remove('hidden');
-  document.getElementById('util').style.display='none'; document.getElementById('controls').style.visibility='hidden'; setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; setChrome(false);
 }
 function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
@@ -1689,7 +1689,7 @@ function setChrome(play){
   if(b){ b.style.pointerEvents=play?'none':'auto'; b.style.opacity=play?'0.35':'1'; }
   if(l){ l.style.pointerEvents=play?'none':'auto'; l.style.opacity=play?'0.35':'1'; }
 }
-function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('util').style.display='flex'; document.getElementById('controls').style.visibility='visible'; setChrome(true); }
+function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; setChrome(true); }
 function bigAction(){
   audio();
   if(state==='title'){
