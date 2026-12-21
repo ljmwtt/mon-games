@@ -1,0 +1,2507 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>ブロックバーン</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif;
+        background:
+          radial-gradient(130% 80% at 50% -10%, #3a4b96 0%, #232f63 42%, #141c40 78%, #0e1430 100%);
+        color: #fff;
+        min-height: 100dvh;
+        overflow-x: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* twinkling stars */
+      body::before {
+        content: "";
+        position: fixed; inset: 0;
+        background-image:
+          radial-gradient(rgba(255,255,255,.9) 1.3px, transparent 1.7px),
+          radial-gradient(rgba(255,224,130,.8) 1px, transparent 1.5px),
+          radial-gradient(rgba(160,200,255,.75) 1.1px, transparent 1.6px);
+        background-size: 130px 130px, 190px 190px, 90px 90px;
+        background-position: 0 0, 60px 90px, 30px 45px;
+        opacity: .5;
+        pointer-events: none;
+        animation: twinkle 3.6s ease-in-out infinite alternate;
+      }
+      @keyframes twinkle { from { opacity: .28; } to { opacity: .6; } }
+      /* slow aurora wash */
+      body::after {
+        content: "";
+        position: fixed; inset: -25%;
+        background:
+          radial-gradient(42% 34% at 18% 22%, rgba(255, 90, 180, .20), transparent 70%),
+          radial-gradient(46% 38% at 84% 16%, rgba(60, 190, 255, .20), transparent 70%),
+          radial-gradient(50% 40% at 55% 92%, rgba(120, 90, 255, .22), transparent 70%),
+          radial-gradient(30% 26% at 78% 70%, rgba(255, 190, 60, .13), transparent 70%);
+        pointer-events: none;
+        animation: aurora 16s ease-in-out infinite alternate;
+      }
+      @keyframes aurora {
+        from { transform: translate(-2%, -1%) scale(1) rotate(0deg); }
+        to { transform: translate(2%, 2%) scale(1.08) rotate(2deg); }
+      }
+      /* floating background blocks (spawned by JS) */
+      #bg-blocks {
+        position: fixed; inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 0;
+      }
+      .bg-block {
+        position: absolute;
+        bottom: -90px;
+        border-radius: 22%;
+        opacity: .15;
+        box-shadow:
+          inset 0 3px 0 rgba(255,255,255,.5),
+          inset 0 -5px 0 rgba(0,0,0,.25);
+        animation-name: rise;
+        animation-timing-function: linear;
+        animation-iteration-count: infinite;
+        will-change: transform;
+      }
+      @keyframes rise {
+        from { transform: translateY(0) rotate(0deg); }
+        to { transform: translateY(-125dvh) rotate(300deg); }
+      }
+
+      .app {
+        position: relative;
+        z-index: 1;
+        max-width: 540px;
+        margin: 0 auto;
+        padding: 14px 14px 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      /* ---------- header ---------- */
+      .top {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .score-box {
+        flex: 1;
+        text-align: center;
+        line-height: 1.05;
+      }
+      .score-box .label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .35em;
+        text-indent: .35em;
+        color: #ffd94d;
+        text-shadow: 0 0 12px rgba(255, 190, 40, .55);
+      }
+      .score-box .value {
+        display: inline-block;
+        font-size: clamp(36px, 9.5vw, 50px);
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+        background: linear-gradient(180deg, #fff7d6 0%, #ffe066 38%, #ffb703 72%, #ff8a1e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 3px 0 rgba(120, 60, 0, .55)) drop-shadow(0 0 16px rgba(255, 180, 30, .35));
+      }
+      .score-box .value.pop-score { animation: pop-score .34s ease-out; }
+      @keyframes pop-score {
+        0% { transform: scale(1); }
+        40% { transform: scale(1.22) rotate(-1.5deg); }
+        100% { transform: scale(1); }
+      }
+      .best-box {
+        background: linear-gradient(180deg, rgba(255,220,120,.20), rgba(255,255,255,.07));
+        border: 2px solid rgba(255, 215, 110, .45);
+        border-radius: 14px;
+        padding: 5px 12px 6px;
+        text-align: center;
+        line-height: 1.15;
+        min-width: 78px;
+        box-shadow: 0 4px 14px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
+      }
+      .best-box .label {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .18em;
+        color: #ffe29a;
+      }
+      .best-box .label svg { width: 13px; height: 13px; fill: #ffd94d; filter: drop-shadow(0 1px 2px rgba(0,0,0,.4)); }
+      .best-box .value { display: block; font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .icon-btn {
+        width: 46px; height: 46px;
+        flex: 0 0 auto;
+        border: 2px solid rgba(255,255,255,.18);
+        background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+        border-radius: 14px;
+        color: #fff;
+        display: grid; place-items: center;
+        cursor: pointer;
+        padding: 0;
+        box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3);
+      }
+      .icon-btn:active { transform: scale(.93); background: rgba(255,255,255,.24); }
+      .icon-btn svg { width: 24px; height: 24px; fill: currentColor; }
+      .icon-btn .off-line { display: none; }
+      .icon-btn.muted { color: #8d99c4; }
+      .icon-btn.muted .waves { display: none; }
+      .icon-btn.muted .off-line { display: block; }
+      .lang-btn {
+        width: auto;
+        min-width: 46px;
+        padding: 0 10px;
+        font: inherit;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: .04em;
+      }
+
+      /* ---------- board ---------- */
+      .board-frame {
+        position: relative;
+        width: min(94vw, 480px, calc(100dvh - 392px));
+        min-width: 264px;
+        padding: 5px;
+        border-radius: 24px;
+        background: linear-gradient(150deg, #ffe9a3 0%, #f5b93f 22%, #b97a12 45%, #ffd94d 68%, #c98a1b 88%, #ffe9a3 100%);
+        background-size: 220% 220%;
+        animation: frame-shine 7s ease-in-out infinite alternate;
+        box-shadow:
+          0 18px 44px rgba(0,0,0,.55),
+          0 0 34px rgba(255, 190, 60, .28),
+          inset 0 1px 0 rgba(255,255,255,.7);
+      }
+      @keyframes frame-shine {
+        from { background-position: 0% 0%; }
+        to { background-position: 100% 100%; }
+      }
+      .board-wrap { position: relative; }
+      .board-wrap.shake { animation: shake .32s ease-in-out; }
+      @keyframes shake {
+        0%, 100% { transform: translate(0, 0); }
+        20% { transform: translate(-5px, 2px) rotate(-.5deg); }
+        45% { transform: translate(5px, -2px) rotate(.5deg); }
+        70% { transform: translate(-3px, -1px); }
+        88% { transform: translate(2px, 1px); }
+      }
+      #board {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        gap: 4px;
+        padding: 8px;
+        background:
+          radial-gradient(120% 100% at 50% 0%, #2e3c74 0%, #212d5c 55%, #1a2450 100%);
+        border-radius: 19px;
+        box-shadow: inset 0 2px 10px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.14);
+        touch-action: none;
+      }
+      .cell {
+        aspect-ratio: 1;
+        border-radius: 18%;
+        background: rgba(9, 14, 38, .6);
+        box-shadow: inset 0 2px 6px rgba(0,0,0,.55), inset 0 -1px 0 rgba(255,255,255,.05);
+        position: relative;
+      }
+      .cell.filled {
+        box-shadow:
+          inset 0 3px 0 rgba(255,255,255,.55),
+          inset 0 -5px 0 rgba(0,0,0,.30),
+          inset 3px 0 0 rgba(255,255,255,.18),
+          inset -3px 0 0 rgba(0,0,0,.16),
+          0 3px 5px rgba(0,0,0,.4);
+      }
+      .cell.filled::after {
+        content: "";
+        position: absolute;
+        left: 14%; right: 14%; top: 10%; height: 42%;
+        border-radius: 40% 40% 50% 50%;
+        background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.05));
+        pointer-events: none;
+      }
+      .cell.ghost { opacity: .62; }
+      .cell.ghost-bad { background: rgba(255, 80, 80, .35) !important; box-shadow: inset 0 0 0 2px rgba(255,110,110,.7); }
+      .cell.will-clear {
+        filter: brightness(1.6) saturate(1.25);
+        box-shadow: 0 0 0 2px #fff, 0 0 16px rgba(255,255,255,.9);
+        z-index: 1;
+        animation: will-clear-pulse .42s ease-in-out infinite alternate;
+      }
+      @keyframes will-clear-pulse {
+        from { filter: brightness(1.35) saturate(1.15); }
+        to { filter: brightness(1.85) saturate(1.35); }
+      }
+      .cell.pop { animation: pop .24s ease-out; }
+      @keyframes pop {
+        0% { transform: scale(.35); }
+        55% { transform: scale(1.18); }
+        100% { transform: scale(1); }
+      }
+      .cell.clearing { animation: clearing .3s ease-in forwards; z-index: 2; }
+      @keyframes clearing {
+        0% { transform: scale(1.12); filter: brightness(2.4); }
+        100% { transform: scale(0) rotate(30deg); filter: brightness(2.8); opacity: 0; }
+      }
+      .particle {
+        position: absolute;
+        pointer-events: none;
+        z-index: 5;
+      }
+      .ring {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 5;
+        transform: translate(-50%, -50%);
+      }
+      #flash {
+        position: absolute; inset: 0;
+        border-radius: 19px;
+        background: radial-gradient(circle at 50% 50%, rgba(255,255,255,.95), rgba(255,225,140,.55) 55%, transparent 80%);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 4;
+      }
+      #flash.go { animation: flash-anim .38s ease-out; }
+      @keyframes flash-anim {
+        0% { opacity: 0; }
+        18% { opacity: .85; }
+        100% { opacity: 0; }
+      }
+      #popup {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        z-index: 6;
+      }
+      #popup span {
+        font-size: clamp(34px, 9.5vw, 52px);
+        font-weight: 800;
+        letter-spacing: .02em;
+        background: linear-gradient(180deg, #fff 0%, #ffe066 34%, #ff9a1e 62%, #ff4d7e 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 3px 0 rgba(140, 50, 0, .65)) drop-shadow(0 8px 22px rgba(0,0,0,.55));
+        opacity: 0;
+        white-space: nowrap;
+      }
+      #popup span.show { animation: popup-anim 1.05s ease-out forwards; }
+      @keyframes popup-anim {
+        0% { opacity: 0; transform: scale(.35) rotate(-6deg); }
+        20% { opacity: 1; transform: scale(1.22) rotate(2.5deg); }
+        36% { transform: scale(1) rotate(0); }
+        52% { transform: scale(1.06) rotate(-1deg); }
+        66% { transform: scale(1); }
+        80% { opacity: 1; }
+        100% { opacity: 0; transform: translateY(-30px) scale(1.03); }
+      }
+      .floater {
+        position: absolute;
+        font-weight: 800;
+        font-size: 24px;
+        color: #ffe066;
+        text-shadow: 0 2px 0 rgba(140,70,0,.8), 0 4px 14px rgba(0,0,0,.5);
+        pointer-events: none;
+        z-index: 6;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+      }
+
+      /* combo badge */
+      #combo-badge {
+        position: absolute;
+        top: -16px; right: 8px;
+        z-index: 7;
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 13px 5px 9px;
+        border-radius: 999px;
+        font-size: 16px;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(180deg, #ff9a3d, #f5581e);
+        border: 2px solid rgba(255, 230, 170, .85);
+        box-shadow: 0 6px 18px rgba(245, 88, 30, .5), inset 0 1px 0 rgba(255,255,255,.55);
+        opacity: 0;
+        transform: scale(.4) rotate(8deg);
+        pointer-events: none;
+        transition: opacity .18s, transform .18s;
+      }
+      #combo-badge svg { width: 17px; height: 17px; fill: #ffe9a3; }
+      #combo-badge.on {
+        opacity: 1;
+        transform: scale(1) rotate(-3deg);
+        animation: combo-wiggle .5s ease-in-out infinite alternate;
+      }
+      #combo-badge.hot {
+        background: linear-gradient(180deg, #ff5e7e, #d61c4e);
+        box-shadow: 0 6px 22px rgba(214, 28, 78, .6), inset 0 1px 0 rgba(255,255,255,.55);
+      }
+      @keyframes combo-wiggle {
+        from { transform: scale(1) rotate(-3.5deg); }
+        to { transform: scale(1.09) rotate(-1deg); }
+      }
+
+      /* ---------- tray ---------- */
+      #tray {
+        width: min(94vw, 480px);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      .slot {
+        height: 118px;
+        background: linear-gradient(180deg, rgba(255,255,255,.11), rgba(255,255,255,.04));
+        border: 2px solid rgba(255,255,255,.14);
+        border-radius: 18px;
+        display: grid;
+        place-items: center;
+        touch-action: none;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -12px 22px rgba(0,0,0,.22), 0 8px 20px rgba(0,0,0,.3);
+      }
+      .piece {
+        display: grid;
+        gap: 3px;
+        cursor: grab;
+        touch-action: none;
+        padding: 6px;
+        transition: opacity .18s, filter .18s;
+        filter: drop-shadow(0 7px 8px rgba(0,0,0,.45));
+      }
+      .piece:active { cursor: grabbing; }
+      .piece .pcell {
+        border-radius: 20%;
+        position: relative;
+        box-shadow:
+          inset 0 3px 0 rgba(255,255,255,.55),
+          inset 0 -4px 0 rgba(0,0,0,.30),
+          inset 3px 0 0 rgba(255,255,255,.18),
+          inset -3px 0 0 rgba(0,0,0,.16),
+          0 2px 3px rgba(0,0,0,.35);
+      }
+      .piece .pcell::after {
+        content: "";
+        position: absolute;
+        left: 14%; right: 14%; top: 10%; height: 42%;
+        border-radius: 40% 40% 50% 50%;
+        background: linear-gradient(180deg, rgba(255,255,255,.5), rgba(255,255,255,.05));
+        pointer-events: none;
+      }
+      .piece .pcell.blank { visibility: hidden; }
+      .piece.dead { opacity: .3; filter: grayscale(.7) drop-shadow(0 4px 5px rgba(0,0,0,.4)); }
+      .piece.drag-src { opacity: .16; }
+      .piece.floaty { animation: floaty 2.8s ease-in-out infinite alternate; }
+      @keyframes floaty {
+        from { transform: translateY(2px); }
+        to { transform: translateY(-4px); }
+      }
+      .piece.deal { animation: deal .34s ease-out backwards; }
+      .piece.deal.floaty {
+        animation: deal .34s ease-out backwards, floaty 2.8s ease-in-out infinite alternate;
+      }
+      @keyframes deal {
+        from { opacity: 0; transform: translateY(20px) scale(.7) rotate(-4deg); }
+        60% { opacity: 1; transform: translateY(-4px) scale(1.06) rotate(1.5deg); }
+        to { opacity: 1; transform: none; }
+      }
+      .slot.empty .piece { visibility: hidden; }
+
+      /* ---------- stats + hint ---------- */
+      .stats {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .stat-pill {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 13px;
+        border-radius: 999px;
+        background: rgba(255,255,255,.09);
+        border: 1.5px solid rgba(255,255,255,.15);
+        font-size: 13px;
+        font-weight: 700;
+        color: #cdd9ff;
+        box-shadow: inset 0 1px 0 rgba(255,255,255,.18);
+      }
+      .stat-pill b { color: #fff; font-variant-numeric: tabular-nums; }
+      .hint {
+        margin: 0;
+        font-size: 13px;
+        font-weight: 700;
+        color: #aebfff;
+        text-align: center;
+        text-shadow: 0 1px 6px rgba(0,0,0,.5);
+      }
+
+      /* ---------- drag ghost ---------- */
+      #drag {
+        position: fixed;
+        z-index: 50;
+        display: grid;
+        pointer-events: none;
+      }
+      #drag .pcell {
+        border-radius: 18%;
+        position: relative;
+        box-shadow:
+          inset 0 3px 0 rgba(255,255,255,.55),
+          inset 0 -5px 0 rgba(0,0,0,.30),
+          inset 3px 0 0 rgba(255,255,255,.18),
+          inset -3px 0 0 rgba(0,0,0,.16);
+      }
+      #drag .pcell::after {
+        content: "";
+        position: absolute;
+        left: 14%; right: 14%; top: 10%; height: 42%;
+        border-radius: 40% 40% 50% 50%;
+        background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.05));
+        pointer-events: none;
+      }
+      #drag .pcell.blank { visibility: hidden; }
+
+      /* ---------- confetti ---------- */
+      #confetti {
+        position: fixed; inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        z-index: 70;
+      }
+      .confetti-piece { position: absolute; top: -20px; pointer-events: none; }
+
+      /* ---------- game over ---------- */
+      #overlay {
+        position: fixed; inset: 0;
+        background: rgba(8, 12, 32, .74);
+        backdrop-filter: blur(4px);
+        display: grid;
+        place-items: center;
+        z-index: 60;
+        padding: 20px;
+      }
+      #overlay[hidden] { display: none; }
+      .over-card {
+        position: relative;
+        background:
+          radial-gradient(120% 70% at 50% 0%, rgba(255, 205, 80, .28), transparent 60%),
+          linear-gradient(180deg, #33427e, #222d5c);
+        border: 2.5px solid rgba(255, 215, 110, .65);
+        border-radius: 26px;
+        padding: 30px 34px 26px;
+        text-align: center;
+        box-shadow: 0 26px 64px rgba(0,0,0,.65), 0 0 40px rgba(255,190,60,.25), inset 0 1px 0 rgba(255,255,255,.35);
+        animation: over-in .4s cubic-bezier(.2,1.4,.4,1);
+        max-width: 350px;
+        width: 100%;
+      }
+      @keyframes over-in {
+        from { opacity: 0; transform: translateY(30px) scale(.9); }
+        to { opacity: 1; transform: none; }
+      }
+      .over-crown {
+        width: 54px; height: 54px;
+        margin: 0 auto 2px;
+        fill: #ffd94d;
+        filter: drop-shadow(0 4px 10px rgba(255,180,30,.55));
+        animation: crown-bob 1.6s ease-in-out infinite alternate;
+      }
+      @keyframes crown-bob {
+        from { transform: translateY(0) rotate(-3deg); }
+        to { transform: translateY(-6px) rotate(3deg); }
+      }
+      .over-card h2 {
+        margin: 0 0 4px;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: .06em;
+      }
+      .over-card .over-label { margin: 10px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .3em; text-indent: .3em; color: #ffd94d; }
+      .over-card .over-score {
+        margin: 0;
+        font-size: 56px;
+        font-weight: 800;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        background: linear-gradient(180deg, #fff7d6, #ffe066 40%, #ffb703 75%, #ff8a1e);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 3px 0 rgba(120,60,0,.5));
+      }
+      .over-card .over-best { margin: 2px 0 6px; color: #aebfff; font-weight: 700; font-size: 14px; }
+      .over-card .new-best {
+        color: #ffd94d;
+        font-size: 17px;
+        text-shadow: 0 0 14px rgba(255,190,40,.7);
+      }
+      .over-card .over-stats { margin: 0 0 20px; color: #cdd9ff; font-weight: 700; font-size: 13px; }
+      #again {
+        font: inherit;
+        font-size: 19px;
+        font-weight: 800;
+        color: #5b3400;
+        background: linear-gradient(180deg, #fff0b3, #ffd94d 45%, #ffb703);
+        border: none;
+        border-radius: 999px;
+        padding: 14px 42px;
+        min-height: 54px;
+        cursor: pointer;
+        box-shadow: 0 5px 0 #c77400, 0 14px 28px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.8);
+      }
+      #again:active { transform: translateY(4px); box-shadow: 0 1px 0 #c77400; }
+
+      /* ---------- mode nav + goal bar ---------- */
+      .mode-nav {
+        width: min(94vw, 480px);
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 8px;
+      }
+      .mode-btn {
+        font: inherit;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        min-height: 42px;
+        padding: 6px 2px;
+        border-radius: 14px;
+        border: 2px solid rgba(255,255,255,.16);
+        background: linear-gradient(180deg, rgba(255,255,255,.14), rgba(255,255,255,.05));
+        color: #dbe4ff;
+        font-size: 13px;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.28);
+        white-space: nowrap;
+      }
+      .mode-btn svg { width: 17px; height: 17px; fill: currentColor; flex: 0 0 auto; }
+      .mode-btn:active { transform: scale(.95); }
+      .mode-btn.active {
+        color: #5b3400;
+        background: linear-gradient(180deg, #fff0b3, #ffd94d 50%, #ffb703);
+        border-color: rgba(255,240,180,.9);
+        box-shadow: 0 4px 0 #c77400, 0 10px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.85);
+      }
+      .mode-btn .dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: #ff4d7e;
+        box-shadow: 0 0 8px rgba(255,77,126,.9);
+        flex: 0 0 auto;
+      }
+      #goal-bar {
+        width: min(94vw, 480px);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 7px 12px;
+        border-radius: 16px;
+        background: linear-gradient(180deg, rgba(255,220,120,.20), rgba(255,255,255,.07));
+        border: 2px solid rgba(255,215,110,.45);
+        box-shadow: 0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3);
+      }
+      #goal-bar[hidden] { display: none; }
+      body.has-goal .board-frame { width: min(94vw, 480px, calc(100dvh - 448px)); }
+      .goal-main { flex: 1; min-width: 0; }
+      .goal-text {
+        display: flex; align-items: center; gap: 6px;
+        font-size: 13.5px; font-weight: 800; color: #fff3cf;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .goal-swatch {
+        width: 16px; height: 16px; border-radius: 5px; flex: 0 0 auto;
+        box-shadow: inset 0 2px 0 rgba(255,255,255,.55), inset 0 -3px 0 rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.4);
+      }
+      .goal-track {
+        height: 9px; margin-top: 5px; border-radius: 999px;
+        background: rgba(9,14,38,.65);
+        box-shadow: inset 0 2px 4px rgba(0,0,0,.6);
+        overflow: hidden;
+      }
+      .goal-fill {
+        height: 100%; width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #ffb703, #ffd94d, #fff0b3);
+        box-shadow: 0 0 12px rgba(255,200,60,.8);
+        transition: width .45s cubic-bezier(.2,.9,.3,1);
+      }
+      .goal-moves {
+        flex: 0 0 auto; text-align: center; line-height: 1.1;
+        padding: 3px 10px; border-radius: 12px;
+        background: rgba(9,14,38,.45);
+        border: 1.5px solid rgba(255,255,255,.18);
+      }
+      .goal-moves .gm-label { display: block; font-size: 9.5px; font-weight: 700; letter-spacing: .14em; color: #aebfff; }
+      .goal-moves .gm-value { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
+      .goal-moves.low .gm-value { color: #ff8fa8; }
+
+      /* ---------- sheet (stage / daily / skin) ---------- */
+      #sheet {
+        position: fixed; inset: 0;
+        background: rgba(8,12,32,.74);
+        backdrop-filter: blur(4px);
+        display: grid; place-items: center;
+        z-index: 65;
+        padding: 16px;
+      }
+      #sheet[hidden] { display: none; }
+      .sheet-card {
+        position: relative;
+        width: 100%; max-width: 430px;
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        background:
+          radial-gradient(120% 60% at 50% 0%, rgba(255,205,80,.24), transparent 60%),
+          linear-gradient(180deg, #33427e, #222d5c);
+        border: 2.5px solid rgba(255,215,110,.65);
+        border-radius: 26px;
+        padding: 22px 20px 20px;
+        box-shadow: 0 26px 64px rgba(0,0,0,.65), 0 0 40px rgba(255,190,60,.22), inset 0 1px 0 rgba(255,255,255,.35);
+        animation: over-in .38s cubic-bezier(.2,1.4,.4,1);
+      }
+      .sheet-card h2 {
+        margin: 0 40px 4px 0;
+        font-size: 24px; font-weight: 800; letter-spacing: .04em;
+      }
+      .sheet-sub { margin: 0 0 16px; color: #aebfff; font-size: 13px; font-weight: 700; line-height: 1.55; }
+      .sheet-close {
+        position: absolute; top: 14px; right: 14px;
+        width: 38px; height: 38px;
+        border-radius: 12px;
+        border: 2px solid rgba(255,255,255,.2);
+        background: rgba(255,255,255,.12);
+        color: #fff; font: inherit; font-size: 17px; font-weight: 800;
+        cursor: pointer; display: grid; place-items: center;
+      }
+      .sheet-close:active { transform: scale(.92); }
+      .stage-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 9px;
+      }
+      .stage-btn {
+        font: inherit;
+        aspect-ratio: 1;
+        border-radius: 16px;
+        border: 2px solid rgba(255,255,255,.2);
+        background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.06));
+        color: #fff;
+        cursor: pointer;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        box-shadow: 0 5px 12px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.3);
+        padding: 2px;
+      }
+      .stage-btn .st-num { font-size: 19px; font-weight: 800; line-height: 1.1; }
+      .stage-btn .st-stars { font-size: 10px; letter-spacing: .08em; color: #ffd94d; line-height: 1; min-height: 11px; text-shadow: 0 0 8px rgba(255,190,40,.7); }
+      .stage-btn .st-stars .off { color: rgba(255,255,255,.28); text-shadow: none; }
+      .stage-btn.cleared {
+        background: linear-gradient(180deg, #ffe9a3, #f5b93f);
+        border-color: rgba(255,240,180,.9);
+        color: #5b3400;
+      }
+      .stage-btn.cleared .st-stars { color: #b96a00; text-shadow: none; }
+      .stage-btn.cleared .st-stars .off { color: rgba(120,70,0,.35); }
+      .stage-btn.current { outline: 3px solid #ff8a1e; outline-offset: 1px; }
+      .stage-btn.locked { opacity: .42; cursor: default; }
+      .stage-btn.locked svg { width: 18px; height: 18px; fill: #cdd9ff; }
+      .stage-btn:not(.locked):active { transform: scale(.93); }
+      .daily-hero {
+        text-align: center;
+        padding: 16px 12px 14px;
+        border-radius: 20px;
+        background: rgba(9,14,38,.4);
+        border: 2px solid rgba(255,215,110,.4);
+        margin-bottom: 14px;
+      }
+      .daily-date { font-size: 15px; font-weight: 800; color: #ffd94d; letter-spacing: .06em; }
+      .daily-goal {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        font-size: 21px; font-weight: 800; margin: 7px 0 3px; line-height: 1.35;
+      }
+      .daily-meta { color: #aebfff; font-size: 13px; font-weight: 700; }
+      .daily-cleared { color: #8dffa8; font-weight: 800; }
+      .week-strip {
+        display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+        margin: 4px 0 16px;
+      }
+      .week-day {
+        text-align: center; padding: 7px 0 6px; border-radius: 12px;
+        background: rgba(255,255,255,.08);
+        border: 1.5px solid rgba(255,255,255,.13);
+        font-size: 11px; font-weight: 800; color: #aebfff; line-height: 1.35;
+      }
+      .week-day .wd-num { display: block; font-size: 15px; color: #fff; }
+      .week-day.today {
+        background: linear-gradient(180deg, #fff0b3, #ffb703);
+        color: #7a4a00; border-color: rgba(255,240,180,.9);
+      }
+      .week-day.today .wd-num { color: #5b3400; }
+      .big-btn {
+        font: inherit; width: 100%;
+        font-size: 18px; font-weight: 800; color: #5b3400;
+        background: linear-gradient(180deg, #fff0b3, #ffd94d 45%, #ffb703);
+        border: none; border-radius: 999px;
+        padding: 14px 30px; min-height: 54px; cursor: pointer;
+        box-shadow: 0 5px 0 #c77400, 0 14px 28px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.8);
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #c77400; }
+      .skin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .skin-card {
+        font: inherit; text-align: left;
+        border-radius: 18px;
+        border: 2.5px solid rgba(255,255,255,.16);
+        background: linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.05));
+        color: #fff; cursor: pointer;
+        padding: 12px 12px 11px;
+        box-shadow: 0 6px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.28);
+        position: relative;
+      }
+      .skin-card:active { transform: scale(.97); }
+      .skin-card.selected {
+        border-color: #ffd94d;
+        background: linear-gradient(180deg, rgba(255,220,120,.30), rgba(255,255,255,.08));
+        box-shadow: 0 0 0 2px rgba(255,217,77,.45), 0 8px 20px rgba(0,0,0,.35);
+      }
+      .skin-preview { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 9px; }
+      .skin-preview i {
+        display: block; aspect-ratio: 1; border-radius: 24%;
+        box-shadow: inset 0 3px 0 rgba(255,255,255,.5), inset 0 -4px 0 rgba(0,0,0,.3), 0 2px 4px rgba(0,0,0,.35);
+        position: relative; overflow: hidden;
+      }
+      .skin-name { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+      .skin-check {
+        display: none;
+        width: 19px; height: 19px; border-radius: 50%;
+        background: #ffd94d; color: #5b3400;
+        font-size: 12px; font-weight: 800;
+        align-items: center; justify-content: center;
+      }
+      .skin-card.selected .skin-check { display: inline-flex; }
+      .over-stars { font-size: 34px; letter-spacing: .18em; color: #ffd94d; text-shadow: 0 0 18px rgba(255,190,40,.75); margin: 2px 0 0; line-height: 1.2; }
+      .over-stars .off { color: rgba(255,255,255,.25); text-shadow: none; }
+      .over-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+      #again-sub {
+        font: inherit; font-size: 15px; font-weight: 800; color: #dbe4ff;
+        background: rgba(255,255,255,.13);
+        border: 2px solid rgba(255,255,255,.24);
+        border-radius: 999px; padding: 10px 30px; min-height: 46px; cursor: pointer;
+      }
+      #again-sub:active { transform: scale(.95); }
+      #again-sub[hidden] { display: none; }
+
+      /* ---------- block skins ---------- */
+      body.skin-candy .cell.filled, body.skin-candy .piece .pcell, body.skin-candy #drag .pcell { border-radius: 34%; }
+      body.skin-candy .cell.filled::after, body.skin-candy .piece .pcell::after, body.skin-candy #drag .pcell::after {
+        left: 0; right: 0; top: 0; height: 100%; border-radius: 34%;
+        background: repeating-linear-gradient(45deg, rgba(255,255,255,.34) 0 6px, rgba(255,255,255,0) 6px 13px);
+      }
+      body.skin-neon .cell.filled, body.skin-neon .piece .pcell, body.skin-neon #drag .pcell {
+        border-radius: 14%;
+        box-shadow: inset 0 0 0 2.5px rgba(255,255,255,.9), inset 0 0 14px rgba(255,255,255,.35), 0 0 12px rgba(140,220,255,.55);
+      }
+      body.skin-neon .cell.filled::after, body.skin-neon .piece .pcell::after, body.skin-neon #drag .pcell::after {
+        left: 22%; right: 22%; top: 16%; height: 34%;
+        background: radial-gradient(closest-side, rgba(255,255,255,.95), rgba(255,255,255,0));
+      }
+      body.skin-gem .cell.filled, body.skin-gem .piece .pcell, body.skin-gem #drag .pcell { border-radius: 9%; }
+      body.skin-gem .cell.filled::after, body.skin-gem .piece .pcell::after, body.skin-gem #drag .pcell::after {
+        left: 0; right: 0; top: 0; height: 100%; border-radius: 9%;
+        background:
+          linear-gradient(135deg, rgba(255,255,255,.65) 0 26%, rgba(255,255,255,0) 27%),
+          linear-gradient(315deg, rgba(0,0,0,.34) 0 24%, rgba(0,0,0,0) 25%),
+          linear-gradient(45deg, rgba(255,255,255,.22) 0 18%, rgba(255,255,255,0) 19%);
+      }
+      body.skin-metal .cell.filled, body.skin-metal .piece .pcell, body.skin-metal #drag .pcell { border-radius: 16%; }
+      body.skin-metal .cell.filled::after, body.skin-metal .piece .pcell::after, body.skin-metal #drag .pcell::after {
+        left: 0; right: 0; top: 0; height: 100%; border-radius: 16%;
+        background: linear-gradient(115deg, rgba(255,255,255,0) 30%, rgba(255,255,255,.75) 46%, rgba(255,255,255,.08) 58%, rgba(255,255,255,0) 72%);
+      }
+      body.skin-sakura .cell.filled, body.skin-sakura .piece .pcell, body.skin-sakura #drag .pcell { border-radius: 38% 10% 38% 10%; }
+      body.skin-sakura .cell.filled::after, body.skin-sakura .piece .pcell::after, body.skin-sakura #drag .pcell::after {
+        left: 16%; right: 16%; top: 12%; height: 52%; border-radius: 50% 50% 50% 50%;
+        background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,.08));
+      }
+
+      /* ---------- landscape phones ---------- */
+      @media (orientation: landscape) and (max-height: 520px) {
+        .app {
+          max-width: none;
+          flex-direction: row;
+          flex-wrap: wrap;
+          justify-content: center;
+          align-content: center;
+          min-height: 100dvh;
+          padding: 8px 14px;
+          gap: 10px 18px;
+        }
+        .top { order: 3; width: auto; flex-direction: column; gap: 12px; }
+        .mode-nav { order: 4; width: 132px; grid-template-columns: 1fr; gap: 7px; }
+        .mode-btn { min-height: 38px; }
+        #goal-bar { order: 5; width: 196px; }
+        body.has-goal .board-frame, .board-frame { width: min(92dvh, 480px); }
+        .score-box .value { font-size: 38px; }
+        .board-frame { width: min(92dvh, 480px); }
+        #tray { width: auto; grid-template-columns: 1fr; gap: 8px; }
+        .slot { height: auto; min-height: 96px; width: 128px; }
+        .hint, .stats { display: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        body::before, body::after, .board-frame, .piece.floaty,
+        .piece.deal, .over-card, .sheet-card, .over-crown, #combo-badge.on,
+        .cell.pop, .cell.will-clear, .score-box .value.pop-score { animation: none; }
+        #bg-blocks { display: none; }
+        #popup span.show { animation-duration: .01s; }
+        .board-wrap.shake { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="bg-blocks" aria-hidden="true"></div>
+    <main class="app">
+      <header class="top">
+        <div class="best-box">
+          <span class="label">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5h19l-1.6-9.2-5 4.2L12 5.6l-2.9 7.9-5-4.2L2.5 18.5zM3 20h18v1.8H3z"/></svg>
+            <span id="best-label">ベスト</span>
+          </span>
+          <span class="value" id="best">0</span>
+        </div>
+        <div class="score-box">
+          <span class="label" id="score-label">スコア</span>
+          <span class="value" id="score">0</span>
+        </div>
+        <button class="icon-btn" id="sound-btn" aria-label="音のオン・オフ">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9H4z"/>
+            <path class="waves" d="M16 8.5a5 5 0 0 1 0 7l-1.2-1.2a3.4 3.4 0 0 0 0-4.6L16 8.5zm2.4-2.4a8.5 8.5 0 0 1 0 11.8l-1.2-1.2a6.9 6.9 0 0 0 0-9.4l1.2-1.2z"/>
+            <path class="off-line" d="M16.5 9.5l5 5-1.4 1.4-5-5 1.4-1.4zm3.6 0l1.4 1.4-5 5-1.4-1.4 5-5z"/>
+          </svg>
+        </button>
+        <button class="icon-btn" id="restart-btn" aria-label="最初からやり直す">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/>
+          </svg>
+        </button>
+        <button class="icon-btn lang-btn" id="lang-btn" aria-label="Switch to English">EN</button>
+      </header>
+
+      <nav class="mode-nav" id="mode-nav" aria-label="モード">
+        <button class="mode-btn active" id="nav-classic">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+          <span id="nav-classic-label">クラシック</span>
+        </button>
+        <button class="mode-btn" id="nav-stage">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v20H4V2h2zm2 1.5c2.5-1.6 5 1.4 8 0v7c-3 1.4-5.5-1.6-8 0v-7z"/></svg>
+          <span id="nav-stage-label">ステージ</span>
+        </button>
+        <button class="mode-btn" id="nav-daily">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zM5 8V6h14v2H5z"/></svg>
+          <span id="nav-daily-label">日替わり</span><span class="dot" id="daily-dot" aria-hidden="true"></span>
+        </button>
+        <button class="mode-btn" id="nav-skin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-.6-.2-1-.6-1.4-.3-.4-.4-.7-.4-1.1 0-1.1.9-2 2-2h2.2A4.8 4.8 0 0 0 22 9.7C21.6 5.9 17.3 3 12 3zM7.5 12a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6zm3-4.5a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6zm5 0a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6zm3 4.5a1.8 1.8 0 1 1 0-3.6 1.8 1.8 0 0 1 0 3.6z"/></svg>
+          <span id="nav-skin-label">スキン</span>
+        </button>
+      </nav>
+
+      <div id="goal-bar" hidden>
+        <div class="goal-main">
+          <div class="goal-text"><span class="goal-swatch" id="goal-swatch" hidden></span><span id="goal-text"></span></div>
+          <div class="goal-track"><div class="goal-fill" id="goal-fill"></div></div>
+        </div>
+        <div class="goal-moves" id="goal-moves-box">
+          <span class="gm-label" id="goal-moves-label">のこり</span>
+          <span class="gm-value" id="goal-moves">0</span>
+        </div>
+      </div>
+
+      <section class="board-frame">
+        <div class="board-wrap" id="board-wrap">
+          <div id="board" aria-label="8×8の盤面"></div>
+          <div id="flash"></div>
+          <div id="popup"><span id="popup-text"></span></div>
+          <div id="combo-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 2s1 3.2-1.2 5.6C9 9.6 7.5 11 7.5 13.6A4.6 4.6 0 0 0 12 18a4.6 4.6 0 0 0 4.5-4.4c0-1.7-.9-2.9-1.8-4.2-.3 1-.9 1.7-1.7 2.2.4-3-.4-6.6-1-9.6zM12 22a7 7 0 0 1-7-7c0-2.8 1.6-4.9 3.2-6.7C9.9 6.4 11 4.6 11.2 2c2.9 1.9 4.3 4.8 4.1 7.8.6-.5 1.1-1.2 1.4-2 1.3 1.7 2.3 3.9 2.3 6.2a7 7 0 0 1-7 7z"/></svg>
+            <span id="combo-text">×2</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="tray" aria-label="置けるブロック"></section>
+
+      <div class="stats">
+        <span class="stat-pill"><span id="stat-lines-label">消したライン</span><b id="stat-lines">0</b></span>
+        <span class="stat-pill"><span id="stat-combo-label">最大コンボ</span><b id="stat-combo">×0</b></span>
+      </div>
+
+      <p class="hint" id="hint">ブロックをドラッグして置こう。タテ・ヨコがそろうと消えるよ。</p>
+    </main>
+
+    <div id="confetti" aria-hidden="true"></div>
+
+    <div id="overlay" hidden>
+      <div class="over-card">
+        <svg class="over-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 18.5h19l-1.6-9.2-5 4.2L12 5.6l-2.9 7.9-5-4.2L2.5 18.5zM3 20h18v1.8H3z"/></svg>
+        <h2 id="over-title">ゲームオーバー</h2>
+        <p class="over-stars" id="over-stars" hidden></p>
+        <p class="over-label" id="over-label">スコア</p>
+        <p class="over-score" id="over-score">0</p>
+        <p class="over-best" id="over-best"></p>
+        <p class="over-stats" id="over-stats"></p>
+        <div class="over-btns">
+          <button id="again">もう一度あそぶ</button>
+          <button id="again-sub" hidden></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="sheet" hidden>
+      <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <button class="sheet-close" id="sheet-close" aria-label="閉じる">✕</button>
+        <h2 id="sheet-title"></h2>
+        <p class="sheet-sub" id="sheet-sub"></p>
+        <div id="sheet-body"></div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      var SIZE = 8;
+
+      // ---------- block skins ----------
+      var SKINS = [
+        {
+          id: "classic", ja: "クラシック", en: "Classic", grad: "classic",
+          colors: [
+            { light: "#ff9d8a", base: "#ff4d4d", dark: "#c81e1e" },
+            { light: "#ffc078", base: "#ff8a1e", dark: "#cf5200" },
+            { light: "#ffec8a", base: "#ffcf1f", dark: "#d98e00" },
+            { light: "#a5ec7e", base: "#4fca3a", dark: "#238a12" },
+            { light: "#7ce2ff", base: "#1ea7ff", dark: "#065fc4" },
+            { light: "#d3b3ff", base: "#9557f5", dark: "#5c1fc4" },
+            { light: "#ffb3e0", base: "#f558b0", dark: "#bc1f7c" }
+          ]
+        },
+        {
+          id: "candy", ja: "キャンディ", en: "Candy", grad: "classic",
+          colors: [
+            { light: "#ffd3dc", base: "#ff8fab", dark: "#e75480" },
+            { light: "#ffe3c2", base: "#ffb26b", dark: "#e07f2e" },
+            { light: "#fff6bf", base: "#ffe066", dark: "#e0a800" },
+            { light: "#d8f7c3", base: "#95d95e", dark: "#55a630" },
+            { light: "#c2f0ff", base: "#6fd3e7", dark: "#2a9dbe" },
+            { light: "#e6d7ff", base: "#b79ced", dark: "#7b5cc9" },
+            { light: "#ffd6f2", base: "#f49ac1", dark: "#c94f8c" }
+          ]
+        },
+        {
+          id: "neon", ja: "ネオン", en: "Neon", grad: "neon",
+          colors: [
+            { light: "#ff7a93", base: "#e0113c", dark: "#5c0018" },
+            { light: "#ffb35c", base: "#f06400", dark: "#662600" },
+            { light: "#f9f871", base: "#d8c400", dark: "#5f5400" },
+            { light: "#7dff9a", base: "#00c853", dark: "#004d22" },
+            { light: "#6ee7ff", base: "#0091ea", dark: "#003a63" },
+            { light: "#d29bff", base: "#7c1ff2", dark: "#33005e" },
+            { light: "#ff8ae2", base: "#e600a8", dark: "#5e0044" }
+          ]
+        },
+        {
+          id: "gem", ja: "ジュエル", en: "Jewel", grad: "gem",
+          colors: [
+            { light: "#ff8fa3", base: "#c9184a", dark: "#590d22" },
+            { light: "#ffd6a5", base: "#e07a1f", dark: "#7a3c05" },
+            { light: "#fff3b0", base: "#e3b505", dark: "#7d6200" },
+            { light: "#b7efc5", base: "#1b9e57", dark: "#064e2b" },
+            { light: "#a9d6ff", base: "#1d6fd1", dark: "#0a2e63" },
+            { light: "#e0aaff", base: "#7b2cbf", dark: "#3c096c" },
+            { light: "#ffc8dd", base: "#d63384", dark: "#6d103c" }
+          ]
+        },
+        {
+          id: "metal", ja: "メタリック", en: "Metallic", grad: "metal",
+          colors: [
+            { light: "#f2c6b3", base: "#b87333", dark: "#5e3410" },
+            { light: "#ffe9a3", base: "#d4a017", dark: "#755400" },
+            { light: "#f4f6f8", base: "#aeb8c4", dark: "#525d6b" },
+            { light: "#cdeed6", base: "#5f9e7a", dark: "#244d37" },
+            { light: "#c3d9f2", base: "#5b84b8", dark: "#243d5e" },
+            { light: "#e3d3f2", base: "#8d6fb8", dark: "#3f2a5e" },
+            { light: "#f2c9d8", base: "#c27a9b", dark: "#5e2f44" }
+          ]
+        },
+        {
+          id: "sakura", ja: "さくら", en: "Sakura", grad: "sakura",
+          colors: [
+            { light: "#fff0f3", base: "#ffb7c5", dark: "#e56b8c" },
+            { light: "#fff4e0", base: "#ffd8a8", dark: "#e09a4e" },
+            { light: "#fffbe6", base: "#ffe9a8", dark: "#dcb84e" },
+            { light: "#effce8", base: "#b8e6a3", dark: "#6faf52" },
+            { light: "#e8f7ff", base: "#a8ddf0", dark: "#5498b8" },
+            { light: "#f3eaff", base: "#cdb4f0", dark: "#8663c2" },
+            { light: "#ffeaf6", base: "#f7b8d8", dark: "#cc6ba0" }
+          ]
+        }
+      ];
+      var skinIdx = 0;
+      var COLORS = SKINS[0].colors;
+
+      // shape definitions as row strings; rotations are generated
+      var SHAPE_DEFS = [
+        { rows: ["X"], w: 3 },
+        { rows: ["XX"], w: 6 },
+        { rows: ["XXX"], w: 6 },
+        { rows: ["XXXX"], w: 3 },
+        { rows: ["XXXXX"], w: 1.4 },
+        { rows: ["XX", "XX"], w: 6 },
+        { rows: ["XXX", "XXX"], w: 2.4 },
+        { rows: ["XXX", "XXX", "XXX"], w: 0.8 },
+        { rows: ["X.", "XX"], w: 6 },
+        { rows: ["X..", "XXX"], w: 4.5 },
+        { rows: ["X.", "X.", "XX"], w: 3.2 },
+        { rows: ["XXX", ".X."], w: 4 },
+        { rows: [".XX", "XX."], w: 3.4 },
+        { rows: [".X.", "XXX", ".X."], w: 1.6 },
+        { rows: ["XX", "XX", "X."], w: 1.8 },
+        { rows: ["X.X", "XXX"], w: 1.4 }
+      ];
+
+      function parseShape(rows) {
+        var cells = [];
+        for (var r = 0; r < rows.length; r++)
+          for (var c = 0; c < rows[r].length; c++)
+            if (rows[r][c] === "X") cells.push([r, c]);
+        return cells;
+      }
+      function rotateCells(cells) {
+        var maxR = 0;
+        cells.forEach(function (p) { maxR = Math.max(maxR, p[0]); });
+        return cells.map(function (p) { return [p[1], maxR - p[0]]; });
+      }
+      function normalize(cells) {
+        var minR = 99, minC = 99;
+        cells.forEach(function (p) { minR = Math.min(minR, p[0]); minC = Math.min(minC, p[1]); });
+        return cells.map(function (p) { return [p[0] - minR, p[1] - minC]; })
+          .sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+      }
+      function shapeKey(cells) { return cells.map(function (p) { return p.join(","); }).join(";"); }
+
+      var SHAPES = [];
+      SHAPE_DEFS.forEach(function (def) {
+        var cells = normalize(parseShape(def.rows));
+        var seen = {};
+        for (var i = 0; i < 4; i++) {
+          var k = shapeKey(cells);
+          if (!seen[k]) { seen[k] = true; SHAPES.push({ cells: cells, w: def.w }); }
+          cells = normalize(rotateCells(cells));
+        }
+      });
+      var TOTAL_W = SHAPES.reduce(function (s, x) { return s + x.w; }, 0);
+      // Piece dealing uses `rng`: Math.random for classic, a seeded generator
+      // for stages / the daily challenge so retries deal the same pieces.
+      var rng = Math.random;
+      function mulberry32(seed) {
+        var a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          var t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function randomShape() {
+        var roll = rng() * TOTAL_W;
+        for (var i = 0; i < SHAPES.length; i++) {
+          roll -= SHAPES[i].w;
+          if (roll <= 0) return SHAPES[i].cells;
+        }
+        return SHAPES[0].cells;
+      }
+      function shapeDims(cells) {
+        var h = 0, w = 0;
+        cells.forEach(function (p) { h = Math.max(h, p[0] + 1); w = Math.max(w, p[1] + 1); });
+        return { h: h, w: w };
+      }
+
+      // ---------- state ----------
+      var grid, pieces, score, best = 0, combo, busy, gameOver;
+      var linesTotal = 0, maxCombo = 0, prevBest = 0, nextMilestone = 500;
+      // modes: "classic" | "stage" | "daily"
+      var mode = "classic";
+      var stageNum = 1;                 // current stage (1-based)
+      var goal = null;                  // {type, target, moves, targetColor} for stage/daily
+      var movesUsed = 0, targetCleared = 0;
+      var unlockedStage = 1;            // highest stage open (this session)
+      var stageStars = {};              // stageNum -> 1..3 (this session)
+      var dailyBest = 0, dailyCleared = false, dailyAttempts = 0;
+      var lastResult = null;            // for re-rendering the result card on language switch
+      var sheetKind = null;             // "stage" | "daily" | "skin" while the sheet is open
+      var boardEl = document.getElementById("board");
+      var boardWrap = document.getElementById("board-wrap");
+      var trayEl = document.getElementById("tray");
+      var scoreEl = document.getElementById("score");
+      var bestEl = document.getElementById("best");
+      var cellEls = [];
+      var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // ---------- persistence (external hosted copy only) ----------
+      function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+      function saveBest() { lsSet("blockblast-best", String(best)); }
+      function saveProgress() {
+        lsSet("blockblast-progress", JSON.stringify({
+          unlockedStage: unlockedStage,
+          stageStars: stageStars,
+          daily: {
+            date: dailySeed(dailyDate(0)),
+            best: dailyBest,
+            cleared: dailyCleared,
+            attempts: dailyAttempts
+          }
+        }));
+      }
+      function saveSkin() { lsSet("blockblast-skin", SKINS[skinIdx].id); }
+      function loadSaved() {
+        var b = parseInt(lsGet("blockblast-best"), 10);
+        if (isFinite(b) && b > 0) best = b;
+        bestEl.textContent = best;
+        try {
+          var prog = JSON.parse(lsGet("blockblast-progress") || "null");
+          if (prog) {
+            var u = parseInt(prog.unlockedStage, 10);
+            if (isFinite(u)) unlockedStage = Math.max(1, Math.min(30, u));
+            if (prog.stageStars && typeof prog.stageStars === "object") {
+              Object.keys(prog.stageStars).forEach(function (k) {
+                var num = parseInt(k, 10), stars = parseInt(prog.stageStars[k], 10);
+                if (num >= 1 && num <= 30 && stars >= 1 && stars <= 3) stageStars[num] = stars;
+              });
+            }
+            if (prog.daily && prog.daily.date === dailySeed(dailyDate(0))) {
+              var db = parseInt(prog.daily.best, 10);
+              if (isFinite(db) && db > 0) dailyBest = db;
+              dailyCleared = !!prog.daily.cleared;
+              var da = parseInt(prog.daily.attempts, 10);
+              if (isFinite(da) && da > 0) dailyAttempts = da;
+            }
+          }
+        } catch (e) {}
+        var skinId = lsGet("blockblast-skin");
+        for (var i = 0; i < SKINS.length; i++) {
+          if (SKINS[i].id === skinId) { skinIdx = i; COLORS = SKINS[i].colors; break; }
+        }
+      }
+
+      // ---------- language ----------
+      var STR = {
+        ja: {
+          title: "ブロックバーン",
+          score: "スコア",
+          best: "ベスト",
+          hint: "ブロックをドラッグして置こう。タテ・ヨコがそろうと消えるよ。",
+          gameOver: "ゲームオーバー",
+          again: "もう一度あそぶ",
+          newBest: "ベスト記録！",
+          bestIs: function (n) { return "ベスト " + n; },
+          combo: function (n) { return "コンボ ×" + n + "！"; },
+          amazing: "すごい！",
+          lines: function (n) { return n + "ライン！"; },
+          perfect: "パーフェクト！",
+          milestone: function (n) { return n + "点突破！"; },
+          statLines: "消したライン",
+          statCombo: "最大コンボ",
+          overStats: function (l, c) { return "消したライン " + l + "　・　最大コンボ ×" + c; },
+          soundLabel: "音のオン・オフ",
+          restartLabel: "最初からやり直す",
+          boardLabel: "8×8の盤面",
+          trayLabel: "置けるブロック",
+          pieceLabel: function (n) { return "ブロック" + n + "。ドラッグして盤面に置く"; },
+          langBtn: "EN",
+          langBtnLabel: "Switch to English",
+          navClassic: "クラシック",
+          navStage: "ステージ",
+          navDaily: "日替わり",
+          navSkin: "スキン",
+          navLabel: "モード",
+          closeLabel: "閉じる",
+          movesLeft: "のこり",
+          goalLines: function (n) { return "ラインを " + n + " 本消そう"; },
+          goalScore: function (n) { return n + " 点とろう"; },
+          goalColor: function (n) { return "この色を " + n + " 個消そう"; },
+          goalProgress: function (a, b) { return a + " / " + b; },
+          stageTitle: "ステージ",
+          stageSub: function (cleared, total) {
+            return "目標を達成すると次のステージが開きます。クリア済み " + cleared + " / " + total + "（この端末に記録されます）";
+          },
+          stageLabel: function (n) { return "ステージ " + n; },
+          stageLocked: function (n) { return "ステージ " + n + "（ロック中）"; },
+          dailyTitle: "日替わりチャレンジ",
+          dailySub: "毎日0時に新しいお題になります。今日はみんな同じ配置・同じブロックです。",
+          dailyPlay: "今日のお題に挑戦",
+          dailyAgain: "もう一度挑戦",
+          dailyMoves: function (n) { return n + " 手以内に達成しよう"; },
+          dailyBestIs: function (n) { return "今日のベスト " + n; },
+          dailyDone: "今日のお題クリア済み！",
+          dailyLeft: function (h, m) { return "次のお題まで あと " + h + " 時間 " + m + " 分"; },
+          skinTitle: "ブロックのスキン",
+          skinSub: "タップするとすぐに見た目が変わります。",
+          stageClear: function (n) { return "ステージ " + n + " クリア！"; },
+          dailyClearTitle: "お題クリア！",
+          stageFail: "ざんねん…",
+          failMoves: "手数がなくなってしまいました",
+          failNoSpace: "置ける場所がなくなってしまいました",
+          nextStage: "次のステージへ",
+          retry: "もう一度挑戦",
+          toStageSelect: "ステージ選択へ",
+          toDaily: "日替わりへ",
+          toClassic: "クラシックへ",
+          allClear: "全ステージクリア！",
+          weekdays: ["日", "月", "火", "水", "木", "金", "土"],
+          dateLabel: function (d) {
+            return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + STR.ja.weekdays[d.getDay()] + "）";
+          }
+        },
+        en: {
+          title: "BLOCK BURN",
+          score: "SCORE",
+          best: "BEST",
+          hint: "Drag blocks onto the board. Fill a row or column to clear it.",
+          gameOver: "GAME OVER",
+          again: "Play again",
+          newBest: "New best!",
+          bestIs: function (n) { return "Best " + n; },
+          combo: function (n) { return "Combo ×" + n + "!"; },
+          amazing: "Amazing!",
+          lines: function (n) { return n + " lines!"; },
+          perfect: "PERFECT!",
+          milestone: function (n) { return n + " points!"; },
+          statLines: "Lines cleared",
+          statCombo: "Best combo",
+          overStats: function (l, c) { return "Lines " + l + "  ·  Best combo ×" + c; },
+          soundLabel: "Toggle sound",
+          restartLabel: "Restart",
+          boardLabel: "8 by 8 board",
+          trayLabel: "Blocks to place",
+          pieceLabel: function (n) { return "Block " + n + ". Drag to place it on the board"; },
+          langBtn: "日本語",
+          langBtnLabel: "日本語に切り替え",
+          navClassic: "Classic",
+          navStage: "Stages",
+          navDaily: "Daily",
+          navSkin: "Skins",
+          navLabel: "Mode",
+          closeLabel: "Close",
+          movesLeft: "MOVES",
+          goalLines: function (n) { return "Clear " + n + " lines"; },
+          goalScore: function (n) { return "Score " + n + " points"; },
+          goalColor: function (n) { return "Clear " + n + " of this color"; },
+          goalProgress: function (a, b) { return a + " / " + b; },
+          stageTitle: "Stages",
+          stageSub: function (cleared, total) {
+            return "Beat a goal to unlock the next stage. Cleared " + cleared + " / " + total + " (saved on this device)";
+          },
+          stageLabel: function (n) { return "Stage " + n; },
+          stageLocked: function (n) { return "Stage " + n + " (locked)"; },
+          dailyTitle: "Daily Challenge",
+          dailySub: "A new puzzle every day at midnight. Everyone gets the same board and blocks today.",
+          dailyPlay: "Play today's challenge",
+          dailyAgain: "Try again",
+          dailyMoves: function (n) { return "Finish within " + n + " moves"; },
+          dailyBestIs: function (n) { return "Today's best " + n; },
+          dailyDone: "Today's challenge cleared!",
+          dailyLeft: function (h, m) { return "Next puzzle in " + h + "h " + m + "m"; },
+          skinTitle: "Block Skins",
+          skinSub: "Tap a skin to apply it right away.",
+          stageClear: function (n) { return "Stage " + n + " Clear!"; },
+          dailyClearTitle: "Challenge Clear!",
+          stageFail: "So close…",
+          failMoves: "You ran out of moves",
+          failNoSpace: "No room left to place blocks",
+          nextStage: "Next stage",
+          retry: "Try again",
+          toStageSelect: "Stage select",
+          toDaily: "Daily challenge",
+          toClassic: "Classic mode",
+          allClear: "All stages cleared!",
+          weekdays: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          dateLabel: function (d) {
+            var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+            return STR.en.weekdays[d.getDay()] + ", " + months[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear();
+          }
+        }
+      };
+      var lang = "ja";
+      function t() { return STR[lang]; }
+
+      // ---------- stage & daily definitions ----------
+      var STAGE_COUNT = 30;
+      function stageDef(n) {
+        var type = ["lines", "score", "color"][(n - 1) % 3];
+        var def = {
+          seed: 100003 + n * 7919,
+          type: type,
+          targetColor: n % COLORS.length,
+          prefill: Math.min(18, 5 + Math.ceil(n * 0.55)),
+          moves: 30 + Math.ceil(n * 0.8),
+          target: 0
+        };
+        if (type === "lines") def.target = 3 + Math.floor(n / 4);
+        else if (type === "score") def.target = 110 + n * 9;
+        else { def.target = 8 + Math.floor(n / 3); def.moves += 8; }
+        return def;
+      }
+      function dailyDate(offsetDays) {
+        var d = new Date();
+        d.setDate(d.getDate() + (offsetDays || 0));
+        return d;
+      }
+      function dailySeed(d) {
+        return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+      }
+      function dailyDef(d) {
+        var seed = dailySeed(d);
+        var r = mulberry32(seed);
+        var type = ["lines", "score", "color"][seed % 3];
+        var def = {
+          seed: seed * 31 + 7,
+          type: type,
+          targetColor: Math.floor(r() * COLORS.length),
+          prefill: 15 + Math.floor(r() * 7),
+          moves: 32,
+          target: 0
+        };
+        if (type === "lines") def.target = 6;
+        else if (type === "score") def.target = 300;
+        else { def.target = 13; def.moves = 38; }
+        return def;
+      }
+      function goalProgress() {
+        if (!goal) return 0;
+        if (goal.type === "lines") return linesTotal;
+        if (goal.type === "score") return score;
+        return targetCleared;
+      }
+      function goalMet() { return !!goal && goalProgress() >= goal.target; }
+      function goalText(def) {
+        if (def.type === "lines") return t().goalLines(def.target);
+        if (def.type === "score") return t().goalScore(def.target);
+        return t().goalColor(def.target);
+      }
+      function updateGoalBar() {
+        var bar = document.getElementById("goal-bar");
+        if (!goal) {
+          bar.hidden = true;
+          document.body.classList.remove("has-goal");
+          return;
+        }
+        bar.hidden = false;
+        document.body.classList.add("has-goal");
+        var prefix = mode === "stage" ? t().stageLabel(stageNum) + " ・ " : t().navDaily + " ・ ";
+        document.getElementById("goal-text").textContent =
+          prefix + goalText(goal) + "　" + t().goalProgress(Math.min(goalProgress(), goal.target), goal.target);
+        var sw = document.getElementById("goal-swatch");
+        if (goal.type === "color") {
+          sw.hidden = false;
+          sw.style.background = cellBg(goal.targetColor);
+        } else sw.hidden = true;
+        document.getElementById("goal-fill").style.width =
+          Math.min(100, goalProgress() / goal.target * 100) + "%";
+        var left = Math.max(0, goal.moves - movesUsed);
+        document.getElementById("goal-moves-label").textContent = t().movesLeft;
+        document.getElementById("goal-moves").textContent = left;
+        document.getElementById("goal-moves-box").classList.toggle("low", left <= 5);
+      }
+      function updateNav() {
+        document.getElementById("nav-classic").classList.toggle("active", mode === "classic");
+        document.getElementById("nav-stage").classList.toggle("active", mode === "stage");
+        document.getElementById("nav-daily").classList.toggle("active", mode === "daily");
+        document.getElementById("daily-dot").style.display = dailyCleared ? "none" : "";
+      }
+
+      function isNewBest() { return score > prevBest && score > 0; }
+
+      function starsHtml(n) {
+        var s = "";
+        for (var i = 1; i <= 3; i++) s += i <= n ? "★" : '<span class="off">★</span>';
+        return s;
+      }
+      // lastResult: {kind, stars, failReason} — kind: classic|stageClear|stageFail|dailyClear|dailyFail
+      function renderResult() {
+        if (!lastResult) return;
+        var s = t();
+        var title = document.getElementById("over-title");
+        var stars = document.getElementById("over-stars");
+        var again = document.getElementById("again");
+        var sub = document.getElementById("again-sub");
+        document.getElementById("over-label").textContent = s.score;
+        document.getElementById("over-stats").textContent = s.overStats(linesTotal, maxCombo);
+        stars.hidden = !(lastResult.kind === "stageClear" || lastResult.kind === "dailyClear");
+        if (!stars.hidden) stars.innerHTML = starsHtml(lastResult.stars || 1);
+        if (lastResult.kind === "classic") {
+          title.textContent = s.gameOver;
+          document.getElementById("over-best").innerHTML = isNewBest()
+            ? '<span class="new-best">' + s.newBest + "</span>"
+            : s.bestIs(best);
+          again.textContent = s.again;
+          sub.hidden = true;
+        } else if (lastResult.kind === "stageClear") {
+          title.textContent = stageNum >= STAGE_COUNT ? s.allClear : s.stageClear(stageNum);
+          document.getElementById("over-best").textContent =
+            s.stageLabel(stageNum) + " ・ " + goalText(goal);
+          again.textContent = stageNum >= STAGE_COUNT ? s.retry : s.nextStage;
+          sub.hidden = false;
+          sub.textContent = s.toStageSelect;
+        } else if (lastResult.kind === "dailyClear") {
+          title.textContent = s.dailyClearTitle;
+          document.getElementById("over-best").textContent =
+            s.dateLabel(dailyDate(0)) + " ・ " + goalText(goal);
+          again.textContent = s.dailyAgain;
+          sub.hidden = false;
+          sub.textContent = s.toClassic;
+        } else {
+          title.textContent = s.stageFail;
+          document.getElementById("over-best").textContent =
+            (lastResult.failReason === "moves" ? s.failMoves : s.failNoSpace) +
+            "（" + s.goalProgress(Math.min(goalProgress(), goal.target), goal.target) + "）";
+          again.textContent = s.retry;
+          sub.hidden = false;
+          sub.textContent = mode === "stage" ? s.toStageSelect : s.toDaily;
+        }
+      }
+      function renderOverBest() { renderResult(); }
+
+      function updateStats() {
+        document.getElementById("stat-lines").textContent = linesTotal;
+        document.getElementById("stat-combo").textContent = "×" + maxCombo;
+      }
+
+      function applyLang() {
+        var s = t();
+        document.documentElement.lang = lang;
+        document.title = s.title;
+        document.getElementById("best-label").textContent = s.best;
+        document.getElementById("score-label").textContent = s.score;
+        document.getElementById("hint").textContent = s.hint;
+        document.getElementById("stat-lines-label").textContent = s.statLines;
+        document.getElementById("stat-combo-label").textContent = s.statCombo;
+        document.getElementById("nav-classic-label").textContent = s.navClassic;
+        document.getElementById("nav-stage-label").textContent = s.navStage;
+        document.getElementById("nav-daily-label").textContent = s.navDaily;
+        document.getElementById("nav-skin-label").textContent = s.navSkin;
+        document.getElementById("mode-nav").setAttribute("aria-label", s.navLabel);
+        document.getElementById("sheet-close").setAttribute("aria-label", s.closeLabel);
+        document.getElementById("sound-btn").setAttribute("aria-label", s.soundLabel);
+        document.getElementById("restart-btn").setAttribute("aria-label", s.restartLabel);
+        boardEl.setAttribute("aria-label", s.boardLabel);
+        trayEl.setAttribute("aria-label", s.trayLabel);
+        var langBtn = document.getElementById("lang-btn");
+        langBtn.textContent = s.langBtn;
+        langBtn.setAttribute("aria-label", s.langBtnLabel);
+        updateGoalBar();
+        updateNav();
+        if (!document.getElementById("overlay").hidden) renderResult();
+        if (sheetKind) renderSheet(sheetKind);
+        if (pieces && !drag) renderTray(false);
+      }
+
+      document.getElementById("lang-btn").addEventListener("click", function () {
+        ensureAudio();
+        lang = lang === "ja" ? "en" : "ja";
+        applyLang();
+        sndPick();
+      });
+
+      for (var i = 0; i < SIZE * SIZE; i++) {
+        var d = document.createElement("div");
+        d.className = "cell";
+        boardEl.appendChild(d);
+        cellEls.push(d);
+      }
+
+      // floating background blocks
+      (function spawnBgBlocks() {
+        if (reducedMotion) return;
+        var host = document.getElementById("bg-blocks");
+        for (var i = 0; i < 14; i++) {
+          var b = document.createElement("div");
+          var size = 16 + Math.random() * 42;
+          var col = COLORS[Math.floor(Math.random() * COLORS.length)];
+          b.className = "bg-block";
+          b.style.width = size + "px";
+          b.style.height = size + "px";
+          b.style.left = (Math.random() * 96) + "%";
+          b.style.background = "linear-gradient(180deg," + col.light + "," + col.base + " 55%," + col.dark + ")";
+          b.style.animationDuration = (16 + Math.random() * 20) + "s";
+          b.style.animationDelay = (-Math.random() * 30) + "s";
+          host.appendChild(b);
+        }
+      })();
+
+      function cellBg(colorIdx) {
+        var c = COLORS[colorIdx];
+        var grad = SKINS[skinIdx].grad;
+        if (grad === "neon")
+          return "radial-gradient(120% 120% at 50% 38%," + c.light + " 0%," + c.base + " 52%," + c.dark + " 100%)";
+        if (grad === "gem")
+          return "linear-gradient(135deg," + c.light + " 0%," + c.base + " 48%," + c.dark + " 100%)";
+        if (grad === "metal")
+          return "linear-gradient(180deg," + c.light + " 0%," + c.base + " 38%," + c.dark + " 72%," + c.base + " 100%)";
+        if (grad === "sakura")
+          return "radial-gradient(130% 130% at 32% 26%," + c.light + " 0%," + c.base + " 58%," + c.dark + " 100%)";
+        return "linear-gradient(180deg," + c.light + " 0%," + c.base + " 45%," + c.dark + " 100%)";
+      }
+
+      function renderBoard(popCells, clearingCells) {
+        for (var r = 0; r < SIZE; r++) {
+          for (var c = 0; c < SIZE; c++) {
+            var el = cellEls[r * SIZE + c];
+            var v = grid[r][c];
+            el.className = "cell" + (v !== null ? " filled" : "");
+            el.style.background = v !== null ? cellBg(v) : "";
+            el.style.opacity = "";
+          }
+        }
+        if (popCells) popCells.forEach(function (p) {
+          cellEls[p[0] * SIZE + p[1]].classList.add("pop");
+        });
+        if (clearingCells) clearingCells.forEach(function (p) {
+          cellEls[p[0] * SIZE + p[1]].classList.add("clearing");
+        });
+      }
+
+      function pieceEl(piece, cellPx, gapPx) {
+        var dims = shapeDims(piece.cells);
+        var el = document.createElement("div");
+        el.className = "piece";
+        el.style.gridTemplateColumns = "repeat(" + dims.w + "," + cellPx + "px)";
+        el.style.gap = gapPx + "px";
+        var set = {};
+        piece.cells.forEach(function (p) { set[p[0] + "," + p[1]] = true; });
+        for (var r = 0; r < dims.h; r++) {
+          for (var c = 0; c < dims.w; c++) {
+            var pc = document.createElement("div");
+            pc.className = "pcell" + (set[r + "," + c] ? "" : " blank");
+            pc.style.width = cellPx + "px";
+            pc.style.height = cellPx + "px";
+            if (set[r + "," + c]) pc.style.background = cellBg(piece.color);
+            el.appendChild(pc);
+          }
+        }
+        return el;
+      }
+
+      function renderTray(dealAnim) {
+        trayEl.innerHTML = "";
+        pieces.forEach(function (piece, idx) {
+          var slot = document.createElement("div");
+          slot.className = "slot" + (piece.used ? " empty" : "");
+          if (!piece.used) {
+            var dims = shapeDims(piece.cells);
+            var cellPx = Math.min(34, Math.floor(92 / Math.max(dims.w, dims.h)));
+            var el = pieceEl(piece, cellPx, 3);
+            var playable = canFitAnywhere(piece);
+            if (!playable) el.classList.add("dead");
+            else if (!reducedMotion) el.classList.add("floaty");
+            if (dealAnim) {
+              el.classList.add("deal");
+              el.style.animationDelay = (idx * 0.08) + "s, " + (0.4 + idx * 0.35) + "s";
+            } else if (playable) {
+              el.style.animationDelay = (idx * 0.35) + "s";
+            }
+            el.dataset.idx = idx;
+            el.setAttribute("role", "button");
+            el.setAttribute("aria-label", t().pieceLabel(idx + 1));
+            el.addEventListener("pointerdown", onPieceDown);
+            slot.appendChild(el);
+          }
+          trayEl.appendChild(slot);
+        });
+      }
+
+      function canPlace(cells, row, col) {
+        for (var i = 0; i < cells.length; i++) {
+          var r = row + cells[i][0], c = col + cells[i][1];
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return false;
+          if (grid[r][c] !== null) return false;
+        }
+        return true;
+      }
+      function canFitAnywhere(piece) {
+        var dims = shapeDims(piece.cells);
+        for (var r = 0; r <= SIZE - dims.h; r++)
+          for (var c = 0; c <= SIZE - dims.w; c++)
+            if (canPlace(piece.cells, r, c)) return true;
+        return false;
+      }
+
+      function deal() {
+        // Re-roll a few times so a fresh set always has at least one playable
+        // piece when the board still has room for anything.
+        var candidate = null;
+        for (var attempt = 0; attempt < 60; attempt++) {
+          candidate = [0, 1, 2].map(function () {
+            var color = Math.floor(rng() * COLORS.length);
+            // Colour-goal stages/daily: deal the target colour more often so
+            // the goal stays reachable.
+            if (goal && goal.type === "color" && rng() < 0.38) color = goal.targetColor;
+            var cells = randomShape();
+            // On a crowded stage/daily board, favour smaller pieces so the
+            // run ends by the goal or the move limit, not instant suffocation.
+            if (goal) {
+              var filled = 0;
+              for (var r = 0; r < SIZE; r++)
+                for (var c = 0; c < SIZE; c++)
+                  if (grid[r][c] !== null) filled++;
+              var tries = 0;
+              while (filled > 30 && cells.length > 5 && tries++ < 8) cells = randomShape();
+            }
+            return {
+              cells: cells,
+              color: color,
+              used: false
+            };
+          });
+          if (candidate.some(canFitAnywhere)) break;
+        }
+        pieces = candidate;
+      }
+
+      function updateComboBadge() {
+        var badge = document.getElementById("combo-badge");
+        document.getElementById("combo-text").textContent = "×" + combo;
+        badge.classList.toggle("on", combo >= 2);
+        badge.classList.toggle("hot", combo >= 4);
+      }
+
+      // Scatter pre-filled blocks for a stage/daily board. A pattern bias
+      // (corners / centre / stripes / scattered) varies by seed; no row or
+      // column starts full or nearly full.
+      function genPrefill(def) {
+        var r = mulberry32(def.seed ^ 0x9e3779b9);
+        var pattern = def.seed % 4;
+        var spots = [];
+        for (var row = 0; row < SIZE; row++) {
+          for (var col = 0; col < SIZE; col++) {
+            var w = r();
+            var dc = Math.abs(row - 3.5) + Math.abs(col - 3.5);
+            if (pattern === 0) w += dc * 0.08;            // corners / edges
+            else if (pattern === 1) w += (7 - dc) * 0.08; // centre cluster
+            else if (pattern === 2) w += (col % 2 === 0 ? 0.3 : 0); // stripes
+            spots.push({ row: row, col: col, w: w });
+          }
+        }
+        spots.sort(function (a, b) { return b.w - a.w; });
+        var rowCount = new Array(SIZE).fill(0), colCount = new Array(SIZE).fill(0);
+        var placed = [];
+        for (var i = 0; i < spots.length && placed.length < def.prefill; i++) {
+          var sp = spots[i];
+          if (rowCount[sp.row] >= 6 || colCount[sp.col] >= 6) continue;
+          rowCount[sp.row]++; colCount[sp.col]++;
+          var color = Math.floor(r() * COLORS.length);
+          if (def.type === "color" && r() < 0.45) color = def.targetColor;
+          placed.push([sp.row, sp.col, color]);
+        }
+        return placed;
+      }
+
+      function setupGame(prefill) {
+        grid = [];
+        for (var r = 0; r < SIZE; r++) grid.push(new Array(SIZE).fill(null));
+        (prefill || []).forEach(function (p) { grid[p[0]][p[1]] = p[2]; });
+        score = 0; combo = 0; busy = false; gameOver = false;
+        linesTotal = 0; maxCombo = 0; prevBest = best; nextMilestone = 500;
+        movesUsed = 0; targetCleared = 0; lastResult = null;
+        document.getElementById("overlay").hidden = true;
+        deal();
+        renderBoard();
+        renderTray(true);
+        updateScore(true);
+        updateStats();
+        updateComboBadge();
+        updateGoalBar();
+        updateNav();
+      }
+      function startClassic() {
+        mode = "classic";
+        goal = null;
+        rng = Math.random;
+        setupGame(null);
+      }
+      function startStage(n) {
+        mode = "stage";
+        stageNum = n;
+        goal = stageDef(n);
+        rng = mulberry32(goal.seed);
+        setupGame(genPrefill(goal));
+      }
+      function startDaily() {
+        mode = "daily";
+        goal = dailyDef(dailyDate(0));
+        dailyAttempts++;
+        saveProgress();
+        rng = mulberry32(goal.seed);
+        setupGame(genPrefill(goal));
+      }
+      // Restart whatever mode is currently being played.
+      function newGame() {
+        if (mode === "stage") startStage(stageNum);
+        else if (mode === "daily") startDaily();
+        else startClassic();
+      }
+
+      var shownScore = 0, scoreRaf = null;
+      function updateScore(instant) {
+        if (mode === "classic" && score > best) { best = score; bestEl.textContent = best; saveBest(); }
+        if (instant) { shownScore = score; scoreEl.textContent = score; return; }
+        scoreEl.classList.remove("pop-score");
+        void scoreEl.offsetWidth;
+        scoreEl.classList.add("pop-score");
+        if (scoreRaf) cancelAnimationFrame(scoreRaf);
+        var from = shownScore, to = score, start = performance.now();
+        function step(t) {
+          var k = Math.min(1, (t - start) / 420);
+          shownScore = Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+          scoreEl.textContent = shownScore;
+          if (k < 1) scoreRaf = requestAnimationFrame(step);
+        }
+        scoreRaf = requestAnimationFrame(step);
+      }
+
+      // ---------- sound ----------
+      var audioCtx = null, muted = false;
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      }
+      function tone(freq, dur, type, vol, delay, slideTo) {
+        if (muted || !audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+        gain.gain.setValueAtTime(vol || 0.16, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + 0.02);
+      }
+      function noiseBurst(dur, vol, delay, freq) {
+        if (muted || !audioCtx) return;
+        var t = audioCtx.currentTime + (delay || 0);
+        var len = Math.floor(audioCtx.sampleRate * dur);
+        var buffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        var data = buffer.getChannelData(0);
+        for (var i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+        var src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        var filter = audioCtx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = freq || 5200;
+        filter.Q.value = 0.8;
+        var gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        src.connect(filter).connect(gain).connect(audioCtx.destination);
+        src.start(t);
+      }
+      function sndPick() { tone(540, 0.09, "sine", 0.08, 0, 800); }
+      function sndPlace() {
+        tone(190, 0.14, "triangle", 0.24, 0, 105);
+        tone(680, 0.07, "sine", 0.07);
+        noiseBurst(0.05, 0.05, 0, 1800);
+      }
+      function sndBad() { tone(160, 0.14, "square", 0.05, 0, 110); }
+      function sndClear(lines, comboN) {
+        var scale = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+        var start = Math.min(comboN - 1, 4);
+        var n = Math.min(scale.length - start, 3 + lines + Math.min(comboN, 3));
+        for (var i = 0; i < n; i++) {
+          tone(scale[start + i], 0.24, "triangle", 0.16, i * 0.05);
+          tone(scale[start + i] * 2, 0.16, "sine", 0.05, i * 0.05);
+        }
+        tone(131, 0.22, "sine", 0.2, 0, 82);
+        noiseBurst(0.32, 0.1, 0, 6400);
+        noiseBurst(0.2, 0.06, 0.08, 8400);
+      }
+      function sndFanfare() {
+        [523, 659, 784, 1047].forEach(function (f, i) {
+          tone(f, 0.34, "triangle", 0.15, i * 0.09);
+          tone(f / 2, 0.34, "sine", 0.08, i * 0.09);
+        });
+        tone(1319, 0.5, "triangle", 0.14, 0.38);
+        noiseBurst(0.4, 0.07, 0.1, 7200);
+      }
+      function sndPerfect() {
+        tone(659, 0.5, "sine", 0.14, 0, 1568);
+        [784, 988, 1175, 1568].forEach(function (f, i) {
+          tone(f, 0.4, "triangle", 0.13, 0.16 + i * 0.08);
+        });
+        noiseBurst(0.5, 0.09, 0.05, 7800);
+      }
+      function sndOver() {
+        [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.34, "triangle", 0.15, i * 0.17); });
+      }
+
+      document.getElementById("sound-btn").addEventListener("click", function () {
+        muted = !muted;
+        this.classList.toggle("muted", muted);
+        if (!muted) { ensureAudio(); sndPick(); }
+      });
+      document.getElementById("restart-btn").addEventListener("click", function () {
+        ensureAudio(); sndPick(); newGame();
+      });
+      document.getElementById("again").addEventListener("click", function () {
+        ensureAudio(); sndPick();
+        if (lastResult && lastResult.kind === "stageClear" && stageNum < STAGE_COUNT) {
+          startStage(stageNum + 1);
+        } else {
+              newGame();
+        }
+      });
+      document.getElementById("again-sub").addEventListener("click", function () {
+        ensureAudio(); sndPick();
+        document.getElementById("overlay").hidden = true;
+        if (mode === "stage") openSheet("stage");
+        else if (mode === "daily" && lastResult && lastResult.kind === "dailyClear") startClassic();
+        else if (mode === "daily") openSheet("daily");
+        else startClassic();
+      });
+
+      // ---------- effects ----------
+      function fullLines() {
+        var rows = [], cols = [];
+        for (var r = 0; r < SIZE; r++) {
+          var full = true;
+          for (var c = 0; c < SIZE; c++) if (grid[r][c] === null) { full = false; break; }
+          if (full) rows.push(r);
+        }
+        for (var c2 = 0; c2 < SIZE; c2++) {
+          var full2 = true;
+          for (var r2 = 0; r2 < SIZE; r2++) if (grid[r2][c2] === null) { full2 = false; break; }
+          if (full2) cols.push(c2);
+        }
+        return { rows: rows, cols: cols };
+      }
+
+      function showPopup(text) {
+        var el = document.getElementById("popup-text");
+        el.textContent = text;
+        el.classList.remove("show");
+        void el.offsetWidth;
+        el.classList.add("show");
+      }
+
+      function cellCenter(p, wrapRect) {
+        var rect = cellEls[p[0] * SIZE + p[1]].getBoundingClientRect();
+        return {
+          x: rect.left - wrapRect.left + rect.width / 2,
+          y: rect.top - wrapRect.top + rect.height / 2,
+          size: rect.width
+        };
+      }
+
+      function spawnParticles(cellsToClear) {
+        if (reducedMotion) return;
+        var wrapRect = boardWrap.getBoundingClientRect();
+        cellsToClear.forEach(function (p) {
+          var colorIdx = grid[p[0]][p[1]];
+          var ctr = cellCenter(p, wrapRect);
+          var palette = [COLORS[colorIdx].base, COLORS[colorIdx].light, "#ffffff", "#ffd94d"];
+          for (var i = 0; i < 5; i++) {
+            var dot = document.createElement("div");
+            var size = 5 + Math.random() * 8;
+            dot.className = "particle";
+            dot.style.width = size + "px";
+            dot.style.height = size + "px";
+            dot.style.borderRadius = Math.random() < 0.4 ? "50%" : "3px";
+            dot.style.background = palette[Math.floor(Math.random() * palette.length)];
+            dot.style.boxShadow = "0 0 8px rgba(255,255,255,.55)";
+            dot.style.left = (ctr.x - size / 2) + "px";
+            dot.style.top = (ctr.y - size / 2) + "px";
+            boardWrap.appendChild(dot);
+            var ang = Math.random() * Math.PI * 2;
+            var dist = 34 + Math.random() * 72;
+            dot.animate([
+              { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+              { transform: "translate(" + (Math.cos(ang) * dist) + "px," + (Math.sin(ang) * dist - 18) + "px) scale(1.15) rotate(" + (120 + Math.random() * 160) + "deg)", opacity: 1, offset: 0.55 },
+              { transform: "translate(" + (Math.cos(ang) * dist * 1.25) + "px," + (Math.sin(ang) * dist + 52) + "px) scale(0) rotate(320deg)", opacity: 0 }
+            ], { duration: 560 + Math.random() * 300, easing: "cubic-bezier(.2,.8,.4,1)" })
+              .onfinish = (function (el) { return function () { el.remove(); }; })(dot);
+          }
+        });
+      }
+
+      function spawnRing(cx, cy, color, maxScale, width) {
+        if (reducedMotion) return;
+        var ring = document.createElement("div");
+        ring.className = "ring";
+        var base = 60;
+        ring.style.width = base + "px";
+        ring.style.height = base + "px";
+        ring.style.left = cx + "px";
+        ring.style.top = cy + "px";
+        ring.style.border = width + "px solid " + color;
+        ring.style.boxShadow = "0 0 18px " + color;
+        boardWrap.appendChild(ring);
+        ring.animate([
+          { transform: "translate(-50%,-50%) scale(.25)", opacity: 0.95 },
+          { transform: "translate(-50%,-50%) scale(" + maxScale + ")", opacity: 0 }
+        ], { duration: 520, easing: "cubic-bezier(.15,.7,.3,1)" })
+          .onfinish = function () { ring.remove(); };
+      }
+
+      function spawnConfetti(count) {
+        if (reducedMotion) return;
+        var host = document.getElementById("confetti");
+        var palette = COLORS.map(function (c) { return c.base; }).concat(["#ffd94d", "#ffffff"]);
+        for (var i = 0; i < count; i++) {
+          var piece = document.createElement("div");
+          var w = 7 + Math.random() * 7;
+          piece.className = "confetti-piece";
+          piece.style.width = w + "px";
+          piece.style.height = (w * (0.5 + Math.random())) + "px";
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.borderRadius = Math.random() < 0.35 ? "50%" : "2px";
+          piece.style.background = palette[Math.floor(Math.random() * palette.length)];
+          host.appendChild(piece);
+          var sway = (Math.random() - 0.5) * 180;
+          var dur = 1700 + Math.random() * 1400;
+          piece.animate([
+            { transform: "translate(0,-30px) rotate(0deg)", opacity: 1 },
+            { transform: "translate(" + (sway * 0.6) + "px," + (window.innerHeight * 0.55) + "px) rotate(" + (300 + Math.random() * 360) + "deg)", opacity: 1, offset: 0.6 },
+            { transform: "translate(" + sway + "px," + (window.innerHeight + 60) + "px) rotate(" + (640 + Math.random() * 480) + "deg)", opacity: 0.85 }
+          ], { duration: dur, delay: Math.random() * 260, easing: "cubic-bezier(.25,.6,.45,1)", fill: "backwards" })
+            .onfinish = (function (el) { return function () { el.remove(); }; })(piece);
+        }
+      }
+
+      function showFloater(text, row, col) {
+        var wrapRect = boardWrap.getBoundingClientRect();
+        var ctr = cellCenter([
+          Math.max(0, Math.min(SIZE - 1, row)),
+          Math.max(0, Math.min(SIZE - 1, col))
+        ], wrapRect);
+        var el = document.createElement("div");
+        el.className = "floater";
+        el.textContent = text;
+        el.style.left = ctr.x + "px";
+        el.style.top = ctr.y + "px";
+        boardWrap.appendChild(el);
+        el.animate([
+          { transform: "translate(-50%,-50%) scale(.7)", opacity: 0 },
+          { transform: "translate(-50%,-110%) scale(1.25)", opacity: 1, offset: 0.3 },
+          { transform: "translate(-50%,-230%) scale(1)", opacity: 0 }
+        ], { duration: 900, easing: "ease-out" }).onfinish = function () { el.remove(); };
+      }
+
+      function checkMilestone(praiseShown) {
+        var crossed = 0;
+        while (score >= nextMilestone) {
+          crossed = nextMilestone;
+          nextMilestone += 500;
+        }
+        if (crossed) {
+          spawnConfetti(70);
+          sndFanfare();
+          if (!praiseShown) showPopup(t().milestone(crossed));
+        }
+        return !!crossed;
+      }
+
+      // ---------- placement ----------
+      function finishGame(result) {
+        gameOver = true;
+        lastResult = result;
+        if (mode === "daily" && score > dailyBest) dailyBest = score;
+        var cleared = result.kind === "stageClear" || result.kind === "dailyClear";
+        if (cleared) {
+          var leftRatio = goal ? (goal.moves - movesUsed) / goal.moves : 0;
+          result.stars = leftRatio >= 0.38 ? 3 : leftRatio >= 0.18 ? 2 : 1;
+          if (result.kind === "stageClear") {
+            if (!stageStars[stageNum] || result.stars > stageStars[stageNum]) {
+              stageStars[stageNum] = result.stars;
+            }
+            if (stageNum >= unlockedStage && stageNum < STAGE_COUNT) unlockedStage = stageNum + 1;
+          } else {
+            dailyCleared = true;
+          }
+          sndFanfare();
+          spawnConfetti(150);
+          showPopup(mode === "stage" ? t().stageClear(stageNum) : t().dailyClearTitle);
+          if (navigator.vibrate) navigator.vibrate([40, 50, 40, 50, 90]);
+        } else {
+          sndOver();
+          if (navigator.vibrate) navigator.vibrate([60, 60, 120]);
+        }
+        saveProgress();
+        updateNav();
+        setTimeout(function () {
+          renderResult();
+          document.getElementById("overlay").hidden = false;
+          var overEl = document.getElementById("over-score");
+          var start = performance.now();
+          (function countUp(now) {
+            var k = Math.min(1, (now - start) / 750);
+            overEl.textContent = Math.round(score * (1 - Math.pow(1 - k, 3)));
+            if (k < 1) requestAnimationFrame(countUp);
+          })(start);
+          if (cleared || (result.kind === "classic" && isNewBest())) {
+            spawnConfetti(130);
+            if (!cleared) sndFanfare();
+          }
+        }, cleared ? 750 : 550);
+      }
+
+      function afterTurn() {
+        updateGoalBar();
+        // Stage / daily endings take priority over dealing new pieces.
+        if (goal && goalMet()) {
+          finishGame({ kind: mode === "stage" ? "stageClear" : "dailyClear" });
+          return;
+        }
+        if (goal && movesUsed >= goal.moves) {
+          finishGame({ kind: mode === "stage" ? "stageFail" : "dailyFail", failReason: "moves" });
+          return;
+        }
+        if (pieces.every(function (p) { return p.used; })) {
+          deal();
+          renderTray(true);
+        } else {
+          renderTray(false);
+        }
+        var remaining = pieces.filter(function (p) { return !p.used; });
+        if (remaining.length && !remaining.some(canFitAnywhere)) {
+          if (goal) {
+            finishGame({ kind: mode === "stage" ? "stageFail" : "dailyFail", failReason: "space" });
+          } else {
+            finishGame({ kind: "classic" });
+          }
+        }
+      }
+
+      function placePiece(piece, row, col) {
+        busy = true;
+        piece.used = true;
+        movesUsed++;
+        var placed = piece.cells.map(function (p) { return [row + p[0], col + p[1]]; });
+        placed.forEach(function (p) { grid[p[0]][p[1]] = piece.color; });
+        score += piece.cells.length;
+        sndPlace();
+        if (navigator.vibrate) navigator.vibrate(12);
+
+        var wrapRect = boardWrap.getBoundingClientRect();
+        var dims = shapeDims(piece.cells);
+        var ctr = cellCenter([
+          Math.min(SIZE - 1, row + Math.floor(dims.h / 2)),
+          Math.min(SIZE - 1, col + Math.floor(dims.w / 2))
+        ], wrapRect);
+        spawnRing(ctr.x, ctr.y, "rgba(255,255,255,.75)", 1.6, 3);
+
+        var lines = fullLines();
+        var lineCount = lines.rows.length + lines.cols.length;
+
+        if (lineCount === 0) {
+          combo = 0;
+          updateComboBadge();
+          renderBoard(placed);
+          updateScore(false);
+          checkMilestone(false);
+          busy = false;
+          afterTurn();
+          return;
+        }
+
+        combo += 1;
+        if (combo > maxCombo) maxCombo = combo;
+        linesTotal += lineCount;
+        updateComboBadge();
+        updateStats();
+
+        var clearSet = {};
+        var clearCells = [];
+        lines.rows.forEach(function (r) {
+          for (var c = 0; c < SIZE; c++) {
+            var k = r + "," + c;
+            if (!clearSet[k]) { clearSet[k] = true; clearCells.push([r, c]); }
+          }
+        });
+        lines.cols.forEach(function (c) {
+          for (var r = 0; r < SIZE; r++) {
+            var k = r + "," + c;
+            if (!clearSet[k]) { clearSet[k] = true; clearCells.push([r, c]); }
+          }
+        });
+
+        if (goal && goal.type === "color") {
+          clearCells.forEach(function (p) {
+            if (grid[p[0]][p[1]] === goal.targetColor) targetCleared++;
+          });
+        }
+
+        // perfect clear: every filled cell is about to disappear
+        var perfect = true;
+        for (var r2 = 0; r2 < SIZE && perfect; r2++)
+          for (var c2 = 0; c2 < SIZE; c2++)
+            if (grid[r2][c2] !== null && !clearSet[r2 + "," + c2]) { perfect = false; break; }
+
+        var bonus = lineCount * 10 + (lineCount - 1) * 10 + (combo - 1) * 10;
+        if (perfect) bonus += 100;
+        score += bonus;
+
+        renderBoard(placed, clearCells);
+        spawnParticles(clearCells);
+        var sumX = 0, sumY = 0;
+        clearCells.forEach(function (p) {
+          var cc = cellCenter(p, wrapRect);
+          sumX += cc.x; sumY += cc.y;
+        });
+        spawnRing(sumX / clearCells.length, sumY / clearCells.length,
+          "rgba(255,217,77,.9)", 2.6 + lineCount * 0.7, 5);
+        if (lineCount >= 2 && !reducedMotion) {
+          boardWrap.classList.remove("shake");
+          void boardWrap.offsetWidth;
+          boardWrap.classList.add("shake");
+        }
+        if (lineCount >= 3 || perfect) {
+          var flash = document.getElementById("flash");
+          flash.classList.remove("go");
+          void flash.offsetWidth;
+          flash.classList.add("go");
+        }
+        sndClear(lineCount, combo);
+        if (perfect) {
+          sndPerfect();
+          spawnConfetti(110);
+        }
+        if (navigator.vibrate) navigator.vibrate(lineCount >= 2 ? [30, 40, 60] : 35);
+
+        var praise = null;
+        if (perfect) praise = t().perfect;
+        else if (combo >= 3) praise = t().combo(combo);
+        else if (lineCount >= 4) praise = t().amazing;
+        else if (lineCount === 3) praise = t().lines(3);
+        else if (lineCount === 2) praise = t().lines(2);
+        else if (combo === 2) praise = t().combo(2);
+        if (praise) showPopup(praise);
+        showFloater("+" + bonus, row, col + Math.floor(dims.w / 2));
+        updateScore(false);
+        checkMilestone(!!praise);
+
+        setTimeout(function () {
+          clearCells.forEach(function (p) { grid[p[0]][p[1]] = null; });
+          renderBoard();
+          busy = false;
+          afterTurn();
+        }, 300);
+      }
+
+      // ---------- drag ----------
+      var drag = null;
+
+      function boardMetrics() {
+        var rect = boardEl.getBoundingClientRect();
+        var pad = 8, gap = 4;
+        var cell = (rect.width - pad * 2 - gap * (SIZE - 1)) / SIZE;
+        return { rect: rect, pad: pad, gap: gap, cell: cell, step: cell + gap };
+      }
+
+      function clearPreview() {
+        renderBoard();
+      }
+
+      function drawPreview(piece, row, col) {
+        renderBoard();
+        var ok = canPlace(piece.cells, row, col);
+        piece.cells.forEach(function (p) {
+          var r = row + p[0], c = col + p[1];
+          if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return;
+          var el = cellEls[r * SIZE + c];
+          if (ok) {
+            el.classList.add("filled", "ghost");
+            el.style.background = cellBg(piece.color);
+          } else if (grid[r][c] === null) {
+            el.classList.add("ghost-bad");
+          }
+        });
+        if (ok) {
+          // highlight lines this placement would complete
+          piece.cells.forEach(function (p) { grid[row + p[0]][col + p[1]] = piece.color; });
+          var lines = fullLines();
+          piece.cells.forEach(function (p) { grid[row + p[0]][col + p[1]] = null; });
+          lines.rows.forEach(function (r) {
+            for (var c = 0; c < SIZE; c++) cellEls[r * SIZE + c].classList.add("will-clear");
+          });
+          lines.cols.forEach(function (c) {
+            for (var r = 0; r < SIZE; r++) cellEls[r * SIZE + c].classList.add("will-clear");
+          });
+        }
+        return ok;
+      }
+
+      function onPieceDown(e) {
+        if (busy || gameOver || drag) return;
+        ensureAudio();
+        var idx = Number(e.currentTarget.dataset.idx);
+        var piece = pieces[idx];
+        if (!piece || piece.used) return;
+        e.preventDefault();
+
+        var m = boardMetrics();
+        var dims = shapeDims(piece.cells);
+        var dragEl = pieceEl(piece, m.cell, m.gap);
+        dragEl.id = "drag";
+        dragEl.style.padding = "0";
+        dragEl.style.transform = "scale(1.05)";
+        dragEl.style.filter =
+          "drop-shadow(0 14px 16px rgba(0,0,0,.55)) drop-shadow(0 0 18px " + COLORS[piece.color].base + ")";
+        document.body.appendChild(dragEl);
+        e.currentTarget.classList.add("drag-src");
+        sndPick();
+
+        drag = {
+          idx: idx, piece: piece, el: dragEl, srcEl: e.currentTarget,
+          pointerId: e.pointerId, row: -99, col: -99, ok: false,
+          startX: e.clientX, startY: e.clientY, moved: false,
+          w: dims.w * m.cell + (dims.w - 1) * m.gap,
+          h: dims.h * m.cell + (dims.h - 1) * m.gap
+        };
+        moveDrag(e);
+        window.addEventListener("pointermove", onDragMove, { passive: false });
+        window.addEventListener("pointerup", onDragEnd);
+        window.addEventListener("pointercancel", onDragEnd);
+      }
+
+      function moveDrag(e) {
+        if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 14) drag.moved = true;
+        var m = boardMetrics();
+        // piece floats above the finger so it stays visible while aiming
+        var lift = e.pointerType === "mouse" ? drag.h / 2 : drag.h + 56;
+        var x = e.clientX - drag.w / 2;
+        var y = e.clientY - lift;
+        drag.el.style.left = x + "px";
+        drag.el.style.top = y + "px";
+        var col = Math.round((x - (m.rect.left + m.pad)) / m.step);
+        var row = Math.round((y - (m.rect.top + m.pad)) / m.step);
+        if (row !== drag.row || col !== drag.col) {
+          drag.row = row; drag.col = col;
+          var nearBoard = row > -3 && row < SIZE + 2 && col > -3 && col < SIZE + 2;
+          drag.ok = nearBoard ? drawPreview(drag.piece, row, col) : (clearPreview(), false);
+        }
+      }
+      function onDragMove(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        e.preventDefault();
+        moveDrag(e);
+      }
+      function onDragEnd(e) {
+        if (!drag || e.pointerId !== drag.pointerId) return;
+        window.removeEventListener("pointermove", onDragMove);
+        window.removeEventListener("pointerup", onDragEnd);
+        window.removeEventListener("pointercancel", onDragEnd);
+        var d = drag;
+        drag = null;
+        d.el.remove();
+        if (d.srcEl) d.srcEl.classList.remove("drag-src");
+        clearPreview();
+        if (e.type === "pointerup" && d.moved && d.ok && canPlace(d.piece.cells, d.row, d.col)) {
+          placePiece(d.piece, d.row, d.col);
+        } else if (e.type === "pointerup") {
+          // only buzz if they actually dragged and aimed at the board
+          if (d.moved && d.row > -2 && d.row < SIZE + 1 && d.col > -2 && d.col < SIZE + 1) sndBad();
+          renderTray(false);
+        }
+      }
+
+      // ---------- sheets: stage select / daily / skins ----------
+      function applySkin(idx) {
+        skinIdx = idx;
+        saveSkin();
+        COLORS = SKINS[idx].colors;
+        document.body.className = document.body.className
+          .replace(/\bskin-\w+/g, "").trim();
+        if (SKINS[idx].id !== "classic") document.body.classList.add("skin-" + SKINS[idx].id);
+        if (goal) document.body.classList.add("has-goal");
+        // recolour the floating background blocks
+        var blocks = document.querySelectorAll(".bg-block");
+        blocks.forEach(function (b) {
+          var col = COLORS[Math.floor(Math.random() * COLORS.length)];
+          b.style.background = "linear-gradient(180deg," + col.light + "," + col.base + " 55%," + col.dark + ")";
+        });
+        if (grid) renderBoard();
+        if (pieces && !drag) renderTray(false);
+        updateGoalBar();
+      }
+
+      function openSheet(kind) {
+        sheetKind = kind;
+        renderSheet(kind);
+        document.getElementById("sheet").hidden = false;
+      }
+      function closeSheet() {
+        sheetKind = null;
+        document.getElementById("sheet").hidden = true;
+      }
+      document.getElementById("sheet-close").addEventListener("click", function () {
+        ensureAudio(); sndPick(); closeSheet();
+      });
+      document.getElementById("sheet").addEventListener("click", function (e) {
+        if (e.target === this) closeSheet();
+      });
+
+      function renderSheet(kind) {
+        var s = t();
+        var title = document.getElementById("sheet-title");
+        var sub = document.getElementById("sheet-sub");
+        var body = document.getElementById("sheet-body");
+        body.innerHTML = "";
+        if (kind === "stage") {
+          title.textContent = s.stageTitle;
+          var clearedCount = Object.keys(stageStars).length;
+          sub.textContent = s.stageSub(clearedCount, STAGE_COUNT);
+          var gridEl = document.createElement("div");
+          gridEl.className = "stage-grid";
+          for (var n = 1; n <= STAGE_COUNT; n++) {
+            (function (num) {
+              var btn = document.createElement("button");
+              var locked = num > unlockedStage;
+              btn.className = "stage-btn" +
+                (stageStars[num] ? " cleared" : "") +
+                (locked ? " locked" : "") +
+                (mode === "stage" && stageNum === num ? " current" : "");
+              btn.setAttribute("aria-label", locked ? s.stageLocked(num) : s.stageLabel(num));
+              if (locked) {
+                btn.innerHTML =
+                  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9z"/></svg>' +
+                  '<span class="st-num">' + num + "</span>";
+              } else {
+                btn.innerHTML =
+                  '<span class="st-num">' + num + "</span>" +
+                  '<span class="st-stars">' + starsHtml(stageStars[num] || 0) + "</span>";
+                btn.addEventListener("click", function () {
+                  ensureAudio(); sndPick(); closeSheet(); startStage(num);
+                });
+              }
+              gridEl.appendChild(btn);
+            })(n);
+          }
+          body.appendChild(gridEl);
+        } else if (kind === "daily") {
+          title.textContent = s.dailyTitle;
+          sub.textContent = s.dailySub;
+          var today = dailyDate(0);
+          var def = dailyDef(today);
+          var hero = document.createElement("div");
+          hero.className = "daily-hero";
+          var swatch = def.type === "color"
+            ? '<span class="goal-swatch" style="background:' + cellBg(def.targetColor) + '"></span>'
+            : "";
+          var now = new Date();
+          var minsLeft = (24 * 60) - (now.getHours() * 60 + now.getMinutes());
+          hero.innerHTML =
+            '<div class="daily-date">' + s.dateLabel(today) + "</div>" +
+            '<div class="daily-goal">' + swatch + "<span>" + goalText(def) + "</span></div>" +
+            '<div class="daily-meta">' + s.dailyMoves(def.moves) +
+            (dailyBest > 0 ? " ・ " + s.dailyBestIs(dailyBest) : "") + "</div>" +
+            (dailyCleared ? '<div class="daily-meta daily-cleared">' + s.dailyDone + "</div>" : "") +
+            '<div class="daily-meta">' + s.dailyLeft(Math.floor(minsLeft / 60), minsLeft % 60) + "</div>";
+          body.appendChild(hero);
+          var week = document.createElement("div");
+          week.className = "week-strip";
+          for (var i = 0; i < 7; i++) {
+            var d = dailyDate(i);
+            var cell = document.createElement("div");
+            cell.className = "week-day" + (i === 0 ? " today" : "");
+            cell.innerHTML = s.weekdays[d.getDay()] +
+              '<span class="wd-num">' + d.getDate() + "</span>";
+            week.appendChild(cell);
+          }
+          body.appendChild(week);
+          var play = document.createElement("button");
+          play.className = "big-btn";
+          play.textContent = dailyAttempts > 0 ? s.dailyAgain : s.dailyPlay;
+          play.addEventListener("click", function () {
+            ensureAudio(); sndPick(); closeSheet(); startDaily();
+          });
+          body.appendChild(play);
+        } else if (kind === "skin") {
+          title.textContent = s.skinTitle;
+          sub.textContent = s.skinSub;
+          var skinGrid = document.createElement("div");
+          skinGrid.className = "skin-grid";
+          SKINS.forEach(function (skin, idx) {
+            var card = document.createElement("button");
+            card.className = "skin-card" + (idx === skinIdx ? " selected" : "");
+            var preview = '<span class="skin-preview">';
+            // 8 preview blocks in a mini checker of the palette
+            for (var i = 0; i < 8; i++) {
+              var c = skin.colors[(i * 3 + Math.floor(i / 4)) % skin.colors.length];
+              preview += '<i style="background:linear-gradient(180deg,' + c.light + "," + c.base + " 50%," + c.dark + ')"></i>';
+            }
+            preview += "</span>";
+            card.innerHTML = preview +
+              '<span class="skin-name">' + (lang === "ja" ? skin.ja : skin.en) +
+              '<span class="skin-check">✓</span></span>';
+            card.addEventListener("click", function () {
+              ensureAudio();
+              applySkin(idx);
+              sndClear(2, 2);
+              renderSheet("skin");
+            });
+            skinGrid.appendChild(card);
+          });
+          body.appendChild(skinGrid);
+        }
+      }
+
+      document.getElementById("nav-classic").addEventListener("click", function () {
+        ensureAudio(); sndPick();
+        if (mode !== "classic" || gameOver) startClassic();
+      });
+      document.getElementById("nav-stage").addEventListener("click", function () {
+        ensureAudio(); sndPick(); openSheet("stage");
+      });
+      document.getElementById("nav-daily").addEventListener("click", function () {
+        ensureAudio(); sndPick(); openSheet("daily");
+      });
+      document.getElementById("nav-skin").addEventListener("click", function () {
+        ensureAudio(); sndPick(); openSheet("skin");
+      });
+
+      loadSaved();
+      applyLang();
+      startClassic();
+      if (skinIdx !== 0) applySkin(skinIdx);
+    </script>
+  </body>
+</html>
