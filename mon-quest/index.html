@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>モンクエスト</title>
+<title>あゆもんくえすと</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet">
@@ -27,7 +27,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 #msg .next{position:absolute;right:14px;bottom:6px;animation:bob .7s infinite alternate;font-size:14px}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
 #title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(10,16,44,.25),rgba(10,16,44,.72) 78%);text-align:center;padding:16px}
-#title h1{font-family:'DotGothic16',sans-serif;font-size:clamp(44px,11vw,84px);margin:0;color:#ffd75e;text-shadow:3px 3px 0 #7a4a00,6px 6px 0 rgba(0,0,0,.45);letter-spacing:.04em}
+#title h1{font-family:'DotGothic16',sans-serif;font-size:clamp(36px,9vw,72px);margin:0;color:#ffd75e;text-shadow:3px 3px 0 #7a4a00,6px 6px 0 rgba(0,0,0,.45);letter-spacing:.04em}
 #title .sub{font-family:'DotGothic16',sans-serif;font-size:clamp(14px,3vw,19px);color:#dfe9ff;text-shadow:1px 1px 0 #000}
 #startBtn{font-family:'DotGothic16',sans-serif;font-size:clamp(19px,4vw,26px);background:#e8452c;color:#fff;border:3px solid #fff;border-radius:14px;padding:10px 34px;cursor:pointer;box-shadow:0 5px 0 #8f2413;animation:bob .8s infinite alternate}
 #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2413}
@@ -42,7 +42,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 <body>
 <div id="mon-header">
   <a id="backLink" href="https://ljmwtt.github.io/mon-games/">‹ もんげーむず</a>
-  <span id="mon-title">モンクエスト</span>
+  <span id="mon-title">あゆもんくえすと</span>
   <button id="langBtn">EN</button>
 </div>
 <div id="wrap"><div id="stage">
@@ -50,7 +50,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
   <div id="hud">シロ　Lv1<div class="hpbar"><div class="hpfill" style="width:100%"></div></div><span id="hudHp">HP 24/24</span></div>
   <div id="msg"><span id="msgText"></span><span class="next">▼</span></div>
   <div id="title">
-    <h1 id="titleName">モンクエスト</h1>
+    <h1 id="titleName">あゆもんくえすと</h1>
     <div class="sub" id="titleSub">〜 サングラスの勇者 〜</div>
     <button id="startBtn">▶ ぼうけんをはじめる</button>
   </div>
@@ -63,7 +63,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 <script>
 "use strict";
 const T={
- ja:{back:"‹ もんげーむず",name:"モンクエスト",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",hero:"シロ",
+ ja:{back:"‹ もんげーむず",name:"あゆもんくえすと",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",hero:"シロ",
   intro:["ここは モンの町。平和な町に、ある日 黒い雲が かかった…","長老「シロよ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「草原を こえ、洞窟を ぬけ、城へ むかってくれ。まずは 町で 準備じゃ」"],
   elder:["長老「北の門から 草原へ 出られる。気をつけて 行くのじゃ」","長老「サングラスが 似合う勇者は、おぬしだけじゃ」"],
   girl:["ミミ「シロ！ 魔王って、ほんとに いるのかな…」","ミミ「草原の スライム、かわいいけど 強いよ」"],
@@ -71,7 +71,7 @@ const T={
   sign:"『モンの町』　北：草原　東：洞窟（まだ）",
   gate:"北の門だ。草原へ つづいている…（明日の開発で 開く）",
   door:"鍵が かかっている。"},
- en:{back:"‹ MON-GAMES",name:"MON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",hero:"SHIRO",
+ en:{back:"‹ MON-GAMES",name:"AYU MON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",hero:"SHIRO",
   intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: Shiro. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Cross the field, pass the cave, and head for the castle. First, get ready in town."],
   elder:["Elder: The north gate leads to the field. Be careful out there.","Elder: No hero wears sunglasses like you do."],
   girl:["Mimi: Shiro! Is the Demon King really real...?","Mimi: The field slimes are cute, but strong."],
