@@ -93,6 +93,14 @@
     <button class="act" id="shareBtn" type="button">結果をシェア</button></div>
   </div>
 </main>
+<div id="rules"><div class="panel">
+  <h2 id="rulesTitle">ルール</h2>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="skipPass"></div><div class="ds" data-rd="skipPass"></div></div><button class="sw" type="button" data-sw="skipPass" aria-label="skipPass"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="revPass"></div><div class="ds" data-rd="revPass"></div></div><button class="sw" type="button" data-sw="revPass" aria-label="revPass"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
+  <button id="startBtn" type="button">スタート</button>
+</div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -373,13 +381,5 @@ $('startBtn').onclick=()=>{$('rules').style.display='none';newGame(true);};
 $('rulesBtn').onclick=()=>{drawRules();$('rules').style.display='flex';};
 applyLang();drawRules();newGame(true);
 </script>
-<div id="rules"><div class="panel">
-  <h2 id="rulesTitle">ルール</h2>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="skipPass"></div><div class="ds" data-rd="skipPass"></div></div><button class="sw" type="button" data-sw="skipPass" aria-label="skipPass"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="revPass"></div><div class="ds" data-rd="revPass"></div></div><button class="sw" type="button" data-sw="revPass" aria-label="revPass"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
-  <button id="startBtn" type="button">スタート</button>
-</div></div>
 </body>
 </html>
