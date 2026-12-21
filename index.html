@@ -19,7 +19,7 @@
 <body>
 <button id="langBtn">EN</button>
 <h1>MON-GAMES</h1>
-<p id="sub">あそびたいゲームをえらんでね</p>
+<p id="sub">PLAY THE GAME</p>
 <nav>
   <a data-game href="https://ljmwtt.github.io/super-mon-world/"><span data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span><small data-ja="シロの横スクロールアクション" data-en="Shiro's side-scrolling action">シロの横スクロールアクション</small></a>
   <a data-game href="./ayumodoon/">Ayumodoon</a>
@@ -32,7 +32,7 @@ var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem(
 function apply(){
   document.documentElement.lang=lang;
   document.getElementById('langBtn').textContent=lang==='en'?'日本語':'EN';
-  document.getElementById('sub').textContent=lang==='en'?'Pick a game to play':'あそびたいゲームをえらんでね';
+  document.getElementById('sub').textContent='PLAY THE GAME';
   document.querySelectorAll('[data-ja]').forEach(function(el){el.textContent=el.dataset[lang];});
   document.querySelectorAll('[data-game]').forEach(function(a){
     var u=new URL(a.getAttribute('href'),location.href);
