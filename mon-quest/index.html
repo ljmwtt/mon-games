@@ -194,10 +194,11 @@ function pollPad(){
 // ---- drawing ----
 const cv=$('cv'),ctx=cv.getContext('2d');
 function rnd(x,y){let n=(x*374761393+y*668265263)^0x5bf03635;n=(n^(n>>13))*1274126177;return((n^(n>>16))>>>0)/4294967295;}
-function drawTile(t,px,py,tx,ty){
+function drawTile(t,px,py,tx,ty,layer){
+  const ground=layer!=='object',object=layer!=='ground';
   const now=performance.now();
   // ground
-  ctx.fillStyle=(tx+ty)%2?'#7cc663':'#72b957';ctx.fillRect(px,py,TS,TS);
+  if(ground){  ctx.fillStyle=(tx+ty)%2?'#7cc663':'#72b957';ctx.fillRect(px,py,TS,TS);
   ctx.strokeStyle='rgba(46,125,59,.35)';ctx.lineWidth=1.4;
   for(let i=0;i<3;i++){const gx=px+4+rnd(tx*7+i,ty*3)*24,gy=py+8+rnd(tx*3,ty*7+i)*20;
     ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx-2,gy-4);ctx.moveTo(gx+3,gy);ctx.lineTo(gx+5,gy-4);ctx.stroke();}
@@ -219,14 +220,15 @@ function drawTile(t,px,py,tx,ty){
     ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.beginPath();
     const o=(now/700+tx*.7+ty)%1;ctx.arc(px+8+o*14,py+11,4,Math.PI,0);ctx.arc(px+22-o*10,py+23,4,Math.PI,0);ctx.stroke();
     if(rnd(tx,ty+Math.floor(now/900))>.93){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+6+rnd(tx,ty)*20,py+6+rnd(ty,tx)*20,1.6,0,7);ctx.fill();}}
-  if(t==='#'){ctx.fillStyle='rgba(0,0,0,.20)';ctx.beginPath();ctx.ellipse(px+19,py+28,14,4.5,0,0,7);ctx.fill();
+  }
+  if(object&&t==='#'){ctx.fillStyle='rgba(0,0,0,.20)';ctx.beginPath();ctx.ellipse(px+19,py+28,14,4.5,0,0,7);ctx.fill();
     ctx.fillStyle='#6b4a2b';ctx.fillRect(px+13,py+19,6,11);ctx.fillStyle='#54381f';ctx.fillRect(px+16,py+19,3,11);
     const sway=Math.sin(now/900+tx*1.7+ty)*1.1;
     ctx.fillStyle='#256b33';ctx.beginPath();ctx.arc(px+16+sway,py+15,14.5,0,7);ctx.fill();
     ctx.fillStyle='#2e8a42';ctx.beginPath();ctx.arc(px+10+sway,py+11,9,0,7);ctx.arc(px+22+sway,py+10,8,0,7);ctx.fill();
     ctx.fillStyle='#43b35c';ctx.beginPath();ctx.arc(px+13+sway,py+7,6,0,7);ctx.arc(px+20+sway,py+14,5,0,7);ctx.fill();
     if(rnd(tx*3,ty*5)>.55){ctx.fillStyle='#e8452c';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(px+9+rnd(tx+i,ty)*15+sway,py+9+rnd(tx,ty+i)*13,2,0,7);ctx.fill();}}}
-  if(t==='R'||t==='H'||t==='D'){
+  if(object&&t==='R'||t==='H'||t==='D'){
     const roofs=['#c44b3a','#3a6bc4','#7a4fb0'],roof=roofs[Math.floor(tx/7)%3];
     ctx.fillStyle='rgba(0,0,0,.16)';ctx.fillRect(px+3,py+TS-4,TS,4);
     if(t==='R'){ctx.fillStyle=roof;ctx.fillRect(px,py,TS,TS);
@@ -251,17 +253,17 @@ function drawTile(t,px,py,tx,ty){
       ctx.strokeStyle='#54381f';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(px+13,py+7);ctx.lineTo(px+13,py+32);ctx.moveTo(px+19,py+7);ctx.lineTo(px+19,py+32);ctx.stroke();
       ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(px+21.5,py+19,2.4,0,7);ctx.fill();
       ctx.fillStyle='#b8a888';ctx.fillRect(px+5,py+29,22,3);}}
-  if(t==='F'){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px+2,py+27,TS,4);
+  if(object&&t==='F'){ctx.fillStyle='rgba(0,0,0,.18)';ctx.fillRect(px+2,py+27,TS,4);
     ctx.fillStyle='#b0824f';ctx.fillRect(px+3,py+7,5,21);ctx.fillRect(px+24,py+7,5,21);
     ctx.fillStyle='#c99a5b';ctx.fillRect(px,py+12,TS,5);ctx.fillRect(px,py+21,TS,5);
     ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(px,py+16,TS,1.6);ctx.fillRect(px,py+25,TS,1.6);}
-  if(t==='S'){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(px+16,py+29,10,3,0,0,7);ctx.fill();
+  if(object&&t==='S'){ctx.fillStyle='rgba(0,0,0,.2)';ctx.beginPath();ctx.ellipse(px+16,py+29,10,3,0,0,7);ctx.fill();
     ctx.fillStyle='#7a4a24';ctx.fillRect(px+14,py+15,4,15);
     ctx.fillStyle='#d9ab6b';ctx.fillRect(px+3,py+2,26,17);
     ctx.strokeStyle='#7a4a24';ctx.lineWidth=2;ctx.strokeRect(px+3,py+2,26,17);
     ctx.strokeStyle='rgba(90,55,20,.75)';ctx.lineWidth=1.6;ctx.beginPath();
     ctx.moveTo(px+8,py+8);ctx.lineTo(px+24,py+8);ctx.moveTo(px+8,py+13);ctx.lineTo(px+20,py+13);ctx.stroke();}
-  if(t==='G'){ctx.fillStyle='#e8d5a4';ctx.fillRect(px,py,TS,TS);
+  if(object&&t==='G'){ctx.fillStyle='#e8d5a4';ctx.fillRect(px,py,TS,TS);
     ctx.fillStyle='#9aa7ba';ctx.fillRect(px,py,7,TS);ctx.fillRect(px+TS-7,py,7,TS);
     ctx.fillStyle='#76859c';for(let i=0;i<4;i++){ctx.fillRect(px,py+4+i*8,7,2);ctx.fillRect(px+TS-7,py+4+i*8,7,2);}
     ctx.fillStyle='#5b6b82';for(let i=0;i<3;i++)ctx.fillRect(px+7,py+6+i*10,TS-14,3);
@@ -378,14 +380,17 @@ function loop(now){
   const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
   const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
   for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++)
-    drawTile(MAP[ty][tx],tx*TS-camX,ty*TS-camY,tx,ty);
-  const actors=[...npcs.map(n=>({y:n.y,f:()=>drawBlob(n.x*TS-camX,n.y*TS-camY,n.c,false,n.dir,n.frame,n.key)})),
-    {y:player.y,f:()=>drawBlob(player.x*TS-camX,player.y*TS-camY,'#ffffff',true,player.dir,player.moving?player.frame:0)}];
-  actors.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
-  // roofs overlap actors standing behind a house
-  for(const a of[...npcs,player])for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++)
-    if(MAP[ty][tx]==='R'&&a.y<ty+1&&Math.abs(a.x-(tx+.5))<1.6)
-      drawTile('R',tx*TS-camX,ty*TS-camY,tx,ty);
+    drawTile(MAP[ty][tx],tx*TS-camX,ty*TS-camY,tx,ty,'ground');
+  // depth sort: tall tiles and actors by their baseline, so walking
+  // behind a house/tree/fence hides the actor, in front covers it
+  const items=[];
+  for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++){
+    const t=MAP[ty][tx];
+    if('#RHDFSG'.includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS-camX,ty*TS-camY,tx,ty,'object')});
+  }
+  for(const n of npcs)items.push({y:n.y+.45,f:()=>drawBlob(n.x*TS-camX,n.y*TS-camY,n.c,false,n.dir,n.frame,n.key)});
+  items.push({y:player.y+.45,f:()=>drawBlob(player.x*TS-camX,player.y*TS-camY,'#ffffff',true,player.dir,player.moving?player.frame:0)});
+  items.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
   // drifting cloud shadows, butterflies, sunlight
   ctx.fillStyle='rgba(20,40,90,.10)';
   for(let i=0;i<3;i++){const cx=((now/90+i*330)%980)-170,cy=60+i*150+Math.sin(now/2400+i)*22;
