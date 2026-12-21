@@ -382,6 +382,10 @@ function loop(now){
   const actors=[...npcs.map(n=>({y:n.y,f:()=>drawBlob(n.x*TS-camX,n.y*TS-camY,n.c,false,n.dir,n.frame,n.key)})),
     {y:player.y,f:()=>drawBlob(player.x*TS-camX,player.y*TS-camY,'#ffffff',true,player.dir,player.moving?player.frame:0)}];
   actors.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
+  // roofs overlap actors standing behind a house
+  for(const a of[...npcs,player])for(let ty=0;ty<MH;ty++)for(let tx=0;tx<MW;tx++)
+    if(MAP[ty][tx]==='R'&&a.y<ty+1&&Math.abs(a.x-(tx+.5))<1.6)
+      drawTile('R',tx*TS-camX,ty*TS-camY,tx,ty);
   // drifting cloud shadows, butterflies, sunlight
   ctx.fillStyle='rgba(20,40,90,.10)';
   for(let i=0;i<3;i++){const cx=((now/90+i*330)%980)-170,cy=60+i*150+Math.sin(now/2400+i)*22;
