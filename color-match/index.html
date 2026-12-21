@@ -92,13 +92,13 @@ const T={
   you:'あなた',cpu:n=>'CPU '+n,yourTurn:'あなたの番！同じ色か数字を出そう',drawn:'引いた。次へ',
   skip:n=>n+' はスキップ！',rev:'逆回り！',plus:(n,k)=>n+' が '+k+' 枚引く！',wild:n=>n+' が色を変えた',
   unoCall:n=>n+' が UNO! と言った',unoMiss:'UNO! を言い忘れて2枚引いた…',win:'勝ち！🎉',lose:n=>n+' の勝ち',
-  score:(w,l)=>'勝ち '+w+' / 負け '+l,pts:p=>p+'点',roundWin:(n,p)=>n+' が +'+p+'点',matchWin:n=>n+' が500点到達！優勝🏆',nextRound:'次のラウンド ›',youPts:p=>'あなた '+p+'点',pickColor:'色を選んでね',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  score:(w,l)=>'勝ち '+w+' / 負け '+l,pts:p=>p+'点',roundWin:(n,p)=>n+' が +'+p+'点',matchWin:n=>n+' が500点到達！優勝🏆',nextRound:'次のラウンド ›',youPts:p=>'あなた '+p+'点',pickColor:'色を選んでね',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
   skip:n=>n+' is skipped!',rev:'Reverse!',plus:(n,k)=>n+' draws '+k+'!',wild:n=>n+' changed the color',
   unoCall:n=>n+' called UNO!',unoMiss:'Forgot to call UNO! Draw 2…',win:'You win! 🎉',lose:n=>n+' wins',
-  score:(w,l)=>'Wins '+w+' / Losses '+l,pts:p=>p+' pts',roundWin:(n,p)=>n+' +'+p+' pts',matchWin:n=>n+' reached 500! Champion 🏆',nextRound:'Next round ›',youPts:p=>'You '+p+' pts',pickColor:'Pick a color',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  score:(w,l)=>'Wins '+w+' / Losses '+l,pts:p=>p+' pts',roundWin:(n,p)=>n+' +'+p+' pts',matchWin:n=>n+' reached 500! Champion 🏆',nextRound:'Next round ›',youPts:p=>'You '+p+' pts',pickColor:'Pick a color',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
@@ -177,7 +177,7 @@ function afterPlay(p,card){
   if(card.v==='⊘'){nextPlayer(1);msg(T[lang].skip(nameOf(turn)));nextPlayer(1);}
   else if(card.v==='⇄'){dir*=-1;msg(T[lang].rev);nextPlayer(1);}
   else if(card.v==='+4'){
-    nextPlayer(1);drawCards(turn,4);msg(T[lang].plus(nameOf(turn),4));nextPlayer(1);
+    nextPlayer(1);defendChain(turn,4);return;
   }else if(card.v==='+2'){
     nextPlayer(1);defendChain(turn,2);return;
   }else nextPlayer(1);
@@ -185,22 +185,25 @@ function afterPlay(p,card){
 }
 
 function defendChain(defender,total){
-  const has=v=>hands[defender].some(c=>c.v===v&&(v==='+2'||c.c===curColor));
-  const canDefend=has('⊘')||has('⇄')||has('+2');
+  const has=v=>hands[defender].some(c=>c.v===v&&(v==='+4'||v===topCard().v||c.c===curColor));
+  const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
   if(!canDefend||(defender!==0&&Math.random()>=0.85)){
     drawCards(defender,total);msg(T[lang].plus(nameOf(defender),total));
     turn=defender;nextPlayer(1);render();setTimeout(maybeCpu,800);return;
   }
   if(defender===0){defendPrompt(total,has);return;}
-  const kinds=['⊘','⇄','+2'].filter(has);
+  const kinds=['⊘','⇄','+2','+4'].filter(has);
   doDefend(defender,kinds[rnd(kinds.length)],total);
 }
-function doDefend(defender,kind,total){
-  const idx=hands[defender].findIndex(c=>c.v===kind&&(kind==='+2'||c.c===curColor));
-  const c=hands[defender].splice(idx,1)[0];discard.push(c);curColor=c.c;
+function doDefend(defender,kind,total,chosen){
+  const idx=hands[defender].findIndex(c=>c.v===kind&&(kind==='+4'||kind===topCard().v||c.c===curColor));
+  const c=hands[defender].splice(idx,1)[0];
+  if(c.c==='wild')c.chosen=chosen||cpuColor(defender);
+  discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
   beep(990,.14,'triangle',.13);
   if(kind==='⇄')dir*=-1;
   if(kind==='+2')total+=2;
+  if(kind==='+4')total+=4;
   msg(T[lang].passed(nameOf(defender),total));
   if(hands[defender].length===0)return endGame(defender);
   turn=defender;nextPlayer(1);const nxt=turn;render();
@@ -214,6 +217,10 @@ function defendPrompt(total,has){
   if(has('⊘'))mk(T[lang].defSkip,()=>doDefend(0,'⊘',total));
   if(has('⇄'))mk(T[lang].defRev,()=>doDefend(0,'⇄',total));
   if(has('+2'))mk(T[lang].defPlus,()=>doDefend(0,'+2',total));
+  if(has('+4'))mk(T[lang].defPlus4,()=>{busy=true;msg(T[lang].pickColor);
+    $('colorPick').style.display='flex';render();
+    document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+      $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c);});});
   mk(T[lang].defDraw(total),()=>{drawCards(0,total);msg(T[lang].plus(nameOf(0),total));turn=0;nextPlayer(1);render();maybeCpu();});
 }
 function playCard(p,idx,chosenColor){
