@@ -45,6 +45,24 @@
   /* 日本語表示のときは見出しの下に何もなし */
   html[lang="ja"] .sub{display:none}
   html[lang="ja"] h1{margin-bottom:34px}
+
+  /* タブ（ちょい／がっつり） */
+  .tabs{
+    display:flex;gap:8px;margin:0 0 22px;padding:5px;
+    background:#111c30;border:1px solid #2b3b56;border-radius:999px;
+  }
+  .tab{
+    flex:1;min-height:44px;border:0;border-radius:999px;cursor:pointer;
+    background:transparent;color:#93a2ba;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:18px;font-weight:900;letter-spacing:.12em;
+    transition:background .15s ease,color .15s ease;
+  }
+  html[lang="en"] .tab{font-size:15px;letter-spacing:.22em}
+  .tab[aria-selected="true"]{background:#f2f5fa;color:#0b1220}
+  .tab:focus-visible{outline:3px solid #ffd83d;outline-offset:2px}
+  .group[hidden]{display:none}
+  .group-head{display:none}
   nav{display:flex;flex-direction:column;gap:32px;text-align:left}
   .group{display:flex;flex-direction:column;gap:14px}
   .group-head{
@@ -201,8 +219,13 @@
   <h1 id="title">もんげーむず</h1>
   <p class="sub">PLAY THE GAME</p>
 
+  <div class="tabs" role="tablist" aria-label="MON-GAMES">
+    <button class="tab" id="tab-quick" role="tab" aria-selected="true" aria-controls="panel-quick" data-ja="ちょい" data-en="QUICK">ちょい</button>
+    <button class="tab" id="tab-quest" role="tab" aria-selected="false" aria-controls="panel-quest" data-ja="がっつり" data-en="QUEST">がっつり</button>
+  </div>
+
   <nav aria-label="MON-GAMES">
-    <section class="group" aria-labelledby="quickHead">
+    <section class="group" id="panel-quick" role="tabpanel" aria-labelledby="tab-quick">
       <h2 class="group-head" id="quickHead" data-ja="ちょい" data-en="QUICK">ちょい</h2>
     <a class="game g-burn" data-url="https://ljmwtt.github.io/mon-games/block-burn/" href="https://ljmwtt.github.io/mon-games/block-burn/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -293,7 +316,7 @@
       <span class="arrow" aria-hidden="true">›</span>
     </a>
     </section>
-    <section class="group" aria-labelledby="questHead">
+    <section class="group" id="panel-quest" role="tabpanel" aria-labelledby="tab-quest" hidden>
       <h2 class="group-head" id="questHead" data-ja="がっつり" data-en="QUEST">がっつり</h2>
     <a class="game g-quest" data-url="https://ljmwtt.github.io/mon-games/mon-quest/" href="https://ljmwtt.github.io/mon-games/mon-quest/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -512,6 +535,23 @@ var langBtn = document.getElementById('langBtn');
 var titleEl = document.getElementById('title');
 var games = Array.prototype.slice.call(document.querySelectorAll('.game'));
 var groupHeads = Array.prototype.slice.call(document.querySelectorAll('.group-head'));
+var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+var panels = { quick: document.getElementById('panel-quick'), quest: document.getElementById('panel-quest') };
+var currentTab = 'quick';
+function selectTab(name) {
+  currentTab = name;
+  tabs.forEach(function (t) {
+    t.setAttribute('aria-selected', t.id === 'tab-' + name ? 'true' : 'false');
+  });
+  panels.quick.hidden = name !== 'quick';
+  panels.quest.hidden = name !== 'quest';
+}
+tabs.forEach(function (t) {
+  t.addEventListener('click', function () { selectTab(t.id.replace('tab-', '')); });
+});
+function visibleGames() {
+  return games.filter(function (a) { return !a.closest('.group').hidden; });
+}
 var lang = 'ja';
 try {
   if (new URLSearchParams(window.location.search).get('lang') === 'en') lang = 'en';
@@ -527,6 +567,9 @@ function applyLang(next) {
   groupHeads.forEach(function (h) {
     h.textContent = h.getAttribute('data-' + lang);
   });
+  tabs.forEach(function (t) {
+    t.textContent = t.getAttribute('data-' + lang);
+  });
   games.forEach(function (a) {
     a.href = a.getAttribute('data-url') + '?lang=' + lang;
     var name = a.querySelector('.name');
@@ -540,14 +583,19 @@ applyLang(lang);
 
 /* Arrow keys move between the games. */
 document.addEventListener('keydown', function (e) {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    selectTab(e.key === 'ArrowLeft' ? 'quick' : 'quest');
+    return;
+  }
   if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-  var i = games.indexOf(document.activeElement);
+  var vis = visibleGames();
+  var i = vis.indexOf(document.activeElement);
   if (i < 0) return;
   e.preventDefault();
   var next = e.key === 'ArrowDown'
-    ? Math.min(games.length - 1, i + 1)
+    ? Math.min(vis.length - 1, i + 1)
     : Math.max(0, i - 1);
-  games[next].focus();
+  vis[next].focus();
 });
 
 /* Gamepad: D-pad / left stick to choose, A button to play. */
@@ -561,10 +609,11 @@ function padPoll() {
     var down = (b[13] && b[13].pressed) || (pad.axes[1] || 0) > 0.6;
     var up = (b[12] && b[12].pressed) || (pad.axes[1] || 0) < -0.6;
     var ok = b[0] && b[0].pressed;
-    var cur = games.indexOf(document.activeElement);
-    if (down && !padPrev.down) games[Math.min(games.length - 1, cur + 1)].focus();
-    if (up && !padPrev.up) games[Math.max(0, cur - 1)].focus();
-    if (ok && !padPrev.ok && cur >= 0) games[cur].click();
+    var vis = visibleGames();
+    var cur = vis.indexOf(document.activeElement);
+    if (down && !padPrev.down) vis[Math.min(vis.length - 1, cur + 1)].focus();
+    if (up && !padPrev.up) vis[Math.max(0, cur - 1)].focus();
+    if (ok && !padPrev.ok && cur >= 0) vis[cur].click();
     padPrev = { down: down, up: up, ok: ok };
   }
   requestAnimationFrame(padPoll);
