@@ -73,6 +73,14 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
   #startBtn{font-size:19px;padding:7px 26px;white-space:nowrap}
   #newBtn{font-size:13px;padding:4px 14px}
 }
+
+@media(min-aspect-ratio:1/1) and (max-height:500px){
+  #battleUI{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,560px);bottom:2%}
+  #bmsg{min-height:56px;padding:8px 12px;font-size:15px}
+  #bmenu{width:54%}
+  #bmenu button{font-size:15px;padding:5px 8px;white-space:nowrap}
+  #msg{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,560px);bottom:2%;min-height:56px;padding:8px 14px;font-size:15px}
+}
 </style>
 </head>
 <body>
