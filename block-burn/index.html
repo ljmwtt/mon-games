@@ -2503,5 +2503,38 @@
       startClassic();
       if (skinIdx !== 0) applySkin(skinIdx);
     </script>
-  </body>
+  
+<script>
+/* MON-GAMES gamepad: Switch Pro / Joy-Con etc. -> keyboard events */
+(function(){
+var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
+4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
+8:['Escape','Escape'],9:['Enter','Enter'],12:['ArrowUp','ArrowUp'],
+13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
+var prev={};
+function send(code,key,down){
+  var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
+  document.dispatchEvent(e); window.dispatchEvent(e);
+}
+function poll(){
+  requestAnimationFrame(poll);
+  var gps=navigator.getGamepads?navigator.getGamepads():[];
+  var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
+  if(!gp)return;
+  var state={};
+  gp.buttons.forEach(function(b,i){ if(b.pressed&&MAP[i])state[MAP[i][0]]=MAP[i][1]; });
+  var ax=gp.axes[0]||0, ay=gp.axes[1]||0;
+  if(ax<-0.4)state['ArrowLeft']='ArrowLeft';
+  if(ax>0.4)state['ArrowRight']='ArrowRight';
+  if(ay<-0.4)state['ArrowUp']='ArrowUp';
+  if(ay>0.4)state['ArrowDown']='ArrowDown';
+  Object.keys(state).forEach(function(c){ if(!prev[c])send(c,state[c],true); });
+  Object.keys(prev).forEach(function(c){ if(!state[c])send(c,prev[c],false); });
+  prev=state;
+}
+window.addEventListener('gamepadconnected',function(){ poll(); });
+if(navigator.getGamepads)poll();
+})();
+</script>
+</body>
 </html>
