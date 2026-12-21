@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ねこならべ / NEKO NARABE</title>
+<title>ねこならべ / MEOW LINE</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Kaku Gothic New",sans-serif;background:linear-gradient(180deg,#fff6e8,#ffe9d2);color:#4a3428;min-height:100vh}
@@ -65,7 +65,7 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 const T={
  ja:{back:'‹ もんげーむず',gname:'ねこならべ',title:'ねこならべ',rule:'各色に1匹、各行・各列に1匹。猫同士は斜めも含めて隣り合わないように置こう。',cat:'🐱 ねこ',x:'✕ メモ',hint:'ヒント',restart:'やりなおし',next:'つぎへ ›',share:'結果をシェア',clear:'クリア！🎉',lv:n=>'レベル '+n,wrong:'そこじゃないみたい…',over:'ハートがなくなった。やりなおそう',hintMsg:'ここに置けるよ',shareText:(lv,t)=>'ねこならべ レベル'+lv+'を'+t+'秒でクリア！🐱 https://ljmwtt.github.io/mon-games/neko-narabe/'},
- en:{back:'‹ MON-GAMES',gname:'NEKO NARABE',title:'NEKO NARABE',rule:'One cat per color, row and column. Cats must not touch, even diagonally.',cat:'🐱 Cat',x:'✕ Mark',hint:'Hint',restart:'Restart',next:'Next ›',share:'Share result',clear:'Clear! 🎉',lv:n=>'Level '+n,wrong:'Not there…',over:'Out of hearts. Try again',hintMsg:'A cat goes here',shareText:(lv,t)=>'Cleared NEKO NARABE level '+lv+' in '+t+'s! 🐱 https://ljmwtt.github.io/mon-games/neko-narabe/'}
+ en:{back:'‹ MON-GAMES',gname:'MEOW LINE',title:'MEOW LINE',rule:'One cat per color, row and column. Cats must not touch, even diagonally.',cat:'🐱 Cat',x:'✕ Mark',hint:'Hint',restart:'Restart',next:'Next ›',share:'Share result',clear:'Clear! 🎉',lv:n=>'Level '+n,wrong:'Not there…',over:'Out of hearts. Try again',hintMsg:'A cat goes here',shareText:(lv,t)=>'Cleared MEOW LINE level '+lv+' in '+t+'s! 🐱 https://ljmwtt.github.io/mon-games/neko-narabe/'}
 };
 function applyLang(){
   const t=T[lang];document.documentElement.lang=lang;
