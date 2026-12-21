@@ -1633,6 +1633,7 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   overlay.classList.remove('hidden');
+  document.getElementById('util').style.display='none';
 }
 function refreshMapOverlay(){
   var c=COURSES[selectedCourse];
@@ -1644,6 +1645,7 @@ function refreshMapOverlay(){
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('courseNav').style.display='flex';
   overlay.classList.remove('hidden');
+  document.getElementById('util').style.display='none';
 }
 function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
@@ -1659,7 +1661,7 @@ function showMap(idx){
   state='title';
   refreshMapOverlay();
 }
-function hideOverlay(){ overlay.classList.add('hidden'); }
+function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('util').style.display='flex'; }
 function bigAction(){
   audio();
   if(state==='title'){
