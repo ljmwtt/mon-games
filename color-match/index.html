@@ -132,7 +132,11 @@ const T={
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
-let scores=[0,0,0,0],matchOver=false;
+let scores=[0,0,0,0],matchOver=false,paused=false;
+function later(fn,ms){const t0=Date.now();const tick=()=>{
+  if(paused)return void setTimeout(tick,200);
+  const left=ms-(Date.now()-t0);if(left>0)return void setTimeout(tick,Math.min(left,200));
+  fn();};return setTimeout(tick,ms);}
 let RULES=Object.assign({skipPass:true,revPass:true,crossStack:true,points:true,multiNum:true,symbolFinish:true},JSON.parse(localStorage.getItem('cm-rules')||'{}'));
 let wins=+(localStorage.getItem('cm-wins')||0),losses=+(localStorage.getItem('cm-losses')||0);
 let audioCtx=null;
@@ -207,7 +211,7 @@ function afterPlay(p,card){
     if(card.v==='+2'||card.v==='+4'){
       const k=card.v==='+2'?2:4;turn=p;nextPlayer(1);
       drawCards(turn,k);msg(T[lang].plus(nameOf(turn),k));render();
-      setTimeout(()=>endGame(p),900);return;
+      later(()=>endGame(p),900);return;
     }
     return endGame(p);
   }
@@ -230,7 +234,7 @@ function defendChain(defender,total){
   const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
   if(!canDefend||(defender!==0&&Math.random()>=0.85)){
     drawCards(defender,total);msg(T[lang].plus(nameOf(defender),total));
-    turn=defender;nextPlayer(1);render();setTimeout(maybeCpu,800);return;
+    turn=defender;nextPlayer(1);render();later(maybeCpu,800);return;
   }
   if(defender===0){defendPrompt(total,has);return;}
   const kinds=['⊘','⇄','+2','+4'].filter(has);
@@ -248,7 +252,7 @@ function doDefend(defender,kind,total,chosen){
   msg(T[lang].passed(nameOf(defender),total));
   if(hands[defender].length===0)return endGame(defender);
   turn=defender;nextPlayer(1);const nxt=turn;render();
-  setTimeout(()=>defendChain(nxt,total),850);
+  later(()=>defendChain(nxt,total),850);
 }
 function defendPrompt(total,has){
   busy=true;msg(T[lang].defendQ(total));render();
@@ -281,12 +285,12 @@ function playCard(p,idx,chosenColor,multi){
   if(hands[p].length===1){
     if(p===0){unoArmed=true;$('unoBtn').style.display='';
       clearTimeout(unoTimer);
-      unoTimer=setTimeout(()=>{if(unoArmed){unoArmed=false;$('unoBtn').style.display='none';
+      unoTimer=setTimeout(function unoTick(){if(paused){unoTimer=setTimeout(unoTick,300);return;}if(unoArmed){unoArmed=false;$('unoBtn').style.display='none';
         drawCards(0,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);render();}},3500);
     }else msg(T[lang].unoCall(nameOf(p)));
   }
   render();
-  setTimeout(()=>afterPlay(p,card),650);
+  later(()=>afterPlay(p,card),650);
 }
 function playHuman(i){
   if(turn!==0||over||busy)return;
@@ -324,11 +328,11 @@ function cpuColor(p){
 function maybeCpu(){
   if(over||turn===0){if(turn===0&&!over)msg(T[lang].yourTurn);render();return;}
   busy=true;render();
-  setTimeout(()=>{
+  later(()=>{
     const p=turn;const idx=cpuChoose(p);
     busy=false;
     if(idx<0){drawCards(p,1);msg(nameOf(p)+': '+T[lang].drawn);beep(440,.07,'sine',.06);
-      render();setTimeout(()=>{nextPlayer(1);render();maybeCpu();},700);return;}
+      render();later(()=>{nextPlayer(1);render();maybeCpu();},700);return;}
     const card=hands[p][idx];
     playCard(p,idx,card.c==='wild'?cpuColor(p):null,RULES.multiNum&&/^\d$/.test(card.v));
   },850);
@@ -348,7 +352,7 @@ function endGame(p){
 $('drawBtn').onclick=()=>{
   if(turn!==0||over||busy)return;
   drawCards(0,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
-  busy=true;setTimeout(()=>{busy=false;nextPlayer(1);render();maybeCpu();},700);
+  busy=true;later(()=>{busy=false;nextPlayer(1);render();maybeCpu();},700);
 };
 $('deck').onclick=()=>$('drawBtn').onclick();
 $('unoBtn').onclick=()=>{
@@ -358,7 +362,10 @@ $('unoBtn').onclick=()=>{
 $('newBtn').onclick=()=>{rulesReturn=false;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('rules').style.display='flex';};
-$('againBtn').onclick=()=>newGame(matchOver);
+$('againBtn').onclick=()=>{if(matchOver){rulesReturn=false;drawRules();
+  document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
+  $('over').style.display='none';$('rules').style.display='flex';}
+  else newGame(false);};
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(wins);
   if(navigator.share){try{await navigator.share({text});}catch(e){}}
@@ -409,8 +416,8 @@ document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{
   localStorage.setItem('cm-rules',JSON.stringify(RULES));drawRules();beep(700,.06,'sine',.07);});
 let rulesReturn=false;
 $('startBtn').onclick=()=>{$('rules').style.display='none';
-  if(rulesReturn){rulesReturn=false;render();}else newGame(true);};
-$('rulesBtn').onclick=()=>{rulesReturn=true;drawRules();
+  if(rulesReturn){rulesReturn=false;paused=false;render();}else{paused=false;newGame(true);}};
+$('rulesBtn').onclick=()=>{rulesReturn=true;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=true);
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
   $('rules').style.display='flex';};
