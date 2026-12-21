@@ -99,6 +99,7 @@
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="revPass"></div><div class="ds" data-rd="revPass"></div></div><button class="sw" type="button" data-sw="revPass" aria-label="revPass"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="multiNum"></div><div class="ds" data-rd="multiNum"></div></div><button class="sw" type="button" data-sw="multiNum" aria-label="multiNum"></button></div>
   <button id="startBtn" type="button">スタート</button>
 </div></div>
 <script>
@@ -114,7 +115,7 @@ const T={
   rSkip:'スキップで回す',rSkipD:'+2・+4を、同じ色のスキップで次の人へ回せる',
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
-  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じ数字をまとめて出す',rMultiD:'同じ数字のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',defendQ:k=>'合計'+k+'枚が来た！どうする？',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -124,13 +125,13 @@ const T={
   rSkip:'Pass with Skip',rSkipD:'Pass +2/+4 to the next player with a same-color Skip',
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
-  rPts:'Points',rPtsD:'First to 500. Off means one round',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play same numbers together',rMultiD:'Play all cards with the same number at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',defendQ:k=>k+' cards incoming! What now?',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false;
-let RULES=Object.assign({skipPass:true,revPass:true,crossStack:true,points:true},JSON.parse(localStorage.getItem('cm-rules')||'{}'));
+let RULES=Object.assign({skipPass:true,revPass:true,crossStack:true,points:true,multiNum:true},JSON.parse(localStorage.getItem('cm-rules')||'{}'));
 let wins=+(localStorage.getItem('cm-wins')||0),losses=+(localStorage.getItem('cm-losses')||0);
 let audioCtx=null;
 function beep(f,d=.09,type='sine',v=.1){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -254,8 +255,14 @@ function defendPrompt(total,has){
       $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c);});});
   mk(T[lang].defDraw(total),()=>{drawCards(0,total);msg(T[lang].plus(nameOf(0),total));turn=0;nextPlayer(1);render();maybeCpu();});
 }
-function playCard(p,idx,chosenColor){
-  const card=hands[p].splice(idx,1)[0];
+function playCard(p,idx,chosenColor,multi){
+  const card=hands[p][idx];
+  if(multi&&RULES.multiNum&&/^\d$/.test(card.v)){
+    const same=hands[p].filter(c=>c.v===card.v&&c!==card);
+    hands[p]=hands[p].filter(c=>c.v!==card.v||c===card);
+    same.forEach(c=>discard.push(c));
+  }
+  hands[p].splice(hands[p].indexOf(card),1);
   if(card.c==='wild')card.chosen=chosenColor||COLORS[rnd(4)];
   curColor=card.c==='wild'?card.chosen:card.c;
   discard.push(card);beep(card.c==='wild'?990:660,.1,'triangle',.12);
@@ -272,6 +279,15 @@ function playCard(p,idx,chosenColor){
 function playHuman(i){
   if(turn!==0||over||busy)return;
   const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
+  if(RULES.multiNum&&/^\d$/.test(card.v)&&hands[0].filter(c=>c.v===card.v).length>1){
+    busy=true;msg(T[lang].multiQ(card.v,hands[0].filter(c=>c.v===card.v).length));render();
+    const box=$('defend');box.innerHTML='';box.style.display='flex';
+    const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
+      b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
+    mk(T[lang].multiAll,()=>playCard(0,i,null,true));
+    mk(T[lang].multiOne,()=>playCard(0,i));
+    return;
+  }
   if(card.c==='wild'){
     busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
     document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
@@ -302,7 +318,7 @@ function maybeCpu(){
     if(idx<0){drawCards(p,1);msg(nameOf(p)+': '+T[lang].drawn);beep(440,.07,'sine',.06);
       render();setTimeout(()=>{nextPlayer(1);render();maybeCpu();},700);return;}
     const card=hands[p][idx];
-    playCard(p,idx,card.c==='wild'?cpuColor(p):null);
+    playCard(p,idx,card.c==='wild'?cpuColor(p):null,RULES.multiNum&&/^\d$/.test(card.v));
   },850);
 }
 function cardPoints(c){return c.c==='wild'?50:(c.v==='⊘'||c.v==='⇄'||c.v==='+2')?20:+c.v;}
@@ -369,7 +385,7 @@ setInterval(()=>{
 function drawRules(){
   const t=T[lang];
   $('rulesTitle').textContent=t.rules;$('startBtn').textContent=t.start;$('rulesBtn').textContent=t.rules;
-  const names={skipPass:[t.rSkip,t.rSkipD],revPass:[t.rRev,t.rRevD],crossStack:[t.rCross,t.rCrossD],points:[t.rPts,t.rPtsD]};
+  const names={skipPass:[t.rSkip,t.rSkipD],revPass:[t.rRev,t.rRevD],crossStack:[t.rCross,t.rCrossD],points:[t.rPts,t.rPtsD],multiNum:[t.rMulti,t.rMultiD]};
   document.querySelectorAll('[data-r]').forEach(e=>e.textContent=names[e.dataset.r][0]);
   document.querySelectorAll('[data-rd]').forEach(e=>e.textContent=names[e.dataset.rd][1]);
   document.querySelectorAll('[data-sw]').forEach(b=>b.classList.toggle('on',!!RULES[b.dataset.sw]));
