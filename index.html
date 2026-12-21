@@ -12,7 +12,7 @@
   #langBtn{position:fixed;top:14px;right:14px;background:#16233a;color:#fff;border:1px solid #33465f;border-radius:999px;padding:8px 18px;font-size:15px;cursor:pointer;z-index:5}
   h1{font-size:44px;letter-spacing:.08em;margin:0}
   #sub{color:#9fb3cc;letter-spacing:.35em;margin:10px 0 34px;font-size:15px}
-  nav{display:flex;flex-direction:column;gap:16px;width:min(560px,100%)}
+  nav{display:flex;flex-direction:column;gap:20px;width:min(560px,100%)}
   a{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:26px 24px;border-radius:18px;border:1px solid #2b3d57;color:#fff;text-decoration:none;font-size:26px;font-weight:700;background:#16233a}
   a .name{position:relative;z-index:2;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
   a .arrow{position:relative;z-index:2;color:#cfe0f5}
@@ -20,7 +20,7 @@
   a:active{filter:brightness(1.25)}
   a:focus{outline:3px solid #ffd83d;outline-offset:2px}
   .f-super{font-family:'DotGothic16',sans-serif;background:linear-gradient(180deg,#2a7fd4,#17497e 60%,#0e5c2e)}
-  .f-ayu{font-family:'Yuji Boku',serif;font-size:30px;color:#ff5fa2;background:radial-gradient(circle at 80% 50%,#3a1030,#160b1e 70%)}
+  .f-ayu{font-family:'Yuji Boku',serif;font-size:30px;color:#ff5fa2;overflow:visible;box-shadow:0 0 34px rgba(255,95,162,.35);background:radial-gradient(circle at 80% 50%,#4a1440,#160b1e 70%)}
   .f-ayu .name{text-shadow:2px 2px 0 #7a103f}
   .f-block{font-family:'Rampart One',sans-serif;background:linear-gradient(180deg,#2a0f0f,#571c07)}
   .f-chaos{font-family:'Racing Sans One',sans-serif;letter-spacing:.03em;background:linear-gradient(100deg,#0a1030,#1c2a6e)}
@@ -33,7 +33,7 @@
 <p id="sub">PLAY THE GAME</p>
 <nav>
   <a data-game class="f-super" href="https://ljmwtt.github.io/super-mon-world/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
       <g fill="#fff" opacity=".9"><rect x="360" y="14" width="70" height="16" rx="8"/><rect x="382" y="4" width="34" height="16" rx="8"/><rect x="470" y="30" width="56" height="13" rx="6"/></g>
       <ellipse cx="120" cy="118" rx="150" ry="62" fill="#2fae4e"/><ellipse cx="430" cy="126" rx="190" ry="72" fill="#228a3c"/>
       <g fill="#ffd83d" stroke="#c79a00" stroke-width="2"><circle cx="330" cy="34" r="10"/><circle cx="368" cy="26" r="10"/><circle cx="406" cy="34" r="10"/></g>
@@ -43,14 +43,14 @@
     </svg>
     <span class="name" data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span><span class="arrow">›</span></a>
   <a data-game class="f-ayu" href="./ayumodoon/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
       <g fill="#ff5fa2"><circle cx="492" cy="20" r="34"/><circle cx="438" cy="66" r="17"/><circle cx="382" cy="18" r="10"/><circle cx="330" cy="78" r="13"/><circle cx="262" cy="14" r="8"/><circle cx="206" cy="84" r="11"/><circle cx="140" cy="16" r="7"/><circle cx="70" cy="82" r="9"/><circle cx="520" cy="72" r="9"/><circle cx="300" cy="44" r="5"/><circle cx="170" cy="50" r="4"/></g>
       <g fill="#ff8fbf"><circle cx="462" cy="34" r="12"/><circle cx="356" cy="56" r="7"/><circle cx="96" cy="30" r="6"/></g>
       <path d="M492 52 q4 26 -2 40 q-8 -14 -4 -40z" fill="#ff5fa2"/>
     </svg>
     <span class="name" data-ja="アユモドゥーン" data-en="Ayumodoon">アユモドゥーン</span><span class="arrow">›</span></a>
   <a data-game class="f-block" href="./block-burn/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
       <path d="M300 96 Q320 40 350 66 Q360 26 392 52 Q404 12 438 44 Q452 8 484 40 Q500 16 526 44 Q544 30 560 52 L560 96Z" fill="#e83a1a"/>
       <path d="M330 96 Q346 56 372 74 Q384 40 412 62 Q426 30 456 58 Q472 34 500 60 Q522 44 544 66 L560 60 L560 96Z" fill="#ff7a1a"/>
       <path d="M380 96 Q394 68 416 82 Q430 56 454 76 Q472 60 496 80 L520 96Z" fill="#ffcf3d"/>
@@ -59,7 +59,7 @@
     </svg>
     <span class="name" data-ja="ブロックバーン" data-en="Block Burn">ブロックバーン</span><span class="arrow">›</span></a>
   <a data-game class="f-chaos" href="./chaos-race/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
       <defs><pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#eee"/><rect width="12" height="12" fill="#111"/><rect x="12" y="12" width="12" height="12" fill="#111"/></pattern></defs>
       <rect x="440" y="0" width="120" height="96" fill="url(#chk)" opacity=".9"/>
       <g stroke="#7fd4ff" stroke-width="4" stroke-linecap="round" opacity=".8"><line x1="250" y1="24" x2="420" y2="24"/><line x1="290" y1="48" x2="430" y2="48"/><line x1="240" y1="72" x2="400" y2="72"/></g>
@@ -67,7 +67,7 @@
     </svg>
     <span class="name" data-ja="カオスレース" data-en="Chaos Race">カオスレース</span><span class="arrow">›</span></a>
   <a data-game class="f-durian" href="./durian-game/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
       <g fill="#3f7a1e"><path d="M300 96 Q330 30 400 8 Q370 60 330 96Z"/><path d="M340 96 Q390 40 460 30 Q410 76 370 96Z"/></g>
       <g transform="translate(486,48)">
         <g fill="#7a9a1e"><path d="M0-46 L8-30 L-8-30Z"/><path d="M32-34 L26-16 L12-26Z"/><path d="M46 0 L30 8 L30-8Z"/><path d="M32 34 L14 26 L26 14Z"/><path d="M0 46 L-8 30 L8 30Z"/><path d="M-32 34 L-26 14 L-12 26Z"/><path d="M-46 0 L-30-8 L-30 8Z"/><path d="M-32-34 L-12-26 L-26-14Z"/></g>
