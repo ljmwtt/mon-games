@@ -47,7 +47,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 </div>
 <div id="wrap"><div id="stage">
   <canvas id="cv" width="640" height="480"></canvas>
-  <div id="hud">シロ　Lv1<div class="hpbar"><div class="hpfill" style="width:100%"></div></div><span id="hudHp">HP 24/24</span></div>
+  <div id="hud">もん　Lv1<div class="hpbar"><div class="hpfill" style="width:100%"></div></div><span id="hudHp">HP 24/24</span></div>
   <div id="msg"><span id="msgText"></span><span class="next">▼</span></div>
   <div id="title">
     <h1 id="titleName">あゆもんくえすと</h1>
@@ -63,19 +63,19 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 <script>
 "use strict";
 const T={
- ja:{back:"‹ もんげーむず",name:"あゆもんくえすと",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",hero:"シロ",
-  intro:["ここは モンの町。平和な町に、ある日 黒い雲が かかった…","長老「シロよ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「草原を こえ、洞窟を ぬけ、城へ むかってくれ。まずは 町で 準備じゃ」"],
+ ja:{back:"‹ もんげーむず",name:"あゆもんくえすと",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",hero:"もん",
+  intro:["ここは モンの町。平和な町に、ある日 黒い雲が かかった…","長老「もんよ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「草原を こえ、洞窟を ぬけ、城へ むかってくれ。まずは 町で 準備じゃ」"],
   elder:["長老「北の門から 草原へ 出られる。気をつけて 行くのじゃ」","長老「サングラスが 似合う勇者は、おぬしだけじゃ」"],
-  girl:["ミミ「シロ！ 魔王って、ほんとに いるのかな…」","ミミ「草原の スライム、かわいいけど 強いよ」"],
-  boy:["ポポ「ぼく、大きくなったら シロみたいに なる！」","ポポ「武器屋は まだ 開いてないみたい」"],
+  girl:["ミミ「もん！ 魔王って、ほんとに いるのかな…」","ミミ「草原の スライム、かわいいけど 強いよ」"],
+  boy:["ポポ「ぼく、大きくなったら もんみたいに なる！」","ポポ「武器屋は まだ 開いてないみたい」"],
   sign:"『モンの町』　北：草原　東：洞窟（まだ）",
   gate:"北の門だ。草原へ つづいている…（明日の開発で 開く）",
   door:"鍵が かかっている。"},
- en:{back:"‹ MON-GAMES",name:"AYUMON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",hero:"SHIRO",
-  intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: Shiro. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Cross the field, pass the cave, and head for the castle. First, get ready in town."],
+ en:{back:"‹ MON-GAMES",name:"AYUMON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",hero:"MON",
+  intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: Mon. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Cross the field, pass the cave, and head for the castle. First, get ready in town."],
   elder:["Elder: The north gate leads to the field. Be careful out there.","Elder: No hero wears sunglasses like you do."],
-  girl:["Mimi: Shiro! Is the Demon King really real...?","Mimi: The field slimes are cute, but strong."],
-  boy:["Popo: When I grow up, I want to be just like you, Shiro!","Popo: The weapon shop isn't open yet."],
+  girl:["Mimi: Mon! Is the Demon King really real...?","Mimi: The field slimes are cute, but strong."],
+  boy:["Popo: When I grow up, I want to be just like you, Mon!","Popo: The weapon shop isn't open yet."],
   sign:"\"Mon Town\"  North: Field  East: Cave (soon)",
   gate:"The north gate. The field lies beyond... (opens in tomorrow's update)",
   door:"It's locked."}
