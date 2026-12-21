@@ -11,15 +11,15 @@
   #band a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.05em}
   #langBtn{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
-  main{padding:52px 8px 20px;max-width:720px;margin:0 auto;text-align:center}
+  main{padding:50px 8px 8px;max-width:720px;margin:0 auto;text-align:center;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
   .cpuRow{display:flex;justify-content:space-around;gap:6px}
-  .cpu{background:rgba(0,0,0,.28);border-radius:14px;padding:7px 10px;min-width:96px;transition:box-shadow .2s}
+  .cpu{background:rgba(0,0,0,.28);border-radius:14px;padding:4px 10px;min-width:92px;transition:box-shadow .2s}
   .cpu.turn{box-shadow:0 0 0 3px #ffd75e}
   .cpu .nm{font-weight:900;font-size:14px}
   .cpu .cnt{font-size:22px;font-weight:900}
   .cpu .uno{color:#ffd75e;font-weight:900;font-size:12px;min-height:15px}
-  #center{display:flex;justify-content:center;align-items:center;gap:22px;margin:20px 0 6px}
-  .card{width:74px;height:108px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.4);position:relative;flex:none}
+  #center{display:flex;justify-content:center;align-items:center;gap:22px;margin:6px 0 2px}
+  .card{width:min(74px,17vw);height:min(108px,24.5vw,17dvh);border-radius:12px;background:#fff;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.4);position:relative;flex:none}
   .card .in{width:100%;height:100%;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:36px;position:relative;overflow:hidden}
   .card .in::after{content:"";position:absolute;width:120%;height:62%;background:rgba(255,255,255,.22);border-radius:50%;transform:rotate(-24deg)}
   .card .v{position:relative;z-index:1;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
@@ -30,15 +30,15 @@
   #deck .in{background:#263238;font-size:15px}
   #deck:active{transform:scale(.95)}
   #dir{font-size:30px;font-weight:900;color:#ffd75e;min-width:44px}
-  #msg{min-height:30px;font-weight:900;font-size:18px;margin:8px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
-  #hand{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 2px;min-height:128px}
-  #hand .card{cursor:pointer;transition:transform .12s;width:64px;height:94px}
+  #msg{min-height:26px;font-weight:900;font-size:18px;margin:8px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  #hand{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;padding:14px 2px 4px;min-height:0}
+  #hand .card{cursor:pointer;transition:transform .12s;width:min(60px,13.5vw);height:min(88px,19.8vw,14dvh)}
   #hand .card .in{font-size:30px}
   #hand .card.playable{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd75e,0 10px 16px rgba(0,0,0,.45)}
   #hand .card.cursor{outline:4px solid #fff;outline-offset:2px}
   #hand .card.dim{filter:brightness(.72)}
   .btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-  button.act{font-family:inherit;font-weight:900;font-size:16px;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;background:#fff;color:#14532d;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  button.act{font-family:inherit;font-weight:900;font-size:15px;border:none;border-radius:999px;padding:10px 20px;cursor:pointer;background:#fff;color:#14532d;box-shadow:0 4px 0 rgba(0,0,0,.35)}
   button.act:active{transform:translateY(3px);box-shadow:none}
   #unoBtn{background:#e5382b;color:#fff;font-size:20px;padding:12px 30px;display:none;animation:pulse .6s infinite alternate}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
