@@ -100,6 +100,15 @@
     #courseNav button{height:28px!important;min-width:42px!important}
     #bigBtn{min-height:44px;padding:7px 26px;font-size:17px}
   }
+
+  @media (max-aspect-ratio:1/1){
+    #stage{place-items:start center}
+    #controls{flex:1 1 auto;align-items:center}
+  }
+  @media (min-aspect-ratio:1/1){
+    #controls{align-items:center;padding:0 14px}
+    #controls .cluster{flex-direction:column;align-items:center}
+  }
 </style>
 </head>
 <body>

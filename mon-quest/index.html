@@ -43,12 +43,28 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 @media(pointer:coarse){#pad.on,#btnA.on{display:block}}
 /* battle */
 #battleUI{position:absolute;left:3%;right:3%;bottom:3%;z-index:5;display:none;gap:10px}
-#bmsg{flex:1;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;min-height:104px}
+#bmsg{flex:1;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;min-height:64px}
 #bmenu{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(46%,300px)}
-#bmenu button{font-family:'DotGothic16',sans-serif;font-size:clamp(16px,3vw,21px);background:rgba(8,12,28,.93);color:#fff;border:3px solid #fff;border-radius:12px;padding:10px 6px;cursor:pointer;text-align:left}
+#bmenu button{font-family:'DotGothic16',sans-serif;font-size:clamp(15px,3vw,21px);background:rgba(8,12,28,.93);color:#fff;border:3px solid #fff;border-radius:12px;padding:6px 6px;cursor:pointer;text-align:left}
 #bmenu button.sel{background:#ffd75e;color:#222}
 #bmenu button:disabled{opacity:.45;cursor:default}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:7}
+
+@media(max-aspect-ratio:1/1){
+  #wrap{align-items:flex-start}
+  #battleUI{position:fixed;left:3%;right:3%;bottom:3%;top:auto}
+  #msg{position:fixed;left:3%;right:3%;bottom:3%;top:auto}
+  #pad{position:fixed;left:14px;bottom:24px}
+  #btnA{position:fixed;right:20px;bottom:48px}
+  #bmsg{min-width:0}
+  #bmenu{width:54%;flex:none}
+  #bmenu{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #bmenu button{font-size:13px;white-space:nowrap;overflow:hidden;padding:6px 4px}
+}
+@media(min-aspect-ratio:1/1){
+  #pad{position:fixed;left:12px;bottom:24px}
+  #btnA{position:fixed;right:16px;bottom:48px}
+}
 </style>
 </head>
 <body>
@@ -787,7 +803,7 @@ function drawBattle(now,dt){
   const shx=(Math.random()-.5)*16*B.shake;
   const ex=430-Math.sin(Math.min(1,B.lunge)*Math.PI)*150+shx;
   const enter=B.phase==='intro'?Math.min(1,B.t*2.2):1;
-  drawEnemy(B.kind,ex+ (1-enter)*180,238,now,B.flash,B.dead);
+  drawEnemy(B.kind,ex+ (1-enter)*180,196,now,B.flash,B.dead);
   // enemy HP bar
   if(!B.dead){
     ctx.fillStyle='rgba(8,12,28,.8)';ctx.beginPath();ctx.roundRect(348,66,164,30,9);ctx.fill();
@@ -798,9 +814,9 @@ function drawBattle(now,dt){
   }
   // hero (big, left)
   const hx=150+Math.sin(Math.min(1,B.heroLunge)*Math.PI)*120;
-  ctx.save();ctx.translate(hx,318);ctx.scale(2.5,2.5);ctx.translate(-hx,-318);
+  ctx.save();ctx.translate(hx,262);ctx.scale(2.5,2.5);ctx.translate(-hx,-262);
   if(B.heroFlash>.4){ctx.globalAlpha=.55;}
-  drawBlob(hx,318,'#ffffff',true,'right',B.heroLunge?now/60:0);
+  drawBlob(hx,262,'#ffffff',true,'right',B.heroLunge?now/60:0);
   ctx.restore();
   if(B.heroFlash>.4){ctx.fillStyle='rgba(232,69,44,.20)';ctx.fillRect(0,0,640,480);}
   // particles + popups
