@@ -1056,5 +1056,37 @@ window.addEventListener("orientationchange", drawEvo);
 reset();
 requestAnimationFrame(loop);
 </script>
+
+<script>
+/* MON-GAMES i18n: JP/EN toggle */
+(function(){
+var DICT={"ドリアンゲーム": "Durian Game", "ドリアン": "Durian", "ゲーム": "Game", "音のオン・オフ": "Sound on/off", "↻ 最初から": "↻ Restart", "スコア": "SCORE", "ベスト": "BEST", "つぎ": "NEXT", "ドリアンゲームの箱。左右に動かして離すと果物が落ちます": "Durian game box. Move sideways and release to drop the fruit.", "ゲームオーバー": "Game Over", "もういちど": "Play again", "しんかの じゅんばん": "EVOLUTION ORDER", "左右に動かして、離すと果物が落ちます。": "Move sideways, release to drop the fruit.", "同じ果物がくっつくと、ひとつ大きい果物に進化します。箱からあふれたら終了です。": "Matching fruits merge into a bigger fruit. Game over if the box overflows.", "さくらんぼ": "Cherry", "いちご": "Strawberry", "ぶどう": "Grapes", "デコポン": "Dekopon", "柿": "Persimmon", "りんご": "Apple", "なし": "Pear", "もも": "Peach", "パイナップル": "Pineapple", "メロン": "Melon", "スイカ": "Watermelon", "スイカ完成！": "Watermelon!", "ドリアン完成！": "Durian!", "ベスト更新！": "New best!", "ベスト ": "Best "};
+var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
+var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
+  for(var i=0;i<keys.length;i++){ if(s.indexOf(keys[i])>=0) s=s.split(keys[i]).join(DICT[keys[i]]); }
+  return s; }
+var origFill=CanvasRenderingContext2D.prototype.fillText;
+CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){ return origFill.call(this,tr(String(t)),x,y,m); };
+function apply(){
+  document.title=tr(document.title);
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var nodes=[]; while(w.nextNode())nodes.push(w.currentNode);
+  nodes.forEach(function(n){ var v=tr(n.nodeValue); if(v!==n.nodeValue)n.nodeValue=v; });
+  document.querySelectorAll('[aria-label],[title]').forEach(function(el){
+    ['aria-label','title'].forEach(function(a){ if(el.getAttribute(a)) el.setAttribute(a,tr(el.getAttribute(a))); });
+  });
+}
+var btn=document.createElement('button');
+btn.textContent=lang==='en'?'日本語':'EN';
+btn.setAttribute('aria-label','Language / 言語');
+btn.style.cssText='position:fixed;top:10px;right:10px;z-index:9999;background:rgba(16,24,40,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer';
+btn.onclick=function(){ var next=lang==='en'?'ja':'en'; localStorage.setItem('mon-lang',next);
+  var u=new URL(location.href); u.searchParams.set('lang',next); location.href=u.toString(); };
+function init(){ document.body.appendChild(btn); if(lang==='en'){ apply();
+  new MutationObserver(function(){apply();}).observe(document.body,{childList:true,subtree:true,characterData:true}); } }
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init); else init();
+})();
+</script>
 </body>
 </html>

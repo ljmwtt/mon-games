@@ -13,17 +13,36 @@
   a{display:block;background:#1d2939;border:1px solid #344054;border-radius:16px;padding:20px 22px;color:#fff;text-decoration:none;font-size:20px;font-weight:700}
   a:active{background:#2a3a52}
   a small{display:block;font-size:13px;font-weight:400;color:#98a2b3;margin-top:4px}
+  #langBtn{position:fixed;top:10px;right:10px;background:rgba(16,24,40,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer}
 </style>
 </head>
 <body>
+<button id="langBtn">EN</button>
 <h1>MON-GAMES</h1>
-<p>あそびたいゲームをえらんでね</p>
+<p id="sub">あそびたいゲームをえらんでね</p>
 <nav>
-  <a href="https://ljmwtt.github.io/super-mon-world/">スーパーモンワールド<small>シロの横スクロールアクション</small></a>
-  <a href="./ayumodoon/">Ayumodoon</a>
-  <a href="./block-burn/">ブロックバーン</a>
-  <a href="./chaos-race/">カオスレース</a>
-  <a href="./durian-game/">ドリアンゲーム</a>
+  <a data-game href="https://ljmwtt.github.io/super-mon-world/"><span data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span><small data-ja="シロの横スクロールアクション" data-en="Shiro's side-scrolling action">シロの横スクロールアクション</small></a>
+  <a data-game href="./ayumodoon/">Ayumodoon</a>
+  <a data-game href="./block-burn/"><span data-ja="ブロックバーン" data-en="Block Burn">ブロックバーン</span></a>
+  <a data-game href="./chaos-race/"><span data-ja="カオスレース" data-en="Chaos Race">カオスレース</span></a>
+  <a data-game href="./durian-game/"><span data-ja="ドリアンゲーム" data-en="Durian Game">ドリアンゲーム</span></a>
 </nav>
+<script>
+var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+function apply(){
+  document.documentElement.lang=lang;
+  document.getElementById('langBtn').textContent=lang==='en'?'日本語':'EN';
+  document.getElementById('sub').textContent=lang==='en'?'Pick a game to play':'あそびたいゲームをえらんでね';
+  document.querySelectorAll('[data-ja]').forEach(function(el){el.textContent=el.dataset[lang];});
+  document.querySelectorAll('[data-game]').forEach(function(a){
+    var u=new URL(a.getAttribute('href'),location.href);
+    u.searchParams.set('lang',lang); a.href=u.toString();
+  });
+}
+document.getElementById('langBtn').onclick=function(){
+  lang=lang==='en'?'ja':'en'; localStorage.setItem('mon-lang',lang); apply();
+};
+apply();
+</script>
 </body>
 </html>
