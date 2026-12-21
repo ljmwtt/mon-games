@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
-<title>MON-GAMES</title>
+<title>もんげーむず</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&family=Racing+Sans+One&family=Rubik+Burned&family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
@@ -172,7 +172,7 @@
 <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
 
 <main>
-  <h1>MON-GAMES</h1>
+  <h1 id="title">もんげーむず</h1>
   <p class="sub">PLAY THE GAME</p>
 
   <nav aria-label="MON-GAMES">
@@ -437,6 +437,7 @@
 <script>
 "use strict";
 var langBtn = document.getElementById('langBtn');
+var titleEl = document.getElementById('title');
 var games = Array.prototype.slice.call(document.querySelectorAll('.game'));
 var lang = 'ja';
 try {
@@ -446,6 +447,8 @@ try {
 function applyLang(next) {
   lang = next;
   document.documentElement.lang = lang;
+  titleEl.textContent = lang === 'ja' ? 'もんげーむず' : 'MON-GAMES';
+  document.title = titleEl.textContent;
   langBtn.textContent = lang === 'ja' ? 'EN' : '日本語';
   langBtn.setAttribute('aria-label', lang === 'ja' ? 'Switch to English' : '日本語に切り替える');
   games.forEach(function (a) {
