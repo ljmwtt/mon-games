@@ -55,6 +55,7 @@
   .sw{width:56px;height:32px;border-radius:999px;background:#cfd8dc;border:none;cursor:pointer;position:relative;flex:none;transition:background .15s}
   .sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.3);transition:left .15s}
   .sw.on{background:#43a047}.sw.on::after{left:27px}
+  .sw:disabled{opacity:.45;cursor:default}
   #startBtn{width:100%;margin-top:12px;position:sticky;bottom:0;font-family:inherit;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:11px;background:#e5382b;color:#fff;cursor:pointer;box-shadow:0 4px 0 #a51f16}
 </style>
 </head>
@@ -354,7 +355,9 @@ $('unoBtn').onclick=()=>{
   if(!unoArmed)return;unoArmed=false;clearTimeout(unoTimer);
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(0)));beep(1180,.15,'triangle',.14);
 };
-$('newBtn').onclick=()=>newGame(true);
+$('newBtn').onclick=()=>{rulesReturn=false;drawRules();
+  document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
+  $('rules').style.display='flex';};
 $('againBtn').onclick=()=>newGame(matchOver);
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(wins);
@@ -408,6 +411,7 @@ let rulesReturn=false;
 $('startBtn').onclick=()=>{$('rules').style.display='none';
   if(rulesReturn){rulesReturn=false;render();}else newGame(true);};
 $('rulesBtn').onclick=()=>{rulesReturn=true;drawRules();
+  document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=true);
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
   $('rules').style.display='flex';};
 applyLang();drawRules();newGame(true);
