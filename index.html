@@ -1,110 +1,496 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
 <title>MON-GAMES</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Yuji+Boku&family=Rampart+One&family=Racing+Sans+One&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Mochiy+Pop+One&family=Racing+Sans+One&family=Rubik+Burned&family=Yuji+Boku&family=Zen+Kaku+Gothic+New:wght@700;900&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet">
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;min-height:100vh;background:#0b1220;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:48px 16px}
-  #langBtn{position:fixed;top:14px;right:14px;background:#16233a;color:#fff;border:1px solid #33465f;border-radius:999px;padding:8px 18px;font-size:15px;cursor:pointer;z-index:5}
-  h1{font-size:44px;letter-spacing:.08em;margin:0}
-  #sub{color:#9fb3cc;letter-spacing:.35em;margin:10px 0 34px;font-size:15px}
-  nav{display:flex;flex-direction:column;gap:20px;width:min(560px,100%)}
-  a{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:26px 24px;border-radius:18px;border:1px solid #2b3d57;color:#fff;text-decoration:none;font-size:26px;font-weight:700;background:#16233a}
-  a .name{position:relative;z-index:2;text-shadow:2px 2px 0 rgba(0,0,0,.55)}
-  a .arrow{position:relative;z-index:2;color:#cfe0f5}
-  a .deco{position:absolute;inset:0;width:100%;height:100%;z-index:1}
-  a:active{filter:brightness(1.25)}
-  a:focus{outline:3px solid #ffd83d;outline-offset:2px}
-  .f-super{font-family:'DotGothic16',sans-serif;background:linear-gradient(180deg,#2a7fd4,#17497e 60%,#0e5c2e)}
-  .f-ayu{font-family:'Yuji Boku',serif;font-size:30px;color:#ff5fa2;overflow:visible;box-shadow:0 0 34px rgba(255,95,162,.35);background:radial-gradient(circle at 80% 50%,#4a1440,#160b1e 70%)}
-  .f-ayu .name{text-shadow:2px 2px 0 #7a103f}
-  .f-block{font-family:'Rampart One',sans-serif;background:linear-gradient(180deg,#2a0f0f,#571c07)}
-  .f-chaos{font-family:'Racing Sans One',sans-serif;letter-spacing:.03em;background:linear-gradient(100deg,#0a1030,#1c2a6e)}
-  .f-durian{font-family:'Mochiy Pop One',sans-serif;background:linear-gradient(180deg,#1d330f,#35550f)}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    background:#0b1220;
+    color:#f2f5fa;
+    font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  #langBtn{
+    position:fixed;top:14px;right:14px;z-index:10;
+    min-width:52px;height:36px;padding:0 14px;
+    border:1px solid #46536a;border-radius:999px;
+    background:rgba(11,18,32,.85);color:#f2f5fa;
+    font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;
+  }
+  #langBtn:hover{border-color:#8fa3c4}
+  #langBtn:focus-visible{outline:3px solid #ffd83d;outline-offset:2px}
+  main{
+    max-width:460px;margin:0 auto;
+    padding:56px 20px 48px;
+    text-align:center;
+  }
+  h1{
+    margin:0;
+    font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:clamp(30px,8vw,38px);font-weight:900;letter-spacing:.06em;
+  }
+  .sub{
+    margin:10px 0 34px;
+    color:#93a2ba;font-size:14px;font-weight:700;letter-spacing:.22em;
+  }
+  nav{display:flex;flex-direction:column;gap:14px;text-align:left}
+  .game{
+    position:relative;isolation:isolate;overflow:hidden;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    min-height:74px;padding:16px 22px;
+    background:#182539;border:1px solid #2b3b56;border-radius:16px;
+    color:#f2f5fa;text-decoration:none;
+    transition:filter .15s ease,border-color .15s ease,transform .15s ease;
+  }
+  .game:hover{filter:brightness(1.14);border-color:rgba(255,255,255,.55);transform:translateY(-1px)}
+  .game:focus-visible{outline:3px solid #ffd83d;outline-offset:2px;filter:brightness(1.14)}
+  .game:active{transform:translateY(1px)}
+  .game .bg-deco{
+    position:absolute;inset:0;z-index:0;
+    width:100%;height:100%;pointer-events:none;
+  }
+  .game .name,.game .arrow{position:relative;z-index:1}
+  .game .arrow{
+    flex:0 0 auto;color:rgba(255,255,255,.85);font-size:24px;font-weight:700;line-height:1;
+    text-shadow:0 1px 4px rgba(0,0,0,.55);
+  }
+  .game:hover .arrow,.game:focus-visible .arrow{color:#ffd83d}
+  .name{line-height:1.25;overflow-wrap:anywhere}
+
+  /* スーパーモンワールド — 青空と緑の丘とコイン */
+  .g-mon{
+    background:linear-gradient(180deg,#1668b4 0%,#2f9be0 52%,#63c3e8 78%,#8fd07a 100%);
+    border-color:#6fc3ea;
+    box-shadow:0 8px 26px rgba(47,155,224,.35),inset 0 1px 0 rgba(255,255,255,.45);
+  }
+  .g-mon .name{
+    font-family:"DotGothic16","Hiragino Sans",monospace;
+    font-size:25px;letter-spacing:.04em;color:#ffffff;
+    text-shadow:2px 2px 0 #14532d,0 2px 9px rgba(0,40,80,.65);
+  }
+  /* アユモドゥーン — ピンクのインクがにじんだ筆文字風 */
+  .g-ayu{
+    overflow:visible;
+    background:
+      radial-gradient(130% 190% at 88% -10%,rgba(255,45,130,.42),rgba(255,45,130,0) 55%),
+      radial-gradient(90% 150% at 0% 115%,rgba(255,111,174,.30),rgba(255,111,174,0) 55%),
+      linear-gradient(135deg,#31122a 0%,#1d1428 60%,#241126 100%);
+    border-color:#8a2f5c;
+    box-shadow:0 8px 26px rgba(255,45,130,.28),inset 0 1px 0 rgba(255,170,205,.35);
+  }
+  .g-ayu .ink-splat{
+    position:absolute;inset:-16px -12px;z-index:0;
+    width:calc(100% + 24px);height:calc(100% + 32px);
+    pointer-events:none;overflow:visible;
+  }
+  .g-ayu .name,.g-ayu .arrow{position:relative;z-index:1}
+  .g-ayu .name{
+    font-family:"Yuji Boku","Hiragino Mincho ProN","Yu Mincho",serif;
+    font-size:28px;font-weight:400;letter-spacing:.04em;color:#ff6fae;
+    text-shadow:
+      0 0 2px rgba(255,111,174,.9),
+      0 0 7px rgba(255,45,130,.55),
+      1px 2px 3px rgba(214,0,96,.45),
+      -1px 1px 5px rgba(255,120,185,.35);
+  }
+  /* ブロックバーン — 炎 */
+  .g-burn{
+    background:
+      radial-gradient(120% 170% at 50% 125%,rgba(255,110,20,.55),rgba(255,110,20,0) 58%),
+      radial-gradient(70% 120% at 95% 0%,rgba(229,56,43,.35),rgba(229,56,43,0) 60%),
+      linear-gradient(160deg,#33100a 0%,#1c0b08 55%,#120806 100%);
+    border-color:#8a3a1c;
+    box-shadow:0 8px 26px rgba(255,110,20,.30),inset 0 1px 0 rgba(255,190,120,.30);
+  }
+  .g-burn .name{
+    font-family:"Rubik Burned","Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+    font-size:25px;font-weight:900;letter-spacing:.05em;
+    background:linear-gradient(180deg,#fff3a6 8%,#ffc93c 38%,#ff7b1c 68%,#e5382b 100%);
+    -webkit-background-clip:text;background-clip:text;
+    -webkit-text-fill-color:transparent;color:#ff9a2e;
+    filter:drop-shadow(0 0 7px rgba(255,110,20,.55)) drop-shadow(0 2px 0 rgba(120,20,0,.8));
+  }
+  /* カオスレース — チェッカーフラッグとスピード感 */
+  .g-race{
+    background:
+      radial-gradient(90% 160% at 100% 0%,rgba(0,229,255,.30),rgba(0,229,255,0) 55%),
+      radial-gradient(80% 140% at 0% 110%,rgba(255,45,180,.26),rgba(255,45,180,0) 55%),
+      linear-gradient(115deg,#0d1b3e 0%,#123a7a 55%,#0a1230 100%);
+    border-color:#2f6fd0;
+    box-shadow:0 8px 26px rgba(30,136,229,.38),inset 0 1px 0 rgba(150,220,255,.40);
+  }
+  .g-race .name{
+    font-family:"Racing Sans One","Zen Kaku Gothic New","Hiragino Sans",sans-serif;
+    font-size:25px;font-weight:900;letter-spacing:.05em;color:#ffffff;
+    transform:skewX(-9deg);
+    text-shadow:3px 0 0 #1e88e5,-1px 2px 0 rgba(30,136,229,.55),0 2px 9px rgba(0,10,50,.7);
+  }
+  /* ドリアンゲーム — トゲトゲのドリアン */
+  .g-durian{
+    background:
+      radial-gradient(100% 170% at 92% -10%,rgba(255,228,94,.38),rgba(255,228,94,0) 52%),
+      radial-gradient(80% 140% at 0% 115%,rgba(120,200,60,.32),rgba(120,200,60,0) 55%),
+      linear-gradient(140deg,#274d16 0%,#17330f 55%,#0f2409 100%);
+    border-color:#5d8a2e;
+    box-shadow:0 8px 26px rgba(120,200,60,.26),inset 0 1px 0 rgba(230,255,170,.32);
+  }
+  .g-durian .name{
+    font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:23px;letter-spacing:.03em;color:#ffe45e;
+    text-shadow:2px 2px 0 #3c5f16,0 2px 9px rgba(10,40,0,.7);
+  }
+
+  html[lang="en"] .g-mon .name{font-size:21px;letter-spacing:.06em}
+  html[lang="en"] .g-burn .name{font-size:26px;letter-spacing:.08em}
+  html[lang="en"] .g-race .name{font-size:25px;letter-spacing:.06em}
+  html[lang="en"] .g-durian .name{font-size:21px;letter-spacing:.05em}
+
+  @media (max-width:380px){
+    main{padding:48px 16px 40px}
+    .game{min-height:68px;padding:14px 18px}
+    .g-mon .name,.g-ayu .name,.g-burn .name,.g-race .name{font-size:22px}
+    .g-durian .name{font-size:20px}
+    html[lang="en"] .g-mon .name{font-size:18px}
+    html[lang="en"] .g-durian .name{font-size:18px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .game{transition:none}
+    .game:hover,.game:active{transform:none}
+  }
 </style>
 </head>
 <body>
-<button id="langBtn">EN</button>
-<h1>MON-GAMES</h1>
-<p id="sub">PLAY THE GAME</p>
-<nav>
-  <a data-game class="f-super" href="https://ljmwtt.github.io/super-mon-world/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="#fff" opacity=".9"><rect x="360" y="14" width="70" height="16" rx="8"/><rect x="382" y="4" width="34" height="16" rx="8"/><rect x="470" y="30" width="56" height="13" rx="6"/></g>
-      <ellipse cx="120" cy="118" rx="150" ry="62" fill="#2fae4e"/><ellipse cx="430" cy="126" rx="190" ry="72" fill="#228a3c"/>
-      <g fill="#ffd83d" stroke="#c79a00" stroke-width="2"><circle cx="330" cy="34" r="10"/><circle cx="368" cy="26" r="10"/><circle cx="406" cy="34" r="10"/></g>
-      <rect x="492" y="18" width="34" height="34" rx="5" fill="#f8b800" stroke="#9c6400" stroke-width="3"/>
-      <text x="509" y="45" font-size="26" font-weight="bold" fill="#fff" text-anchor="middle">?</text>
-      <rect x="448" y="62" width="44" height="14" fill="#1faa3c" stroke="#0b5c22" stroke-width="2"/><rect x="454" y="76" width="32" height="22" fill="#178a30"/>
-    </svg>
-    <span class="name" data-ja="スーパーモンワールド" data-en="Super Mon World">スーパーモンワールド</span><span class="arrow">›</span></a>
-  <a data-game class="f-ayu" href="./ayumodoon/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="#ff5fa2"><circle cx="492" cy="20" r="34"/><circle cx="438" cy="66" r="17"/><circle cx="382" cy="18" r="10"/><circle cx="330" cy="78" r="13"/><circle cx="262" cy="14" r="8"/><circle cx="206" cy="84" r="11"/><circle cx="140" cy="16" r="7"/><circle cx="70" cy="82" r="9"/><circle cx="520" cy="72" r="9"/><circle cx="300" cy="44" r="5"/><circle cx="170" cy="50" r="4"/></g>
-      <g fill="#ff8fbf"><circle cx="462" cy="34" r="12"/><circle cx="356" cy="56" r="7"/><circle cx="96" cy="30" r="6"/></g>
-      <path d="M492 52 q4 26 -2 40 q-8 -14 -4 -40z" fill="#ff5fa2"/>
-    </svg>
-    <span class="name" data-ja="アユモドゥーン" data-en="Ayumodoon">アユモドゥーン</span><span class="arrow">›</span></a>
-  <a data-game class="f-block" href="./block-burn/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M300 96 Q320 40 350 66 Q360 26 392 52 Q404 12 438 44 Q452 8 484 40 Q500 16 526 44 Q544 30 560 52 L560 96Z" fill="#e83a1a"/>
-      <path d="M330 96 Q346 56 372 74 Q384 40 412 62 Q426 30 456 58 Q472 34 500 60 Q522 44 544 66 L560 60 L560 96Z" fill="#ff7a1a"/>
-      <path d="M380 96 Q394 68 416 82 Q430 56 454 76 Q472 60 496 80 L520 96Z" fill="#ffcf3d"/>
-      <g fill="#ffb03a"><circle cx="330" cy="30" r="3"/><circle cx="420" cy="18" r="2.5"/><circle cx="500" cy="26" r="3"/><circle cx="270" cy="48" r="2.5"/></g>
-      <rect x="486" y="10" width="30" height="30" rx="4" fill="#8a4a1e" stroke="#ff9a3a" stroke-width="2"/>
-    </svg>
-    <span class="name" data-ja="ブロックバーン" data-en="Block Burn">ブロックバーン</span><span class="arrow">›</span></a>
-  <a data-game class="f-chaos" href="./chaos-race/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
-      <defs><pattern id="chk" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#eee"/><rect width="12" height="12" fill="#111"/><rect x="12" y="12" width="12" height="12" fill="#111"/></pattern></defs>
-      <rect x="440" y="0" width="120" height="96" fill="url(#chk)" opacity=".9"/>
-      <g stroke="#7fd4ff" stroke-width="4" stroke-linecap="round" opacity=".8"><line x1="250" y1="24" x2="420" y2="24"/><line x1="290" y1="48" x2="430" y2="48"/><line x1="240" y1="72" x2="400" y2="72"/></g>
-      <circle cx="392" cy="66" r="24" fill="#111" stroke="#555" stroke-width="6"/><circle cx="392" cy="66" r="8" fill="#ccc"/>
-    </svg>
-    <span class="name" data-ja="カオスレース" data-en="Chaos Race">カオスレース</span><span class="arrow">›</span></a>
-  <a data-game class="f-durian" href="./durian-game/">
-    <svg class="deco" viewBox="0 0 560 96" preserveAspectRatio="none" aria-hidden="true">
-      <g fill="#3f7a1e"><path d="M300 96 Q330 30 400 8 Q370 60 330 96Z"/><path d="M340 96 Q390 40 460 30 Q410 76 370 96Z"/></g>
-      <g transform="translate(486,48)">
-        <g fill="#7a9a1e"><path d="M0-46 L8-30 L-8-30Z"/><path d="M32-34 L26-16 L12-26Z"/><path d="M46 0 L30 8 L30-8Z"/><path d="M32 34 L14 26 L26 14Z"/><path d="M0 46 L-8 30 L8 30Z"/><path d="M-32 34 L-26 14 L-12 26Z"/><path d="M-46 0 L-30-8 L-30 8Z"/><path d="M-32-34 L-12-26 L-26-14Z"/></g>
-        <circle r="34" fill="#b8cc2e"/><circle r="34" fill="none" stroke="#7a9a1e" stroke-width="3"/>
-        <g fill="#8aa81e"><circle cx="-14" cy="-12" r="4"/><circle cx="10" cy="-18" r="4"/><circle cx="18" cy="8" r="4"/><circle cx="-8" cy="16" r="4"/><circle cx="2" cy="-2" r="4"/></g>
-      </g>
-    </svg>
-    <span class="name" data-ja="ドリアンゲーム" data-en="Durian Game">ドリアンゲーム</span><span class="arrow">›</span></a>
-</nav>
+<button id="langBtn" type="button" aria-label="Switch to English">EN</button>
+
+<main>
+  <h1>MON-GAMES</h1>
+  <p class="sub">PLAY THE GAME</p>
+
+  <nav aria-label="MON-GAMES">
+    <a class="game g-mon" data-url="https://ljmwtt.github.io/super-mon-world/" href="https://ljmwtt.github.io/super-mon-world/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <!-- 太陽 -->
+        <g stroke="#ffd83d" stroke-width="3" stroke-linecap="round" opacity=".9">
+          <path d="M392 2v6M372 8l4 4M412 8l-4 4M366 22h6M412 22h-6"/>
+        </g>
+        <circle cx="392" cy="22" r="11" fill="#ffe45e"/>
+        <circle cx="392" cy="22" r="11" fill="none" stroke="#f5a623" stroke-width="2"/>
+        <!-- ドット雲 -->
+        <g fill="#ffffff">
+          <g opacity=".95"><rect x="18" y="10" width="34" height="9"/><rect x="26" y="4" width="18" height="8"/><rect x="12" y="14" width="44" height="6"/></g>
+          <g opacity=".85"><rect x="150" y="7" width="28" height="8"/><rect x="157" y="2" width="15" height="7"/><rect x="145" y="11" width="38" height="5"/></g>
+          <g opacity=".9"><rect x="262" y="12" width="30" height="8"/><rect x="270" y="6" width="16" height="7"/><rect x="257" y="16" width="40" height="5"/></g>
+        </g>
+        <!-- コイン -->
+        <g>
+          <circle cx="212" cy="26" r="8" fill="#ffd83d" stroke="#d9930d" stroke-width="2"/>
+          <ellipse cx="212" cy="26" rx="3" ry="5" fill="none" stroke="#d9930d" stroke-width="1.6"/>
+          <circle cx="238" cy="18" r="8" fill="#ffd83d" stroke="#d9930d" stroke-width="2"/>
+          <ellipse cx="238" cy="18" rx="3" ry="5" fill="none" stroke="#d9930d" stroke-width="1.6"/>
+          <circle cx="350" cy="18" r="8" fill="#ffd83d" stroke="#d9930d" stroke-width="2"/>
+          <ellipse cx="350" cy="18" rx="3" ry="5" fill="none" stroke="#d9930d" stroke-width="1.6"/>
+        </g>
+        <!-- ？ブロックとレンガ -->
+        <g>
+          <rect x="284" y="24" width="24" height="24" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
+          <g fill="#92400e"><circle cx="289" cy="29" r="1.6"/><circle cx="303" cy="29" r="1.6"/><circle cx="289" cy="43" r="1.6"/><circle cx="303" cy="43" r="1.6"/></g>
+          <text x="296" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#fff7e0">?</text>
+          <rect x="310" y="24" width="24" height="24" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
+          <path d="M310 32h24M310 40h24M318 24v8M326 32v8M318 40v8" stroke="#7c2d12" stroke-width="1.6"/>
+        </g>
+        <!-- 緑の丘 -->
+        <path d="M-10 80 Q60 34 140 62 Q210 84 280 58 Q360 30 430 66 L430 80 Z" fill="#3f9e4d" opacity=".9"/>
+        <path d="M-10 80 Q90 48 190 70 Q300 92 430 58 L430 80 Z" fill="#2f7d3a"/>
+        <g fill="#57b368">
+          <rect x="36" y="62" width="7" height="7"/><rect x="120" y="66" width="7" height="7"/>
+          <rect x="238" y="64" width="7" height="7"/><rect x="330" y="60" width="7" height="7"/>
+        </g>
+        <!-- 土管 -->
+        <g>
+          <rect x="366" y="52" width="30" height="28" fill="#2f9e44" stroke="#14532d" stroke-width="2"/>
+          <rect x="361" y="44" width="40" height="11" fill="#37b24d" stroke="#14532d" stroke-width="2"/>
+          <rect x="372" y="57" width="6" height="20" fill="#57cc6a" opacity=".8"/>
+        </g>
+        <!-- 地面 -->
+        <rect x="0" y="74" width="420" height="6" fill="#8a5a2b"/>
+        <g fill="#6f451d">
+          <rect x="14" y="75" width="10" height="3"/><rect x="86" y="75" width="10" height="3"/>
+          <rect x="168" y="75" width="10" height="3"/><rect x="252" y="75" width="10" height="3"/>
+          <rect x="336" y="75" width="10" height="3"/>
+        </g>
+      </svg>
+      <span class="name" data-ja="スーパーモンワールド" data-en="SUPER MON WORLD">スーパーモンワールド</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-ayu" data-url="https://ljmwtt.github.io/moka-games/ayumodoon/" href="https://ljmwtt.github.io/moka-games/ayumodoon/?lang=ja">
+      <svg class="ink-splat" viewBox="0 0 440 106" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <!-- 大きめのしぶき（縁まわり） -->
+        <path fill="#ff2d82" opacity=".9" d="M34 8c7-5 16 1 15 8-1 8-11 12-17 7C26 18 27 12 34 8Z"/>
+        <path fill="#ff4d94" opacity=".85" d="M398 12c9-3 17 5 14 13-3 9-16 11-21 4-5-7-1-15 7-17Z"/>
+        <path fill="#ff2d82" opacity=".8" d="M58 90c8-4 17 2 16 10-1 8-12 11-18 6-6-5-5-13 2-16Z"/>
+        <path fill="#ff6fae" opacity=".85" d="M372 88c8-5 18 0 18 8 0 9-11 14-18 9-7-4-7-13 0-17Z"/>
+        <path fill="#ff2d82" opacity=".75" d="M8 44c6-4 14 0 14 7 0 8-9 12-15 8C1 55 2 48 8 44Z"/>
+        <path fill="#ff4d94" opacity=".8" d="M424 52c7-3 14 3 12 10-2 8-13 10-18 4-4-5-1-12 6-14Z"/>
+        <!-- 飛んだしずく（大小） -->
+        <g fill="#ff2d82">
+          <circle cx="18" cy="16" r="3.2"/><circle cx="72" cy="6" r="2.4" opacity=".8"/>
+          <circle cx="118" cy="12" r="4" opacity=".7"/><circle cx="168" cy="5" r="2"/>
+          <circle cx="224" cy="10" r="3" opacity=".75"/><circle cx="286" cy="6" r="2.2" opacity=".85"/>
+          <circle cx="338" cy="14" r="4.4" opacity=".65"/><circle cx="430" cy="24" r="2.6"/>
+          <circle cx="12" cy="78" r="2.8" opacity=".85"/><circle cx="96" cy="100" r="3.4" opacity=".7"/>
+          <circle cx="152" cy="94" r="2.1"/><circle cx="210" cy="101" r="4" opacity=".6"/>
+          <circle cx="268" cy="95" r="2.5" opacity=".85"/><circle cx="322" cy="100" r="3.1" opacity=".7"/>
+          <circle cx="418" cy="86" r="3.6" opacity=".8"/><circle cx="434" cy="70" r="2"/>
+        </g>
+        <g fill="#ff8fbf">
+          <circle cx="48" cy="24" r="1.7"/><circle cx="142" cy="4" r="1.5" opacity=".8"/>
+          <circle cx="252" cy="16" r="1.8" opacity=".7"/><circle cx="366" cy="4" r="1.6"/>
+          <circle cx="30" cy="64" r="1.8" opacity=".8"/><circle cx="128" cy="102" r="1.6" opacity=".75"/>
+          <circle cx="240" cy="90" r="1.5" opacity=".8"/><circle cx="348" cy="92" r="1.9" opacity=".7"/>
+          <circle cx="404" cy="40" r="1.7" opacity=".85"/><circle cx="86" cy="16" r="1.4" opacity=".7"/>
+        </g>
+        <!-- 勢いのある細長い飛沫 -->
+        <g fill="#ff4d94" opacity=".8">
+          <ellipse cx="92" cy="10" rx="7" ry="2" transform="rotate(-18 92 10)"/>
+          <ellipse cx="308" cy="12" rx="8" ry="2.2" transform="rotate(14 308 12)"/>
+          <ellipse cx="180" cy="98" rx="7" ry="2" transform="rotate(10 180 98)"/>
+          <ellipse cx="392" cy="96" rx="6" ry="1.8" transform="rotate(-16 392 96)"/>
+          <ellipse cx="14" cy="34" rx="5" ry="1.7" transform="rotate(38 14 34)"/>
+          <ellipse cx="428" cy="38" rx="5" ry="1.7" transform="rotate(-34 428 38)"/>
+        </g>
+        <!-- 強化：大きな飛沫と垂れるインク -->
+        <path fill="#ff2d82" opacity=".55" d="M356 22c14-12 38-8 46 6 9 15 2 36-13 44-16 9-38 4-46-11-8-14 0-30 13-39Z"/>
+        <path fill="#ff4d94" opacity=".5" d="M52 66c12-9 32-5 38 8 6 13-2 28-15 33-14 6-31 0-36-12-5-12 2-23 13-29Z"/>
+        <path fill="#ff2d82" opacity=".45" d="M196 84c11-7 27-3 32 8 5 11-2 23-13 27-12 4-26-1-30-11-4-10 2-19 11-24Z"/>
+        <g fill="#ff2d82">
+          <path opacity=".85" d="M84-6c4 10 4 20 0 30-4-10-4-20 0-30Z"/>
+          <path opacity=".8" d="M238-8c4 12 4 24 0 36-4-12-4-24 0-36Z"/>
+          <path opacity=".85" d="M352 78c4 12 4 24 0 34-4-10-4-22 0-34Z"/>
+          <path opacity=".75" d="M128 84c3 10 3 20 0 28-3-8-3-18 0-28Z"/>
+        </g>
+        <g fill="#ff2d82">
+          <circle cx="44" cy="34" r="5" opacity=".8"/><circle cx="160" cy="24" r="4.4" opacity=".75"/>
+          <circle cx="300" cy="30" r="5.4" opacity=".8"/><circle cx="404" cy="62" r="4.6" opacity=".85"/>
+          <circle cx="104" cy="78" r="4.8" opacity=".7"/><circle cx="262" cy="76" r="4.2" opacity=".8"/>
+          <circle cx="24" cy="96" r="4" opacity=".75"/><circle cx="416" cy="8" r="4.4" opacity=".8"/>
+        </g>
+        <g fill="#ff8fbf">
+          <circle cx="66" cy="52" r="2.6"/><circle cx="186" cy="40" r="2.4" opacity=".85"/>
+          <circle cx="330" cy="52" r="2.8"/><circle cx="146" cy="66" r="2.3" opacity=".8"/>
+          <circle cx="392" cy="92" r="2.5"/><circle cx="216" cy="14" r="2.4" opacity=".85"/>
+        </g>
+        <g fill="#ff4d94" opacity=".85">
+          <ellipse cx="118" cy="30" rx="13" ry="3" transform="rotate(-22 118 30)"/>
+          <ellipse cx="282" cy="66" rx="14" ry="3.2" transform="rotate(16 282 66)"/>
+          <ellipse cx="36" cy="58" rx="10" ry="2.6" transform="rotate(30 36 58)"/>
+          <ellipse cx="410" cy="34" rx="11" ry="2.8" transform="rotate(-28 410 34)"/>
+        </g>
+      </svg>
+      <span class="name" data-ja="アユモドゥーン" data-en="Ayumodoon">アユモドゥーン</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-burn" data-url="https://ljmwtt.github.io/moka-games/block-burn/" href="https://ljmwtt.github.io/moka-games/block-burn/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <!-- 煙 -->
+        <g fill="#000000" opacity=".35">
+          <circle cx="52" cy="10" r="15"/><circle cx="84" cy="4" r="12"/>
+          <circle cx="330" cy="8" r="16"/><circle cx="366" cy="2" r="12"/>
+        </g>
+        <!-- 燃えるブロック -->
+        <g>
+          <g transform="rotate(10 356 26)">
+            <rect x="342" y="12" width="28" height="28" fill="#3a241c" stroke="#ff7b1c" stroke-width="2"/>
+            <path d="M346 18l8 7-5 6 9 6M362 15l-4 9 7 5" fill="none" stroke="#ffc93c" stroke-width="1.8"/>
+          </g>
+          <g transform="rotate(-8 398 40)">
+            <rect x="386" y="28" width="24" height="24" fill="#2c1a14" stroke="#e5382b" stroke-width="2"/>
+            <path d="M390 34l7 6-4 6 8 4" fill="none" stroke="#ff7b1c" stroke-width="1.8"/>
+          </g>
+          <g transform="rotate(-12 292 18)" opacity=".9">
+            <rect x="281" y="7" width="22" height="22" fill="#33201a" stroke="#ff7b1c" stroke-width="1.8"/>
+            <path d="M285 12l6 5-3 5 7 4" fill="none" stroke="#ffc93c" stroke-width="1.5"/>
+          </g>
+        </g>
+        <!-- 炎（奥・赤） -->
+        <path fill="#c81e1e" opacity=".85" d="M-6 80 L-6 58 Q8 66 14 44 Q24 62 34 38 Q44 60 56 42 Q66 64 80 40 Q90 62 104 44 Q114 64 128 42 Q138 62 152 40 Q162 64 176 44 Q186 62 200 40 Q210 64 224 42 Q234 62 248 38 Q258 62 272 44 Q282 64 296 40 Q306 60 320 34 Q332 58 344 30 Q356 56 368 26 Q380 54 392 22 Q404 50 414 34 Q422 52 426 44 L426 80 Z"/>
+        <!-- 炎（中・オレンジ） -->
+        <path fill="#ff7b1c" opacity=".92" d="M-6 80 L-6 66 Q10 72 20 52 Q32 70 44 50 Q56 72 70 52 Q82 72 96 54 Q108 74 122 52 Q134 72 148 54 Q160 74 174 52 Q186 72 200 54 Q212 74 226 50 Q238 72 252 54 Q264 74 278 52 Q290 72 304 48 Q316 70 330 44 Q342 68 356 40 Q368 66 382 36 Q394 62 406 44 Q418 64 426 54 L426 80 Z"/>
+        <!-- 炎（手前・黄） -->
+        <path fill="#ffc93c" d="M-6 80 L-6 74 Q14 78 26 62 Q40 78 54 64 Q68 80 84 64 Q98 80 112 66 Q126 82 142 64 Q156 80 170 66 Q184 82 200 64 Q214 80 228 66 Q242 82 258 62 Q272 80 286 64 Q300 82 316 60 Q330 78 344 58 Q358 78 372 54 Q386 76 400 58 Q412 76 426 66 L426 80 Z"/>
+        <path fill="#fff3a6" opacity=".9" d="M120 80 Q132 70 146 78 Q160 68 174 78 Q190 66 204 78 Q220 68 234 78 L234 80 Z M300 80 Q314 66 328 76 Q342 64 356 76 Q370 62 384 76 L384 80 Z"/>
+        <!-- 火の粉 -->
+        <g fill="#ffc93c">
+          <circle cx="40" cy="26" r="2.6"/><circle cx="96" cy="16" r="2"/><circle cx="150" cy="30" r="2.8"/>
+          <circle cx="206" cy="14" r="2.1"/><circle cx="252" cy="28" r="2.6"/><circle cx="316" cy="16" r="2"/>
+          <circle cx="70" cy="40" r="1.8"/><circle cx="180" cy="42" r="1.9"/><circle cx="272" cy="44" r="1.8"/>
+        </g>
+        <g fill="#ff7b1c">
+          <circle cx="64" cy="12" r="2.2"/><circle cx="126" cy="8" r="1.8"/><circle cx="228" cy="34" r="2.2"/>
+          <circle cx="296" cy="8" r="1.9"/><circle cx="116" cy="44" r="1.7"/><circle cx="338" cy="38" r="2"/>
+        </g>
+      </svg>
+      <span class="name" data-ja="ブロックバーン" data-en="BLOCK BURN">ブロックバーン</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-race" data-url="https://ljmwtt.github.io/moka-games/chaos-race/" href="https://ljmwtt.github.io/moka-games/chaos-race/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id="chkRace" width="18" height="18" patternUnits="userSpaceOnUse">
+            <rect width="18" height="18" fill="#f8fafc"/>
+            <rect width="9" height="9" fill="#0b1220"/>
+            <rect x="9" y="9" width="9" height="9" fill="#0b1220"/>
+          </pattern>
+        </defs>
+        <!-- スピードライン -->
+        <g stroke-linecap="round">
+          <path d="M-10 14 H210" stroke="#00e5ff" stroke-width="3" opacity=".55"/>
+          <path d="M40 24 H300" stroke="#ffffff" stroke-width="2.4" opacity=".4"/>
+          <path d="M-10 36 H150" stroke="#ff2db4" stroke-width="3" opacity=".45"/>
+          <path d="M90 46 H330" stroke="#00e5ff" stroke-width="2.4" opacity=".4"/>
+          <path d="M-10 56 H240" stroke="#ffffff" stroke-width="2.2" opacity=".3"/>
+          <path d="M180 8 H400" stroke="#ffffff" stroke-width="2" opacity=".35"/>
+          <path d="M230 60 H420" stroke="#ff2db4" stroke-width="2.6" opacity=".4"/>
+        </g>
+        <!-- 流れる光の帯 -->
+        <polygon points="250,80 330,0 356,0 276,80" fill="#00e5ff" opacity=".14"/>
+        <polygon points="300,80 380,0 396,0 316,80" fill="#ff2db4" opacity=".14"/>
+        <!-- チェッカーフラッグ（右上、なびく） -->
+        <g opacity=".95">
+          <path d="M318 4 Q356 -4 392 6 L392 34 Q356 24 318 32 Z" fill="url(#chkRace)"/>
+          <path d="M318 4 Q356 -4 392 6 L392 34 Q356 24 318 32 Z" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>
+          <rect x="314" y="2" width="4" height="40" rx="2" fill="#cbd5e1"/>
+        </g>
+        <!-- タイヤ -->
+        <g>
+          <circle cx="388" cy="56" r="21" fill="#0b1220" stroke="#334155" stroke-width="7" stroke-dasharray="7 5"/>
+          <circle cx="388" cy="56" r="9" fill="#1e293b" stroke="#94a3b8" stroke-width="2.4"/>
+          <g stroke="#94a3b8" stroke-width="2.2">
+            <path d="M388 48v16M380 56h16M382 50l12 12M394 50l-12 12"/>
+          </g>
+        </g>
+        <!-- 下のチェッカー帯 -->
+        <g transform="skewX(-14)">
+          <rect x="-20" y="66" width="470" height="15" fill="url(#chkRace)" opacity=".92"/>
+        </g>
+        <rect x="0" y="64" width="420" height="2.6" fill="#ffd83d"/>
+      </svg>
+      <span class="name" data-ja="カオスレース" data-en="CHAOS RACE">カオスレース</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-durian" data-url="https://ljmwtt.github.io/moka-games/durian-game/" href="https://ljmwtt.github.io/moka-games/durian-game/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <!-- 南国の光 -->
+        <g fill="#ffe45e" opacity=".13">
+          <polygon points="420,-10 300,80 340,80"/>
+          <polygon points="420,-10 210,80 240,80"/>
+          <polygon points="420,-10 380,80 420,80"/>
+        </g>
+        <!-- 葉っぱ -->
+        <g>
+          <ellipse cx="36" cy="6" rx="34" ry="10" fill="#3f7d22" transform="rotate(18 36 6)"/>
+          <ellipse cx="110" cy="-2" rx="30" ry="9" fill="#57a639" transform="rotate(-10 110 -2)"/>
+          <ellipse cx="206" cy="4" rx="32" ry="9" fill="#3f7d22" transform="rotate(14 206 4)"/>
+          <ellipse cx="64" cy="78" rx="36" ry="11" fill="#2f6418" transform="rotate(-14 64 78)"/>
+          <ellipse cx="196" cy="82" rx="34" ry="10" fill="#3f7d22" transform="rotate(10 196 82)"/>
+          <ellipse cx="292" cy="76" rx="30" ry="9" fill="#57a639" transform="rotate(-16 292 76)"/>
+        </g>
+        <!-- 小さいドリアン（左下） -->
+        <g opacity=".9">
+          <polygon fill="#6d942c" stroke="#425f14" stroke-width="1.6" points="30,62 24,66 28,71 21,73 26,78 19,80 26,84 24,90 32,87 35,93 40,87 47,90 45,83 53,81 46,77 51,71 43,70 45,63 38,66 35,59"/>
+          <ellipse cx="36" cy="76" rx="11" ry="9" fill="#86b53a"/>
+        </g>
+        <!-- 黄色い実の粒 -->
+        <g fill="#ffe45e">
+          <circle cx="128" cy="18" r="3"/><circle cx="176" cy="12" r="2.4" opacity=".85"/>
+          <circle cx="238" cy="20" r="3.2"/><circle cx="96" cy="58" r="2.6" opacity=".9"/>
+          <circle cx="158" cy="64" r="3"/><circle cx="268" cy="58" r="2.5" opacity=".85"/>
+          <circle cx="306" cy="16" r="2.6"/>
+        </g>
+        <!-- 大きなトゲトゲドリアン（右） -->
+        <g>
+          <rect x="363" y="-4" width="9" height="18" rx="3" fill="#6f451d" transform="rotate(14 367 4)"/>
+          <polygon fill="#7a9a2e" stroke="#425f14" stroke-width="2" stroke-linejoin="round" points="408,40 397,47 403,59 391,61 393,73 381,68 377,80 368,70 359,80 355,68 343,73 345,61 333,59 339,47 328,40 339,33 333,21 345,19 343,7 355,12 359,0 368,10 377,0 381,12 393,7 391,19 403,21 397,33"/>
+          <ellipse cx="368" cy="40" rx="27" ry="24" fill="#93b83e"/>
+          <path d="M368 17 Q356 40 368 63 M368 17 Q380 40 368 63 M344 30 Q368 40 392 30 M344 51 Q368 41 392 51" fill="none" stroke="#5d7d22" stroke-width="2"/>
+          <g fill="#c9e37a">
+            <circle cx="356" cy="30" r="2.4"/><circle cx="380" cy="30" r="2.4"/>
+            <circle cx="356" cy="50" r="2.4"/><circle cx="380" cy="50" r="2.4"/>
+            <circle cx="368" cy="40" r="2.6"/>
+          </g>
+        </g>
+      </svg>
+      <span class="name" data-ja="ドリアンゲーム" data-en="DURIAN GAME">ドリアンゲーム</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+  </nav>
+</main>
+
 <script>
-var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
-function apply(){
-  document.documentElement.lang=lang;
-  document.getElementById('langBtn').textContent=lang==='en'?'日本語':'EN';
-  document.querySelectorAll('[data-ja]').forEach(function(el){el.textContent=el.dataset[lang];});
-  document.querySelectorAll('[data-game]').forEach(function(a){
-    var u=new URL(a.getAttribute('href'),location.href);
-    u.searchParams.set('lang',lang); a.href=u.toString();
+"use strict";
+var langBtn = document.getElementById('langBtn');
+var games = Array.prototype.slice.call(document.querySelectorAll('.game'));
+var lang = 'ja';
+try {
+  if (new URLSearchParams(window.location.search).get('lang') === 'en') lang = 'en';
+} catch (e) {}
+
+function applyLang(next) {
+  lang = next;
+  document.documentElement.lang = lang;
+  langBtn.textContent = lang === 'ja' ? 'EN' : '日本語';
+  langBtn.setAttribute('aria-label', lang === 'ja' ? 'Switch to English' : '日本語に切り替える');
+  games.forEach(function (a) {
+    a.href = a.getAttribute('data-url') + '?lang=' + lang;
+    var name = a.querySelector('.name');
+    name.textContent = name.getAttribute('data-' + lang);
   });
 }
-document.getElementById('langBtn').onclick=function(){
-  lang=lang==='en'?'ja':'en'; localStorage.setItem('mon-lang',lang); apply();
-};
-apply();
-/* gamepad nav: dpad/stick select, A/B open */
-(function(){var links=[].slice.call(document.querySelectorAll('[data-game]')),idx=0,prev={};
-function focus(i){idx=(i+links.length)%links.length;links[idx].focus();}
-links.forEach(function(a,i){a.addEventListener('focus',function(){idx=i;});});
-function poll(){requestAnimationFrame(poll);var gps=navigator.getGamepads?navigator.getGamepads():[],gp=null;
-for(var i=0;i<gps.length;i++)if(gps[i]&&gps[i].connected){gp=gps[i];break;} if(!gp)return;
-var st={up:(gp.buttons[12]&&gp.buttons[12].pressed)||gp.axes[1]<-0.5,down:(gp.buttons[13]&&gp.buttons[13].pressed)||gp.axes[1]>0.5,
-ok:(gp.buttons[0]&&gp.buttons[0].pressed)||(gp.buttons[1]&&gp.buttons[1].pressed)};
-if(st.down&&!prev.down)focus(document.activeElement===links[idx]?idx+1:idx);
-if(st.up&&!prev.up)focus(idx-1);
-if(st.ok&&!prev.ok)links[idx].click();
-prev=st;}
-if(navigator.getGamepads)poll();})();
+langBtn.addEventListener('click', function () {
+  applyLang(lang === 'ja' ? 'en' : 'ja');
+});
+applyLang(lang);
+
+/* Arrow keys move between the five games. */
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  var i = games.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  var next = e.key === 'ArrowDown'
+    ? Math.min(games.length - 1, i + 1)
+    : Math.max(0, i - 1);
+  games[next].focus();
+});
+
+/* Gamepad: D-pad / left stick to choose, A button to play. */
+var padPrev = {};
+function padPoll() {
+  var pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  var pad = null;
+  for (var i = 0; i < pads.length; i++) if (pads[i]) { pad = pads[i]; break; }
+  if (pad) {
+    var b = pad.buttons;
+    var down = (b[13] && b[13].pressed) || (pad.axes[1] || 0) > 0.6;
+    var up = (b[12] && b[12].pressed) || (pad.axes[1] || 0) < -0.6;
+    var ok = b[0] && b[0].pressed;
+    var cur = games.indexOf(document.activeElement);
+    if (down && !padPrev.down) games[Math.min(games.length - 1, cur + 1)].focus();
+    if (up && !padPrev.up) games[Math.max(0, cur - 1)].focus();
+    if (ok && !padPrev.ok && cur >= 0) games[cur].click();
+    padPrev = { down: down, up: up, ok: ok };
+  }
+  requestAnimationFrame(padPoll);
+}
+if (navigator.getGamepads) requestAnimationFrame(padPoll);
 </script>
 </body>
 </html>
