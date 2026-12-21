@@ -131,7 +131,6 @@
     <div id="util">
       <button id="muteBtn" type="button" title="音のオン・オフ">🔊</button>
       <button id="pauseBtn" type="button" title="一時停止">⏸</button>
-      <button id="restartBtn" type="button" title="はじめから">↻</button>
     </div>
     <div id="overlay">
       <div class="panel" id="panel">
@@ -1656,7 +1655,7 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   overlay.classList.remove('hidden');
-  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; document.getElementById('restartBtn').style.display='none'; setChrome(false); setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
 function refreshMapOverlay(){
   var c=COURSES[selectedCourse];
@@ -1668,7 +1667,7 @@ function refreshMapOverlay(){
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('courseNav').style.display='flex';
   overlay.classList.remove('hidden');
-  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; document.getElementById('restartBtn').style.display='none'; setChrome(false);
+  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
 }
 function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
@@ -1689,7 +1688,7 @@ function setChrome(play){
   if(b){ b.style.pointerEvents=play?'none':'auto'; b.style.opacity=play?'0.35':'1'; }
   if(l){ l.style.pointerEvents=play?'none':'auto'; l.style.opacity=play?'0.35':'1'; }
 }
-function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; document.getElementById('pauseBtn').style.display=''; document.getElementById('restartBtn').style.display=''; setChrome(true); }
+function hideOverlay(){ overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; document.getElementById('pauseBtn').style.display=''; setChrome(true); }
 function bigAction(){
   audio();
   if(state==='title'){
@@ -1736,7 +1735,6 @@ function restartGame(){
 }
 document.getElementById('prevCourse').addEventListener('click',function(){ audio(); selectCourse(selectedCourse-1); });
 document.getElementById('nextCourse').addEventListener('click',function(){ audio(); selectCourse(selectedCourse+1); });
-document.getElementById('restartBtn').addEventListener('click',restartGame);
 cv.addEventListener('pointerdown',function(e){
   audio();
   if(state!=='title') return;
