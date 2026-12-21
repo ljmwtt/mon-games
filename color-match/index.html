@@ -404,8 +404,12 @@ function drawRules(){
 document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{
   RULES[b.dataset.sw]=!RULES[b.dataset.sw];
   localStorage.setItem('cm-rules',JSON.stringify(RULES));drawRules();beep(700,.06,'sine',.07);});
-$('startBtn').onclick=()=>{$('rules').style.display='none';newGame(true);};
-$('rulesBtn').onclick=()=>{drawRules();$('rules').style.display='flex';};
+let rulesReturn=false;
+$('startBtn').onclick=()=>{$('rules').style.display='none';
+  if(rulesReturn){rulesReturn=false;render();}else newGame(true);};
+$('rulesBtn').onclick=()=>{rulesReturn=true;drawRules();
+  $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
+  $('rules').style.display='flex';};
 applyLang();drawRules();newGame(true);
 </script>
 </body>
