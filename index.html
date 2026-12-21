@@ -14,6 +14,7 @@
   nav{display:flex;flex-direction:column;gap:14px;width:min(420px,100%)}
   a{display:block;background:#1d2939;border:1px solid #344054;border-radius:16px;padding:20px 22px;color:#fff;text-decoration:none;font-size:20px;font-weight:700}
   a:active{background:#2a3a52}
+  a:focus{outline:3px solid #ffd83d;outline-offset:2px}
   .f-super{font-family:'DotGothic16',sans-serif}
   .f-ayu{font-family:'Yuji Boku',serif;font-size:30px;color:#ff5fa2;text-shadow:2px 2px 0 #7a103f;
     background-image:radial-gradient(circle at 88% 18%,#ff5fa2 0 26px,transparent 27px),radial-gradient(circle at 78% 72%,#ff8fbf 0 14px,transparent 15px),radial-gradient(circle at 62% 22%,#ff5fa2 0 9px,transparent 10px),radial-gradient(circle at 52% 82%,#ff5fa2 0 12px,transparent 13px),radial-gradient(circle at 38% 14%,#ff8fbf 0 7px,transparent 8px),radial-gradient(circle at 24% 86%,#ff5fa2 0 10px,transparent 11px),radial-gradient(circle at 94% 66%,#ff5fa2 0 8px,transparent 9px),radial-gradient(circle at 70% 44%,#ff8fbf 0 5px,transparent 6px),radial-gradient(circle at 45% 48%,#ff5fa2 0 4px,transparent 5px),radial-gradient(circle at 12% 20%,#ff5fa2 0 6px,transparent 7px)}
@@ -56,6 +57,19 @@ document.getElementById('langBtn').onclick=function(){
   lang=lang==='en'?'ja':'en'; localStorage.setItem('mon-lang',lang); apply();
 };
 apply();
+/* gamepad nav: dpad/stick select, A/B open */
+(function(){var links=[].slice.call(document.querySelectorAll('[data-game]')),idx=0,prev={};
+function focus(i){idx=(i+links.length)%links.length;links[idx].focus();}
+links.forEach(function(a,i){a.addEventListener('focus',function(){idx=i;});});
+function poll(){requestAnimationFrame(poll);var gps=navigator.getGamepads?navigator.getGamepads():[],gp=null;
+for(var i=0;i<gps.length;i++)if(gps[i]&&gps[i].connected){gp=gps[i];break;} if(!gp)return;
+var st={up:gp.buttons[12]&&gp.buttons[12].pressed||gp.axes[1]<-0.5,down:gp.buttons[13]&&gp.buttons[13].pressed||gp.axes[1]>0.5,
+ok:(gp.buttons[0]&&gp.buttons[0].pressed)||(gp.buttons[1]&&gp.buttons[1].pressed)};
+if(st.down&&!prev.down)focus(document.activeElement===links[idx]?idx+1:idx);
+if(st.up&&!prev.up)focus(idx-1);
+if(st.ok&&!prev.ok)links[idx].click();
+prev=st;}
+if(navigator.getGamepads)poll();})();
 </script>
 </body>
 </html>
