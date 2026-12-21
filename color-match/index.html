@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>カラーマッチ / COLOR MATCH</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Kaku Gothic New",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#2e7d5b,#14532d 70%);color:#fff;min-height:100vh;overflow-x:hidden}
+  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#111;color:#fff;display:flex;align-items:center;gap:12px;padding:0 14px;z-index:20}
+  #band a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+  #band .gname{margin-left:auto;font-weight:900;letter-spacing:.05em}
+  #langBtn{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+  main{padding:52px 8px 20px;max-width:720px;margin:0 auto;text-align:center}
+  .cpuRow{display:flex;justify-content:space-around;gap:6px}
+  .cpu{background:rgba(0,0,0,.28);border-radius:14px;padding:7px 10px;min-width:96px;transition:box-shadow .2s}
+  .cpu.turn{box-shadow:0 0 0 3px #ffd75e}
+  .cpu .nm{font-weight:900;font-size:14px}
+  .cpu .cnt{font-size:22px;font-weight:900}
+  .cpu .uno{color:#ffd75e;font-weight:900;font-size:12px;min-height:15px}
+  #center{display:flex;justify-content:center;align-items:center;gap:22px;margin:20px 0 6px}
+  .card{width:74px;height:108px;border-radius:12px;background:#fff;padding:5px;box-shadow:0 6px 14px rgba(0,0,0,.4);position:relative;flex:none}
+  .card .in{width:100%;height:100%;border-radius:9px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:36px;position:relative;overflow:hidden}
+  .card .in::after{content:"";position:absolute;width:120%;height:62%;background:rgba(255,255,255,.22);border-radius:50%;transform:rotate(-24deg)}
+  .card .v{position:relative;z-index:1;text-shadow:2px 2px 0 rgba(0,0,0,.3)}
+  .card .corner{position:absolute;top:3px;left:6px;font-size:13px;font-weight:900;z-index:2}
+  .red .in{background:#e5382b}.blue .in{background:#1e88e5}.green .in{background:#43a047}.yellow .in{background:#f9a825}
+  .wild .in{background:conic-gradient(#e5382b 0 25%,#f9a825 0 50%,#43a047 0 75%,#1e88e5 0)}
+  #deck{cursor:pointer}
+  #deck .in{background:#263238;font-size:15px}
+  #deck:active{transform:scale(.95)}
+  #dir{font-size:30px;font-weight:900;color:#ffd75e;min-width:44px}
+  #msg{min-height:30px;font-weight:900;font-size:18px;margin:8px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  #hand{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 2px;min-height:128px}
+  #hand .card{cursor:pointer;transition:transform .12s;width:64px;height:94px}
+  #hand .card .in{font-size:30px}
+  #hand .card.playable{transform:translateY(-12px);box-shadow:0 0 0 3px #ffd75e,0 10px 16px rgba(0,0,0,.45)}
+  #hand .card.cursor{outline:4px solid #fff;outline-offset:2px}
+  #hand .card.dim{filter:brightness(.72)}
+  .btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  button.act{font-family:inherit;font-weight:900;font-size:16px;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;background:#fff;color:#14532d;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+  button.act:active{transform:translateY(3px);box-shadow:none}
+  #unoBtn{background:#e5382b;color:#fff;font-size:20px;padding:12px 30px;display:none;animation:pulse .6s infinite alternate}
+  @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
+  #colorPick{display:none;justify-content:center;gap:12px;margin-top:12px}
+  #colorPick button{width:58px;height:58px;border-radius:50%;border:4px solid #fff;cursor:pointer;box-shadow:0 5px 12px rgba(0,0,0,.4)}
+  #over{display:none;margin-top:10px}
+  #over .big{font-size:32px;font-weight:900;color:#ffd75e;text-shadow:2px 2px 0 rgba(0,0,0,.4)}
+  #score{font-weight:900;opacity:.92}
+</style>
+</head>
+<body>
+<div id="band">
+  <a id="back" href="https://ljmwtt.github.io/mon-games/?lang=ja">‹ もんげーむず</a>
+  <button id="langBtn" type="button">EN</button>
+  <span class="gname" id="gname">カラーマッチ</span>
+</div>
+<main>
+  <div class="cpuRow" id="cpus"></div>
+  <div id="center">
+    <div class="card" id="deck"><div class="in"><span class="v">DRAW</span></div></div>
+    <div id="dir">↻</div>
+    <div class="card" id="top"></div>
+  </div>
+  <div id="score"></div>
+  <div id="msg"></div>
+  <div id="colorPick">
+    <button type="button" data-c="red" style="background:#e5382b" aria-label="red"></button>
+    <button type="button" data-c="blue" style="background:#1e88e5" aria-label="blue"></button>
+    <button type="button" data-c="green" style="background:#43a047" aria-label="green"></button>
+    <button type="button" data-c="yellow" style="background:#f9a825" aria-label="yellow"></button>
+  </div>
+  <div id="hand"></div>
+  <div class="btns">
+    <button class="act" id="unoBtn" type="button">UNO!</button>
+    <button class="act" id="drawBtn" type="button">1枚引く</button>
+    <button class="act" id="newBtn" type="button">新しいゲーム</button>
+  </div>
+  <div id="over">
+    <div class="big" id="overText"></div>
+    <div class="btns"><button class="act" id="againBtn" type="button">もう一回</button>
+    <button class="act" id="shareBtn" type="button">結果をシェア</button></div>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+const T={
+ ja:{back:'‹ もんげーむず',gname:'カラーマッチ',draw:'1枚引く',newG:'新しいゲーム',again:'もう一回',share:'結果をシェア',
+  you:'あなた',cpu:n=>'CPU '+n,yourTurn:'あなたの番！同じ色か数字を出そう',drawn:'引いた。次へ',
+  skip:n=>n+' はスキップ！',rev:'逆回り！',plus:(n,k)=>n+' が '+k+' 枚引く！',wild:n=>n+' が色を変えた',
+  unoCall:n=>n+' が UNO! と言った',unoMiss:'UNO! を言い忘れて2枚引いた…',win:'勝ち！🎉',lose:n=>n+' の勝ち',
+  score:(w,l)=>'勝ち '+w+' / 負け '+l,pickColor:'色を選んでね',
+  shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
+ en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
+  you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
+  skip:n=>n+' is skipped!',rev:'Reverse!',plus:(n,k)=>n+' draws '+k+'!',wild:n=>n+' changed the color',
+  unoCall:n=>n+' called UNO!',unoMiss:'Forgot to call UNO! Draw 2…',win:'You win! 🎉',lose:n=>n+' wins',
+  score:(w,l)=>'Wins '+w+' / Losses '+l,pickColor:'Pick a color',
+  shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
+};
+const COLORS=['red','blue','green','yellow'];
+let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
+let wins=+(localStorage.getItem('cm-wins')||0),losses=+(localStorage.getItem('cm-losses')||0);
+let audioCtx=null;
+function beep(f,d=.09,type='sine',v=.1){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+ const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;
+ g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);
+ o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d);}catch(e){}}
+const rnd=n=>Math.floor(Math.random()*n);
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;}
+function buildDeck(){
+  const d=[];
+  for(const c of COLORS){
+    d.push({c,v:'0'});
+    for(let n=1;n<=9;n++){d.push({c,v:''+n});d.push({c,v:''+n});}
+    for(const v of['⊘','⇄','+2']){d.push({c,v});d.push({c,v});}
+  }
+  for(let i=0;i<4;i++){d.push({c:'wild',v:'★'});d.push({c:'wild',v:'+4'});}
+  return shuffle(d);
+}
+function nameOf(p){return p===0?T[lang].you:T[lang].cpu(p);}
+function topCard(){return discard[discard.length-1];}
+function playable(card){const t=topCard();return card.c==='wild'||card.c===curColor||card.v===t.v;}
+function drawCards(p,k){
+  for(let i=0;i<k;i++){
+    if(!deck.length){const t=discard.pop();deck=shuffle(discard);discard=[t];
+      deck.forEach(c=>{if(c.c==='wild')delete c.chosen;});}
+    if(deck.length)hands[p].push(deck.pop());
+  }
+}
+function cardHTML(card){
+  const label=card.c==='wild'&&card.chosen?card.v:card.v;
+  return '<span class="corner">'+label+'</span><div class="in"><span class="v">'+label+'</span></div>';
+}
+function render(){
+  const t=topCard();
+  const topEl=$('top');topEl.className='card '+(t.c==='wild'?(t.chosen||'wild'):t.c);topEl.innerHTML=cardHTML(t);
+  $('dir').textContent=dir===1?'↻':'↺';
+  $('score').textContent=T[lang].score(wins,losses);
+  const cpus=$('cpus');cpus.innerHTML='';
+  for(let p=1;p<4;p++){
+    const d=document.createElement('div');d.className='cpu'+(turn===p&&!over?' turn':'');
+    d.innerHTML='<div class="nm">'+nameOf(p)+'</div><div class="cnt">🃏 '+hands[p].length+'</div>'+
+      '<div class="uno">'+(hands[p].length===1?'UNO!':'')+'</div>';
+    cpus.appendChild(d);
+  }
+  const hand=$('hand');hand.innerHTML='';
+  hands[0].forEach((card,i)=>{
+    const d=document.createElement('div');
+    const can=turn===0&&!over&&!busy&&playable(card);
+    d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'');
+    d.innerHTML=cardHTML(card);
+    d.onclick=()=>{cursor=i;playHuman(i);};
+    hand.appendChild(d);
+  });
+  $('drawBtn').style.display=(turn===0&&!over&&!busy)?'':'none';
+}
+function msg(s){$('msg').textContent=s;}
+function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
+function newGame(){
+  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;
+  clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
+  $('colorPick').style.display='none';
+  for(let p=0;p<4;p++)drawCards(p,7);
+  let first;
+  do{first=deck.pop();if(first.c==='wild')deck.unshift(first);}while(first.c==='wild');
+  discard.push(first);curColor=first.c;turn=0;cursor=0;
+  msg(T[lang].yourTurn);render();
+}
+function afterPlay(p,card){
+  if(hands[p].length===0)return endGame(p);
+  if(card.v==='⊘'){nextPlayer(1);msg(T[lang].skip(nameOf(turn)));nextPlayer(1);}
+  else if(card.v==='⇄'){dir*=-1;msg(T[lang].rev);nextPlayer(1);}
+  else if(card.v==='+2'||card.v==='+4'){
+    const k=card.v==='+2'?2:4;nextPlayer(1);
+    drawCards(turn,k);msg(T[lang].plus(nameOf(turn),k));nextPlayer(1);
+  }else nextPlayer(1);
+  render();maybeCpu();
+}
+function playCard(p,idx,chosenColor){
+  const card=hands[p].splice(idx,1)[0];
+  if(card.c==='wild')card.chosen=chosenColor||COLORS[rnd(4)];
+  curColor=card.c==='wild'?card.chosen:card.c;
+  discard.push(card);beep(card.c==='wild'?990:660,.1,'triangle',.12);
+  if(hands[p].length===1){
+    if(p===0){unoArmed=true;$('unoBtn').style.display='';
+      clearTimeout(unoTimer);
+      unoTimer=setTimeout(()=>{if(unoArmed){unoArmed=false;$('unoBtn').style.display='none';
+        drawCards(0,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);render();}},3500);
+    }else msg(T[lang].unoCall(nameOf(p)));
+  }
+  render();
+  setTimeout(()=>afterPlay(p,card),650);
+}
+function playHuman(i){
+  if(turn!==0||over||busy)return;
+  const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
+  if(card.c==='wild'){
+    busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
+    document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+      $('colorPick').style.display='none';busy=false;playCard(0,i,b.dataset.c);});
+    return;
+  }
+  playCard(0,i);
+}
+function cpuChoose(p){
+  const hand=hands[p];
+  const idxs=hand.map((c,i)=>[c,i]).filter(([c])=>playable(c));
+  if(!idxs.length)return -1;
+  const score=([c])=>c.v==='+4'?5:c.v==='+2'?4:(c.v==='⊘'||c.v==='⇄')?3:c.c==='wild'?1:2;
+  idxs.sort((a,b)=>score(b)-score(a));
+  return idxs[0][1];
+}
+function cpuColor(p){
+  const cnt={red:0,blue:0,green:0,yellow:0};
+  hands[p].forEach(c=>{if(cnt[c.c]!==undefined)cnt[c.c]++;});
+  return COLORS.sort((a,b)=>cnt[b]-cnt[a])[0];
+}
+function maybeCpu(){
+  if(over||turn===0){if(turn===0&&!over)msg(T[lang].yourTurn);render();return;}
+  busy=true;render();
+  setTimeout(()=>{
+    const p=turn;const idx=cpuChoose(p);
+    busy=false;
+    if(idx<0){drawCards(p,1);msg(nameOf(p)+': '+T[lang].drawn);beep(440,.07,'sine',.06);
+      render();setTimeout(()=>{nextPlayer(1);render();maybeCpu();},700);return;}
+    const card=hands[p][idx];
+    playCard(p,idx,card.c==='wild'?cpuColor(p):null);
+  },850);
+}
+function endGame(p){
+  over=true;clearTimeout(unoTimer);$('unoBtn').style.display='none';
+  if(p===0){wins++;localStorage.setItem('cm-wins',wins);
+    [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.16,'sine',.13),i*110));}
+  else{losses++;localStorage.setItem('cm-losses',losses);beep(240,.4,'sawtooth',.07);}
+  $('overText').textContent=p===0?T[lang].win:T[lang].lose(nameOf(p));
+  $('over').style.display='block';msg('');render();
+}
+$('drawBtn').onclick=()=>{
+  if(turn!==0||over||busy)return;
+  drawCards(0,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
+  busy=true;setTimeout(()=>{busy=false;nextPlayer(1);render();maybeCpu();},700);
+};
+$('deck').onclick=()=>$('drawBtn').onclick();
+$('unoBtn').onclick=()=>{
+  if(!unoArmed)return;unoArmed=false;clearTimeout(unoTimer);
+  $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(0)));beep(1180,.15,'triangle',.14);
+};
+$('newBtn').onclick=newGame;
+$('againBtn').onclick=newGame;
+$('shareBtn').onclick=async()=>{
+  const text=T[lang].shareText(wins);
+  if(navigator.share){try{await navigator.share({text});}catch(e){}}
+  else{try{await navigator.clipboard.writeText(text);}catch(e){}}
+};
+function applyLang(){
+  const t=T[lang];document.documentElement.lang=lang;
+  $('back').textContent=t.back;$('back').href='https://ljmwtt.github.io/mon-games/?lang='+lang;
+  $('gname').textContent=t.gname;$('drawBtn').textContent=t.draw;$('newBtn').textContent=t.newG;
+  $('againBtn').textContent=t.again;$('shareBtn').textContent=t.share;
+  $('langBtn').textContent=lang==='ja'?'EN':'日本語';
+  localStorage.setItem('mon-lang',lang);
+  if(hands)render();
+}
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowleft'||k==='a')cursor=Math.max(0,cursor-1);
+  else if(k==='arrowright'||k==='d')cursor=Math.min(hands[0].length-1,cursor+1);
+  else if(k===' '||k==='enter'){e.preventDefault();playHuman(cursor);return;}
+  else if(k==='u'){$('unoBtn').onclick();return;}
+  else return;
+  e.preventDefault();render();
+});
+let padPrev=[];
+setInterval(()=>{
+  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+  if(!gp||!hands)return;
+  const b=gp.buttons.map(x=>x.pressed);const hit=i=>b[i]&&!padPrev[i];
+  if(hit(14))cursor=Math.max(0,cursor-1);
+  if(hit(15))cursor=Math.min(hands[0].length-1,cursor+1);
+  if(hit(0))playHuman(cursor);
+  if(hit(1))$('unoBtn').onclick();
+  if(hit(2))$('drawBtn').onclick();
+  if(b.some((v,i)=>v&&!padPrev[i]))render();
+  padPrev=b;
+},80);
+applyLang();newGame();
+</script>
+</body>
+</html>
