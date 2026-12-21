@@ -369,13 +369,18 @@ function loop(now){
   }else player.moving=false;
   if(started&&!msgQueue)for(const n of npcs){
     const dx=n.tx-n.x,dy=n.ty-n.y,dist=Math.hypot(dx,dy);
-    if(dist<.08){n.frame=0;if((n.wait-=dt)<=0){n.wait=1.5+Math.random()*3;
-      n.tx=n.hx+(Math.random()*2.4-1.2);n.ty=n.hy+(Math.random()*2.4-1.2);}}
+    const retarget=()=>{n.wait=1.5+Math.random()*3;n.stuck=0;
+      for(let i=0;i<12;i++){const tx=n.hx+(Math.random()*2.4-1.2),ty=n.hy+(Math.random()*2.4-1.2);
+        if(!solid.has(tileAt(tx,ty))){n.tx=tx;n.ty=ty;break;}}};
+    if(dist<.08){n.frame=0;if((n.wait-=dt)<=0)retarget();}
     else{n.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
-      const vx=dx/dist*.85*dt,vy=dy/dist*.85*dt;
+      const vx=dx/dist*.85*dt,vy=dy/dist*.85*dt,ox=n.x,oy=n.y;
       if(!solid.has(tileAt(n.x+vx,n.y))&&Math.abs(n.x+vx-player.x)>.75)n.x+=vx;
       if(!solid.has(tileAt(n.x,n.y+vy))&&Math.abs(n.y+vy-player.y)>.75)n.y+=vy;
-      n.frame+=dt*8;}
+      n.frame+=dt*8;
+      // blocked by a fence/wall: give up on this target instead of pushing forever
+      if(Math.hypot(n.x-ox,n.y-oy)<.85*dt*.35){if((n.stuck=(n.stuck||0)+dt)>.6)retarget();}
+      else n.stuck=0;}
   }
   const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
   const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
