@@ -21,7 +21,7 @@ body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;back
 #wrap{position:fixed;inset:46px 0 0 0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:min(100vw,calc((100dvh - 46px)*1.3333));aspect-ratio:4/3;max-height:calc(100dvh - 46px)}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background:#79c25f}
-#hud{position:absolute;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none;z-index:3}
+#hud{display:none;position:absolute;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none;z-index:3}
 #hud .hpbar{width:110px;height:8px;background:#3a1020;border-radius:4px;overflow:hidden;margin-top:2px}
 #hud .hpfill{height:100%;background:linear-gradient(90deg,#57e389,#b6f09c);transition:width .3s}
 #hud .mpbar{width:110px;height:6px;background:#10203a;border-radius:3px;overflow:hidden;margin-top:2px}
@@ -64,6 +64,14 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 @media(min-aspect-ratio:1/1){
   #pad{position:fixed;left:12px;bottom:24px}
   #btnA{position:fixed;right:16px;bottom:48px}
+}
+
+@media(min-aspect-ratio:1/1) and (max-height:500px){
+  #title{gap:6px;padding:8px}
+  #title h1{font-size:40px;white-space:nowrap}
+  #title .sub{font-size:14px}
+  #startBtn{font-size:19px;padding:7px 26px;white-space:nowrap}
+  #newBtn{font-size:13px;padding:4px 14px}
 }
 </style>
 </head>
@@ -324,7 +332,7 @@ function startGame(fresh){
     curMap=MAPS[saveData.map]?saveData.map:'town';
     player.x=saveData.x||10.5;player.y=saveData.y||13.5;
   }
-  $('title').style.display='none';
+  $('title').style.display='none';$('hud').style.display='block';
   $('pad').classList.add('on');$('btnA').classList.add('on');
   applyLang();
   if(fresh||!saveData)showMsg(T[lang].intro);
