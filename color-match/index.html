@@ -186,7 +186,7 @@ const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
 let mySeat=0,unoSeat=-1,roundId=0,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='';
-const NET={mode:null,peer:null,peers:[],conns:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false};
+const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false,diag:'',hostDiag:{}};
 function isHuman(p){return !!NET.humans[p];}
 function isGuest(){return NET.mode==='guest';}
 function later(fn,ms){const t0=Date.now();const tick=()=>{
@@ -1383,10 +1383,13 @@ function netDrawUI(){
   $('netCodeBig').textContent=NET.code||'';
   $('netCreateBtn').disabled=NET.busy;$('netJoinBtn').disabled=NET.busy;
   let st='';
-  if(netStatusKey){const v=t[netStatusKey];st=typeof v==='function'?v(netStatusArg):(v||'');}
+  if(netStatusKey){const v=t[netStatusKey];st=typeof v==='function'?v(netStatusArg):(v||'');
+    if(NET.diag)st+=' ['+NET.diag+']';}
   else if(inRoom){
     const n=Object.keys(NET.humans).length;
     st=t.netMembers(n)+'\n'+(NET.mode==='host'?t.netShare:t.netGuestWait);
+    if(NET.mode==='host'){const hd=NET.hostDiag||{},tags=Object.keys(hd);
+      if(tags.length)st+='\n['+tags.map(x=>x+':'+hd[x]).join(' ')+']';}
   }
   $('netStatus').innerText=st;
   if(!rulesReturn){
@@ -1417,148 +1420,194 @@ function netGenCode(){let c='';for(let i=0;i<6;i++)c+=NET_CHARS[rnd(NET_CHARS.le
 function netPeerId(code){return 'colormatch-room-'+code;}
 function netResetSolo(){
   try{NET.peer&&NET.peer.destroy();}catch(e){}
-  NET.mode=null;(NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];NET.peer=null;NET.conns={};NET.seatOf={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
+  NET.mode=null;(NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.diag='';NET.hostDiag={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
   mySeat=0;netStatusKey='';
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   paused=true;drawRules();$('rules').style.display='flex';newGame(true);paused=true;
 }
-/* Host registers the same room code on every signaling path
-   (PeerJS cloud + PubNub + MQTT buses, same as Chaos Race).
-   PeerJS cloud alone proved unreliable: host showed the room
-   open while guests got peer-unavailable on every retry. */
-function netTransports(myId,isHost,cb){
-  const list=[];
-  list.push({tag:'N',make:()=>netShimPeer(netPubNubBus(myId),myId,isHost)});
-  NET_MQTT_BROKERS.forEach(b=>list.push({tag:b.tag,make:()=>netShimPeer(netMqttBus(b.url,myId),myId,isHost)}));
+/* Every signaling path starts at once (Chaos Race style):
+   buses do not wait for the PeerJS CDN, and PeerJS joins in
+   parallel when its script arrives. Per-path results are kept
+   in a small diag string shown on screen, so a failure says
+   which paths were tried and how each one ended. */
+function netAddTransports(myId,isHost,onPeer,onLoadFail){
+  onPeer('N',()=>netShimPeer(netPubNubBus(myId),myId,isHost),1);
+  NET_MQTT_BROKERS.forEach(b=>onPeer(b.tag,()=>netShimPeer(netMqttBus(b.url,myId),myId,isHost),0));
   netLoadPeer(ok=>{
-    if(ok)list.unshift({tag:'P',make:()=>new Peer(myId,{config:{iceServers:NET_ICE}})});
-    cb(list);
+    if(ok)onPeer('P',()=>new Peer(myId,{config:{iceServers:NET_ICE}}),2);
+    else if(onLoadFail)onLoadFail('P','load');
   });
 }
 function netCreateRoom(attempt,fixedCode){
   attempt=attempt||0;
   if(NET.busy||(NET.mode&&!fixedCode))return;
-  NET.busy=true;netStatus(fixedCode?'netReconnecting':'netCreating');
+  NET.busy=true;NET.diag='';netStatus(fixedCode?'netReconnecting':'netCreating');
   const code=fixedCode||netGenCode();
   const hostId=netPeerId(code);
   let opened=false,dead=false,pending=0;
-  NET.peers=[];
-  const failAll=()=>{
+  const diag=[],states={},earlyConns=[];
+  NET.hostDiag=states;NET.peers=[];
+  const maybeFail=()=>{
     if(dead||opened||pending>0)return;
-    dead=true;NET.busy=false;
-    NET.peers.forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];
-    if(fixedCode&&attempt<5)setTimeout(()=>netCreateRoom(attempt+1,fixedCode),1500);
-    else netStatus('netErrConn');
+    dead=true;NET.busy=false;NET.peers=[];NET.diag=diag.join(' ');
+    netStatus('netErrConn');
   };
-  netTransports(hostId,true,list=>{
-    pending=list.length;
-    list.forEach(att=>{
+  const reissue=()=>{
+    if(dead)return;
+    dead=true;
+    NET.peers.forEach(p=>{try{p.destroy();}catch(e){}});
+    NET.peers=[];
+    if(NET.mode==='host'&&NET.code===code){NET.mode=null;NET.code=null;}
+    NET.busy=false;
+    if(fixedCode&&attempt<5)setTimeout(()=>netCreateRoom(attempt+1,fixedCode),1500);
+    else if(!fixedCode&&attempt<10)netCreateRoom(attempt+1);
+    else{NET.diag=diag.join(' ');netStatus('netErrConn');}
+  };
+  const onReady=(peer,tag)=>{
+    states[tag]='ok';
+    if(dead){try{peer.destroy();}catch(e){}return;}
+    if(opened){netDrawUI();return;}
+    opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
+    if(!fixedCode)NET.humans={0:true};
+    mySeat=0;NET.busy=false;netStatusKey='';
+    paused=true;drawRules();
+    const early=earlyConns.splice(0);
+    early.forEach(conn=>netHostOnConn(conn));
+  };
+  const onFail=(tag,type,peer)=>{
+    if(peer){const i=NET.peers.indexOf(peer);if(i>=0)NET.peers.splice(i,1);
+      try{peer.destroy();}catch(e){}}
+    if(dead)return;
+    states[tag]=type;
+    if(type==='unavailable-id'&&!opened){diag.push(tag+':taken');reissue();return;}
+    if(type==='unavailable-id'&&opened){diag.push(tag+':taken-late');netDrawUI();return;}
+    diag.push(tag+':'+type);pending--;netDrawUI();maybeFail();
+  };
+  pending++; /* PeerJS CDN load */
+  netAddTransports(hostId,true,(tag,make,retries)=>{
+    if(tag==='P')pending--;
+    pending++;
+    let tries=0;
+    (function start(){
+      if(dead){pending--;return;}
       let peer;
-      try{peer=att.make();}catch(e){pending--;failAll();return;}
+      try{peer=make();}catch(e){onFail(tag,'init',null);return;}
       NET.peers.push(peer);
       let settled=false;
-      const timer=setTimeout(()=>{
-        if(settled)return;settled=true;pending--;
-        try{peer.destroy();}catch(e){}
-        failAll();
-      },12000);
+      const timer=setTimeout(()=>{if(settled)return;settled=true;retryOrFail('timeout',peer);},9000);
+      const retryOrFail=(type,p)=>{
+        const i=NET.peers.indexOf(p);if(i>=0)NET.peers.splice(i,1);
+        try{p.destroy();}catch(e){}
+        if(!dead&&tries<retries){states[tag]='retry:'+type;netDrawUI();
+          tries++;setTimeout(start,800*tries);return;}
+        onFail(tag,type,null);
+      };
       peer.on('open',id=>{
         if(settled||dead)return;
-        settled=true;clearTimeout(timer);pending--;
-        if(id!==hostId){try{peer.destroy();}catch(e){}failAll();return;}
-        if(!opened){
-          opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
-          if(!fixedCode)NET.humans={0:true};
-          mySeat=0;NET.busy=false;netStatusKey='';
-          paused=true;drawRules();
-        }
+        settled=true;clearTimeout(timer);
+        if(id!==hostId){onFail(tag,'unavailable-id',peer);return;}
+        pending--;onReady(peer,tag);
       });
-      peer.on('connection',conn=>{if(!dead)netHostOnConn(conn);});
+      peer.on('connection',conn=>{
+        if(dead){try{conn.close();}catch(e){}return;}
+        if(!opened){earlyConns.push(conn);return;}
+        netHostOnConn(conn);
+      });
       peer.on('disconnected',()=>{
-        if(dead||peer.destroyed)return;
-        setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
+        if(!dead&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
       });
       peer.on('error',err=>{
-        const type=err&&err.type;
-        if(!settled){
-          settled=true;clearTimeout(timer);pending--;
-          try{peer.destroy();}catch(e){}
-          if(type==='unavailable-id'&&!opened&&!fixedCode&&attempt<5){
-            /* another room holds this code on this path and no
-               path has shown it yet: draw a fresh code */
-            dead=true;NET.busy=false;
-            NET.peers.forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];
-            netCreateRoom(attempt+1);
-            return;
-          }
-          failAll();
-        }
-        /* later errors: other paths keep the room reachable */
+        const type=(err&&err.type)||'error';
+        if(!settled){settled=true;clearTimeout(timer);
+          if(type==='unavailable-id')onFail(tag,type,peer);
+          else retryOrFail(type,peer);
+        }else if(type==='unavailable-id')onFail(tag,type,peer);
       });
-    });
-  });
+    })();
+  },(tag,type)=>{pending--;diag.push(tag+':'+type);states[tag]=type;maybeFail();});
 }
 function netJoinRoom(){
   if(NET.busy||NET.mode)return;
   const code=netNormalizeCode($('netCodeInput').value);
   $('netCodeInput').value=code;
   if(code.length!==6||![...code].every(c=>NET_CHARS.includes(c))){netStatus('netErrFormat');return;}
-  NET.busy=true;netStatus('netConnecting');
+  NET.busy=true;NET.diag='';netStatus('netConnecting');
   const hostId=netPeerId(code);
   const guestId=netRandId('g');
-  let won=false,finished=false,remaining=0;
-  const livePeers=[];
+  let won=false,finished=false,remaining=1; /* PeerJS CDN load */
+  const livePeers=[],diag=[],helloCtls=[];
   const finishFail=()=>{
     if(finished||won)return;finished=true;NET.busy=false;
-    livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
+    helloCtls.forEach(c=>{try{c.send({t:'bye'});}catch(e){}});
+    const toKill=livePeers.slice();
+    setTimeout(()=>toKill.forEach(p=>{try{p.destroy();}catch(e){}}),helloCtls.length?450:0);
+    NET.diag=diag.join(' ');
     netStatus('netErrCode');
   };
-  netTransports(guestId,false,list=>{
-    remaining=list.length;
-    list.forEach(att=>{
-      let peer;
-      try{peer=att.make();}catch(e){remaining--;if(!remaining)finishFail();return;}
-      livePeers.push(peer);
-      let settled=false;
-      const timer=setTimeout(()=>fail(),20000);
-      const fail=()=>{
-        if(settled)return;settled=true;clearTimeout(timer);
-        try{peer.destroy();}catch(e){}
-        remaining--;if(!remaining)finishFail();
-      };
-      peer.on('open',()=>{
+  const allFailed=()=>{if(!won&&remaining<=0)finishFail();};
+  netAddTransports(guestId,false,(tag,make)=>{
+    if(tag==='P')remaining--;
+    remaining++;
+    let peer;
+    try{peer=make();}catch(e){diag.push(tag+':init');remaining--;allFailed();return;}
+    livePeers.push(peer);
+    let settled=false,stage='open-wait',helloTimer=null;
+    const timer=setTimeout(()=>fail('timeout@'+stage),20000);
+    const fail=type=>{
+      if(settled)return;settled=true;clearTimeout(timer);clearInterval(helloTimer);
+      diag.push(tag+':'+type);
+      if(!helloCtls.length)try{peer.destroy();}catch(e){}
+      remaining--;allFailed();
+    };
+    peer.on('open',()=>{
+      if(settled||won)return;
+      let conn;
+      try{conn=peer.connect(hostId,{label:'ctl',reliable:true,serialization:'json'});}
+      catch(e){fail('init');return;}
+      stage='ctl-wait';
+      conn.on('open',()=>{
         if(settled||won)return;
-        let conn;
-        try{conn=peer.connect(hostId,{label:'ctl',reliable:true,serialization:'json'});}
-        catch(e){fail();return;}
-        conn.on('open',()=>{try{conn.send({t:'hello'});}catch(e){}});
-        conn.on('data',d=>{
-          if(d&&d.t==='welcome'&&!won){
-            won=true;settled=true;clearTimeout(timer);
-            livePeers.forEach(p=>{if(p!==peer)try{p.destroy();}catch(e){}});
-            NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
-            NET.conns={host:conn};mySeat=d.seat;
-            NET.humans=d.humans;RULES=d.rules;NET.started=d.started;
-            NET.busy=false;netStatusKey='';
-            paused=true;drawRules();
-            if(d.state)netApplyState(d.state);
-          }else if(d&&d.t==='reject'&&!won){
-            finished=true;NET.busy=false;
-            livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
-            netStatus(d.reason==='full'?'netErrFull':'netErrRace');
-          }else if(won&&NET.peer===peer)netGuestOnData(d);
-        });
-        conn.on('close',()=>{
-          if(won&&NET.peer===peer&&NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}
-          else if(!won)fail();
-        });
-        conn.on('error',()=>{if(!won)fail();});
+        stage='welcome-wait';helloCtls.push(conn);
+        const hello=()=>{if(!won&&!settled)try{conn.send({t:'hello'});}catch(e){}};
+        hello();
+        /* welcome can be lost on a relay path; re-hello until
+           answered (host re-welcomes duplicate hellos) */
+        helloTimer=setInterval(hello,2000);
       });
-      peer.on('error',()=>{if(!won)fail();});
+      conn.on('data',d=>{
+        if(d&&d.t==='welcome'&&!won&&!settled){
+          won=true;settled=true;clearTimeout(timer);clearInterval(helloTimer);
+          livePeers.forEach(p=>{if(p!==peer)try{p.destroy();}catch(e){}});
+          NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
+          NET.conns={host:conn};mySeat=d.seat;
+          NET.humans=d.humans;RULES=d.rules;NET.started=d.started;
+          NET.busy=false;netStatusKey='';NET.diag='';
+          paused=true;drawRules();
+          if(d.state)netApplyState(d.state);
+        }else if(d&&d.t==='reject'&&!won){
+          finished=true;NET.busy=false;clearInterval(helloTimer);
+          livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
+          netStatus(d.reason==='full'?'netErrFull':'netErrRace');
+        }else if(won&&NET.peer===peer)netGuestOnData(d);
+      });
+      conn.on('close',()=>{
+        if(won&&NET.peer===peer&&NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}
+        else if(!settled)fail('closed');
+      });
+      conn.on('error',()=>{if(!settled)fail('channel');});
     });
-  });
+    peer.on('disconnected',()=>{
+      if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
+    });
+    peer.on('error',err=>{
+      if(!settled)fail((err&&err.type)||'error');
+    });
+  },(tag,type)=>{remaining--;diag.push(tag+':'+type);allFailed();});
 }
 function netHostOnConn(conn){
+  const pid=conn.peer;
+  NET.connList[pid]=NET.connList[pid]||[];
+  if(!NET.connList[pid].includes(conn))NET.connList[pid].push(conn);
   conn.on('data',d=>{
     if(d&&d.t==='hello'){
       const exist=NET.seatOf[conn.peer];
@@ -1578,13 +1627,24 @@ function netHostOnConn(conn){
     if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d);
     if(d&&d.t==='bye')netGuestGone(conn.peer);
   });
-  conn.on('close',()=>{if(NET.conns[conn.peer]===conn)netGuestGone(conn.peer);});
-  conn.on('error',()=>{if(NET.conns[conn.peer]===conn)netGuestGone(conn.peer);});
+  const dropped=()=>{
+    const list=NET.connList[pid]||[];
+    const i=list.indexOf(conn);if(i>=0)list.splice(i,1);
+    /* guest races several paths; losing paths close after the
+       welcome and must not evict the seat while another ctl
+       path is still open */
+    setTimeout(()=>{
+      const alive=(NET.connList[pid]||[]).some(c=>c.open);
+      if(!alive&&NET.seatOf[pid]!==undefined)netGuestGone(pid);
+    },600);
+  };
+  conn.on('close',dropped);
+  /* error alone is not a disconnect; close decides */
 }
 function netGuestGone(pid){
   const seat=NET.seatOf[pid];
   if(seat===undefined)return;
-  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.humans[seat];
+  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.humans[seat];
   msg(T[lang].netLeftCpu(nameOf(seat)));
   netBroadcastLobby();drawRules();
   if(NET.started&&!over){
@@ -1598,8 +1658,8 @@ function netGuestGone(pid){
 function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
 function netBroadcastLobby(){
   if(NET.mode!=='host')return;
-  for(const pid in NET.conns){const c=NET.conns[pid];
-    if(c.open)c.send({t:'lobby',humans:NET.humans,rules:RULES,started:NET.started});}
+  for(const pid in NET.connList)for(const c of NET.connList[pid])
+    if(c.open)c.send({t:'lobby',humans:NET.humans,rules:RULES,started:NET.started});
 }
 function netStateFor(seat){
   return {hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
@@ -1608,8 +1668,8 @@ function netStateFor(seat){
 }
 function netBroadcastState(){
   if(NET.mode!=='host'||!NET.started||!hands)return;
-  for(const pid in NET.conns){const c=NET.conns[pid];
-    if(c.open)c.send({t:'state',state:netStateFor(NET.seatOf[pid])});}
+  for(const pid in NET.connList)for(const c of NET.connList[pid])
+    if(c.open)c.send({t:'state',state:netStateFor(NET.seatOf[pid])});
 }
 function netGuestOnData(d){
   if(!d)return;
@@ -1711,7 +1771,7 @@ $('netCopyBtn').onclick=async()=>{
     setTimeout(()=>{if(netStatusKey==='netCopied'){netStatusKey='';netDrawUI();}},1500);}catch(e){}
 };
 $('netLeaveBtn').onclick=()=>{
-  if(NET.mode==='host')for(const pid in NET.conns){try{NET.conns[pid].send({t:'bye'});}catch(e){}}
+  if(NET.mode==='host')for(const pid in NET.connList)for(const c of NET.connList[pid]){try{c.send({t:'bye'});}catch(e){}}
   if(NET.mode==='guest')netSend({t:'bye'});
   setTimeout(netResetSolo,150);
 };
