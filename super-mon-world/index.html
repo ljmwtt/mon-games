@@ -751,7 +751,7 @@ function updatePlayer(dt){
     p.spinning=wantSpin;
     p.onGround=false; p.coyote=0; p.jbuf=0;
     sfx(wantSpin?'spin':'jump');
-    if(p.form==='cape'&&Math.abs(p.vx)>225&&keys.run){ p.flying=3.2; }
+    if(p.form==='cape'&&Math.abs(p.vx)>225&&keys.run){ p.flying=1; p.pitch=0; }
     burst(p.x+12,p.y+p.h,'#ffffff',5,70);
   }
   jumpPressed=false; spinPressed=false;
@@ -759,12 +759,15 @@ function updatePlayer(dt){
   /* gravity / cape flight & glide */
   p.gliding=false;
   if(p.flying>0&&!p.onGround){
-    p.flying-=dt;
-    if(keys.jump) p.vy-=1500*dt; else p.vy+=1150*dt;
-    if(keys.down){ p.vy+=900*dt; p.vx+=p.face*420*dt; }
-    p.vy=clamp(p.vy,-235,330);
-    p.vx=clamp(p.vx,-300,300);
-    if(dir!==0) p.vx+=dir*260*dt;
+    /* SMW cape: left raises the nose, right lowers it; rhythm keeps altitude */
+    if(dir===-p.face) p.pitch=Math.max(-1,(p.pitch||0)-2.2*dt);
+    else if(dir===p.face) p.pitch=Math.min(1,(p.pitch||0)+2.2*dt);
+    else p.pitch=(p.pitch||0)*Math.pow(0.4,dt);
+    var targetVy=p.pitch*330-40;
+    p.vy+=(targetVy-p.vy)*Math.min(1,3.2*dt);
+    var targetVx=p.face*(215+p.pitch*115);
+    p.vx+=(targetVx-p.vx)*Math.min(1,2.4*dt);
+    if(keys.down){ p.vy+=700*dt; }
     p.gliding=true;
     if(frame%10===0) sfx('glide');
   }else{
