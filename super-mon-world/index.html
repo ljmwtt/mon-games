@@ -1879,7 +1879,7 @@ window.SHIRO_GAME={
 /* slide finger between direction buttons */
 (function(){
   var dirs={btnL:'left',btnR:'right',btnD:'down',btnRun:'run'};
-  var active={};
+  var active={}; var jumped={};
   function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
     var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
   document.addEventListener('touchmove',function(e){
@@ -1894,7 +1894,7 @@ window.SHIRO_GAME={
         if(Math.hypot(dx,dy)>r.width*0.32&&active[t.identifier]!==el2)el2=null;
       }
       if((el2==='btnJump'||el2==='btnSpin')&&active[t.identifier]!==el2){
-        if(el2==='btnJump')pressJump(); else pressSpin();
+        if(!jumped[t.identifier]){ if(el2==='btnJump')pressJump(); else pressSpin(); jumped[t.identifier]=1; }
         active[t.identifier]=el2;
       }else if(id!==active[t.identifier]){
         if(active[t.identifier]==='btnJump')keys.jump=false;
@@ -1916,7 +1916,7 @@ window.SHIRO_GAME={
     if(id&&dirs[id])setDir(id,false);
     if(id==='btnJump')keys.jump=false;
     if(id==='btnSpin')keys.spin=false;
-    delete active[e.changedTouches[i].identifier];}}
+    delete active[e.changedTouches[i].identifier]; delete jumped[e.changedTouches[i].identifier];}}
   document.addEventListener('touchend',clear);
   document.addEventListener('touchcancel',clear);
 })();
