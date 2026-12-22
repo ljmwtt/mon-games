@@ -1902,8 +1902,10 @@ window.SHIRO_GAME={
       if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin'))active[t.identifier]=el.id;
     }
   },{passive:false});
-  function clear(e){for(var i=0;i<e.changedTouches.length;i++)
-    delete active[e.changedTouches[i].identifier];}
+  function clear(e){for(var i=0;i<e.changedTouches.length;i++){
+    var id=active[e.changedTouches[i].identifier];
+    if(id&&dirs[id])setDir(id,false);
+    delete active[e.changedTouches[i].identifier];}}
   document.addEventListener('touchend',clear);
   document.addEventListener('touchcancel',clear);
 })();
