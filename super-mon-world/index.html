@@ -1782,8 +1782,7 @@ function fit(){
   var w=stage.clientWidth, h=stage.clientHeight;
   var newVW=512;
   if(newVW!==VW){ VW=newVW; cv.width=VW; }
-  var availW=(w>h&&state!=='title')?Math.max(200,w-400):w;
-  var scale=Math.min(availW/VW,h/VH);
+  var scale=Math.min(w/VW,h/VH);
   var cw=Math.floor(VW*scale), ch=Math.floor(VH*scale);
   cv.style.width=cw+'px';
   cv.style.height=ch+'px';
