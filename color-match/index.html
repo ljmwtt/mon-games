@@ -318,6 +318,8 @@ function playHuman(i){
         b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
       mk(T[lang].multiAll,()=>go(true));
       mk(T[lang].multiOne,()=>go(false));
+    mk(lang==='ja'?'やめる':'Cancel',()=>{msg(T[lang].yourTurn);render();});
+      mk(lang==='ja'?'やめる':'Cancel',()=>{msg(defendState?T[lang].defendQ(defendState.total):T[lang].yourTurn);render();});
       return;
     }
     go(false);return;
