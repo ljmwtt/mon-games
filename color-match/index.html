@@ -262,7 +262,7 @@ function render(){
     hand.appendChild(d);
   });
   $('drawBtn').style.display=(!defendState&&turn===mySeat&&!over&&!busy)?'':'none';
-  $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed)?'':'none';
+  $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed)?'inline-block':'none';
   if(NET.mode==='host')netBroadcastState();
 }
 function msg(s){lastMsg=s;$('msg').textContent=s;}
