@@ -265,7 +265,7 @@
   var SAVE_KEYS = ['ayumon-save-v1','super-mon-world-save-v1'];
   if(!MON_FIREBASE_CONFIG || !MON_FIREBASE_CONFIG.apiKey) return;
 
-  var user=null, db=null, pushTimer=null, pending={};
+  var user=null, db=null, pushTimer=null, pending={}, authReady=false;
   function tsKey(k){return k+':ts';}
   function localTs(k){return +localStorage.getItem(tsKey(k))||0;}
 
@@ -321,7 +321,7 @@
 
   function loginButton(authMod,auth){
     /* トップページにだけ置く(ゲーム画面には出さない) */
-    if(!/\/(mon-games\/?)?$/.test(location.pathname)) return;
+    if(!/^\/(mon-games\/?)?$/.test(location.pathname)) return;
     var en=(localStorage.getItem('mon-lang')==='en');
     var btn=document.createElement('button');
     btn.id='monLoginBtn';
@@ -329,20 +329,31 @@
       'padding:0 14px;border:1px solid #46536a;border-radius:999px;background:rgba(11,18,32,.85);'+
       'color:#f2f5fa;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
     function render(){
-      btn.textContent=user ? (user.displayName||user.email||'')
-                           : (en?'Sign in with Google':'Googleでログイン');
+      btn.disabled=!authReady;
+      btn.textContent=!authReady ? '…'
+        : user ? (user.displayName||user.email||'')
+               : (en?'Sign in with Google':'Googleでログイン');
       btn.title=user ? (en?'Sign out':'ログアウト') : '';
     }
     btn.onclick=function(){
       if(user){ authMod.signOut(auth); }
       else{
         var provider=new authMod.GoogleAuthProvider();
-        authMod.signInWithPopup(auth,provider).catch(function(){
-          authMod.signInWithRedirect(auth,provider);
+        authMod.setPersistence(auth,authMod.browserLocalPersistence).then(function(){
+          return authMod.signInWithPopup(auth,provider);
+        }).catch(function(err){
+          var code=err&&err.code;
+          if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
+            authMod.signInWithRedirect(auth,provider);
+          }
         });
       }
     };
-    document.body.appendChild(btn);
+    function append(){
+      if(document.body) document.body.appendChild(btn);
+      else document.addEventListener('DOMContentLoaded',append,{once:true});
+    }
+    append();
     render();
     return render;
   }
@@ -353,11 +364,18 @@
     import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
   ]).then(function(mods){
     var app=mods[0].initializeApp(MON_FIREBASE_CONFIG);
-    var auth=mods[1].getAuth(app);
+    var auth;
+    try{
+      auth=mods[1].initializeAuth(app,{
+        persistence:[mods[1].browserLocalPersistence,mods[1].indexedDBLocalPersistence],
+        popupRedirectResolver:mods[1].browserPopupRedirectResolver
+      });
+    }catch(e){ auth=mods[1].getAuth(app); }
     db=mods[2].getFirestore(app);
     var render=loginButton(mods[1],auth);
+    mods[1].getRedirectResult(auth).catch(function(){});
     mods[1].onAuthStateChanged(auth,function(u){
-      user=u; if(render)render();
+      user=u; authReady=true; if(render)render();
       if(u){ syncDown(mods[2]); flush(); }
     });
   }).catch(function(){});
