@@ -57,6 +57,15 @@
   .sw.on{background:#43a047}.sw.on::after{left:27px}
   .sw:disabled{opacity:.45;cursor:default}
   #startBtn{width:100%;margin-top:12px;position:sticky;bottom:0;font-family:inherit;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:11px;background:#e5382b;color:#fff;cursor:pointer;box-shadow:0 4px 0 #a51f16}
+  @media (max-height:500px){
+    main{padding-top:46px}
+    .cpu{padding:2px 10px}.cpu .cnt{font-size:16px}.cpu .uno{min-height:12px}
+    #center{margin:2px 0 0}#center .card{height:15dvh}
+    #msg{min-height:20px;font-size:15px;margin:2px 0 0}
+    #hand{padding-top:12px}
+    button.act{padding:6px 16px}
+    .btns{margin-top:2px}
+  }
 </style>
 </head>
 <body>
@@ -117,7 +126,7 @@ const T={
   rSkip:'スキップで回す',rSkipD:'+2・+4を、同じ色のスキップで次の人へ回せる',
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
-  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを一度に全部出せる',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを選んでまとめて出せる。最後に選んだ色が場の色',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -127,7 +136,7 @@ const T={
   rSkip:'Pass with Skip',rSkipD:'Pass +2/+4 to the next player with a same-color Skip',
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
-  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Play all cards with the same number or symbol at once',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Pick cards with the same number or symbol to play together. The last color picked stays',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
@@ -186,7 +195,7 @@ function render(){
   hands[0].forEach((card,i)=>{
     const d=document.createElement('div');
     const can=selMulti?(card.v===selMulti.v):(defendState?defendable(card):(turn===0&&!over&&!busy&&playable(card)));
-    d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'')+((selMulti&&(i===selMulti.base||selMulti.sel.has(i)))?' cursor':'');
+    d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'')+((selMulti&&selMulti.order.includes(i))?' cursor':'');
     d.innerHTML=cardHTML(card);
     d.onclick=()=>{cursor=i;playHuman(i);};
     hand.appendChild(d);
@@ -197,7 +206,7 @@ function msg(s){$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
 function newGame(resetMatch=true){
   if(resetMatch)scores=[0,0,0,0];
-  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;
+  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;selMulti=null;defendState=null;$('defend').style.display='none';
   clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
   for(let p=0;p<4;p++)drawCards(p,7);
@@ -248,13 +257,13 @@ function doDefend(defender,kind,total,chosen,idx,multi){
   if(idx===undefined)idx=hands[defender].findIndex(c=>c.v===kind&&defendable(c));
   const c=hands[defender].splice(idx,1)[0];
   if(c.c==='wild')c.chosen=chosen||cpuColor(defender);
-  discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
   let n=1;
   if(multi&&RULES.multiNum){
     const same=Array.isArray(multi)?multi:hands[defender].filter(x=>x.v===kind);
     hands[defender]=hands[defender].filter(x=>!same.includes(x));
     same.forEach(x=>discard.push(x));n=1+same.length;
   }
+  discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
   beep(990,.14,'triangle',.13);
   if(kind==='⇄'&&n%2)dir*=-1;
   if(kind==='+2')total+=2*n;
@@ -300,56 +309,69 @@ function playCard(p,idx,chosenColor,multi){
   later(()=>afterPlay(p,card),650);
 }
 let selMulti=null;
+function startMulti(i,mode,total){
+  const card=hands[0][i];
+  selMulti={base:i,v:card.v,order:[i],mode:mode,total:total};
+  busy=true;
+  msg(lang==='ja'?'出すカードを選んで「出す」':'Pick cards, then Play');
+  const box=$('defend');box.innerHTML='';box.style.display='flex';
+  const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
+    b.textContent=label;b.onclick=fn;box.appendChild(b);};
+  mk(lang==='ja'?'出す':'Play',()=>{
+    const order=selMulti.order.slice();
+    const top=order[order.length-1];
+    const extra=order.slice(0,-1).map(j=>hands[0][j]);
+    const m=selMulti.mode,t=selMulti.total;
+    selMulti=null;box.style.display='none';busy=false;
+    const topCard=hands[0][top];
+    if(topCard.c==='wild'){
+      busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
+      document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+        $('colorPick').style.display='none';busy=false;
+        if(m==='defend')doDefend(0,topCard.v,t,b.dataset.c,top,extra);
+        else playCard(0,top,b.dataset.c,extra);});
+      return;
+    }
+    if(m==='defend')doDefend(0,topCard.v,t,null,top,extra);
+    else playCard(0,top,null,extra);
+  });
+  mk(lang==='ja'?'やめる':'Cancel',()=>{
+    const m=selMulti.mode,t=selMulti.total;
+    selMulti=null;box.style.display='none';busy=false;
+    if(m==='defend'){defendState={total:t};msg(T[lang].defendQ(t));
+      const has=v=>hands[0].some(c=>c.v===v&&defendable(c));
+      defendPrompt(t,has);}
+    else msg(T[lang].yourTurn);
+    render();
+  });
+  render();
+}
 function playHuman(i){
   if(selMulti){
     const card=hands[0][i];
-    if(card&&card.v===selMulti.v&&i!==selMulti.base){
-      if(selMulti.sel.has(i)){selMulti.sel.delete(i);selMulti.order=selMulti.order.filter(j=>j!==i);}else{selMulti.sel.add(i);selMulti.order.push(i);}
-      render();return;
-    }
-    return;
+    if(!card||card.v!==selMulti.v||i===selMulti.base)return;
+    const k=selMulti.order.indexOf(i);
+    if(k>=0)selMulti.order.splice(k,1);else selMulti.order.push(i);
+    render();return;
   }
   if(defendState){
     const card=hands[0][i];
     if(!card||!defendable(card)){beep(220,.08,'square',.06);return;}
     const total=defendState.total;
-    const go=multi=>{
-      defendState=null;$('defend').style.display='none';
-      if(card.v==='+4'){busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
-        document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
-          $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c,i,multi);});
-        return;}
-      doDefend(0,card.v,total,null,i,multi);};
     if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
-      busy=true;msg(T[lang].multiQ(card.v,hands[0].filter(c=>c.v===card.v).length));render();
-      const box=$('defend');box.innerHTML='';box.style.display='flex';
-      const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
-        b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
-      mk(T[lang].multiAll,()=>go(true));
-      mk(T[lang].multiOne,()=>go(false));
-    mk(lang==='ja'?'やめる':'Cancel',()=>{msg(T[lang].yourTurn);render();});
-      mk(lang==='ja'?'やめる':'Cancel',()=>{msg(defendState?T[lang].defendQ(defendState.total):T[lang].yourTurn);render();});
-      return;
+      defendState=null;startMulti(i,'defend',total);return;
     }
-    go(false);return;
+    defendState=null;$('defend').style.display='none';
+    if(card.v==='+4'){busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
+      document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+        $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c,i,false);});
+      return;}
+    doDefend(0,card.v,total,null,i,false);return;
   }
   if(turn!==0||over||busy)return;
-  let card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
+  const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
   if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
-    busy=true;selMulti={base:i,v:card.v,sel:new Set(hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v)),order:[i,...hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v)]};
-    msg(lang==='ja'?'出すカードを選んでね':'Pick cards to play');render();
-    const box=$('defend');box.innerHTML='';box.style.display='flex';
-    const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
-      b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
-    const go=multi=>{
-      if(card.c==='wild'){busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
-        document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
-          $('colorPick').style.display='none';busy=false;playCard(0,i,b.dataset.c,multi);});
-        return;}
-      playCard(0,i,null,multi);};
-    mk(T[lang].multiAll,()=>go(true));
-    mk(T[lang].multiOne,()=>go(false));
-    return;
+    startMulti(i,'normal',0);return;
   }
   if(card.c==='wild'){
     busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
