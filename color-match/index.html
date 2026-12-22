@@ -118,7 +118,7 @@
     <div class="netTtl" id="netTtl">通信対戦（最大4人・残りはCPU）</div>
     <div class="netRow" id="netIdle">
       <button class="netBtn" id="netCreateBtn" type="button">部屋を作る</button>
-      <input id="netCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="合言葉" aria-label="合言葉">
+      <input id="netCodeInput" maxlength="12" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="合言葉" aria-label="合言葉">
       <button class="netBtn" id="netJoinBtn" type="button">部屋に入る</button>
     </div>
     <div class="netRow" id="netLobby" style="display:none">
@@ -150,7 +150,7 @@ const T={
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
   rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを選んでまとめて出せる。最後に選んだ色が場の色',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
-  online:'通信対戦（最大4人・残りはCPU）',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーした！',netLeave:'部屋を出る',netMembers:n=>'参加中 '+n+'/4人',netCreating:'部屋を作っています…',netConnecting:'部屋に入っています…',netShare:'合言葉を友達に教えてね。ルールはホストが決めるよ。',netGuestWait:'ルールはホストが決めるよ。スタートを待ってね。',netErrCode:'その合言葉の部屋が見つからないよ。合言葉を確認してね。',netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrFull:'その部屋は満員（4人）だよ。',netErrRace:'その部屋は対戦中だよ。終わるまで待ってね。',netHostLeft:'ホストが部屋を閉じたよ。',netStartAll:'みんなでスタート！',netLeftCpu:n=>n+' が切断したのでCPUが引き継いだよ',player:n=>'プレイヤー'+n,
+  online:'通信対戦（最大4人・残りはCPU）',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーした！',netLeave:'部屋を出る',netMembers:n=>'参加中 '+n+'/4人',netCreating:'部屋を作っています…',netConnecting:'部屋に入っています…',netShare:'合言葉を友達に教えてね。ルールはホストが決めるよ。',netGuestWait:'ルールはホストが決めるよ。スタートを待ってね。',netErrCode:'その合言葉の部屋が見つからないよ。ホストが部屋を開いたままか、合言葉が合ってるか確認してね。',netErrFormat:'合言葉は6文字の英数字だよ。全角でも大丈夫。',netSearching:n=>'部屋を探しています…（'+n+'回目）',netReconnecting:'接続が切れたので、部屋をつなぎ直しています…',netErrTimeout:'部屋は見つかったけど、つながるのに時間がかかりすぎたよ。もう一度試してね。',netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrFull:'その部屋は満員（4人）だよ。',netErrRace:'その部屋は対戦中だよ。終わるまで待ってね。',netHostLeft:'ホストが部屋を閉じたよ。',netStartAll:'みんなでスタート！',netLeftCpu:n=>n+' が切断したのでCPUが引き継いだよ',player:n=>'プレイヤー'+n,
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -161,7 +161,7 @@ const T={
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
   rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Pick cards with the same number or symbol to play together. The last color picked stays',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
-  online:'Online play (up to 4 humans, rest CPU)',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',netLeave:'Leave room',netMembers:n=>n+'/4 in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netShare:'Tell your friends the room code. The host picks the rules.',netGuestWait:'The host picks the rules. Hang tight for the start.',netErrCode:'No room with that code. Check the code and try again.',netErrConn:'Could not connect for online play. Solo still works.',netErrFull:'That room is full (4 humans).',netErrRace:'That room is mid-game. Wait for it to finish.',netHostLeft:'The host closed the room.',netStartAll:'Start together!',netLeftCpu:n=>n+' disconnected; a CPU took over',player:n=>'Player '+n,
+  online:'Online play (up to 4 humans, rest CPU)',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',netLeave:'Leave room',netMembers:n=>n+'/4 in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netShare:'Tell your friends the room code. The host picks the rules.',netGuestWait:'The host picks the rules. Hang tight for the start.',netErrCode:'No room with that code. Check the host still has the room open and the code is right.',netErrFormat:'The room code is 6 letters/digits.',netSearching:n=>'Looking for the room… (try '+n+')',netReconnecting:'Connection dropped; reopening the room…',netErrTimeout:'Found the room but connecting timed out. Try again.',netErrConn:'Could not connect for online play. Solo still works.',netErrFull:'That room is full (4 humans).',netErrRace:'That room is mid-game. Wait for it to finish.',netHostLeft:'The host closed the room.',netStartAll:'Start together!',netLeftCpu:n=>n+' disconnected; a CPU took over',player:n=>'Player '+n,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
@@ -556,8 +556,14 @@ const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.
  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}];
 const NET_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
-let netStatusKey='',netPeerLoading=null;
-function netStatus(k){netStatusKey=k;netDrawUI();}
+let netStatusKey='',netStatusArg=null,netPeerLoading=null;
+function netStatus(k,arg){netStatusKey=k;netStatusArg=arg;netDrawUI();}
+function netNormalizeCode(v){
+  /* Full-width (Japanese IME) -> half-width, drop spaces/hyphens, uppercase.
+     Without this, ＡＢＣ１２３ silently becomes a different peer id and
+     the guest just sees "room not found". */
+  return String(v||'').normalize('NFKC').replace(/[\s\-ー]/g,'').toUpperCase();
+}
 function netDrawUI(){
   const t=T[lang];
   $('netTtl').textContent=t.online;$('netCreateBtn').textContent=t.netCreate;$('netJoinBtn').textContent=t.netJoin;
@@ -569,7 +575,7 @@ function netDrawUI(){
   $('netCodeBig').textContent=NET.code||'';
   $('netCreateBtn').disabled=NET.busy;$('netJoinBtn').disabled=NET.busy;
   let st='';
-  if(netStatusKey)st=t[netStatusKey]||'';
+  if(netStatusKey){const v=t[netStatusKey];st=typeof v==='function'?v(netStatusArg):(v||'');}
   else if(inRoom){
     const n=Object.keys(NET.humans).length;
     st=t.netMembers(n)+'\n'+(NET.mode==='host'?t.netShare:t.netGuestWait);
@@ -590,9 +596,12 @@ function netLoadPeer(cb){
   const done=ok=>{const cbs=netPeerLoading;netPeerLoading=null;cbs.forEach(f=>f(ok));};
   (function load(i){
     if(i>=urls.length)return done(false);
+    let settled=false;
     const sc=document.createElement('script');sc.src=urls[i];
-    sc.onload=()=>typeof Peer!=='undefined'?done(true):load(i+1);
-    sc.onerror=()=>load(i+1);
+    const timer=setTimeout(()=>{if(!settled){settled=true;load(i+1);}},6000);
+    sc.onload=()=>{if(settled)return;settled=true;clearTimeout(timer);
+      typeof Peer!=='undefined'?done(true):load(i+1);};
+    sc.onerror=()=>{if(settled)return;settled=true;clearTimeout(timer);load(i+1);};
     document.head.appendChild(sc);
   })(0);
 }
@@ -605,61 +614,103 @@ function netResetSolo(){
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   paused=true;drawRules();$('rules').style.display='flex';newGame(true);paused=true;
 }
-function netCreateRoom(attempt){
+function netCreateRoom(attempt,fixedCode){
   attempt=attempt||0;
-  if(NET.busy||NET.mode)return;
-  NET.busy=true;netStatus('netCreating');
+  if(NET.busy||(NET.mode&&!fixedCode))return;
+  NET.busy=true;netStatus(fixedCode?'netReconnecting':'netCreating');
   netLoadPeer(ok=>{
     if(!ok){NET.busy=false;netStatus('netErrConn');return;}
-    const code=netGenCode();
+    const code=fixedCode||netGenCode();
     const peer=new Peer(netPeerId(code),{config:{iceServers:NET_ICE}});
     let settled=false;
     peer.on('open',()=>{
-      settled=true;NET.mode='host';NET.peer=peer;NET.code=code;NET.humans={0:true};mySeat=0;NET.busy=false;netStatusKey='';
+      settled=true;NET.mode='host';NET.peer=peer;NET.code=code;
+      if(!fixedCode)NET.humans={0:true};
+      mySeat=0;NET.busy=false;netStatusKey='';
       paused=true;drawRules();
     });
     peer.on('connection',conn=>netHostOnConn(conn));
-    peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);});
+    peer.on('disconnected',()=>{
+      /* Broker dropped us (phone sleep / network switch): the room id is
+         gone until we reconnect, guests see "room not found" meanwhile.
+         Reconnect, and if that fails re-register the same code. */
+      if(NET.peer!==peer||peer.destroyed)return;
+      if(!NET.started)netStatus('netReconnecting');
+      setTimeout(()=>{try{peer.reconnect();}catch(e){}},800);
+      setTimeout(()=>{
+        if(NET.peer===peer&&peer.disconnected&&!peer.destroyed){
+          try{peer.destroy();}catch(e){}
+          NET.peer=null;NET.busy=false;
+          if(NET.mode==='host')netCreateRoom(0,code);
+        }
+      },6000);
+    });
     peer.on('error',err=>{
+      const type=err&&err.type;
       if(!settled){
         try{peer.destroy();}catch(e){}
-        if(err&&err.type==='unavailable-id'&&attempt<5){NET.busy=false;netCreateRoom(attempt+1);return;}
+        if(type==='unavailable-id'&&!fixedCode&&attempt<5){NET.busy=false;netCreateRoom(attempt+1);return;}
+        if(fixedCode&&attempt<5){NET.busy=false;setTimeout(()=>netCreateRoom(attempt+1,fixedCode),1500);return;}
         NET.busy=false;netStatus('netErrConn');
+      }else if(type==='network'||type==='server-error'||type==='socket-error'||type==='socket-closed'){
+        if(!NET.started)netStatus('netReconnecting');
       }
     });
   });
 }
 function netJoinRoom(){
   if(NET.busy||NET.mode)return;
-  const code=$('netCodeInput').value.trim().toUpperCase();
-  if(code.length!==6){netStatus('netErrCode');return;}
+  const code=netNormalizeCode($('netCodeInput').value);
+  $('netCodeInput').value=code;
+  if(code.length!==6||![...code].every(c=>NET_CHARS.includes(c))){netStatus('netErrFormat');return;}
   NET.busy=true;netStatus('netConnecting');
   netLoadPeer(ok=>{
     if(!ok){NET.busy=false;netStatus('netErrConn');return;}
-    const peer=new Peer({config:{iceServers:NET_ICE}});
-    let settled=false;
-    const fail=k=>{if(settled)return;settled=true;NET.busy=false;try{peer.destroy();}catch(e){}netStatus(k);};
-    const timer=setTimeout(()=>fail('netErrCode'),15000);
-    peer.on('open',()=>{
-      const conn=peer.connect(netPeerId(code),{reliable:true});
-      conn.on('open',()=>conn.send({t:'hello'}));
-      conn.on('data',d=>{
-        if(d&&d.t==='welcome'){
-          settled=true;clearTimeout(timer);
-          NET.mode='guest';NET.peer=peer;NET.code=code;NET.conns={host:conn};mySeat=d.seat;
-          NET.humans=d.humans;RULES=d.rules;NET.started=d.started;NET.busy=false;netStatusKey='';
-          paused=true;drawRules();
-          if(d.state)netApplyState(d.state);
-        }else if(d&&d.t==='reject'){clearTimeout(timer);fail(d.reason==='full'?'netErrFull':'netErrRace');}
-        else netGuestOnData(d);
+    /* peer-unavailable is often transient: the host may still be
+       registering, or briefly dropped from the broker. Retry a few
+       times before declaring the room missing. */
+    const MAX_TRY=5;
+    let attempt=0,settled=false;
+    const fail=k=>{if(settled)return;settled=true;NET.busy=false;netStatus(k);};
+    const tryOnce=()=>{
+      if(settled)return;
+      attempt++;
+      if(attempt>1)netStatus('netSearching',attempt);
+      const peer=new Peer({config:{iceServers:NET_ICE}});
+      let connOpened=false,retried=false;
+      const retryOrFail=(k,retryable)=>{
+        if(settled||retried)return;
+        retried=true;clearTimeout(timer);
+        try{peer.destroy();}catch(e){}
+        if(retryable&&attempt<MAX_TRY)setTimeout(tryOnce,1800);
+        else fail(k);
+      };
+      const timer=setTimeout(()=>retryOrFail(connOpened?'netErrTimeout':'netErrCode',!connOpened),12000);
+      peer.on('open',()=>{
+        if(settled||retried)return;
+        const conn=peer.connect(netPeerId(code),{reliable:true});
+        conn.on('open',()=>{connOpened=true;conn.send({t:'hello'});});
+        conn.on('data',d=>{
+          if(d&&d.t==='welcome'){
+            settled=true;clearTimeout(timer);
+            NET.mode='guest';NET.peer=peer;NET.code=code;NET.conns={host:conn};mySeat=d.seat;
+            NET.humans=d.humans;RULES=d.rules;NET.started=d.started;NET.busy=false;netStatusKey='';
+            paused=true;drawRules();
+            if(d.state)netApplyState(d.state);
+          }else if(d&&d.t==='reject'){clearTimeout(timer);retried=true;try{peer.destroy();}catch(e){}
+            fail(d.reason==='full'?'netErrFull':'netErrRace');}
+          else netGuestOnData(d);
+        });
+        conn.on('close',()=>{if(NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}});
+        conn.on('error',()=>{if(!connOpened)retryOrFail('netErrCode',true);});
       });
-      conn.on('close',()=>{if(NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}});
-      conn.on('error',()=>fail('netErrCode'));
-    });
-    peer.on('error',err=>{
-      if(err&&err.type==='peer-unavailable')fail('netErrCode');
-      else if(!settled)fail('netErrConn');
-    });
+      peer.on('error',err=>{
+        const type=err&&err.type;
+        if(type==='peer-unavailable')retryOrFail('netErrCode',true);
+        else if(!connOpened)retryOrFail('netErrConn',type==='network'||type==='server-error');
+      });
+    };
+    tryOnce();
   });
 }
 function netHostOnConn(conn){
@@ -787,7 +838,16 @@ function netHostAction(seat,d){
 $('netCreateBtn').onclick=()=>netCreateRoom(0);
 $('netJoinBtn').onclick=netJoinRoom;
 $('netCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')netJoinRoom();});
-$('netCodeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+$('netCodeInput').addEventListener('input',e=>{e.target.value=netNormalizeCode(e.target.value).replace(/[^A-Z0-9]/g,'').slice(0,6);});
+document.addEventListener('visibilitychange',()=>{
+  /* Coming back from sleep/background: broker connection may be dead
+     while the room still looks open. Reconnect right away. */
+  if(document.hidden||NET.mode!=='host'||!NET.peer)return;
+  if(NET.peer.disconnected&&!NET.peer.destroyed){
+    if(!NET.started)netStatus('netReconnecting');
+    try{NET.peer.reconnect();}catch(e){}
+  }
+});
 $('netCopyBtn').onclick=async()=>{
   try{await navigator.clipboard.writeText(NET.code||'');netStatus('netCopied');
     setTimeout(()=>{if(netStatusKey==='netCopied'){netStatusKey='';netDrawUI();}},1500);}catch(e){}
