@@ -11,6 +11,14 @@
   #band a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.05em}
   #langBtn{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
+  body.in-match #langBtn{opacity:.35;pointer-events:none}
+  #leaveConfirm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:18px}
+  #leaveConfirm .panel{background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #leaveConfirm h2{margin:0 0 8px;font-size:20px;color:#14532d}
+  #leaveConfirm p{margin:0 0 16px;font-weight:700;line-height:1.6}
+  #leaveConfirm .row{display:flex;gap:10px;justify-content:center}
+  #leaveStayBtn{background:#eceff1;color:#263238}
+  #leaveGoBtn{background:#e5382b;color:#fff}
   main{padding:50px 8px 8px;max-width:720px;margin:0 auto;text-align:center;height:100dvh;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
   .cpuRow{display:flex;justify-content:space-around;gap:6px}
   .cpu{background:rgba(0,0,0,.28);border-radius:14px;padding:4px 10px;min-width:92px;transition:box-shadow .2s}
@@ -112,6 +120,14 @@
     <button class="act" id="shareBtn" type="button">結果をシェア</button></div>
   </div>
 </main>
+<div id="leaveConfirm"><div class="panel">
+  <h2 id="leaveTitle"></h2>
+  <p id="leaveText"></p>
+  <div class="row">
+    <button class="act" id="leaveStayBtn" type="button"></button>
+    <button class="act" id="leaveGoBtn" type="button"></button>
+  </div>
+</div></div>
 <div id="rules"><div class="panel">
   <h2 id="rulesTitle">ルール</h2>
   <div class="netBox" id="netBox">
@@ -151,6 +167,7 @@ const T={
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
   rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを選んでまとめて出せる。最後に選んだ色が場の色',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   online:'通信対戦（最大4人・残りはCPU）',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーした！',netLeave:'部屋を出る',netMembers:n=>'参加中 '+n+'/4人',netCreating:'部屋を作っています…',netConnecting:'部屋に入っています…',netShare:'合言葉を友達に教えてね。ルールはホストが決めるよ。',netGuestWait:'ルールはホストが決めるよ。スタートを待ってね。',netErrCode:'その合言葉の部屋が見つからないよ。ホストが部屋を開いたままか、合言葉が合ってるか確認してね。',netErrFormat:'合言葉は6文字の英数字だよ。全角でも大丈夫。',netSearching:n=>'部屋を探しています…（'+n+'回目）',netReconnecting:'接続が切れたので、部屋をつなぎ直しています…',netErrTimeout:'部屋は見つかったけど、つながるのに時間がかかりすぎたよ。もう一度試してね。',netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrFull:'その部屋は満員（4人）だよ。',netErrRace:'その部屋は対戦中だよ。終わるまで待ってね。',netHostLeft:'ホストが部屋を閉じたよ。',netStartAll:'みんなでスタート！',netLeftCpu:n=>n+' が切断したのでCPUが引き継いだよ',player:n=>'プレイヤー'+n,
+  leaveTitle:'試合をやめて戻る？',leaveSolo:'今の試合は終わるよ。',leaveOnline:'通信対戦から切断されるよ。',leaveStay:'やめる',leaveGo:'戻る',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -162,11 +179,12 @@ const T={
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
   rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Pick cards with the same number or symbol to play together. The last color picked stays',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   online:'Online play (up to 4 humans, rest CPU)',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',netLeave:'Leave room',netMembers:n=>n+'/4 in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netShare:'Tell your friends the room code. The host picks the rules.',netGuestWait:'The host picks the rules. Hang tight for the start.',netErrCode:'No room with that code. Check the host still has the room open and the code is right.',netErrFormat:'The room code is 6 letters/digits.',netSearching:n=>'Looking for the room… (try '+n+')',netReconnecting:'Connection dropped; reopening the room…',netErrTimeout:'Found the room but connecting timed out. Try again.',netErrConn:'Could not connect for online play. Solo still works.',netErrFull:'That room is full (4 humans).',netErrRace:'That room is mid-game. Wait for it to finish.',netHostLeft:'The host closed the room.',netStartAll:'Start together!',netLeftCpu:n=>n+' disconnected; a CPU took over',player:n=>'Player '+n,
+  leaveTitle:'Leave the match?',leaveSolo:'This match will end.',leaveOnline:'You will disconnect from online play.',leaveStay:'Stay',leaveGo:'Leave',
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
-let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null;
+let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
 let mySeat=0,unoSeat=-1,roundId=0,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='';
 const NET={mode:null,peer:null,conns:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false};
 function isHuman(p){return !!NET.humans[p];}
@@ -208,7 +226,17 @@ function cardHTML(card){
   const label=card.c==='wild'&&card.chosen?card.v:card.v;
   return '<span class="corner">'+label+'</span><div class="in"><span class="v">'+label+'</span></div>';
 }
+function syncChrome(){
+  /* During a live match, the back link asks for confirmation (see its
+     click handler) instead of leaving right away, and the language
+     button is dimmed/disabled so switching can't break the match.
+     Before/after a match both work as usual. */
+  const locked=matchLive&&!over;
+  document.body.classList.toggle('in-match',locked);
+  $('langBtn').disabled=locked;
+}
 function render(){
+  syncChrome();
   const t=topCard();
   const topEl=$('top');topEl.className='card '+(t.c==='wild'?(t.chosen||'wild'):t.c);topEl.innerHTML=cardHTML(t);
   $('dir').textContent=dir===1?'↻':'↺';
@@ -485,13 +513,13 @@ $('unoBtn').onclick=()=>{
   unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(mySeat)));beep(1180,.15,'triangle',.14);render();
 };
-$('newBtn').onclick=()=>{if(isGuest())return;rulesReturn=false;paused=true;drawRules();
+$('newBtn').onclick=()=>{if(isGuest())return;matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('rules').style.display='flex';};
-$('againBtn').onclick=()=>{if(isGuest())return;if(matchOver){rulesReturn=false;paused=true;drawRules();
+$('againBtn').onclick=()=>{if(isGuest())return;if(matchOver){matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('over').style.display='none';$('rules').style.display='flex';}
-  else newGame(false);};
+  else{matchLive=true;newGame(false);}};
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(wins);
   if(navigator.share){try{await navigator.share({text});}catch(e){}}
@@ -506,7 +534,20 @@ function applyLang(){
   localStorage.setItem('mon-lang',lang);
   if(hands)render();
 }
-$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();drawRules();};
+$('langBtn').onclick=()=>{if(matchLive&&!over)return;lang=lang==='ja'?'en':'ja';applyLang();drawRules();};
+$('back').onclick=e=>{
+  if(!(matchLive&&!over))return; /* before/after a match: normal link */
+  e.preventDefault();
+  const t=T[lang];
+  $('leaveTitle').textContent=t.leaveTitle;
+  $('leaveText').textContent=(NET.mode==='host'||NET.mode==='guest')?t.leaveOnline:t.leaveSolo;
+  $('leaveStayBtn').textContent=t.leaveStay;
+  $('leaveGoBtn').textContent=t.leaveGo;
+  $('leaveConfirm').style.display='flex';
+};
+$('leaveStayBtn').onclick=()=>{$('leaveConfirm').style.display='none';};
+$('leaveConfirm').onclick=e=>{if(e.target===$('leaveConfirm'))$('leaveConfirm').style.display='none';};
+$('leaveGoBtn').onclick=()=>{location.href=$('back').href;};
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='a')cursor=Math.max(0,cursor-1);
@@ -546,7 +587,7 @@ $('startBtn').onclick=()=>{
   if(isGuest()&&!rulesReturn)return;
   $('rules').style.display='none';
   if(rulesReturn){rulesReturn=false;paused=false;render();}
-  else{paused=false;if(NET.mode==='host'){NET.started=true;netBroadcastLobby();}newGame(true);}};
+  else{paused=false;matchLive=true;if(NET.mode==='host'){NET.started=true;netBroadcastLobby();}newGame(true);}};
 $('rulesBtn').onclick=()=>{rulesReturn=true;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=true);
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
@@ -771,7 +812,7 @@ function netGuestOnData(d){
 function netApplyState(st){
   if(!st)return;
   RULES=st.rules;NET.humans=st.humans;scores=st.scores;turn=st.turn;dir=st.dir;
-  curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;
+  curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;matchLive=true;
   lastWinner=st.winner;lastGained=st.gained;
   hands=[0,1,2,3].map(p=>p===mySeat?st.hand:Array.from({length:st.counts[p]},()=>({c:'red',v:'0'})));
   deck=Array.from({length:st.deckCount},()=>({c:'red',v:'0'}));
