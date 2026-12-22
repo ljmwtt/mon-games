@@ -57,12 +57,13 @@
   .sw.on{background:#43a047}.sw.on::after{left:27px}
   .sw:disabled{opacity:.45;cursor:default}
   #startBtn{width:100%;margin-top:12px;position:sticky;bottom:0;font-family:inherit;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:11px;background:#e5382b;color:#fff;cursor:pointer;box-shadow:0 4px 0 #a51f16}
-  .netBox{margin-top:10px;border-top:2px dashed #cfd8dc;padding-top:8px;text-align:center}
+  .netBox{margin:2px 0 6px;border-bottom:2px dashed #cfd8dc;padding-bottom:8px;text-align:center}
   .netBox .netTtl{font-weight:900;color:#14532d}
   .netRow{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
   .netBtn{font-family:inherit;font-weight:900;font-size:15px;border:none;border-radius:999px;padding:9px 16px;cursor:pointer;background:#1e88e5;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
   .netBtn:disabled{opacity:.45;cursor:default}
   #netCodeInput{width:130px;height:40px;border:3px solid #1e88e5;border-radius:12px;font-size:20px;font-weight:900;text-align:center;letter-spacing:4px;text-transform:uppercase;color:#14532d;font-family:inherit}
+  #netCodeInput::placeholder{font-size:15px;letter-spacing:1px}
   #netStatus{font-size:13px;font-weight:700;color:#37474f;margin-top:8px;min-height:18px;line-height:1.5}
   #netCodeBig{font-size:30px;letter-spacing:6px;color:#e5382b;font-weight:900}
   @media (max-height:500px){
@@ -113,12 +114,6 @@
 </main>
 <div id="rules"><div class="panel">
   <h2 id="rulesTitle">ルール</h2>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="skipPass"></div><div class="ds" data-rd="skipPass"></div></div><button class="sw" type="button" data-sw="skipPass" aria-label="skipPass"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="revPass"></div><div class="ds" data-rd="revPass"></div></div><button class="sw" type="button" data-sw="revPass" aria-label="revPass"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="multiNum"></div><div class="ds" data-rd="multiNum"></div></div><button class="sw" type="button" data-sw="multiNum" aria-label="multiNum"></button></div>
-  <div class="ruleRow"><div class="tx"><div class="nm" data-r="symbolFinish"></div><div class="ds" data-rd="symbolFinish"></div></div><button class="sw" type="button" data-sw="symbolFinish" aria-label="symbolFinish"></button></div>
   <div class="netBox" id="netBox">
     <div class="netTtl" id="netTtl">通信対戦（最大4人・残りはCPU）</div>
     <div class="netRow" id="netIdle">
@@ -133,6 +128,12 @@
     </div>
     <div id="netStatus"></div>
   </div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="skipPass"></div><div class="ds" data-rd="skipPass"></div></div><button class="sw" type="button" data-sw="skipPass" aria-label="skipPass"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="revPass"></div><div class="ds" data-rd="revPass"></div></div><button class="sw" type="button" data-sw="revPass" aria-label="revPass"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="crossStack"></div><div class="ds" data-rd="crossStack"></div></div><button class="sw" type="button" data-sw="crossStack" aria-label="crossStack"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="multiNum"></div><div class="ds" data-rd="multiNum"></div></div><button class="sw" type="button" data-sw="multiNum" aria-label="multiNum"></button></div>
+  <div class="ruleRow"><div class="tx"><div class="nm" data-r="symbolFinish"></div><div class="ds" data-rd="symbolFinish"></div></div><button class="sw" type="button" data-sw="symbolFinish" aria-label="symbolFinish"></button></div>
   <button id="startBtn" type="button">スタート</button>
 </div></div>
 <script>
