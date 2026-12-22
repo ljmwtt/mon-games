@@ -21,7 +21,7 @@ body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;back
 #wrap{position:fixed;inset:46px 0 0 0;display:flex;align-items:center;justify-content:center}
 #stage{position:relative;width:min(100vw,calc((100dvh - 46px)*1.3333));aspect-ratio:4/3;max-height:calc(100dvh - 46px)}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background:#79c25f}
-#hud{display:none;position:absolute;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none;z-index:3}
+#hud{display:none;position:absolute;transition:opacity .25s;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none;z-index:3}
 #hud .hpbar{width:110px;height:8px;background:#3a1020;border-radius:4px;overflow:hidden;margin-top:2px}
 #hud .hpfill{height:100%;background:linear-gradient(90deg,#57e389,#b6f09c);transition:width .3s}
 #hud .mpbar{width:110px;height:6px;background:#10203a;border-radius:3px;overflow:hidden;margin-top:2px}
@@ -902,6 +902,8 @@ function loop(now){
   const m=mapRows(),MW=m[0].length,MH=m.length;
   const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
   const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
+  const psx=player.x*TS-camX,psy=player.y*TS-camY;
+  $('hud').style.opacity=(innerWidth<innerHeight&&psx>420&&psy<170)?'.3':'1';
   // only draw visible tiles
   const tx0=Math.max(0,Math.floor(camX/TS)-1),tx1=Math.min(MW-1,tx0+22);
   const ty0=Math.max(0,Math.floor(camY/TS)-1),ty1=Math.min(MH-1,ty0+17);
