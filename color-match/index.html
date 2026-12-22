@@ -39,8 +39,10 @@
   #deck .in{background:#263238;font-size:15px}
   #deck:active{transform:scale(.95)}
   #dir{font-size:30px;font-weight:900;color:#ffd75e;min-width:44px}
-  #msg{min-height:26px;font-weight:900;font-size:18px;margin:8px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
-  #hand{display:flex;justify-content:center;align-content:center;flex-wrap:wrap;gap:5px;padding:38px 2px 6px;min-height:0;flex:1 1 auto}
+  #lastAction{min-height:20px;font-weight:700;font-size:14px;opacity:.92;margin-top:6px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  #msg{min-height:26px;font-weight:900;font-size:18px;margin:2px 0 2px;text-shadow:1px 1px 0 rgba(0,0,0,.4)}
+  #hand{display:flex;justify-content:center;align-content:center;flex-wrap:wrap;gap:5px;padding:38px 2px 6px;min-height:0;flex:1 1 auto;transition:filter .2s}
+  #hand.waiting{filter:brightness(.66) saturate(.72)}
   #hand .card{cursor:pointer;transition:transform .16s,box-shadow .16s;width:var(--hw,60px);height:var(--hh,88px);padding:calc(var(--hw,60px)*.07)}
   #hand .card .in{font-size:var(--hfont,30px)}
   #hand .card .corner{font-size:var(--hcorner,13px)}
@@ -87,7 +89,8 @@
     .cpu{padding:1px 10px}.cpu .nm{font-size:13px}.cpu .cnt{font-size:15px}.cpu .uno{font-size:11px;min-height:11px}
     #center{margin:2px 0 0}#center .card{height:13dvh}
     #score{font-size:13px}
-    #msg{min-height:19px;font-size:15px;margin:1px 0 0}
+    #lastAction{min-height:16px;font-size:12px;margin-top:2px}
+    #msg{min-height:19px;font-size:15px;margin:0}
     #hand{padding:26px 2px 4px}
     #hand .card.selected{transform:translateY(-14px) scale(1.08)}
     #hand .card.selected::before{width:20px;height:20px;font-size:11px;top:-10px;right:-7px}
@@ -113,6 +116,7 @@
     <div class="card" id="top"></div>
   </div>
   <div id="score"></div>
+  <div id="lastAction"></div>
   <div id="msg"></div>
   <div id="colorPick">
     <button type="button" data-c="red" style="background:#e5382b" aria-label="red"></button>
@@ -180,7 +184,7 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 const T={
  ja:{back:'‹ もんげーむず',gname:'カラーマッチ',draw:'1枚引く',newG:'新しいゲーム',again:'もう一回',share:'結果をシェア',
-  you:'あなた',cpu:n=>'CPU '+n,yourTurn:'あなたの番！同じ色か数字を出そう',drawn:'引いた。次へ',autoDraw:'出せるカードがないので1枚引いた',autoDrawOther:n=>n+' は出せるカードがないので1枚引いた',
+  you:'あなた',cpu:n=>'CPU '+n,yourTurn:'あなたの番！同じ色か数字を出そう',turnOf:n=>n+'の番…',pickCards:'出すカードを選んで「出す」',drawn:'引いた。次へ',autoDraw:'出せるカードがないので1枚引いた',autoDrawOther:n=>n+' は出せるカードがないので1枚引いた',
   skip:n=>n+' はスキップ！',rev:'逆回り！',plus:(n,k)=>n+' が '+k+' 枚引く！',wild:n=>n+' が色を変えた',
   unoCall:n=>n+' が UNO! と言った',unoMiss:'UNO! を言い忘れて2枚引いた…',win:'勝ち！🎉',lose:n=>n+' の勝ち',
   score:(w,l)=>'勝ち '+w+' / 負け '+l,pts:p=>p+'点',roundWin:(n,p)=>n+' が +'+p+'点',matchWin:n=>n+' が500点到達！優勝🏆',nextRound:'次のラウンド ›',roundLabel:n=>'ラウンド'+n,youPts:p=>'あなた '+p+'点',pickColor:'色を選んでね',rules:'ルール',start:'スタート',
@@ -193,7 +197,7 @@ const T={
   newTitle:'新しいゲームを始める？',newText:'今の試合は終わるよ。',newStay:'試合をつづける',newGo:'新しく始める',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
-  you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',autoDraw:'No playable card, so you drew 1',autoDrawOther:n=>n+' had no playable card and drew 1',
+  you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',turnOf:n=>n+"'s turn…",pickCards:'Pick cards, then Play',drawn:'Drew a card.',autoDraw:'No playable card, so you drew 1',autoDrawOther:n=>n+' had no playable card and drew 1',
   skip:n=>n+' is skipped!',rev:'Reverse!',plus:(n,k)=>n+' draws '+k+'!',wild:n=>n+' changed the color',
   unoCall:n=>n+' called UNO!',unoMiss:'Forgot to call UNO! Draw 2…',win:'You win! 🎉',lose:n=>n+' wins',
   score:(w,l)=>'Wins '+w+' / Losses '+l,pts:p=>p+' pts',roundWin:(n,p)=>n+' +'+p+' pts',matchWin:n=>n+' reached 500! Champion 🏆',nextRound:'Next round ›',roundLabel:n=>'ROUND '+n,youPts:p=>'You '+p+' pts',pickColor:'Pick a color',rules:'Rules',start:'Start',
@@ -209,7 +213,7 @@ const T={
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
-let mySeat=0,unoSeat=-1,roundId=0,roundNo=1,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='',autoDrawKey='';
+let mySeat=0,unoSeat=-1,roundId=0,roundNo=1,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='',autoDrawKey='',lastAction=null;
 const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false,diag:'',hostDiag:{}};
 function isHuman(p){return !!NET.humans[p];}
 function isGuest(){return NET.mode==='guest';}
@@ -279,6 +283,36 @@ function fitHand(){
   hand.style.setProperty('--hfont',Math.max(15,Math.min(30,w*.5))+'px');
   hand.style.setProperty('--hcorner',Math.max(9,Math.min(13,w*.22))+'px');
 }
+function cardDesc(c){
+  const colors=lang==='ja'?{red:'赤',blue:'青',green:'緑',yellow:'黄'}:{red:'red',blue:'blue',green:'green',yellow:'yellow'};
+  const vals=lang==='ja'?{'⊘':'スキップ','⇄':'リバース','★':'ワイルド'}:{'⊘':'Skip','⇄':'Reverse','★':'Wild'};
+  const v=vals[c.v]||c.v;
+  if(c.c==='wild')return v+(c.chosen?(lang==='ja'?'（'+colors[c.chosen]+'）':' ('+colors[c.chosen]+')'):'');
+  return lang==='ja'?colors[c.c]+'の'+v:colors[c.c]+' '+v;
+}
+function setLastPlay(p,cards){lastAction={p,kind:'play',cards:cards.map(c=>({c:c.c,v:c.v,chosen:c.chosen||null}))};}
+function setLastDraw(p,k){lastAction={p,kind:'draw',k};}
+function lastActionText(){
+  if(!lastAction)return '';
+  const n=nameOf(lastAction.p);
+  if(lastAction.kind==='draw')return lang==='ja'?n+'が'+lastAction.k+'枚引いた':n+' drew '+lastAction.k+(lastAction.k===1?' card':' cards');
+  const cards=lastAction.cards;
+  if(cards.length>1){
+    const vals=lang==='ja'?{'⊘':'スキップ','⇄':'リバース','★':'ワイルド'}:{'⊘':'Skip','⇄':'Reverse','★':'Wild'};
+    const v=vals[cards[0].v]||cards[0].v;
+    return lang==='ja'?n+'が'+v+'を'+cards.length+'枚出した':n+' played '+cards.length+' x '+v;
+  }
+  return lang==='ja'?n+'が'+cardDesc(cards[0])+'を出した':n+' played a '+cardDesc(cards[0]);
+}
+function turnText(){
+  if(over)return '';
+  if(selMulti)return T[lang].pickCards;
+  if($('colorPick').style.display==='flex')return T[lang].pickColor;
+  if(defendState)return defendState.defender===mySeat?T[lang].defendQ(defendState.total):T[lang].turnOf(nameOf(defendState.defender));
+  if(turn===mySeat)return busy?(lastMsg===T[lang].autoDraw?lastMsg:''):T[lang].yourTurn;
+  if(lastAction&&lastAction.p===turn)return ''; /* 出した直後の移行中 */
+  return T[lang].turnOf(nameOf(turn));
+}
 function render(){
   syncChrome();
   const t=topCard();
@@ -303,6 +337,10 @@ function render(){
     d.onclick=()=>{cursor=i;playHuman(i);};
     hand.appendChild(d);
   });
+  const canAct=!over&&(!!selMulti||(defendState&&defendState.defender===mySeat)||(turn===mySeat&&!busy));
+  hand.classList.toggle('waiting',!canAct);
+  $('lastAction').textContent=lastActionText();
+  $('msg').textContent=turnText();
   $('drawBtn').style.display=(!defendState&&turn===mySeat&&!over&&!busy)?'':'none';
   $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed)?'inline-block':'none';
   fitHand();requestAnimationFrame(fitHand);
@@ -312,7 +350,7 @@ function msg(s){lastMsg=s;$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
 function newGame(resetMatch=true){
   if(resetMatch){scores=[0,0,0,0];roundNo=1;}else roundNo++;
-  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;matchOver=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;$('defend').style.display='none';
+  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;matchOver=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;lastAction=null;$('defend').style.display='none';
   clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
   for(let p=0;p<4;p++)drawCards(p,7);
@@ -326,7 +364,7 @@ function afterPlay(p,card){
   if(hands[p].length===0){
     if(card.v==='+2'||card.v==='+4'){
       const k=(card.v==='+2'?2:4)*n;turn=p;nextPlayer(1);
-      drawCards(turn,k);msg(T[lang].plus(nameOf(turn),k));render();
+      drawCards(turn,k);setLastDraw(turn,k);msg(T[lang].plus(nameOf(turn),k));render();
       later(()=>endGame(p),900);return;
     }
     busy=false;return endGame(p);
@@ -353,7 +391,7 @@ function defendChain(defender,total){
   const has=v=>hands[defender].some(c=>c.v===v&&defendable(c));
   const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
   if(!canDefend||(!isHuman(defender)&&Math.random()>=0.85)){
-    drawCards(defender,total);msg(T[lang].plus(nameOf(defender),total));
+    drawCards(defender,total);setLastDraw(defender,total);msg(T[lang].plus(nameOf(defender),total));
     busy=false;turn=defender;nextPlayer(1);render();later(maybeCpu,800);return;
   }
   if(isHuman(defender)){defendPrompt(defender,total);return;}
@@ -366,12 +404,13 @@ function doDefend(defender,kind,total,chosen,idx,multi){
   if(idx===undefined)idx=hands[defender].findIndex(c=>c.v===kind&&defendable(c));
   const c=hands[defender].splice(idx,1)[0];
   if(c.c==='wild')c.chosen=chosen||cpuColor(defender);
-  let n=1;
+  let n=1,same=[];
   if(multi&&RULES.multiNum){
-    const same=Array.isArray(multi)?multi:hands[defender].filter(x=>x.v===kind);
+    same=Array.isArray(multi)?multi:hands[defender].filter(x=>x.v===kind);
     hands[defender]=hands[defender].filter(x=>!same.includes(x));
     same.forEach(x=>discard.push(x));n=1+same.length;
   }
+  setLastPlay(defender,[...same,c]);
   discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
   beep(990,.14,'triangle',.13);
   if(kind==='⇄'&&n%2)dir*=-1;
@@ -394,22 +433,23 @@ function showDefendDraw(total){
   b.textContent=T[lang].defDraw(total);
   b.onclick=()=>{box.style.display='none';
     if(isGuest()){busy=true;netSend({t:'act',a:'defendDraw'});defendState=null;render();return;}
-    defendState=null;drawCards(mySeat,total);msg(T[lang].plus(nameOf(mySeat),total));turn=mySeat;nextPlayer(1);render();maybeCpu();};
+    defendState=null;drawCards(mySeat,total);setLastDraw(mySeat,total);msg(T[lang].plus(nameOf(mySeat),total));turn=mySeat;nextPlayer(1);render();maybeCpu();};
   box.appendChild(b);
 }
 function playCard(p,idx,chosenColor,multi){
   busy=true; /* ターンが移る（afterPlay）まで入力ロック。出した直後の横入り防止 */
   if(p===mySeat){selMulti=null;$('defend').style.display='none';}
   const card=hands[p][idx];
-  card._n=1;
+  card._n=1;let same=[];
   if(multi&&RULES.multiNum){
-    const same=Array.isArray(multi)?multi:hands[p].filter(c=>c.v===card.v&&c!==card);
+    same=Array.isArray(multi)?multi:hands[p].filter(c=>c.v===card.v&&c!==card);
     hands[p]=hands[p].filter(c=>!same.includes(c));
     same.forEach(c=>discard.push(c));card._n=1+same.length;
   }
   hands[p].splice(hands[p].indexOf(card),1);
   if(card.c==='wild')card.chosen=chosenColor||COLORS[rnd(4)];
   curColor=card.c==='wild'?card.chosen:card.c;
+  setLastPlay(p,[...same,card]);
   discard.push(card);beep(card.c==='wild'?990:660,.1,'triangle',.12);
   if(!RULES.symbolFinish&&hands[p].length===1&&!/^\d$/.test(hands[p][0].v)){
     drawCards(p,3);msg(T[lang].symDraw(nameOf(p)));beep(240,.25,'square',.08);
@@ -429,7 +469,7 @@ function startMulti(i,mode,total){
   const card=hands[mySeat][i];
   selMulti={base:i,v:card.v,order:[i],mode:mode,total:total};
   busy=true;
-  msg(lang==='ja'?'出すカードを選んで「出す」':'Pick cards, then Play');
+  msg(T[lang].pickCards);
   const box=$('defend');box.innerHTML='';box.style.display='flex';
   const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
     b.textContent=label;b.onclick=fn;box.appendChild(b);return b;};
@@ -527,7 +567,7 @@ function maybeCpu(){
           if(autoDrawKey!==key)return;
           if(rid!==roundId||turn!==p||over||defendState){autoDrawKey='';return;}
           if(hands[p].some(playable)){autoDrawKey='';busy=false;render();maybeCpu();return;}
-          drawCards(p,1);beep(440,.07,'sine',.06);render();
+          drawCards(p,1);setLastDraw(p,1);beep(440,.07,'sine',.06);render();
           later(()=>{if(autoDrawKey!==key)return;autoDrawKey='';busy=false;turn=p;nextPlayer(1);render();maybeCpu();},700);
         },900);
       }
@@ -538,7 +578,7 @@ function maybeCpu(){
   later(()=>{
     const p=turn;const idx=cpuChoose(p);
     busy=false;
-    if(idx<0){drawCards(p,1);msg(nameOf(p)+': '+T[lang].drawn);beep(440,.07,'sine',.06);
+    if(idx<0){drawCards(p,1);setLastDraw(p,1);msg(nameOf(p)+': '+T[lang].drawn);beep(440,.07,'sine',.06);
       render();later(()=>{nextPlayer(1);render();maybeCpu();},700);return;}
     const card=hands[p][idx];
     playCard(p,idx,card.c==='wild'?cpuColor(p):null,RULES.multiNum);
@@ -561,7 +601,7 @@ function endGame(p){
 $('drawBtn').onclick=()=>{
   if(turn!==mySeat||over||busy||defendState)return;
   if(isGuest()){netSend({t:'act',a:'draw'});busy=true;render();return;}
-  drawCards(mySeat,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
+  drawCards(mySeat,1);setLastDraw(mySeat,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
   busy=true;later(()=>{busy=false;nextPlayer(1);render();maybeCpu();},700);
 };
 $('deck').onclick=()=>$('drawBtn').onclick();
@@ -1736,7 +1776,7 @@ function netBroadcastLobby(){
 function netStateFor(seat){
   return {hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
     turn,dir,curColor,scores,over,matchOver,busy,rules:RULES,humans:NET.humans,
-    defendState,unoSeat,unoArmed,msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),winner:lastWinner,gained:lastGained,roundId,roundNo};
+    defendState,unoSeat,unoArmed,lastAction,msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),winner:lastWinner,gained:lastGained,roundId,roundNo};
 }
 function netBroadcastState(){
   if(NET.mode!=='host'||!NET.started||!hands)return;
@@ -1753,7 +1793,7 @@ function netApplyState(st){
   if(!st)return;
   RULES=st.rules;NET.humans=st.humans;scores=st.scores;turn=st.turn;dir=st.dir;
   curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;roundNo=st.roundNo||1;matchLive=true;
-  lastWinner=st.winner;lastGained=st.gained;
+  lastWinner=st.winner;lastGained=st.gained;lastAction=st.lastAction||null;
   hands=[0,1,2,3].map(p=>p===mySeat?st.hand:Array.from({length:st.counts[p]},()=>({c:'red',v:'0'})));
   deck=Array.from({length:st.deckCount},()=>({c:'red',v:'0'}));
   discard=[st.top];
@@ -1784,14 +1824,14 @@ function netHostAction(seat,d){
   }
   if(d.a==='draw'){
     if(turn!==seat||defendState||busy)return;
-    drawCards(seat,1);msg(nameOf(seat)+': '+T[lang].drawn);render();
+    drawCards(seat,1);setLastDraw(seat,1);msg(nameOf(seat)+': '+T[lang].drawn);render();
     busy=true;later(()=>{busy=false;turn=seat;nextPlayer(1);render();maybeCpu();},700);
     return;
   }
   if(d.a==='defendDraw'){
     if(!defendState||defendState.defender!==seat)return;
     const total=defendState.total;defendState=null;
-    drawCards(seat,total);msg(T[lang].plus(nameOf(seat),total));
+    drawCards(seat,total);setLastDraw(seat,total);msg(T[lang].plus(nameOf(seat),total));
     turn=seat;nextPlayer(1);render();maybeCpu();return;
   }
   if(d.a==='play'||d.a==='defend'){
