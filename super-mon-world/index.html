@@ -11,14 +11,14 @@
   html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
   body{
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
-    background:#1b6fd1;color:#123;
+    background:#6fc0f2;color:#123;
     height:100dvh;display:flex;flex-direction:column;overflow:hidden;
     touch-action:none;user-select:none;-webkit-user-select:none;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
   #stage{flex:1 1 auto;min-height:0;display:grid;place-items:center;background:linear-gradient(#2f9df6,#7ecbf7)}
   #wrap{position:relative;line-height:0}
-  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;border-radius:6px;box-shadow:0 10px 34px rgba(0,40,90,.45)}
+  canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   /* top utility buttons */
   #util{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:5;line-height:1}
   #util button{
