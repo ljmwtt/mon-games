@@ -1883,7 +1883,7 @@ window.SHIRO_GAME={
   document.addEventListener('touchmove',function(e){
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
       if(!(t.identifier in active))continue;
-      var el=document.elementFromPoint(t.clientX,t.clientY);
+      var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       var id=el&&dirs[el.id]?el.id:null;
       var el2=el&&el.id;
       if((el2==='btnJump'||el2==='btnSpin')&&active[t.identifier]!==el2){
@@ -1898,7 +1898,7 @@ window.SHIRO_GAME={
   },{passive:false});
   document.addEventListener('touchstart',function(e){
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
-      var el=document.elementFromPoint(t.clientX,t.clientY);
+      var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin'))active[t.identifier]=el.id;
     }
   },{passive:false});
