@@ -250,12 +250,14 @@ function cardHTML(card){
   const label=card.c==='wild'&&card.chosen?card.v:card.v;
   return '<span class="corner">'+label+'</span><div class="in"><span class="v">'+label+'</span></div>';
 }
+function matchContinuing(){return matchLive&&!matchOver;}
 function syncChrome(){
-  /* During a live match, the back link asks for confirmation (see its
-     click handler) instead of leaving right away, and the language
+  /* While a match is still going — including the round-end screen
+     before the next round — the back link asks for confirmation (see
+     its click handler) instead of leaving right away, and the language
      button is dimmed/disabled so switching can't break the match.
-     Before/after a match both work as usual. */
-  const locked=matchLive&&!over;
+     Before a match and after it has fully ended, both work as usual. */
+  const locked=matchContinuing();
   document.body.classList.toggle('in-match',locked);
   $('langBtn').disabled=locked;
 }
@@ -310,7 +312,7 @@ function msg(s){lastMsg=s;$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
 function newGame(resetMatch=true){
   if(resetMatch){scores=[0,0,0,0];roundNo=1;}else roundNo++;
-  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;$('defend').style.display='none';
+  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;matchOver=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;$('defend').style.display='none';
   clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
   for(let p=0;p<4;p++)drawCards(p,7);
@@ -602,9 +604,9 @@ function applyLang(){
   localStorage.setItem('mon-lang',lang);
   if(hands)render();
 }
-$('langBtn').onclick=()=>{if(matchLive&&!over)return;lang=lang==='ja'?'en':'ja';applyLang();drawRules();};
+$('langBtn').onclick=()=>{if(matchContinuing())return;lang=lang==='ja'?'en':'ja';applyLang();drawRules();};
 $('back').onclick=e=>{
-  if(!(matchLive&&!over))return; /* before/after a match: normal link */
+  if(!matchContinuing())return; /* before a match / after it fully ends: normal link */
   e.preventDefault();
   const t=T[lang];
   $('leaveTitle').textContent=t.leaveTitle;
