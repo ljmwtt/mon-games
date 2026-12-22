@@ -253,7 +253,7 @@ function render(){
   const hand=$('hand');hand.innerHTML='';
   hands[mySeat].forEach((card,i)=>{
     const d=document.createElement('div');
-    const can=selMulti?(card.v===selMulti.v):(defendState&&defendState.defender===mySeat?defendable(card):(turn===mySeat&&!over&&!busy&&playable(card)));
+    const can=selMulti?((RULES.multiNum&&card.v===selMulti.v)||selMulti.order.includes(i)||(selMulti.mode==='defend'?defendable(card):playable(card))):(defendState&&defendState.defender===mySeat?defendable(card):(turn===mySeat&&!over&&!busy&&playable(card)));
     const selOrder=selMulti?selMulti.order.indexOf(i):-1;
     d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'')+(selOrder>=0?' selected':'');
     if(selOrder>=0){d.dataset.order=selOrder+1;d.style.zIndex=10+selOrder;}
@@ -415,23 +415,33 @@ function startMulti(i,mode,total){
   });
   playSelBtn.id='playSelBtn';
   playSelBtn.style.cssText='background:#ff7043;color:#fff;font-size:19px;padding:12px 34px';
-  mk(lang==='ja'?'やめる':'Cancel',()=>{
-    const m=selMulti.mode,t=selMulti.total;
-    selMulti=null;box.style.display='none';busy=false;
-    if(m==='defend'){defendState={defender:mySeat,total:t};msg(T[lang].defendQ(t));
-      showDefendDraw(t);}
-    else msg(T[lang].yourTurn);
-    render();
-  });
+  mk(lang==='ja'?'やめる':'Cancel',cancelMulti);
+  render();
+}
+function cancelMulti(){
+  const m=selMulti.mode,t=selMulti.total;
+  selMulti=null;$('defend').style.display='none';busy=false;
+  if(m==='defend'){defendState={defender:mySeat,total:t};msg(T[lang].defendQ(t));
+    showDefendDraw(t);}
+  else msg(T[lang].yourTurn);
   render();
 }
 function playHuman(i){
   if(selMulti){
     const card=hands[mySeat][i];
-    if(!RULES.multiNum||!card||card.v!==selMulti.v||i===selMulti.base)return;
+    if(!card)return;
     const k=selMulti.order.indexOf(i);
-    if(k>=0)selMulti.order.splice(k,1);else selMulti.order.push(i);
-    render();return;
+    if(k>=0){ // 選択中カードをもう一度タップ=選択解除（全部解除で選択終了）
+      selMulti.order.splice(k,1);
+      if(!selMulti.order.length){cancelMulti();return;}
+      selMulti.base=selMulti.order[0];
+      render();return;
+    }
+    if(RULES.multiNum&&card.v===selMulti.v){selMulti.order.push(i);render();return;}
+    // 違うカードは、出せる/回せるものならそちらへ選択を移す。場には出ない
+    const ok=selMulti.mode==='defend'?defendable(card):playable(card);
+    if(ok){const m=selMulti.mode,t=selMulti.total;startMulti(i,m,t);return;}
+    beep(220,.08,'square',.06);return;
   }
   if(defendState){
     const card=hands[mySeat][i];
