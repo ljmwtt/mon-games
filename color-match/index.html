@@ -185,8 +185,8 @@ function render(){
   const hand=$('hand');hand.innerHTML='';
   hands[0].forEach((card,i)=>{
     const d=document.createElement('div');
-    const can=defendState?defendable(card):(turn===0&&!over&&!busy&&playable(card));
-    d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'');
+    const can=selMulti?(card.v===selMulti.v):(defendState?defendable(card):(turn===0&&!over&&!busy&&playable(card)));
+    d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'')+((selMulti&&(i===selMulti.base||selMulti.sel.has(i)))?' cursor':'');
     d.innerHTML=cardHTML(card);
     d.onclick=()=>{cursor=i;playHuman(i);};
     hand.appendChild(d);
@@ -251,8 +251,8 @@ function doDefend(defender,kind,total,chosen,idx,multi){
   discard.push(c);curColor=c.c==='wild'?c.chosen:c.c;
   let n=1;
   if(multi&&RULES.multiNum){
-    const same=hands[defender].filter(x=>x.v===kind);
-    hands[defender]=hands[defender].filter(x=>x.v!==kind);
+    const same=Array.isArray(multi)?multi:hands[defender].filter(x=>x.v===kind);
+    hands[defender]=hands[defender].filter(x=>!same.includes(x));
     same.forEach(x=>discard.push(x));n=1+same.length;
   }
   beep(990,.14,'triangle',.13);
@@ -278,8 +278,8 @@ function playCard(p,idx,chosenColor,multi){
   const card=hands[p][idx];
   card._n=1;
   if(multi&&RULES.multiNum){
-    const same=hands[p].filter(c=>c.v===card.v&&c!==card);
-    hands[p]=hands[p].filter(c=>c.v!==card.v||c===card);
+    const same=Array.isArray(multi)?multi:hands[p].filter(c=>c.v===card.v&&c!==card);
+    hands[p]=hands[p].filter(c=>!same.includes(c));
     same.forEach(c=>discard.push(c));card._n=1+same.length;
   }
   hands[p].splice(hands[p].indexOf(card),1);
@@ -299,7 +299,16 @@ function playCard(p,idx,chosenColor,multi){
   render();
   later(()=>afterPlay(p,card),650);
 }
+let selMulti=null;
 function playHuman(i){
+  if(selMulti){
+    const card=hands[0][i];
+    if(card&&card.v===selMulti.v&&i!==selMulti.base){
+      if(selMulti.sel.has(i))selMulti.sel.delete(i);else selMulti.sel.add(i);
+      render();return;
+    }
+    return;
+  }
   if(defendState){
     const card=hands[0][i];
     if(!card||!defendable(card)){beep(220,.08,'square',.06);return;}
@@ -327,7 +336,8 @@ function playHuman(i){
   if(turn!==0||over||busy)return;
   const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
   if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
-    busy=true;msg(T[lang].multiQ(card.v,hands[0].filter(c=>c.v===card.v).length));render();
+    busy=true;selMulti={base:i,v:card.v,sel:new Set(hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v))};
+    msg(lang==='ja'?'出すカードを選んでね':'Pick cards to play');render();
     const box=$('defend');box.innerHTML='';box.style.display='flex';
     const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
       b.textContent=label;b.onclick=()=>{box.style.display='none';busy=false;fn();};box.appendChild(b);};
