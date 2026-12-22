@@ -222,7 +222,13 @@ var GROUND_Y=11;               // default ground top row
 
 /* ---------- input ---------- */
 var keys={left:false,right:false,down:false,run:false,jump:false,spin:false};
-var jumpPressed=false, spinPressed=false;
+/* Touch adaptation: sliding dash->jump latches dash held through the jump
+   release (SMW flight needs run held the whole flight; on touch the same
+   finger cannot hold dash and jump). Latch clears on landing or on a fresh
+   dash press. Keyboard behaviour is unchanged. */
+var slideRunLatch=false;
+var jumpPressed=false, spinPressed=false, runPressed=false;
+function pressRun(){ if(!keys.run) runPressed=true; keys.run=true; }
 function pressJump(){ if(!keys.jump) jumpPressed=true; keys.jump=true; }
 function pressSpin(){ if(!keys.spin) spinPressed=true; keys.spin=true; }
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',
@@ -232,7 +238,8 @@ window.addEventListener('keydown',function(e){
   if(e.repeat) return;
   if(state==='title'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectCourse(selectedCourse-1);
   else if(state==='title'&&(e.code==='ArrowRight'||e.code==='KeyD')) selectCourse(selectedCourse+1);
-  if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=true;
+  if(KEYMAP[e.code]==='run') pressRun();
+  else if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=true;
   else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='KeyW') pressJump();
   else if(e.code==='KeyC'||e.code==='KeyL') pressSpin();
   else if(e.code==='KeyV') dropReserve();
@@ -262,7 +269,7 @@ function bindPad(id,on,off){
 bindPad('btnL',function(){keys.left=true;},function(){keys.left=false;});
 bindPad('btnR',function(){keys.right=true;},function(){keys.right=false;});
 bindPad('btnD',function(){keys.down=true;},function(){keys.down=false;});
-bindPad('btnRun',function(){keys.run=true;},function(){keys.run=false;});
+bindPad('btnRun',pressRun,function(){if(!slideRunLatch)keys.run=false;});
 bindPad('btnJump',pressJump,function(){keys.jump=false;});
 bindPad('btnSpin',pressSpin,function(){keys.spin=false;});
 document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
@@ -388,7 +395,7 @@ function buildLevel(){
 function buildCourse1(){
   SIGNS=SIGNS_1;
   /* ground segments with pits */
-  ground(0,27); ground(31,52); ground(57,84); ground(89,118);
+  ground(0,27); ground(31,52); ground(57,85); /* pit 86-88: pipe jump at 82 lands before it with SMW jump arc */ ground(89,118);
   ground(123,150); ground(156,185); ground(190,227);
   /* raised plateaus */
   ground(40,45,9); ground(70,76,9); ground(132,138,9); ground(168,174,9);
@@ -719,71 +726,217 @@ function updatePlayer(dt){
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
   var dir=(keys.right?1:0)-(keys.left?1:0);
   p.crouch=keys.down&&p.onGround;
-  var maxSpd=keys.run?262:152;
-  var accel=p.onGround?1050:680;
-  p.skid=false;
-  if(dir!==0&&!p.crouch){
-    if(p.onGround&&Math.sign(p.vx)!==0&&Math.sign(p.vx)!==dir&&Math.abs(p.vx)>120){
-      p.skid=true; p.vx+=dir*1900*dt;
-      if(frame%4===0) particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.25,vy:-30,t:0,life:0.35,color:'#ffffff',size:3});
-    }else{
-      var along=p.vx*dir;
-      if(along<maxSpd){
-        p.vx+=dir*accel*dt;
-        if(p.vx*dir>maxSpd) p.vx=dir*maxSpd;
-      }else{ /* bleed off excess momentum (cape dive, shell boost) */
-        p.vx-=dir*520*dt;
-        if(p.vx*dir<maxSpd) p.vx=dir*maxSpd;
-      }
-    }
-    p.face=dir;
-  }else if(p.onGround){
-    var fr=(p.crouch?1400:950)*dt;
-    if(Math.abs(p.vx)<=fr) p.vx=0; else p.vx-=Math.sign(p.vx)*fr;
+  /* ===== SMW cape flight, frame-based (60fps fixed step) =====
+     Units: original subpixels/frame (16 subpx = 1 original px, tile 16px).
+     This game: tile 32px = 2x scale, so px/s = subpx/frame * (60/16) * 2
+     = subpx * 7.5.  All constants below are original subpx values.
+     Sources: subpixel.dested.com/docs/physics-reference (CAPE_* rows,
+     disassembly addresses $00D345/$00D535/$00D7A5/$00D7D9),
+     smwspeedruns Advanced Flying Techniques, TASVideos SMW resources. */
+  var SUB=7.5;
+  if(p.sx===undefined){p.sx=p.vx/SUB;p.sy=p.vy/SUB;p.pMeter=0;p.takeoffMeter=0;p.phase=0;p.phaseT=0;p.budget=0;p.prevDir=0;}
+  /* resync if outside code (stomp bounce etc.) changed vx/vy */
+  if(Math.abs(p.vx-p.sx*SUB)>0.01)p.sx=p.vx/SUB;
+  if(Math.abs(p.vy-p.sy*SUB)>0.01)p.sy=p.vy/SUB;
+  /* SMW cape spin turn: pressing the other run button (spin here) while
+     flying spins and reverses facing; flight continues, momentum is kept
+     and the forward accel (+4) swings sx around to the new direction.
+     Forward/back (dive/aircatch) are then relative to the new facing. */
+  if(spinPressed&&p.flying===1&&!p.onGround){
+    p.face*=-1; p.spinTurnT=18; spinPressed=false; sfx('spin');
+    burst(p.x+12,p.y+p.h/2,'#f6c453',6,90);
   }
-  /* jumping */
-  if(p.onGround) p.coyote=0.09; else p.coyote-=dt;
-  if(jumpPressed||spinPressed) p.jbuf=0.12; else p.jbuf-=dt;
+  if(p.spinTurnT>0)p.spinTurnT--;
+  /* SMW cape attack: fresh dash press (X/Y) on the ground while caped
+     spins the cape; enemies in front die, blocks are hit from the side */
+  if(runPressed&&p.form==='cape'&&p.onGround&&!p.flying){ p.capeAtkT=14; sfx('spin'); }
+  runPressed=false;
+  if(p.capeAtkT>0){
+    p.capeAtkT--;
+    var ftx=Math.floor((p.x+p.w/2+p.face*30)/TILE);
+    var prow=Math.floor((p.y+p.h-1)/TILE);
+    [prow-1,prow].forEach(function(ty){ var t=get(ftx,ty);
+      if(t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='spin') hitBlock(ftx,ty); });
+  }
+  if(p.slideT>0)p.slideT--;
+  var fwd=dir===p.face&&dir!==0, back=dir===-p.face&&dir!==0;
+  var newFwd=fwd&&p.prevDir!==dir, newBack=back&&p.prevDir!==dir; /* fresh press steps phase at once (mash = quick dive/aircatch); holding steps on the 8/4-frame timer */
+  p.skid=false;
+  if(p.flying===1&&!p.onGround){
+    /* --- cape flight: facing locked, phase 1..6 --- */
+    if(!keys.run){ p.flying=0; p.phase=0; } /* releasing X/Y ends flight */
+    else{
+      /* phase changes: new press steps immediately (mash), holding steps
+         every 8 frames. Aircatch = phase>=3 -> back press -> ... -> phase 1
+         (held back: 1 immediate + 8 timer + 2 clamp frames = 11). */
+      /* touch: forward held since the run does not dive the cape while jump
+         is still held for takeoff; dive starts after jump release */
+      /* quick aircatch: back 1f -> neutral 1f -> back again catches air
+         in 3 frames instead of the usual 11 (phase jumps straight to 1) */
+      p.qaT=(p.qaT||0)+1;
+      if(back&&!p.prevBack){
+        if(p.qa===2&&p.qaT<=3&&p.phase>=3){ p.phase=1; p.phaseT=0; p.qa=0; }
+        else { p.qa=1; p.qaT=0; }
+      }else if(!back&&p.prevBack&&p.qa===1){ p.qa=2; p.qaT=0; }
+      if(p.qaT>4)p.qa=0;
+      p.prevBack=back;
+      var fwdPhase=fwd&&!(slideRunLatch&&keys.jump);
+      if(newFwd&&fwdPhase&&p.phase<6){p.phase++;p.phaseT=0;}
+      else if(newBack&&p.phase>1){p.phase--;p.phaseT=0;}
+      else{
+        p.phaseT++;
+        /* forward: phase +1 every 8 frames (dive). Back: aircatch completes
+           in ~11 frames total, so phase steps down every 4 frames. */
+        if(p.phaseT>=(fwdPhase?8:4)){p.phaseT=0;
+          if(fwdPhase&&p.phase<6)p.phase++;
+          else if(back&&p.phase>1)p.phase--;
+          else if(dir===0&&p.phase!==2)p.phase+=(p.phase<2?1:-1); /* settle to glide phase 2 */
+        }
+      }
+      /* aircatch budget: deepest budget retained while phase>=2,
+         indexed by falling speed (Vy>>3): [0,0,0,-8,-8,-8,-12,-16,-56] */
+      if(p.phase>=2&&p.sy>0){
+        var bt=[0,0,0,-8,-8,-8,-12,-16,-56];
+        var bi=Math.min(8,Math.floor(p.sy/8));
+        if(bt[bi]<p.budget)p.budget=bt[bi];
+      }
+      /* gravity table by phase 1..6: [-12,1,3,4,5,6];
+         phase 1 climb (-12) only while budget remains and moving forward,
+         otherwise float gravity +1 */
+      var gravT=[0,-12,1,3,4,5,6];
+      var g=gravT[p.phase];
+      if(p.phase===1){
+        var floor=Math.min(p.budget,-32); /* ramp overshoot clamp (see notes) */
+        if(p.budget<0&&Math.sign(p.sx)===p.face&&p.sy>floor)g=-12; else g=1;
+        if(p.sy<=floor)p.budget=0; /* budget spent: float gravity from here */
+      }
+      p.sy+=g;
+      /* terminal fall speed per phase: glide phases stay gentle, only a
+         deep dive (phase 5-6) falls fast enough for a big aircatch */
+      var capT=[0,16,16,24,36,52,72];
+      if(p.sy>capT[p.phase])p.sy=capT[p.phase];
+      /* horizontal: forward accel +4 toward target 48, friction -1 past it
+         => 51,50,49,48,47 oscillation. Backward: no decel unless a new
+         jump (B) press, then -6 toward target -8. Neutral: no friction. */
+      var along=p.sx*p.face;
+      if(fwd){ if(along<48)along+=4; else along-=1; }
+      else if(back&&jumpPressed){ along-=6; if(along<-13)along=-13; }
+      p.sx=along*p.face;
+      p.gliding=true;
+      if(frame%10===0)sfx('glide');
+    }
+  }
+  if(p.flying!==1){
+    /* --- ground / air horizontal: accel 1.5, caps walk20 run36 sprint48
+       (DATA_00D535 $14/$24/$30), friction -1 past cap --- */
+    if(p.slideT>0&&p.onGround&&!jumpPressed&&!spinPressed){
+      /* body press slide: momentum carries, friction bleeds it off */
+      p.sx-=Math.sign(p.sx)*Math.min(Math.abs(p.sx),0.8);
+      if(Math.abs(p.sx)<4)p.slideT=0;
+    }else{
+    var sprint=p.pMeter>=112;
+    var target=keys.run?(sprint?48:36):20;
+    if(dir!==0&&!p.crouch){
+      if(p.onGround&&Math.sign(p.sx)!==0&&Math.sign(p.sx)!==dir&&Math.abs(p.sx)>16){
+        p.skid=true;p.sx+=dir*4;
+        if(frame%4===0)particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.25,vy:-30,t:0,life:0.35,color:'#ffffff',size:3});
+      }else{
+        var al=p.sx*dir;
+        if(al<target)al+=1.5; else al-=1;
+        p.sx=al*dir;
+      }
+      p.face=dir;
+    }else if(p.onGround){
+      if(Math.abs(p.sx)<=1.5)p.sx=0; else p.sx-=Math.sign(p.sx)*1.5;
+    }
+    /* P-meter: +2/frame only at run speed |sx|>=35 ($23) with dash held
+       on the ground, max 112 (arms out / sprint cap 48); -1 otherwise.
+       Charging from a standstill filled it before sx reached sprint speed,
+       so takeoff jumped at sx 40-47 (jump speed -92, rise 5.33 tiles)
+       instead of sx 48-49 (-95, rise 5.69 tiles) as in the original. */
+    if(p.onGround&&keys.run&&dir!==0&&Math.sign(p.sx)===dir&&Math.abs(p.sx)>=35)
+      p.pMeter=Math.min(112,p.pMeter+2);
+    else if(!(p.flying===2))
+      p.pMeter=Math.max(0,p.pMeter-1);
+    }
+  }
+  p.prevDir=dir;
+  /* jumping: speed table by |sx| band, normal/spin */
+  if(p.onGround)p.coyote=0.09;else p.coyote-=dt;
+  if(jumpPressed||spinPressed)p.jbuf=0.12;else p.jbuf-=dt;
   var wantSpin=spinPressed;
   if(p.jbuf>0&&(p.onGround||p.coyote>0)&&!p.crouch){
-    var runBoost=clamp(Math.abs(p.vx)/262,0,1);
-    p.vy=wantSpin?-(505+runBoost*45):-(545+runBoost*55);
+    var band=Math.min(7,Math.floor(Math.abs(p.sx)/8));
+    var jt=wantSpin?[-74,-76,-78,-80,-82,-85,-87,-90]:[-80,-82,-85,-87,-90,-92,-95,-97];
+    p.sy=jt[band];
     p.spinning=wantSpin;
-    p.onGround=false; p.coyote=0; p.jbuf=0;
+    p.onGround=false;p.coyote=0;p.jbuf=0;
     sfx(wantSpin?'spin':'jump');
-    if(p.form==='cape'&&Math.abs(p.vx)>225&&keys.run){ p.flying=1; p.pitch=0; }
+    /* P-speed jump sets takeoff meter 80 frames */
+    if(p.pMeter>=112){p.takeoffMeter=80;
+      if(p.form==='cape'&&wantSpin){p.flying=3;p.spinFly=80;} /* spin-jump flight */
+      else if(p.form==='cape')p.flying=2;}
+    if(p.form==='cape')p.floatT=16; /* CapeFloatTimer $14A5 arms on A/B press */
     burst(p.x+12,p.y+p.h,'#ffffff',5,70);
   }
-  jumpPressed=false; spinPressed=false;
+  if(spinPressed&&p.flying===3&&!p.onGround&&p.spinFly>0)p.sy=Math.min(p.sy,-56);
+  jumpPressed=false;spinPressed=false;
+  if(p.takeoffMeter>0)p.takeoffMeter--;
+  /* CapeFloatTimer ($14A5): cycles 16..1 while A/B held airborne, re-arms
+     to 16 on a fresh press; after release it runs out (descent framerule),
+     so ascent can continue up to 16 frames past the release. */
+  if(p.floatT>0)p.floatT--;
+  if(!p.onGround&&p.form==='cape'&&(keys.jump||keys.spin)&&!(p.floatT>0))p.floatT=16;
 
-  /* gravity / cape flight & glide */
+  /* vertical */
   p.gliding=false;
-  if(p.flying>0&&!p.onGround){
-    /* SMW cape: left raises the nose, right lowers it; rhythm keeps altitude */
-    if(dir===-p.face) p.pitch=Math.max(-1,(p.pitch||0)-2.2*dt);
-    else if(dir===p.face) p.pitch=Math.min(1,(p.pitch||0)+2.2*dt);
-    else p.pitch=(p.pitch||0)*Math.pow(0.4,dt);
-    var targetVy=p.pitch*330-40;
-    p.vy+=(targetVy-p.vy)*Math.min(1,3.2*dt);
-    var targetVx=p.face*(215+p.pitch*115);
-    p.vx+=(targetVx-p.vx)*Math.min(1,2.4*dt);
-    if(keys.down){ p.vy+=700*dt; }
-    p.gliding=true;
-    if(frame%10===0) sfx('glide');
-  }else{
-    var grav=(p.vy<0&&(keys.jump||keys.spin))?1150:2250;
-    p.vy+=grav*dt;
-    var fallCap=640;
-    if(p.form==='cape'&&p.vy>60&&keys.jump&&!p.onGround){
-      fallCap=92; p.gliding=true;
-      p.vx+=p.face*300*dt; p.vx=clamp(p.vx,-285,285);
-      if(keys.down){ fallCap=330; p.vx+=p.face*520*dt; }
-      if(frame%14===0) sfx('glide');
+  if(p.flying===1&&!p.onGround){
+    p.gliding=true; /* sy already integrated by flight model above */
+  }else if(!p.onGround&&(p.flying===2||p.flying===3)){
+    /* SMW takeoff ascent (disassembly CODE_00D8CD/D8E7, DATA_00D7B9):
+       p-speed jump state (PlayerInAir $0C) + cape + takeoff meter > 1 +
+       float timer active => Y speed is clamped to -56 subpx/frame
+       (DATA_00D7B9[1] = $C8). So holding jump does NOT follow the plain
+       jump arc (apex 5.69 tiles at sy -95, gravity 3): sy decays to -56
+       in ~13 frames, then ascent is sustained at -56 until the 80-frame
+       takeoff meter runs out, rising ~20.7 tiles in total. Releasing
+       jump lets the float timer expire, gravity 6 takes over, and flight
+       begins once sy >= 0. Spin-jump flight uses the same clamp. */
+    if(p.takeoffMeter>1&&p.floatT>0&&p.sy>=-56)p.sy=-56;
+    else p.sy+=(keys.jump||keys.spin)?3:6;
+    if(p.flying===3){
+      if(p.spinFly>0)p.spinFly--;
+      /* spin descent: slow fall capped at 16 while spin held */
+      if(p.sy>0&&keys.spin&&p.sy>16)p.sy=Math.max(16,p.sy-6);
+      if(p.sy>48)p.sy=48;
+    }else if(p.sy>=0&&keys.run){
+      /* meter is kept at >=1 in this state in the original (INC at
+         CODE_00D8FD), so flight entry still happens after a full ascent */
+      p.flying=1;p.phase=1;p.phaseT=0;p.budget=0;p.gliding=true;
     }
-    if(p.vy>fallCap) p.vy=p.gliding?Math.max(fallCap,p.vy-6500*dt):fallCap;
+  }else if(!p.onGround){
+    /* gravity 3 held / 6 released */
+    p.sy+=(keys.jump||keys.spin)?3:6;
+    /* falling with takeoff meter active + run held + cape => enter flight */
+    if(p.form==='cape'&&p.sy>=0&&p.takeoffMeter>0&&keys.run){
+      p.flying=1;p.phase=1;p.phaseT=0;p.budget=0;p.gliding=true;
+    }else if(p.form==='cape'&&p.sy>0&&(keys.jump||keys.spin)){
+      /* SMW slow fall: hold jump/spin while falling, cape spreads and
+         descent is capped at 16 subpx/frame (float gravity eases into it) */
+      if(p.sy>16)p.sy=Math.max(16,p.sy-6);
+      p.gliding=true;
+      if(frame%14===0)sfx('glide');
+    }
+    if(p.sy>64&&p.flying!==1)p.sy=64;
   }
+  p.vx=p.sx*SUB;p.vy=p.sy*SUB;
+  /* pitch for drawing: SMW flight-phase sprite stages, body angle from
+     upright: phase1 head-up 6deg, 2 glide 26, 3: 40, 4: 54, 5: 68,
+     6 divebomb 83 (near head-first). Discrete stages like the original. */
+  var phaseLean=[0,0.10,0.45,0.70,0.94,1.19,1.45];
+  p.pitch=p.flying===1?phaseLean[p.phase]:0;
 
-  var wasGround=p.onGround, prevVy=p.vy;
+  var wasGround=p.onGround, prevVy=p.vy, prevFlying=p.flying, prevPhase=p.phase;
   var hit=moveCollide(p,dt,true);
   if(hit.up&&hit.upTile) hitBlock(hit.upTile.x,hit.upTile.y);
   /* SMW rule: a powered-up spin jump landing on a turn block breaks it
@@ -804,8 +957,37 @@ function updatePlayer(dt){
       }
     }
   }
-  if(p.onGround){ p.spinning=false; p.flying=0; if(!wasGround&&prevVy>260) burst(p.x+12,p.y+p.h,'#ffffff',6,80); }
+  if(p.onGround){
+    /* SMW divebomb: slam the ground at flight phase 6 -> earthquake,
+       every on-screen enemy is defeated */
+    if(!wasGround&&prevFlying===1&&prevPhase>=6&&prevVy>300){
+      shake=0.55; sfx('break');
+      burst(p.x+12,p.y+p.h,'#d7ccc8',26,220);
+      floats.push({x:p.x+12,y:p.y-24,text:'ドスン!',t:0});
+      enemies.forEach(function(e){
+        if(!e.dead&&Math.abs(e.x-p.x)<VW*0.6){
+          e.dead=true; e.squash=0.45; addScore(200,e.x+12,e.y-4);
+          burst(e.x+12,e.y+12,'#ffe0b2',10,130);
+        }
+      });
+    }
+    /* body press: shallow flight landing (phase 2-4) at speed slides
+       along the ground, defeating enemies it runs into */
+    if(!wasGround&&prevFlying===1&&prevPhase>=2&&prevPhase<=4&&Math.abs(p.sx)>24&&prevVy>80){
+      p.slideT=45; sfx('kick');
+      burst(p.x+12,p.y+p.h,'#ffffff',10,120);
+    }
+    p.spinning=false; p.flying=0; p.phase=0; p.budget=0; p.spinFly=0; if(!wasGround&&prevVy>260) burst(p.x+12,p.y+p.h,'#ffffff',6,80);
+  }
   p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
+  /* course ceiling: above a full 80-frame takeoff apex (ground y 308,
+     rise ~663px => y ~-355) so the exact ascent is not cut off */
+  if(p.y<-400){p.y=-400;if(p.vy<0){p.vy=0;p.sy=0;}
+    /* SMW ceiling stick: catch air at the ceiling and keep holding back,
+       flight continues stuck to the ceiling */
+    if(p.flying===1&&back){p.sy=0;p.vy=0;p.phase=1;p.budget=Math.min(p.budget,-16);p.ceilingStick=true;}
+    else p.ceilingStick=false;
+  }else p.ceilingStick=false;
   p.animT+=dt*(Math.abs(p.vx)>10?(Math.abs(p.vx)/16):0);
   for(var li=0;li<lavaPits.length;li++){
     if(p.x+p.w/2>lavaPits[li].x1*TILE&&p.x+p.w/2<(lavaPits[li].x2+1)*TILE&&p.y+p.h>13*TILE+10){
@@ -879,8 +1061,26 @@ function updateEnemies(dt){
   var p=player;
   if(p.dead||state!=='play') return;
   enemies.forEach(function(e){
-    if(e.dead||!e.active||!overlap(p,e)) return;
+    if(e.dead) return;
+    if(p.capeAtkT>0&&Math.sign(e.x-p.x)===p.face&&Math.abs(e.x-p.x)<52&&Math.abs(e.y-p.y)<48){
+      e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
+      burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
+    }
+    if(!overlap(p,e)) return;
+    if(!e.active&&p.capeAtkT<=0&&!(p.slideT>0)) return;
+    /* cape attack / body-press slide defeat enemies on contact */
+    if((p.capeAtkT>0&&Math.sign(e.x-p.x)===p.face&&Math.abs(e.x-p.x)<52)||p.slideT>0){
+      e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
+      burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
+    }
     var stomping=p.vy>40&&(p.y+p.h-e.y)<20;
+    if(p.flying===1&&!stomping&&e.state!=='shell'){
+      /* SMW: touching an enemy mid-flight auto cape-spins and falls,
+         brief invincibility instead of damage */
+      p.flying=0;p.phase=0;p.budget=0;p.spinTurnT=18;p.invuln=Math.max(p.invuln,1);
+      p.sy=8;p.vy=p.sy*7.5;sfx('spin');
+      burst(p.x+12,p.y+16,'#f6c453',10,130);return;
+    }
     if(e.state==='shell'){
       /* kick it */
       var dirn=(p.x+p.w/2<e.x+e.w/2)?1:-1;
@@ -890,7 +1090,7 @@ function updateEnemies(dt){
     }
     if(stomping){
       if(e.kind==='spike'){
-        if(p.spinning){ sfx('kick'); p.vy=-660; p.onGround=false; }
+        if(p.spinning){ sfx('kick'); p.vy=-660; p.sy=p.vy/7.5; p.onGround=false; }
         else hurtPlayer();
         return;
       }
@@ -901,7 +1101,15 @@ function updateEnemies(dt){
         addScore(p.spinning?200:100,e.x+12,e.y-4);
         burst(e.x+12,e.y+12,'#ffe0b2',10,130);
       }
-      p.vy=p.spinning?-660:(keys.jump?-580:-400);
+      if(p.flying===1){
+        /* bounce off an enemy mid-flight: flight continues (SMW) */
+        p.sy=keys.jump?-56:-40; p.vy=p.sy*7.5;
+        p.phase=2; p.phaseT=0; p.budget=0;
+      }else{
+        p.vy=p.spinning?-660:(keys.jump?-580:-400);
+        p.sy=p.vy/7.5;
+        if(p.form==='cape')p.takeoffMeter=Math.max(p.takeoffMeter||0,80);
+      }
       p.onGround=false;
     }else if(e.state==='shellmove'&&p.invuln<=0){
       hurtPlayer();
@@ -1030,8 +1238,13 @@ function update(dt){
   /* camera */
   var tx=clamp(player.x+player.w/2-VW*0.42,0,LEVEL_W*TILE-VW);
   cam.x+=(tx-cam.x)*Math.min(1,dt*7);
-  var ty=clamp(player.y+player.h/2-VH*0.58,0,ROWS*TILE-VH);
-  cam.y+=(ty-cam.y)*Math.min(1,dt*5);
+  var ty=clamp(player.y+player.h/2-VH*0.58,-700,ROWS*TILE-VH);
+  cam.y+=(ty-cam.y)*Math.min(1,dt*(player&&player.flying?9:5)); /* keep up with cape dives/climbs */
+  if(player){ /* never let a cape dive/climb leave the screen */
+    if(player.y-cam.y>VH-76)cam.y=player.y-(VH-76);
+    if(player.y-cam.y<36)cam.y=player.y-36;
+    cam.y=clamp(cam.y,-700,ROWS*TILE-VH);
+  }
   if(shake>0) shake-=dt;
 }
 
@@ -1285,7 +1498,7 @@ function drawShiro(p){
   var bodyH=big?30:19, headR=big?14:12.5;
   var run=Math.abs(p.vx)>12&&p.onGround;
   var bob=run?Math.abs(Math.sin(p.animT))*2.2:0;
-  var lean=p.skid?-p.face*0.28:(p.gliding?p.face*0.5:clamp(p.vx/900,-0.18,0.18));
+  var lean=p.skid?-p.face*0.28:(p.flying===1?p.face*(p.pitch||0):(p.slideT>0?p.face*1.19:(p.gliding?p.face*0.45:clamp(p.vx/900,-0.18,0.18))));
   if(p.crouch) bob=-5;
   ctx.save();
   ctx.translate(x,y);
@@ -1305,13 +1518,20 @@ function drawShiro(p){
     ctx.quadraticCurveTo(-p.face*8,-10,-p.face*3,-16);
     ctx.closePath(); ctx.fill();
   }
-  if(p.spinning&&!p.onGround){
+  if(p.capeAtkT>0){
+    var sq3=Math.cos((14-p.capeAtkT)/14*Math.PI*2);
+    ctx.scale(p.face*Math.max(0.25,Math.abs(sq3))*(sq3<0?-1:1),1);
+  }else if(p.spinTurnT>0&&!p.onGround){
+    /* cape spin turn: one full flip over 18 frames, ending facing p.face */
+    var sq2=Math.cos((18-p.spinTurnT)/18*Math.PI*2);
+    ctx.scale(p.face*Math.max(0.25,Math.abs(sq2))*(sq2<0?-1:1),1);
+  }else if(p.spinning&&!p.onGround){
     var sq=Math.cos(frame*0.85);
     ctx.scale(Math.max(0.25,Math.abs(sq))*(sq<0?-1:1),1);
   }else{
     ctx.scale(p.face,1);
   }
-  ctx.rotate(lean*p.face*(p.spinning?0:1));
+  ctx.rotate(lean*p.face*((p.spinning||p.spinTurnT>0||p.capeAtkT>0)?0:1));
   ctx.translate(0,-bob);
   /* feet */
   var step=run?Math.sin(p.animT)*7:0;
@@ -1332,12 +1552,13 @@ function drawShiro(p){
   ctx.beginPath(); ctx.ellipse(2,by+bodyH/2+2,big?8:6.5,bodyH/2-6,0,0,6.283); ctx.fill();
   /* arms */
   var armSwing=run?Math.sin(p.animT)*5:0;
-  var armY=p.gliding?-bodyH+2:(!p.onGround?-bodyH+4:by+13+armSwing*0.4);
-  var armX=p.gliding?15:11;
+  var armsOut=p.form==='cape'&&p.onGround&&(p.pMeter||0)>=112;
+  var armY=(p.gliding||armsOut)?-bodyH+2:(!p.onGround?-bodyH+4:by+13+armSwing*0.4);
+  var armX=(p.gliding||armsOut)?18:11;
   ctx.fillStyle='#fff6e3';
   ctx.beginPath(); ctx.ellipse(armX,armY,6.5,4.6,p.gliding?-0.5:0.5,0,6.283); ctx.fill();
   ctx.strokeStyle='#e5cfa3'; ctx.stroke();
-  ctx.beginPath(); ctx.ellipse(-11,by+13-armSwing*0.4,6,4.4,-0.5,0,6.283); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(armsOut?-18:-11,armsOut?-bodyH+2:by+13-armSwing*0.4,6,4.4,-0.5,0,6.283); ctx.fill(); ctx.stroke();
   /* scarf knot when powered */
   if(big){ R(-7,by+1,15,5,'#42a5f5'); R(-9,by+4,5,9,'#1e88e5'); }
   /* head */
@@ -1626,8 +1847,8 @@ function draw(){
   ctx.clearRect(0,0,VW,VH);
   if(state==='title'){ drawTitle(); return; }
   drawBackground();
-  var shx=shake>0?(Math.random()*6-3):0;
-  ctx.save(); ctx.translate(shx,0);
+  var shx=shake>0?(Math.random()*10-5):0, shy=shake>0?(Math.random()*8-4):0;
+  ctx.save(); ctx.translate(shx,shy);
   /* tiles */
   var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(LEVEL_W-1,tx0+18);
   var ty0=Math.max(0,Math.floor(cam.y/TILE)-1), ty1=Math.min(ROWS-1,ty0+11);
@@ -1834,6 +2055,8 @@ requestAnimationFrame(loop);
 window.SHIRO_GAME={
   get state(){return state;},
   get player(){return player;},
+  get enemies(){return enemies;},
+  get shake(){return shake;},
   get score(){return score;},
   get coins(){return coinCount;},
   get lives(){return lives;},
@@ -1889,7 +2112,7 @@ window.SHIRO_GAME={
 /* slide finger between direction buttons */
 (function(){
   var dirs={btnL:'left',btnR:'right',btnD:'down',btnRun:'run'};
-  var active={}; var jumped={};
+  var active={}; var jumped={}; var runOrigin={}; var latchAir=false;
   function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
     var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
   document.addEventListener('touchmove',function(e){
@@ -1906,30 +2129,47 @@ window.SHIRO_GAME={
       if((el2==='btnJump'||el2==='btnSpin')&&active[t.identifier]!==el2){
         if(active[t.identifier]==='btnJump')keys.jump=false;
         if(active[t.identifier]==='btnSpin')keys.spin=false;
+        if(active[t.identifier]==='btnRun'||runOrigin[t.identifier]){keys.run=true;slideRunLatch=true;latchAir=false;} /* slide dash->jump: dash latched held */
         if(!jumped[t.identifier]){ if(el2==='btnJump')pressJump(); else pressSpin(); jumped[t.identifier]=1; }
         active[t.identifier]=el2;
       }else if(el2===active[t.identifier]&&(el2==='btnJump'||el2==='btnSpin')){
         /* finger still on jump/spin: keep held */
       }else if(id!==active[t.identifier]){
+        /* sliding off dash through the gap toward jump: keep dash held and
+           keep this finger marked as on dash, so P-meter does not drain */
+        if(active[t.identifier]==='btnRun'&&runOrigin[t.identifier]&&!id){keys.run=true;continue;}
         if(active[t.identifier]==='btnJump')keys.jump=false;
         if(active[t.identifier]==='btnSpin')keys.spin=false;
-        if(active[t.identifier]&&dirs[active[t.identifier]])setDir(active[t.identifier],false);
+        if(active[t.identifier]&&dirs[active[t.identifier]]&&!(active[t.identifier]==='btnRun'&&slideRunLatch))setDir(active[t.identifier],false);
         active[t.identifier]=id;
-        if(id){setDir(id,true); if(id==='btnRun')delete jumped[t.identifier];}
+        if(id){setDir(id,true); if(id==='btnRun'){delete jumped[t.identifier];runOrigin[t.identifier]=1;runPressed=true;}}
       }
     }
   },{passive:false});
   document.addEventListener('touchstart',function(e){
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
-      if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin')){active[t.identifier]=el.id; if(el.id==='btnJump'||el.id==='btnSpin')jumped[t.identifier]=1;}
+      if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin')){active[t.identifier]=el.id; if(el.id==='btnJump'||el.id==='btnSpin')jumped[t.identifier]=1;
+        if(el.id==='btnRun'){runOrigin[t.identifier]=1;slideRunLatch=false;}} /* fresh dash press ends latch */
     }
   },{passive:false});
   function clear(e){for(var i=0;i<e.changedTouches.length;i++){
-    var id=active[e.changedTouches[i].identifier];
-    if(id&&dirs[id])setDir(id,false);
-    keys.jump=false; keys.spin=false; keys.run=false;
-    delete active[e.changedTouches[i].identifier]; delete jumped[e.changedTouches[i].identifier];}}
+    var tid=e.changedTouches[i].identifier;
+    var id=active[tid];
+    /* only release what this finger held; latched dash survives jump release */
+    if(id&&dirs[id]&&!(id==='btnRun'&&slideRunLatch))setDir(id,false);
+    if(id==='btnJump')keys.jump=false;
+    if(id==='btnSpin')keys.spin=false;
+    if(runOrigin[tid]&&!slideRunLatch)keys.run=false;
+    delete active[tid]; delete jumped[tid]; delete runOrigin[tid];}}
+  /* latch ends once the flight/jump lands */
+  setInterval(function(){
+    if(!slideRunLatch||typeof player==='undefined'||!player)return;
+    if(!player.onGround)latchAir=true;
+    else if(latchAir){slideRunLatch=false;latchAir=false;
+      var held=false;for(var k in active)if(active[k]==='btnRun')held=true;
+      if(!held){keys.run=false;var el=document.getElementById('btnRun');if(el)el.classList.remove('on');}}
+  },100);
   document.addEventListener('touchend',clear);
   document.addEventListener('touchcancel',clear);
 })();
