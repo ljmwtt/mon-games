@@ -186,7 +186,7 @@ const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
 let mySeat=0,unoSeat=-1,roundId=0,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='';
-const NET={mode:null,peer:null,conns:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false};
+const NET={mode:null,peer:null,peers:[],conns:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false};
 function isHuman(p){return !!NET.humans[p];}
 function isGuest(){return NET.mode==='guest';}
 function later(fn,ms){const t0=Date.now();const tick=()=>{
@@ -593,9 +593,776 @@ $('rulesBtn').onclick=()=>{rulesReturn=true;paused=true;drawRules();
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
   $('rules').style.display='flex';};
 /* ---- Online play (PeerJS rooms, 6-char code, host authoritative) ---- */
-const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
- {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
- {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}];
+/* net-transport:start */
+var NET_ICE_SERVERS=[
+  {urls:"stun:stun.l.google.com:19302"},
+  {urls:"stun:stun1.l.google.com:19302"},
+  {urls:["turn:eu-0.turn.peerjs.com:3478","turn:us-0.turn.peerjs.com:3478"],
+   username:"peerjs",credential:"peerjsp"},
+  {urls:["turn:openrelay.metered.ca:80","turn:openrelay.metered.ca:443",
+         "turns:openrelay.metered.ca:443"],
+   username:"openrelayproject",credential:"openrelayproject"}
+];
+/* Open Relay's documented no-signup TURN: staticauth host with
+   coturn REST credentials (username = expiry, credential =
+   base64(HMAC-SHA1(shared secret, username))). The old static
+   openrelayproject pair above is stale, so this entry is added
+   as soon as the HMAC is computed, before any room is created. */
+(function(){
+  try{
+    if(!window.crypto||!crypto.subtle)return;
+    var user=String(Math.floor(Date.now()/1000)+86400);
+    crypto.subtle.importKey("raw",
+      new TextEncoder().encode("openrelayprojectsecret"),
+      {name:"HMAC",hash:"SHA-1"},false,["sign"])
+    .then(function(key){
+      return crypto.subtle.sign("HMAC",key,
+        new TextEncoder().encode(user));
+    }).then(function(sig){
+      var cred=btoa(String.fromCharCode.apply(null,new Uint8Array(sig)));
+      NET_ICE_SERVERS.push({
+        urls:["turn:staticauth.openrelay.metered.ca:80",
+              "turn:staticauth.openrelay.metered.ca:443",
+              "turns:staticauth.openrelay.metered.ca:443"],
+        username:user,credential:cred});
+    }).catch(function(){});
+  }catch(e){}
+})();
+var NET_MQTT_BROKERS=[
+  {tag:"M1",url:"wss://broker.emqx.io:8084/mqtt"},
+  {tag:"M2",url:"wss://broker.hivemq.com:8884/mqtt"},
+  {tag:"M3",url:"wss://test.mosquitto.org:8081/mqtt"},
+  {tag:"M4",url:"wss://mqtt.eclipseprojects.io:443/mqtt"}
+];
+function netRandId(prefix){
+  var s="";
+  for(var i=0;i<10;i++)s+="abcdefghijklmnopqrstuvwxyz0123456789"[Math.floor(Math.random()*36)];
+  return prefix+"-"+s;
+}
+function netEmitter(obj){
+  var hs={};
+  obj.on=function(ev,cb){(hs[ev]=hs[ev]||[]).push(cb);return obj;};
+  obj._emit=function(ev,a){
+    (hs[ev]||[]).slice().forEach(function(cb){try{cb(a);}catch(e){}});
+  };
+  obj._has=function(ev){return !!(hs[ev]&&hs[ev].length);};
+  return obj;
+}
+/* One data channel, PeerJS-conn-shaped. Sends queue until the
+   channel opens; inbound data queues until a listener attaches
+   (a guest's "hello" can land before the host finishes opening
+   the room on another transport). */
+function netShimConn(remoteId,label){
+  var conn=netEmitter({peer:remoteId,label:label,open:false,relay:false,
+    _ch:null,_queue:[],_dataQueue:[],_closed:false,_relaySend:null,
+    _chOpen:false,_errorAt:0});
+  var baseOn=conn.on;
+  conn.on=function(ev,cb){
+    baseOn(ev,cb);
+    if(ev==="data"&&conn._dataQueue.length){
+      var q=conn._dataQueue;conn._dataQueue=[];
+      q.forEach(function(d){try{cb(d);}catch(e){}});
+    }
+    if(ev==="open"&&conn.open){try{cb();}catch(e){}}
+    return conn;
+  };
+  /* Bytes still queued in the data channel. Snapshot senders
+     check this and skip a frame instead of piling stale state
+     onto a struggling link (the delay snowball). */
+  conn.bufferedAmount=function(){
+    return (conn._ch&&conn._chOpen)?(conn._ch.bufferedAmount||0):0;
+  };
+  function flushQueue(){
+    var q=conn._queue;conn._queue=[];
+    q.forEach(function(d){conn.send(d);});
+  }
+  conn.send=function(data){
+    if(conn._closed)return;
+    if(conn._chOpen&&conn._ch&&conn._ch.readyState==="open"){
+      try{conn._ch.send(label==="ctl"?JSON.stringify(data):data);return;}
+      catch(e){/* fall through to the relay path */}
+    }
+    if(conn._relaySend){
+      /* WebRTC is down (never opened, or dropped mid-race) but
+         the signaling bus is alive: carry the same messages
+         over the bus instead of closing the conn. */
+      conn.relay=true;conn.open=true;
+      conn._relaySend(data);
+      return;
+    }
+    if(label==="state"){
+      /* stale snapshots are worthless: keep only the newest */
+      conn._queue=[data];
+    }else if(conn._queue.length<400)conn._queue.push(data);
+  };
+  conn._deliver=function(d){
+    if(conn._closed)return;
+    if(conn._has("data"))conn._emit("data",d);
+    else conn._dataQueue.push(d);
+  };
+  conn._openRelay=function(relaySend){
+    conn._relaySend=relaySend;
+    if(conn._closed)return;
+    if(conn._chOpen){conn.relay=false;return;} /* DC wins; relay is the spare */
+    var wasOpen=conn.open;
+    conn.relay=true;conn.open=true;
+    flushQueue();
+    if(!wasOpen)conn._emit("open");
+  };
+  conn.close=function(){
+    if(conn._closed)return;
+    conn._closed=true;conn.open=false;conn._chOpen=false;
+    if(conn._ch)try{conn._ch.close();}catch(e){}
+    conn._emit("close");
+  };
+  conn._attach=function(ch){
+    conn._ch=ch;ch.binaryType="arraybuffer";
+    ch.onopen=function(){
+      conn._chOpen=true;conn.relay=false;
+      var wasOpen=conn.open;conn.open=true;
+      flushQueue();
+      if(!wasOpen)conn._emit("open");
+    };
+    ch.onmessage=function(ev){
+      var d=ev.data;
+      if(typeof d==="string"){try{d=JSON.parse(d);}catch(e){}}
+      conn._deliver(d);
+    };
+    ch.onclose=function(){
+      conn._chOpen=false;
+      if(conn._closed)return;
+      if(conn._relaySend){
+        /* The data channel died but the bus relay is alive:
+           switch paths and keep racing, do not close. */
+        conn.relay=true;conn.open=true;
+        conn._emit("fallback");
+        return;
+      }
+      conn._closed=true;conn.open=false;conn._emit("close");
+    };
+    ch.onerror=function(){
+      /* An error alone is not a disconnect: record it and let
+         the close event / silence watchdog decide. */
+      conn._errorAt=Date.now();
+      conn._emit("error",{type:"channel"});
+    };
+    if(ch.readyState==="open")ch.onopen();
+  };
+  return conn;
+}
+/* PeerJS-shaped peer over a pub/sub signaling bus. The bus
+   delivers JSON messages published to a topic named by peer id:
+   the host's inbox topic is the room id, a guest's inbox is its
+   own random id. Guest creates both channels (ctl reliable,
+   state unordered) on one RTCPeerConnection and re-publishes
+   its offer until answered (buses do not retain messages). */
+function netBufToB64(buf){
+  var bytes=new Uint8Array(buf),bin="";
+  for(var i=0;i<bytes.length;i+=8192)
+    bin+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+  return btoa(bin);
+}
+function netB64ToBuf(b64){
+  var bin=atob(b64),bytes=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+  return bytes.buffer;
+}
+function netShimPeer(bus,myId,isHost){
+  var peer=netEmitter({id:myId,destroyed:false,_pcs:{},
+    _token:netRandId("t"),_opened:false});
+  peer.reconnect=function(){};
+  peer.destroy=function(){
+    if(peer.destroyed)return;
+    peer.destroyed=true;
+    clearTimeout(peer._claimTimer);clearInterval(peer._claimBeat);
+    Object.keys(peer._pcs).forEach(function(k){
+      var rec=peer._pcs[k];
+      clearInterval(rec.offerTimer);clearTimeout(rec.iceTimer);
+      Object.keys(rec.conns).forEach(function(l){rec.conns[l].close();});
+      try{rec.pc.close();}catch(e){}
+    });
+    peer._pcs={};
+    try{bus.close();}catch(e){}
+  };
+  function sendSig(to,msg){
+    msg.v=1;msg.from=myId;msg.token=peer._token;
+    bus.publish(to,msg);
+  }
+  function dropPC(rec){
+    var key=rec.remoteId+"|"+(isHost?rec.sid:"guest");
+    if(peer._pcs[key]!==rec)return;
+    clearInterval(rec.offerTimer);rec.offerTimer=null;
+    clearTimeout(rec.iceTimer);
+    var relayAlive=Object.keys(rec.conns).some(function(l){
+      return !!rec.conns[l]._relaySend&&!rec.conns[l]._closed;
+    });
+    if(relayAlive){
+      /* WebRTC is gone but the bus relay still carries the
+         race: keep the conns (and this record, which relay
+         delivery looks up) and only retire the peer connection. */
+      rec.pcDead=true;
+      try{rec.pc.close();}catch(e){}
+      Object.keys(rec.conns).forEach(function(l){
+        var c=rec.conns[l];
+        c._chOpen=false;c.relay=true;c.open=true;
+      });
+      return;
+    }
+    delete peer._pcs[key];
+    Object.keys(rec.conns).forEach(function(l){rec.conns[l].close();});
+    try{rec.pc.close();}catch(e){}
+  }
+  /* ICE restart: a "disconnected" (or even "failed") ICE state
+     is often a transient network change (Wi-Fi roam, carrier
+     NAT rebind). The guest (offerer) restarts ICE and sends a
+     fresh offer; the host asks for one over the bus. Only
+     after repeated restarts fail do we drop to the relay /
+     close, and the layers above still have their grace period. */
+  function iceRestart(rec){
+    if(peer.destroyed||rec.pcDead||!rec.pc||rec.restarting)return;
+    if((rec.restarts||0)>=3){dropPC(rec);return;}
+    rec.restarts=(rec.restarts||0)+1;
+    if(isHost){
+      sendSig(rec.remoteId,{k:"ice-restart",sid:rec.sid});
+      /* give the guest time to answer before giving up */
+      clearTimeout(rec.iceTimer);
+      rec.iceTimer=setTimeout(function(){
+        var st=rec.pc&&rec.pc.iceConnectionState;
+        if(st==="disconnected"||st==="failed")iceRestart(rec);
+      },6000);
+      return;
+    }
+    rec.restarting=true;
+    try{if(rec.pc.restartIce)rec.pc.restartIce();}catch(e){}
+    rec.pc.createOffer({iceRestart:true}).then(function(offer){
+      return rec.pc.setLocalDescription(offer);
+    }).then(function(){
+      rec.offerSdp=rec.pc.localDescription.sdp;
+      rec.answered=false;
+      sendSig(rec.remoteId,{k:"offer",sid:rec.sid,sdp:rec.offerSdp,restart:1});
+      rec.cands.forEach(function(c){
+        sendSig(rec.remoteId,{k:"ice",sid:rec.sid,cand:c});
+      });
+      /* keep re-offering until answered, like the first offer */
+      clearInterval(rec.offerTimer);
+      rec.offerTimer=setInterval(function(){
+        if(peer.destroyed||rec.answered){clearInterval(rec.offerTimer);return;}
+        sendSig(rec.remoteId,{k:"offer",sid:rec.sid,sdp:rec.offerSdp,restart:1});
+      },2000);
+    }).catch(function(){}).then(function(){rec.restarting=false;});
+  }
+  function flushCands(rec){
+    (rec.pendingCands||[]).forEach(function(c){
+      try{rec.pc.addIceCandidate(c);}catch(e){}
+    });
+    rec.pendingCands=[];
+  }
+  function newPC(remoteId,sid){
+    var pc=new RTCPeerConnection({iceServers:NET_ICE_SERVERS});
+    var rec={pc:pc,remoteId:remoteId,sid:sid,cands:[],candSeen:{},
+      pendingCands:[],conns:{},answered:false,offerTimer:null};
+    pc.onicecandidate=function(ev){
+      if(!ev.candidate)return;
+      var c=ev.candidate.toJSON?ev.candidate.toJSON():ev.candidate;
+      rec.cands.push(c);
+      sendSig(remoteId,{k:"ice",sid:sid,cand:c});
+    };
+    pc.oniceconnectionstatechange=function(){
+      var s=pc.iceConnectionState;
+      if(s==="connected"||s==="completed"){
+        rec.restarts=0;clearTimeout(rec.iceTimer);
+      }else if(s==="disconnected"){
+        /* often recovers by itself within a couple of seconds;
+           restart ICE only if it is still stuck */
+        clearTimeout(rec.iceTimer);
+        rec.iceTimer=setTimeout(function(){
+          if(pc.iceConnectionState==="disconnected"||
+             pc.iceConnectionState==="failed")iceRestart(rec);
+        },2500);
+      }else if(s==="failed"){
+        iceRestart(rec);
+      }else if(s==="closed"){
+        dropPC(rec);
+      }
+    };
+    pc.onconnectionstatechange=function(){
+      if(pc.connectionState==="failed")iceRestart(rec);
+      else if(pc.connectionState==="closed")dropPC(rec);
+    };
+    return rec;
+  }
+  peer.connect=function(remoteId,opts){
+    var label=(opts&&opts.label)||"ctl";
+    var key=remoteId+"|guest";
+    var rec=peer._pcs[key];
+    if(rec&&rec.conns[label]&&rec.conns[label]._closed){
+      /* Re-open one channel (e.g. "state" died but "ctl" lives)
+         without tearing down the whole peer: a fresh data
+         channel on the same PC, or the relay if the PC is gone. */
+      var old=rec.conns[label];
+      var fresh=netShimConn(remoteId,label);
+      rec.conns[label]=fresh;
+      if(old._relaySend)fresh._openRelay(old._relaySend);
+      if(!rec.pcDead&&rec.pc&&rec.pc.connectionState!=="closed"&&
+         rec.pc.connectionState!=="failed"){
+        try{
+          var nch=rec.pc.createDataChannel(label,
+            label==="state"?{ordered:false,maxRetransmits:0}:{ordered:true});
+          fresh._attach(nch);
+        }catch(e){}
+      }
+      return fresh;
+    }
+    if(!rec){
+      rec=newPC(remoteId,netRandId("s"));
+      peer._pcs[key]=rec;
+      ["ctl","state"].forEach(function(l){
+        var ch=rec.pc.createDataChannel(l,
+          l==="state"?{ordered:false,maxRetransmits:0}:{ordered:true});
+        var conn=netShimConn(remoteId,l);
+        conn._attach(ch);
+        rec.conns[l]=conn;
+      });
+      rec.pc.createOffer().then(function(offer){
+        return rec.pc.setLocalDescription(offer);
+      }).then(function(){
+        rec.offerSdp=rec.pc.localDescription.sdp;
+        var sendOffer=function(){
+          if(peer.destroyed)return;
+          if(!rec.relayAcked)
+            sendSig(remoteId,{k:"relay-hello",sid:rec.sid});
+          if(rec.answered)return;
+          sendSig(remoteId,{k:"offer",sid:rec.sid,sdp:rec.offerSdp});
+          rec.cands.forEach(function(c){
+            sendSig(remoteId,{k:"ice",sid:rec.sid,cand:c});
+          });
+        };
+        sendOffer();
+        rec.offerTimer=setInterval(sendOffer,2000);
+      }).catch(function(){peer._emit("error",{type:"webrtc"});});
+    }
+    return rec.conns[label];
+  };
+  function onOffer(msg){
+    var key=msg.from+"|"+msg.sid;
+    var rec=peer._pcs[key];
+    if(rec&&msg.restart&&!rec.pcDead){
+      /* ICE-restart offer on the existing PC: answer it so the
+         same data channels keep flowing on the new path. */
+      rec.pc.setRemoteDescription({type:"offer",sdp:msg.sdp}).then(function(){
+        return rec.pc.createAnswer();
+      }).then(function(ans){
+        return rec.pc.setLocalDescription(ans);
+      }).then(function(){
+        rec.answerSdp=rec.pc.localDescription.sdp;
+        sendSig(msg.from,{k:"answer",sid:msg.sid,sdp:rec.answerSdp,restart:1});
+        rec.cands.forEach(function(c){
+          sendSig(msg.from,{k:"ice",sid:msg.sid,cand:c});
+        });
+        flushCands(rec);
+      }).catch(function(){});
+      return;
+    }
+    if(rec){
+      if(rec.answerSdp)
+        sendSig(msg.from,{k:"answer",sid:msg.sid,sdp:rec.answerSdp});
+      return;
+    }
+    rec=newPC(msg.from,msg.sid);
+    peer._pcs[key]=rec;
+    rec.pc.ondatachannel=function(ev){
+      var ch=ev.channel;
+      var conn=netShimConn(msg.from,ch.label);
+      rec.conns[ch.label]=conn;
+      conn._attach(ch);
+      peer._emit("connection",conn);
+    };
+    rec.pc.setRemoteDescription({type:"offer",sdp:msg.sdp}).then(function(){
+      return rec.pc.createAnswer();
+    }).then(function(ans){
+      return rec.pc.setLocalDescription(ans);
+    }).then(function(){
+      rec.answerSdp=rec.pc.localDescription.sdp;
+      sendSig(msg.from,{k:"answer",sid:msg.sid,sdp:rec.answerSdp});
+      rec.cands.forEach(function(c){
+        sendSig(msg.from,{k:"ice",sid:msg.sid,cand:c});
+      });
+      flushCands(rec);
+    }).catch(function(){dropPC(rec);});
+  }
+  function onMsg(msg){
+    if(peer.destroyed||!msg||msg.v!==1)return;
+    if(msg.k==="claim"&&isHost){
+      if(msg.token===peer._token)return;
+      if(!peer._opened){
+        /* simultaneous claim on the same code: lower token wins,
+           the other host draws a fresh code */
+        if(msg.token<peer._token){
+          peer._failed=true;
+          peer._emit("error",{type:"unavailable-id"});
+        }
+      }else{
+        sendSig(myId,{k:"taken",forToken:msg.token});
+      }
+      return;
+    }
+    if(msg.k==="taken"&&isHost&&msg.forToken===peer._token&&!peer._opened){
+      peer._failed=true;
+      peer._emit("error",{type:"unavailable-id"});
+      return;
+    }
+    if(msg.from===myId)return;
+    if(msg.k==="relay-hello"&&isHost){
+      var rkey=msg.from+"|"+msg.sid+"|relay";
+      var rrec=peer._pcs[rkey];
+      if(rrec&&Object.keys(rrec.conns).some(function(l){
+           return rrec.conns[l]._closed;})){
+        /* conns were closed during a drop; the guest is back on
+           the bus, so rebuild them and re-emit "connection" */
+        delete peer._pcs[rkey];rrec=null;
+      }
+      if(!rrec){
+        rrec={remoteId:msg.from,sid:msg.sid,conns:{},cands:[],
+          candSeen:{},pendingCands:[],answered:true,offerTimer:null,
+          pc:{close:function(){}}};
+        peer._pcs[rkey]=rrec;
+        ["ctl","state"].forEach(function(l){
+          var conn=netShimConn(msg.from,l);
+          rrec.conns[l]=conn;
+          conn._openRelay(function(data){
+            sendSig(msg.from,{k:"relay",sid:msg.sid,label:l,
+              data:(data instanceof ArrayBuffer)?
+                {b64:netBufToB64(data)}:data});
+          });
+          peer._emit("connection",conn);
+        });
+      }
+      sendSig(msg.from,{k:"relay-ack",sid:msg.sid});
+      return;
+    }
+    if(msg.k==="relay-ack"&&!isHost){
+      var grec=peer._pcs[msg.from+"|guest"];
+      if(grec&&!grec.relayAcked){
+        grec.relayAcked=true;
+        if(grec.answered)clearInterval(grec.offerTimer);
+        ["ctl","state"].forEach(function(l){
+          var conn=grec.conns[l];
+          if(conn)conn._openRelay(function(data){
+            sendSig(msg.from,{k:"relay",sid:grec.sid,label:l,
+              data:(data instanceof ArrayBuffer)?
+                {b64:netBufToB64(data)}:data});
+          });
+        });
+      }
+      return;
+    }
+    if(msg.k==="relay"){
+      var lrec=isHost?peer._pcs[msg.from+"|"+msg.sid+"|relay"]
+                     :peer._pcs[msg.from+"|guest"];
+      var lconn=lrec&&lrec.conns[msg.label];
+      if(lconn){
+        var d=msg.data;
+        if(d&&typeof d==="object"&&typeof d.b64==="string"){
+          try{d=netB64ToBuf(d.b64);}catch(e){return;}
+        }
+        lconn._deliver(d);
+      }
+      return;
+    }
+    if(msg.k==="ice-restart"&&!isHost){
+      var irec=peer._pcs[msg.from+"|guest"];
+      if(irec)iceRestart(irec);
+      return;
+    }
+    if(msg.k==="offer"&&isHost){onOffer(msg);return;}
+    if(msg.k==="answer"){
+      var rec=peer._pcs[msg.from+"|guest"];
+      if(rec&&(!rec.answered||msg.restart)){
+        rec.answered=true;
+        if(rec.relayAcked)clearInterval(rec.offerTimer);
+        rec.pc.setRemoteDescription({type:"answer",sdp:msg.sdp})
+          .then(function(){flushCands(rec);}).catch(function(){});
+      }
+      return;
+    }
+    if(msg.k==="ice"&&msg.cand){
+      var found=null;
+      Object.keys(peer._pcs).forEach(function(k){
+        var r=peer._pcs[k];
+        if(r.remoteId===msg.from&&(!isHost||r.sid===msg.sid))found=r;
+      });
+      if(found){
+        var cs=JSON.stringify(msg.cand);
+        if(!found.candSeen[cs]){
+          found.candSeen[cs]=true;
+          if(found.pc.remoteDescription)
+            found.pc.addIceCandidate(msg.cand).catch(function(){});
+          else found.pendingCands.push(msg.cand);
+        }
+      }
+    }
+  }
+  bus.onDown=function(){
+    if(!peer.destroyed&&!peer._opened)
+      peer._emit("error",{type:"network"});
+  };
+  bus.onUp=function(){
+    if(peer.destroyed||!peer._opened)return;
+    if(isHost){
+      sendSig(myId,{k:"claim",beat:1});
+    }else{
+      Object.keys(peer._pcs).forEach(function(k){
+        var rec=peer._pcs[k];
+        if(rec.remoteId&&rec.sid)
+          sendSig(rec.remoteId,{k:"relay-hello",sid:rec.sid});
+      });
+    }
+  };
+  bus.ready(function(ok){
+    if(peer.destroyed)return;
+    if(!ok){peer._emit("error",{type:"network"});return;}
+    bus.subscribe(myId,onMsg);
+    if(isHost){
+      /* Claim twice before opening: a simultaneous claimant may
+         not have been subscribed yet when the first claim went
+         out, but by the second claim both sides can see each
+         other and the token tie-break (or an existing host's
+         "taken") decides. */
+      var claimRound=0;
+      (function claimStep(){
+        if(peer.destroyed||peer._opened||peer._failed)return;
+        sendSig(myId,{k:"claim"});
+        claimRound++;
+        if(claimRound<2){
+          peer._claimTimer=setTimeout(claimStep,600);
+          return;
+        }
+        peer._claimTimer=setTimeout(function(){
+          if(peer.destroyed||peer._opened||peer._failed)return;
+          peer._opened=true;
+          peer._emit("open",myId);
+          /* periodic re-claim: a late claimant still gets
+             "taken" even if this bus reconnected and missed
+             its claim */
+          peer._claimBeat=setInterval(function(){
+            if(!peer.destroyed)sendSig(myId,{k:"claim",beat:1});
+          },60000);
+        },600);
+      })();
+    }else{
+      peer._opened=true;
+      peer._emit("open",myId);
+    }
+  });
+  return peer;
+}
+/* PubNub demo keyset over HTTPS: publish is a GET, subscribe is
+   a long-poll GET. No WebSocket involved. */
+function netPubNubBus(inbox){
+  var bus={kind:"pubnub",onDown:null,onUp:null,_cb:null,_queue:[],
+    _readyCb:null,_ready:false,_failed:false,_dead:false,_fails:0,_down:false};
+  var base="https://ps.pndsn.com";
+  bus.publish=function(topic,msg){
+    try{
+      fetch(base+"/publish/demo/demo/0/"+encodeURIComponent(topic)+"/0/"+
+        encodeURIComponent(JSON.stringify(msg)),{cache:"no-store"})
+        .catch(function(){});
+    }catch(e){}
+  };
+  bus.subscribe=function(topic,cb){
+    bus._cb=cb;
+    var q=bus._queue;bus._queue=[];
+    q.forEach(function(m){cb(m);});
+  };
+  bus.ready=function(cb){
+    if(bus._ready)cb(true);
+    else if(bus._failed)cb(false);
+    else bus._readyCb=cb;
+  };
+  bus.close=function(){
+    bus._dead=true;
+    if(bus._abort)try{bus._abort.abort();}catch(e){}
+  };
+  function dispatch(m){
+    if(bus._cb)bus._cb(m);else bus._queue.push(m);
+  }
+  function poll(tt){
+    if(bus._dead)return;
+    var ctrl=(typeof AbortController!=="undefined")?new AbortController():null;
+    bus._abort=ctrl;
+    var timer=setTimeout(function(){
+      if(ctrl)try{ctrl.abort();}catch(e){}
+    },90000);
+    fetch(base+"/subscribe/demo/"+encodeURIComponent(inbox)+"/0/"+tt+
+        "?uuid="+encodeURIComponent(inbox),
+        {cache:"no-store",signal:ctrl?ctrl.signal:undefined})
+      .then(function(r){
+        if(!r.ok)throw new Error("http "+r.status);
+        return r.json();
+      })
+      .then(function(data){
+        clearTimeout(timer);
+        if(bus._dead)return;
+        if(bus._down){bus._down=false;if(bus.onUp)bus.onUp();}
+        bus._fails=0;
+        if(!bus._ready){
+          bus._ready=true;
+          if(bus._readyCb){var cb=bus._readyCb;bus._readyCb=null;cb(true);}
+        }
+        var msgs=(data&&data[0])||[];
+        var ntt=(data&&data[1])||tt;
+        msgs.forEach(dispatch);
+        poll(ntt);
+      })
+      .catch(function(){
+        clearTimeout(timer);
+        if(bus._dead)return;
+        bus._fails++;
+        if(!bus._ready&&bus._fails>=3){
+          bus._failed=true;
+          if(bus._readyCb){var cb=bus._readyCb;bus._readyCb=null;cb(false);}
+          return;
+        }
+        if(bus._ready&&bus._fails>=5){bus._down=true;if(bus.onDown)bus.onDown();}
+        setTimeout(function(){poll(tt);},1500);
+      });
+  }
+  poll("0");
+  return bus;
+}
+/* Minimal MQTT 3.1.1 client (QoS 0 pub/sub) over WSS, enough
+   for signaling on public brokers. Reconnects and resubscribes
+   after a drop; initial-connect failure reports ready(false). */
+function netMqttBus(url,inbox){
+  var bus={kind:"mqtt",onDown:null,onUp:null,_subs:{},_readyCb:null,
+    _ready:false,_failed:false,_dead:false,_ws:null,
+    _buf:new Uint8Array(0),_ping:null};
+  function encLen(n){
+    var out=[];
+    do{var b=n%128;n=Math.floor(n/128);if(n>0)b|=128;out.push(b);}while(n>0);
+    return out;
+  }
+  function encStr(s){
+    var b=new TextEncoder().encode(s);
+    var out=[b.length>>8,b.length&255];
+    for(var i=0;i<b.length;i++)out.push(b[i]);
+    return out;
+  }
+  function packet(type,flags,body){
+    return new Uint8Array([type<<4|flags].concat(encLen(body.length),body));
+  }
+  function send(bytes){
+    if(bus._ws&&bus._ws.readyState===1)
+      try{bus._ws.send(bytes);}catch(e){}
+  }
+  function subscribePacket(topic){
+    return packet(8,2,[0,1].concat(encStr(topic),[0]));
+  }
+  bus.publish=function(topic,msg){
+    var payload=new TextEncoder().encode(JSON.stringify(msg));
+    var body=encStr(topic);
+    for(var i=0;i<payload.length;i++)body.push(payload[i]);
+    send(packet(3,0,body));
+  };
+  bus.subscribe=function(topic,cb){
+    bus._subs[topic]=cb;
+    if(bus._ready)send(subscribePacket(topic));
+  };
+  bus.ready=function(cb){
+    if(bus._ready)cb(true);
+    else if(bus._failed)cb(false);
+    else bus._readyCb=cb;
+  };
+  bus.close=function(){
+    bus._dead=true;
+    clearInterval(bus._ping);
+    if(bus._ws)try{bus._ws.close();}catch(e){}
+  };
+  function failInitial(){
+    if(bus._ready||bus._failed)return;
+    bus._failed=true;
+    if(bus._readyCb){var cb=bus._readyCb;bus._readyCb=null;cb(false);}
+  }
+  function handle(type,flags,body){
+    if(type===2){ /* CONNACK */
+      if(body.length>=2&&body[1]===0){
+        var wasDown=bus._everReady&&!bus._ready;
+        bus._ready=true;bus._everReady=true;
+        if(wasDown&&bus.onUp)setTimeout(function(){if(bus.onUp)bus.onUp();},50);
+        Object.keys(bus._subs).forEach(function(t){
+          send(subscribePacket(t));
+        });
+        clearInterval(bus._ping);
+        bus._ping=setInterval(function(){
+          send(new Uint8Array([0xc0,0]));
+        },20000);
+        if(bus._readyCb){var cb=bus._readyCb;bus._readyCb=null;cb(true);}
+      }else failInitial();
+    }else if(type===3){ /* PUBLISH */
+      if(body.length<2)return;
+      var tl=(body[0]<<8)|body[1];
+      var topic=new TextDecoder().decode(body.slice(2,2+tl));
+      var off=2+tl;
+      if(((flags>>1)&3)>0)off+=2;
+      var cb=bus._subs[topic];
+      if(!cb)return;
+      try{cb(JSON.parse(new TextDecoder().decode(body.slice(off))));}
+      catch(e){}
+    }
+  }
+  function feed(chunk){
+    var buf=new Uint8Array(bus._buf.length+chunk.length);
+    buf.set(bus._buf);buf.set(chunk,bus._buf.length);
+    bus._buf=buf;
+    while(true){
+      if(bus._buf.length<2)return;
+      var len=0,mult=1,pos=1,b;
+      do{
+        if(pos>=bus._buf.length)return;
+        b=bus._buf[pos++];len+=(b&127)*mult;mult*=128;
+      }while(b&128);
+      if(bus._buf.length<pos+len)return;
+      var type=bus._buf[0]>>4,flags=bus._buf[0]&15;
+      var body=bus._buf.slice(pos,pos+len);
+      bus._buf=bus._buf.slice(pos+len);
+      handle(type,flags,body);
+    }
+  }
+  function connect(){
+    if(bus._dead)return;
+    var ws;
+    try{ws=new WebSocket(url,"mqtt");}
+    catch(e){failInitial();return;}
+    bus._ws=ws;
+    ws.binaryType="arraybuffer";
+    var openTimer=setTimeout(function(){
+      try{ws.close();}catch(e){}
+    },6000);
+    ws.onopen=function(){
+      send(packet(1,0,encStr("MQTT").concat([4,2,0,30],
+        encStr(netRandId("kaosuresu")))));
+    };
+    ws.onmessage=function(ev){
+      clearTimeout(openTimer);
+      feed(new Uint8Array(ev.data));
+    };
+    ws.onerror=function(){};
+    ws.onclose=function(){
+      clearTimeout(openTimer);
+      clearInterval(bus._ping);
+      if(bus._dead)return;
+      if(!bus._ready&&!bus._everReady){failInitial();return;}
+      bus._ready=false;
+      if(bus.onDown)bus.onDown();
+      setTimeout(connect,2500);
+    };
+  }
+  connect();
+  return bus;
+}
+/* net-transport:end */
+
+const NET_ICE=NET_ICE_SERVERS;
 const NET_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let netStatusKey='',netStatusArg=null,netPeerLoading=null;
 function netStatus(k,arg){netStatusKey=k;netStatusArg=arg;netDrawUI();}
@@ -650,52 +1417,84 @@ function netGenCode(){let c='';for(let i=0;i<6;i++)c+=NET_CHARS[rnd(NET_CHARS.le
 function netPeerId(code){return 'colormatch-room-'+code;}
 function netResetSolo(){
   try{NET.peer&&NET.peer.destroy();}catch(e){}
-  NET.mode=null;NET.peer=null;NET.conns={};NET.seatOf={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
+  NET.mode=null;(NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];NET.peer=null;NET.conns={};NET.seatOf={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
   mySeat=0;netStatusKey='';
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   paused=true;drawRules();$('rules').style.display='flex';newGame(true);paused=true;
+}
+/* Host registers the same room code on every signaling path
+   (PeerJS cloud + PubNub + MQTT buses, same as Chaos Race).
+   PeerJS cloud alone proved unreliable: host showed the room
+   open while guests got peer-unavailable on every retry. */
+function netTransports(myId,isHost,cb){
+  const list=[];
+  list.push({tag:'N',make:()=>netShimPeer(netPubNubBus(myId),myId,isHost)});
+  NET_MQTT_BROKERS.forEach(b=>list.push({tag:b.tag,make:()=>netShimPeer(netMqttBus(b.url,myId),myId,isHost)}));
+  netLoadPeer(ok=>{
+    if(ok)list.unshift({tag:'P',make:()=>new Peer(myId,{config:{iceServers:NET_ICE}})});
+    cb(list);
+  });
 }
 function netCreateRoom(attempt,fixedCode){
   attempt=attempt||0;
   if(NET.busy||(NET.mode&&!fixedCode))return;
   NET.busy=true;netStatus(fixedCode?'netReconnecting':'netCreating');
-  netLoadPeer(ok=>{
-    if(!ok){NET.busy=false;netStatus('netErrConn');return;}
-    const code=fixedCode||netGenCode();
-    const peer=new Peer(netPeerId(code),{config:{iceServers:NET_ICE}});
-    let settled=false;
-    peer.on('open',()=>{
-      settled=true;NET.mode='host';NET.peer=peer;NET.code=code;
-      if(!fixedCode)NET.humans={0:true};
-      mySeat=0;NET.busy=false;netStatusKey='';
-      paused=true;drawRules();
-    });
-    peer.on('connection',conn=>netHostOnConn(conn));
-    peer.on('disconnected',()=>{
-      /* Broker dropped us (phone sleep / network switch): the room id is
-         gone until we reconnect, guests see "room not found" meanwhile.
-         Reconnect, and if that fails re-register the same code. */
-      if(NET.peer!==peer||peer.destroyed)return;
-      if(!NET.started)netStatus('netReconnecting');
-      setTimeout(()=>{try{peer.reconnect();}catch(e){}},800);
-      setTimeout(()=>{
-        if(NET.peer===peer&&peer.disconnected&&!peer.destroyed){
-          try{peer.destroy();}catch(e){}
-          NET.peer=null;NET.busy=false;
-          if(NET.mode==='host')netCreateRoom(0,code);
-        }
-      },6000);
-    });
-    peer.on('error',err=>{
-      const type=err&&err.type;
-      if(!settled){
+  const code=fixedCode||netGenCode();
+  const hostId=netPeerId(code);
+  let opened=false,dead=false,pending=0;
+  NET.peers=[];
+  const failAll=()=>{
+    if(dead||opened||pending>0)return;
+    dead=true;NET.busy=false;
+    NET.peers.forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];
+    if(fixedCode&&attempt<5)setTimeout(()=>netCreateRoom(attempt+1,fixedCode),1500);
+    else netStatus('netErrConn');
+  };
+  netTransports(hostId,true,list=>{
+    pending=list.length;
+    list.forEach(att=>{
+      let peer;
+      try{peer=att.make();}catch(e){pending--;failAll();return;}
+      NET.peers.push(peer);
+      let settled=false;
+      const timer=setTimeout(()=>{
+        if(settled)return;settled=true;pending--;
         try{peer.destroy();}catch(e){}
-        if(type==='unavailable-id'&&!fixedCode&&attempt<5){NET.busy=false;netCreateRoom(attempt+1);return;}
-        if(fixedCode&&attempt<5){NET.busy=false;setTimeout(()=>netCreateRoom(attempt+1,fixedCode),1500);return;}
-        NET.busy=false;netStatus('netErrConn');
-      }else if(type==='network'||type==='server-error'||type==='socket-error'||type==='socket-closed'){
-        if(!NET.started)netStatus('netReconnecting');
-      }
+        failAll();
+      },12000);
+      peer.on('open',id=>{
+        if(settled||dead)return;
+        settled=true;clearTimeout(timer);pending--;
+        if(id!==hostId){try{peer.destroy();}catch(e){}failAll();return;}
+        if(!opened){
+          opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
+          if(!fixedCode)NET.humans={0:true};
+          mySeat=0;NET.busy=false;netStatusKey='';
+          paused=true;drawRules();
+        }
+      });
+      peer.on('connection',conn=>{if(!dead)netHostOnConn(conn);});
+      peer.on('disconnected',()=>{
+        if(dead||peer.destroyed)return;
+        setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
+      });
+      peer.on('error',err=>{
+        const type=err&&err.type;
+        if(!settled){
+          settled=true;clearTimeout(timer);pending--;
+          try{peer.destroy();}catch(e){}
+          if(type==='unavailable-id'&&!opened&&!fixedCode&&attempt<5){
+            /* another room holds this code on this path and no
+               path has shown it yet: draw a fresh code */
+            dead=true;NET.busy=false;
+            NET.peers.forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];
+            netCreateRoom(attempt+1);
+            return;
+          }
+          failAll();
+        }
+        /* later errors: other paths keep the room reachable */
+      });
     });
   });
 }
@@ -705,58 +1504,67 @@ function netJoinRoom(){
   $('netCodeInput').value=code;
   if(code.length!==6||![...code].every(c=>NET_CHARS.includes(c))){netStatus('netErrFormat');return;}
   NET.busy=true;netStatus('netConnecting');
-  netLoadPeer(ok=>{
-    if(!ok){NET.busy=false;netStatus('netErrConn');return;}
-    /* peer-unavailable is often transient: the host may still be
-       registering, or briefly dropped from the broker. Retry a few
-       times before declaring the room missing. */
-    const MAX_TRY=5;
-    let attempt=0,settled=false;
-    const fail=k=>{if(settled)return;settled=true;NET.busy=false;netStatus(k);};
-    const tryOnce=()=>{
-      if(settled)return;
-      attempt++;
-      if(attempt>1)netStatus('netSearching',attempt);
-      const peer=new Peer({config:{iceServers:NET_ICE}});
-      let connOpened=false,retried=false;
-      const retryOrFail=(k,retryable)=>{
-        if(settled||retried)return;
-        retried=true;clearTimeout(timer);
+  const hostId=netPeerId(code);
+  const guestId=netRandId('g');
+  let won=false,finished=false,remaining=0;
+  const livePeers=[];
+  const finishFail=()=>{
+    if(finished||won)return;finished=true;NET.busy=false;
+    livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
+    netStatus('netErrCode');
+  };
+  netTransports(guestId,false,list=>{
+    remaining=list.length;
+    list.forEach(att=>{
+      let peer;
+      try{peer=att.make();}catch(e){remaining--;if(!remaining)finishFail();return;}
+      livePeers.push(peer);
+      let settled=false;
+      const timer=setTimeout(()=>fail(),20000);
+      const fail=()=>{
+        if(settled)return;settled=true;clearTimeout(timer);
         try{peer.destroy();}catch(e){}
-        if(retryable&&attempt<MAX_TRY)setTimeout(tryOnce,1800);
-        else fail(k);
+        remaining--;if(!remaining)finishFail();
       };
-      const timer=setTimeout(()=>retryOrFail(connOpened?'netErrTimeout':'netErrCode',!connOpened),12000);
       peer.on('open',()=>{
-        if(settled||retried)return;
-        const conn=peer.connect(netPeerId(code),{reliable:true});
-        conn.on('open',()=>{connOpened=true;conn.send({t:'hello'});});
+        if(settled||won)return;
+        let conn;
+        try{conn=peer.connect(hostId,{label:'ctl',reliable:true,serialization:'json'});}
+        catch(e){fail();return;}
+        conn.on('open',()=>{try{conn.send({t:'hello'});}catch(e){}});
         conn.on('data',d=>{
-          if(d&&d.t==='welcome'){
-            settled=true;clearTimeout(timer);
-            NET.mode='guest';NET.peer=peer;NET.code=code;NET.conns={host:conn};mySeat=d.seat;
-            NET.humans=d.humans;RULES=d.rules;NET.started=d.started;NET.busy=false;netStatusKey='';
+          if(d&&d.t==='welcome'&&!won){
+            won=true;settled=true;clearTimeout(timer);
+            livePeers.forEach(p=>{if(p!==peer)try{p.destroy();}catch(e){}});
+            NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
+            NET.conns={host:conn};mySeat=d.seat;
+            NET.humans=d.humans;RULES=d.rules;NET.started=d.started;
+            NET.busy=false;netStatusKey='';
             paused=true;drawRules();
             if(d.state)netApplyState(d.state);
-          }else if(d&&d.t==='reject'){clearTimeout(timer);retried=true;try{peer.destroy();}catch(e){}
-            fail(d.reason==='full'?'netErrFull':'netErrRace');}
-          else netGuestOnData(d);
+          }else if(d&&d.t==='reject'&&!won){
+            finished=true;NET.busy=false;
+            livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
+            netStatus(d.reason==='full'?'netErrFull':'netErrRace');
+          }else if(won&&NET.peer===peer)netGuestOnData(d);
         });
-        conn.on('close',()=>{if(NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}});
-        conn.on('error',()=>{if(!connOpened)retryOrFail('netErrCode',true);});
+        conn.on('close',()=>{
+          if(won&&NET.peer===peer&&NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}
+          else if(!won)fail();
+        });
+        conn.on('error',()=>{if(!won)fail();});
       });
-      peer.on('error',err=>{
-        const type=err&&err.type;
-        if(type==='peer-unavailable')retryOrFail('netErrCode',true);
-        else if(!connOpened)retryOrFail('netErrConn',type==='network'||type==='server-error');
-      });
-    };
-    tryOnce();
+      peer.on('error',()=>{if(!won)fail();});
+    });
   });
 }
 function netHostOnConn(conn){
   conn.on('data',d=>{
     if(d&&d.t==='hello'){
+      const exist=NET.seatOf[conn.peer];
+      if(exist!==undefined){NET.conns[conn.peer]=conn;
+        conn.send({t:'welcome',seat:exist,humans:NET.humans,rules:RULES,started:NET.started,
+                   state:NET.started?netStateFor(exist):null});return;}
       if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
       const free=[1,2,3].find(p=>!NET.humans[p]);
       if(free===undefined){conn.send({t:'reject',reason:'full'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
@@ -770,8 +1578,8 @@ function netHostOnConn(conn){
     if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d);
     if(d&&d.t==='bye')netGuestGone(conn.peer);
   });
-  conn.on('close',()=>netGuestGone(conn.peer));
-  conn.on('error',()=>netGuestGone(conn.peer));
+  conn.on('close',()=>{if(NET.conns[conn.peer]===conn)netGuestGone(conn.peer);});
+  conn.on('error',()=>{if(NET.conns[conn.peer]===conn)netGuestGone(conn.peer);});
 }
 function netGuestGone(pid){
   const seat=NET.seatOf[pid];
@@ -879,7 +1687,16 @@ function netHostAction(seat,d){
 $('netCreateBtn').onclick=()=>netCreateRoom(0);
 $('netJoinBtn').onclick=netJoinRoom;
 $('netCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')netJoinRoom();});
-$('netCodeInput').addEventListener('input',e=>{e.target.value=netNormalizeCode(e.target.value).replace(/[^A-Z0-9]/g,'').slice(0,6);});
+$('netCodeInput').addEventListener('input',e=>{
+  if(e.isComposing)return;
+  const v=netNormalizeCode(e.target.value).replace(/[^A-Z0-9]/g,'').slice(0,6);
+  if(e.target.value!==v)e.target.value=v;
+});
+$('netCodeInput').addEventListener('paste',e=>{
+  e.preventDefault();
+  const txt=(e.clipboardData||window.clipboardData).getData('text');
+  e.target.value=netNormalizeCode(txt).replace(/[^A-Z0-9]/g,'').slice(0,6);
+});
 document.addEventListener('visibilitychange',()=>{
   /* Coming back from sleep/background: broker connection may be dead
      while the room still looks open. Reconnect right away. */
