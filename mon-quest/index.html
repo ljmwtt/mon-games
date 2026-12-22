@@ -903,7 +903,9 @@ function loop(now){
   const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
   const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
   const psx=player.x*TS-camX,psy=player.y*TS-camY;
-  $('hud').style.opacity=(innerWidth<innerHeight&&psx>420&&psy<170)?'.3':'1';
+  const hudRight=!(innerWidth<innerHeight&&psx>420&&psy<170);
+  $('hud').style.left=hudRight?'auto':'8px';
+  $('hud').style.right=hudRight?'8px':'auto';
   // only draw visible tiles
   const tx0=Math.max(0,Math.floor(camX/TS)-1),tx1=Math.min(MW-1,tx0+22);
   const ty0=Math.max(0,Math.floor(camY/TS)-1),ty1=Math.min(MH-1,ty0+17);
