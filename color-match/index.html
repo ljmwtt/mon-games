@@ -304,7 +304,7 @@ function playHuman(i){
   if(selMulti){
     const card=hands[0][i];
     if(card&&card.v===selMulti.v&&i!==selMulti.base){
-      if(selMulti.sel.has(i))selMulti.sel.delete(i);else selMulti.sel.add(i);
+      if(selMulti.sel.has(i)){selMulti.sel.delete(i);selMulti.order=selMulti.order.filter(j=>j!==i);}else{selMulti.sel.add(i);selMulti.order.push(i);}
       render();return;
     }
     return;
@@ -334,9 +334,9 @@ function playHuman(i){
     go(false);return;
   }
   if(turn!==0||over||busy)return;
-  const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
+  let card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
   if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
-    busy=true;selMulti={base:i,v:card.v,sel:new Set(hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v))};
+    busy=true;selMulti={base:i,v:card.v,sel:new Set(hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v)),order:[i,...hands[0].map((c,j)=>j).filter(j=>j!==i&&hands[0][j].v===card.v)]};
     msg(lang==='ja'?'出すカードを選んでね':'Pick cards to play');render();
     const box=$('defend');box.innerHTML='';box.style.display='flex';
     const mk=(label,fn)=>{const b=document.createElement('button');b.className='act';b.type='button';
