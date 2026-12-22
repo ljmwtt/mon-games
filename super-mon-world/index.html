@@ -1901,7 +1901,7 @@ window.SHIRO_GAME={
         if(active[t.identifier]==='btnSpin')keys.spin=false;
         if(active[t.identifier]&&dirs[active[t.identifier]])setDir(active[t.identifier],false);
         active[t.identifier]=id;
-        if(id)setDir(id,true);
+        if(id){setDir(id,true); if(id==='btnRun')delete jumped[t.identifier];}
       }
     }
   },{passive:false});
