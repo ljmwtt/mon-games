@@ -917,7 +917,7 @@ function updateItems(dt){
     }else if(it.kind==='feather'&&it.state==='walk'){
       /* feather drifts down swaying */
       it.vy=Math.min(it.vy+300*dt,55);
-      it.x+=Math.sin(it.t*4)*36*dt;
+      it.x+=(Math.sin(it.t*4)*36+28)*dt;
       it.y+=it.vy*dt;
       var ty=Math.floor((it.y+it.h)/TILE), tx=Math.floor((it.x+12)/TILE);
       if(tileSolidAt(tx,ty)||get(tx,ty)==='plat'){ it.y=ty*TILE-it.h; it.vy=0; }
