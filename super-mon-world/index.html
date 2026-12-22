@@ -245,6 +245,9 @@ function bindPad(id,on,off){
   el.addEventListener('pointerdown',start);
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
+  el.addEventListener('touchstart',start,{passive:false});
+  el.addEventListener('touchend',end,{passive:false});
+  el.addEventListener('touchcancel',end,{passive:false});
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
 bindPad('btnL',function(){keys.left=true;},function(){keys.left=false;});
