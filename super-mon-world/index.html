@@ -1896,6 +1896,8 @@ window.SHIRO_GAME={
       if((el2==='btnJump'||el2==='btnSpin')&&active[t.identifier]!==el2){
         if(!jumped[t.identifier]){ if(el2==='btnJump')pressJump(); else pressSpin(); jumped[t.identifier]=1; }
         active[t.identifier]=el2;
+      }else if(el2===active[t.identifier]&&(el2==='btnJump'||el2==='btnSpin')){
+        /* finger still on jump/spin: keep held */
       }else if(id!==active[t.identifier]){
         if(active[t.identifier]==='btnJump')keys.jump=false;
         if(active[t.identifier]==='btnSpin')keys.spin=false;
