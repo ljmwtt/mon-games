@@ -678,19 +678,19 @@ function checkCoinLife(){
 }
 function dropReserve(){
   if(state!=='play'||!reserve||!player||player.dead) return;
-  items.push({kind:reserve,x:player.x,y:player.y-30,w:24,h:24,vx:0,vy:20,state:'fall',t:0,dir:player.face,onGround:false});
+  items.push({kind:reserve,x:cam.x+VW/2-12,y:cam.y+34,w:24,h:24,vx:0,vy:24,state:'fall',fromReserve:true,t:0,dir:player.face,onGround:false});
   reserve=null; sfx('sprout');
 }
-function gainPower(kind){
+function gainPower(kind,fromReserve){
   sfx('power');
   if(kind==='berry'){
     if(player.form==='small'){ setForm(player,'big'); addScore(1000,player.x+12,player.y-10); }
-    else if(!reserve){ reserve='berry'; addScore(1000,player.x+12,player.y-10); }
+    else if(!reserve&&!fromReserve){ reserve='berry'; addScore(1000,player.x+12,player.y-10); }
     else addScore(1000,player.x+12,player.y-10);
   }else{ /* feather -> cape */
-    if(player.form==='small'){ setForm(player,'big'); reserve='feather'; }
+    if(player.form==='small'){ setForm(player,'big'); if(!fromReserve)reserve='feather'; }
     else if(player.form==='big'){ setForm(player,'cape'); }
-    else if(!reserve) reserve='feather';
+    else if(!reserve&&!fromReserve) reserve='feather';
     addScore(1000,player.x+12,player.y-10);
   }
   burst(player.x+12,player.y+14,'#fff59d',14,150);
@@ -921,6 +921,13 @@ function updateItems(dt){
       it.y+=it.vy*dt;
       var ty=Math.floor((it.y+it.h)/TILE), tx=Math.floor((it.x+12)/TILE);
       if(tileSolidAt(tx,ty)||get(tx,ty)==='plat'){ it.y=ty*TILE-it.h; it.vy=0; }
+    }else if(it.state==='fall'){
+      /* reserve item drops slowly from the top of the screen (SMW-style);
+         it must be caught, not instantly re-taken */
+      it.vy=Math.min(it.vy+260*dt,86);
+      it.y+=it.vy*dt;
+      var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
+      if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
     }else{
       it.vy=Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
@@ -928,7 +935,7 @@ function updateItems(dt){
       if(h.right) it.vx=-(Math.abs(it.vx)||55);
     }
     if(it.y>ROWS*TILE+60) return false;
-    if(state==='play'&&overlap(player,it)){ gainPower(it.kind); return false; }
+    if(state==='play'&&overlap(player,it)){ gainPower(it.kind,it.fromReserve); return false; }
     return true;
   });
 }
