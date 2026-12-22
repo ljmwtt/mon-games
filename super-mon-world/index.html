@@ -1886,6 +1886,11 @@ window.SHIRO_GAME={
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       var id=el&&dirs[el.id]?el.id:null;
       var el2=el&&el.id;
+      if(el2==='btnJump'||el2==='btnSpin'){
+        var r=el.getBoundingClientRect();
+        var dx=t.clientX-(r.left+r.width/2),dy=t.clientY-(r.top+r.height/2);
+        if(Math.hypot(dx,dy)>r.width*0.32)el2=null;
+      }
       if((el2==='btnJump'||el2==='btnSpin')&&active[t.identifier]!==el2){
         if(el2==='btnJump')pressJump(); else pressSpin();
         active[t.identifier]=el2;
