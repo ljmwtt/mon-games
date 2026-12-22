@@ -2544,5 +2544,45 @@ if(navigator.getGamepads)poll();
 </div>
 <script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Block Burn';}})();</script>
+
+<!-- mon-leave-confirm -->
+<script>
+(function(){
+  var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');
+  if(!link||window.__monLeaveConfirm)return; window.__monLeaveConfirm=true;
+  function playing(){ try{ return !!(typeof score!=='undefined'&&score>0&&!gameOver); }catch(e){ return false; } }
+  function en(){ try{ var q=new URLSearchParams(location.search).get('lang'); if(q)return q==='en';
+    return (localStorage.getItem('mon-lang')==='en')||/MON-GAMES/.test(link.textContent); }catch(e){return false;} }
+  var ov=document.createElement('div');
+  ov.id='monLeaveConfirm';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;font-family:inherit';
+  ov.innerHTML='<div style="background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)">'
+    +'<h2 id="monLeaveTitle" style="margin:0 0 8px;font-size:20px"></h2>'
+    +'<p id="monLeaveText" style="margin:0 0 16px;font-weight:700;line-height:1.6"></p>'
+    +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+    +'<button id="monLeaveStay" type="button" style="border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;background:#2e7d32;color:#fff"></button>'
+    +'<button id="monLeaveGo" type="button" style="border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;background:#eceff1;color:#37474f"></button>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  var pausedByUs=false;
+  function pauseGame(){ try{  }catch(e){} }
+  function resumeGame(){ try{  }catch(e){} }
+  function close(){ ov.style.display='none'; resumeGame(); }
+  ov.querySelector('#monLeaveStay').addEventListener('click',close);
+  ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
+  ov.querySelector('#monLeaveGo').addEventListener('click',function(){ location.href=link.href; });
+  link.addEventListener('click',function(e){
+    if(!playing())return;
+    e.preventDefault(); e.stopPropagation();
+    var isEn=en();
+    ov.querySelector('#monLeaveTitle').textContent=isEn?'Quit and go back?':'やめて戻る？';
+    ov.querySelector('#monLeaveText').textContent=isEn?'The current game will end.':'今のゲームは終わるよ。';
+    ov.querySelector('#monLeaveStay').textContent=isEn?'Keep playing':'つづける';
+    ov.querySelector('#monLeaveGo').textContent=isEn?'Quit':'やめて戻る';
+    pauseGame();
+    ov.style.display='flex';
+  },true);
+})();
+</script>
 </body>
 </html>

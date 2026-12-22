@@ -202,9 +202,10 @@ var COURSES=[
 ];
 var courseIdx=0, selectedCourse=0, theme='hill';
 var platforms=[], platT=0, lavaPits=[];
-/* save: unlocked count, cleared flags, big-coin indices per course */
+/* save: unlocked count, cleared flags, big-coin indices per course,
+   plus power-up form and reserve item at the save point (SMW-style) */
 var SAVE_KEY='super-mon-world-save-v1';
-var save={unlocked:1,cleared:[],big:{}};
+var save={unlocked:1,cleared:[],big:{},form:'small',reserve:null};
 try{
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
@@ -213,8 +214,14 @@ try{
 if(!save.unlocked||save.unlocked<1) save.unlocked=1;
 if(!Array.isArray(save.cleared)) save.cleared=[];
 if(!save.big||typeof save.big!=='object') save.big={};
+/* old saves have no form/reserve — default to small / empty stock */
+if(save.form!=='big'&&save.form!=='cape') save.form='small';
+if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
 var savedSnapshot=JSON.parse(JSON.stringify(save));
-function persistSave(){ savedSnapshot=JSON.parse(JSON.stringify(save));
+function persistSave(){
+  if(player) save.form=player.form;
+  save.reserve=reserve;
+  savedSnapshot=JSON.parse(JSON.stringify(save));
   try{ localStorage.setItem(SAVE_KEY,JSON.stringify(save)); }catch(_){} }
 function revertToSaved(){ save=JSON.parse(JSON.stringify(savedSnapshot)); }
 function courseBigTaken(idx){ return Array.isArray(save.big[idx])?save.big[idx]:[]; }
@@ -1932,19 +1939,28 @@ function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
   if(state==='title') refreshMapOverlay();
 }
-function showMap(idx){
+function showMap(idx,session){
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
+  /* Power-up form and reserve carry across courses (SMW-style):
+     'keep' = course clear, keep current form/stock for the next course;
+     'saved' = game over / first load, restore the save-point form/stock;
+     'reset' = abandoning via pause, back to small with empty stock. */
+  var keepForm=session==='keep'&&player?player.form:
+               session==='saved'?save.form:'small';
+  if(session==='saved') reserve=save.reserve;
+  else if(session==='reset') reserve=null;
   buildLevel();
   checkpointHit=false;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
+  if(keepForm!=='small') setForm(player,keepForm);
   cam.x=0; cam.y=ROWS*TILE-VH;
   state='title';
   refreshMapOverlay();
 }
 function setChrome(play){
   var b=document.getElementById('mon-back'), l=document.getElementById('langBtn');
-  if(b){ b.style.pointerEvents=play?'none':'auto'; b.style.opacity=play?'0.35':'1'; }
+  if(b){ b.style.pointerEvents='auto'; b.style.opacity='1'; }
   if(l){ l.style.pointerEvents=play?'none':'auto'; l.style.opacity=play?'0.35':'1'; }
 }
 function hideOverlay(){ fit(); overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; document.getElementById('pauseBtn').style.display=''; setChrome(true); }
@@ -1953,10 +1969,10 @@ function bigAction(){
   if(state==='title'){
     if(selectedCourse<save.unlocked) startCourse(selectedCourse,true);
   }else if(state==='over'){
-    score=0; coinCount=0; lives=5; reserve=null;
-    showMap(courseIdx);
+    score=0; coinCount=0; lives=5;
+    showMap(courseIdx,'saved');
   }else if(state==='cleared'){
-    showMap(Math.min(courseIdx+1,COURSES.length-1));
+    showMap(Math.min(courseIdx+1,COURSES.length-1),'keep');
   }
 }
 bigBtn.addEventListener('click',bigAction);
@@ -1984,7 +2000,7 @@ function togglePause(){
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
   score=0; coinCount=0; lives=5; reserve=null;
-  showMap(courseIdx);
+  showMap(courseIdx,'reset');
 });
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
 function restartGame(){
@@ -2034,7 +2050,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
 /* ---------- main loop (fixed timestep) ---------- */
 resetGame(true);
-showMap(Math.min(save.unlocked-1,COURSES.length-1));
+showMap(Math.min(save.unlocked-1,COURSES.length-1),'saved');
 fit();
 var last=performance.now(), acc=0, STEP=1/60;
 function loop(now){
@@ -2253,5 +2269,45 @@ if(navigator.getGamepads)poll();
 </div>
 <script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Super Mon World';}})();</script>
+
+<!-- mon-leave-confirm -->
+<script>
+(function(){
+  var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');
+  if(!link||window.__monLeaveConfirm)return; window.__monLeaveConfirm=true;
+  function playing(){ try{ return !!(typeof state!=='undefined'&&state!=='title'); }catch(e){ return false; } }
+  function en(){ try{ var q=new URLSearchParams(location.search).get('lang'); if(q)return q==='en';
+    return (localStorage.getItem('mon-lang')==='en')||/MON-GAMES/.test(link.textContent); }catch(e){return false;} }
+  var ov=document.createElement('div');
+  ov.id='monLeaveConfirm';
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;font-family:inherit';
+  ov.innerHTML='<div style="background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)">'
+    +'<h2 id="monLeaveTitle" style="margin:0 0 8px;font-size:20px"></h2>'
+    +'<p id="monLeaveText" style="margin:0 0 16px;font-weight:700;line-height:1.6"></p>'
+    +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">'
+    +'<button id="monLeaveStay" type="button" style="border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;background:#2e7d32;color:#fff"></button>'
+    +'<button id="monLeaveGo" type="button" style="border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;background:#eceff1;color:#37474f"></button>'
+    +'</div></div>';
+  document.body.appendChild(ov);
+  var pausedByUs=false;
+  function pauseGame(){ try{ if(typeof state!=='undefined'&&state==='play'&&typeof togglePause==='function'){togglePause();pausedByUs=true;} }catch(e){} }
+  function resumeGame(){ try{ if(pausedByUs&&typeof state!=='undefined'&&state==='pause'&&typeof togglePause==='function')togglePause();pausedByUs=false; }catch(e){} }
+  function close(){ ov.style.display='none'; resumeGame(); }
+  ov.querySelector('#monLeaveStay').addEventListener('click',close);
+  ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
+  ov.querySelector('#monLeaveGo').addEventListener('click',function(){ location.href=link.href; });
+  link.addEventListener('click',function(e){
+    if(!playing())return;
+    e.preventDefault(); e.stopPropagation();
+    var isEn=en();
+    ov.querySelector('#monLeaveTitle').textContent=isEn?'Quit and go back?':'やめて戻る？';
+    ov.querySelector('#monLeaveText').textContent=isEn?'The current course will end.':'今のコースは終わるよ。';
+    ov.querySelector('#monLeaveStay').textContent=isEn?'Keep playing':'つづける';
+    ov.querySelector('#monLeaveGo').textContent=isEn?'Quit':'やめて戻る';
+    pauseGame();
+    ov.style.display='flex';
+  },true);
+})();
+</script>
 </body>
 </html>
