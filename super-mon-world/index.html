@@ -1292,7 +1292,7 @@ function drawShiro(p){
   }else{
     ctx.scale(p.face,1);
   }
-  ctx.rotate(lean*(p.spinning?0:1));
+  ctx.rotate(lean*p.face*(p.spinning?0:1));
   ctx.translate(0,-bob);
   /* feet */
   var step=run?Math.sin(p.animT)*7:0;
