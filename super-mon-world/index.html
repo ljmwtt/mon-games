@@ -124,7 +124,7 @@
     #saveBtn{transform:scale(.8);margin-top:-34px}
   }
 
-  .dpad{display:grid;grid-template-columns:56px 28px 56px;grid-template-rows:56px 56px;gap:4px}
+  .dpad{display:grid;grid-template-columns:56px 8px 56px;grid-template-rows:56px 56px;gap:4px}
   #btnD{justify-self:center}
   #btnL{grid-column:1;grid-row:1}
   #btnR{grid-column:3;grid-row:1}
@@ -247,8 +247,8 @@ window.addEventListener('keyup',function(e){
 });
 function bindPad(id,on,off){
   var el=document.getElementById(id);
-  function start(e){ e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
-  function end(e){ e.preventDefault(); el.classList.remove('on'); off(); }
+  function start(e){ if(e.pointerType==='touch')return; e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
+  function end(e){ if(e.pointerType==='touch')return; e.preventDefault(); el.classList.remove('on'); off(); }
   el.addEventListener('pointerdown',start);
   el.addEventListener('pointerup',end);
   el.addEventListener('pointercancel',end);
