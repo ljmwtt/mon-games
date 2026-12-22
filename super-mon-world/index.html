@@ -245,9 +245,11 @@ window.addEventListener('keyup',function(e){
   else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='KeyW') keys.jump=false;
   else if(e.code==='KeyC'||e.code==='KeyL') keys.spin=false;
 });
+var lastTouch=0;
+document.addEventListener('touchend',function(){lastTouch=Date.now();},true);
 function bindPad(id,on,off){
   var el=document.getElementById(id);
-  function start(e){ if(e.pointerType==='touch')return; e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
+  function start(e){ if(e.pointerType==='touch')return; if(e.pointerType&&Date.now()-lastTouch<800)return; e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
   function end(e){ if(e.pointerType==='touch')return; e.preventDefault(); el.classList.remove('on'); off(); }
   el.addEventListener('pointerdown',start);
   el.addEventListener('pointerup',end);
