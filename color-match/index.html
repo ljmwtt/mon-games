@@ -57,6 +57,14 @@
   .sw.on{background:#43a047}.sw.on::after{left:27px}
   .sw:disabled{opacity:.45;cursor:default}
   #startBtn{width:100%;margin-top:12px;position:sticky;bottom:0;font-family:inherit;font-weight:900;font-size:18px;border:none;border-radius:999px;padding:11px;background:#e5382b;color:#fff;cursor:pointer;box-shadow:0 4px 0 #a51f16}
+  .netBox{margin-top:10px;border-top:2px dashed #cfd8dc;padding-top:8px;text-align:center}
+  .netBox .netTtl{font-weight:900;color:#14532d}
+  .netRow{display:flex;gap:8px;justify-content:center;margin-top:8px;flex-wrap:wrap}
+  .netBtn{font-family:inherit;font-weight:900;font-size:15px;border:none;border-radius:999px;padding:9px 16px;cursor:pointer;background:#1e88e5;color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+  .netBtn:disabled{opacity:.45;cursor:default}
+  #netCodeInput{width:130px;height:40px;border:3px solid #1e88e5;border-radius:12px;font-size:20px;font-weight:900;text-align:center;letter-spacing:4px;text-transform:uppercase;color:#14532d;font-family:inherit}
+  #netStatus{font-size:13px;font-weight:700;color:#37474f;margin-top:8px;min-height:18px;line-height:1.5}
+  #netCodeBig{font-size:30px;letter-spacing:6px;color:#e5382b;font-weight:900}
   @media (max-height:500px){
     main{padding-top:46px}
     .cpu{padding:2px 10px}.cpu .cnt{font-size:16px}.cpu .uno{min-height:12px}
@@ -111,6 +119,20 @@
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="points"></div><div class="ds" data-rd="points"></div></div><button class="sw" type="button" data-sw="points" aria-label="points"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="multiNum"></div><div class="ds" data-rd="multiNum"></div></div><button class="sw" type="button" data-sw="multiNum" aria-label="multiNum"></button></div>
   <div class="ruleRow"><div class="tx"><div class="nm" data-r="symbolFinish"></div><div class="ds" data-rd="symbolFinish"></div></div><button class="sw" type="button" data-sw="symbolFinish" aria-label="symbolFinish"></button></div>
+  <div class="netBox" id="netBox">
+    <div class="netTtl" id="netTtl">通信対戦（最大4人・残りはCPU）</div>
+    <div class="netRow" id="netIdle">
+      <button class="netBtn" id="netCreateBtn" type="button">部屋を作る</button>
+      <input id="netCodeInput" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="合言葉" aria-label="合言葉">
+      <button class="netBtn" id="netJoinBtn" type="button">部屋に入る</button>
+    </div>
+    <div class="netRow" id="netLobby" style="display:none">
+      <span id="netCodeLbl">合言葉</span><span id="netCodeBig"></span>
+      <button class="netBtn" id="netCopyBtn" type="button">コピー</button>
+      <button class="netBtn" id="netLeaveBtn" type="button" style="background:#78909c">部屋を出る</button>
+    </div>
+    <div id="netStatus"></div>
+  </div>
   <button id="startBtn" type="button">スタート</button>
 </div></div>
 <script>
@@ -127,6 +149,7 @@ const T={
   rRev:'リバースで返す',rRevD:'+2・+4を、同じ色のリバースで出した本人へ返せる',
   rCross:'+2と+4を重ね合う',rCrossD:'+2の後に+4、+4の後に+2を重ねられる。同じ同士は常に重ねられる',
   rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを選んでまとめて出せる。最後に選んだ色が場の色',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
+  online:'通信対戦（最大4人・残りはCPU）',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーした！',netLeave:'部屋を出る',netMembers:n=>'参加中 '+n+'/4人',netCreating:'部屋を作っています…',netConnecting:'部屋に入っています…',netShare:'合言葉を友達に教えてね。ルールはホストが決めるよ。',netGuestWait:'ルールはホストが決めるよ。スタートを待ってね。',netErrCode:'その合言葉の部屋が見つからないよ。合言葉を確認してね。',netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrFull:'その部屋は満員（4人）だよ。',netErrRace:'その部屋は対戦中だよ。終わるまで待ってね。',netHostLeft:'ホストが部屋を閉じたよ。',netStartAll:'みんなでスタート！',netLeftCpu:n=>n+' が切断したのでCPUが引き継いだよ',player:n=>'プレイヤー'+n,
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -137,11 +160,16 @@ const T={
   rRev:'Reverse it back',rRevD:'Send +2/+4 back to who played it with a same-color Reverse',
   rCross:'Stack +2 and +4',rCrossD:'Stack +4 on +2 and +2 on +4. Same on same always works',
   rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Pick cards with the same number or symbol to play together. The last color picked stays',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
+  online:'Online play (up to 4 humans, rest CPU)',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',netLeave:'Leave room',netMembers:n=>n+'/4 in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netShare:'Tell your friends the room code. The host picks the rules.',netGuestWait:'The host picks the rules. Hang tight for the start.',netErrCode:'No room with that code. Check the code and try again.',netErrConn:'Could not connect for online play. Solo still works.',netErrFull:'That room is full (4 humans).',netErrRace:'That room is mid-game. Wait for it to finish.',netHostLeft:'The host closed the room.',netStartAll:'Start together!',netLeftCpu:n=>n+' disconnected; a CPU took over',player:n=>'Player '+n,
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null;
+let mySeat=0,unoSeat=-1,roundId=0,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='';
+const NET={mode:null,peer:null,conns:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false};
+function isHuman(p){return !!NET.humans[p];}
+function isGuest(){return NET.mode==='guest';}
 function later(fn,ms){const t0=Date.now();const tick=()=>{
   if(paused)return void setTimeout(tick,200);
   const left=ms-(Date.now()-t0);if(left>0)return void setTimeout(tick,Math.min(left,200));
@@ -165,7 +193,7 @@ function buildDeck(){
   for(let i=0;i<4;i++){d.push({c:'wild',v:'★'});d.push({c:'wild',v:'+4'});}
   return shuffle(d);
 }
-function nameOf(p){return p===0?T[lang].you:T[lang].cpu(p);}
+function nameOf(p){return p===mySeat?T[lang].you:(isHuman(p)?T[lang].player(p+1):T[lang].cpu(p));}
 function topCard(){return discard[discard.length-1];}
 function playable(card){const t=topCard();return card.c==='wild'||card.c===curColor||card.v===t.v;}
 function drawCards(p,k){
@@ -183,30 +211,32 @@ function render(){
   const t=topCard();
   const topEl=$('top');topEl.className='card '+(t.c==='wild'?(t.chosen||'wild'):t.c);topEl.innerHTML=cardHTML(t);
   $('dir').textContent=dir===1?'↻':'↺';
-  $('score').textContent=(RULES.points?T[lang].youPts(scores[0])+'　':'')+T[lang].score(wins,losses);
+  $('score').textContent=(RULES.points?T[lang].youPts(scores[mySeat])+'　':'')+T[lang].score(wins,losses);
   const cpus=$('cpus');cpus.innerHTML='';
-  for(let p=1;p<4;p++){
+  for(const p of [1,2,3].map(k=>(mySeat+k)%4)){
     const d=document.createElement('div');d.className='cpu'+(turn===p&&!over?' turn':'');
     d.innerHTML='<div class="nm">'+nameOf(p)+'</div><div class="cnt">🃏 '+hands[p].length+'</div>'+
       '<div class="uno">'+(hands[p].length===1?'UNO!':(RULES.points?T[lang].pts(scores[p]):''))+'</div>';
     cpus.appendChild(d);
   }
   const hand=$('hand');hand.innerHTML='';
-  hands[0].forEach((card,i)=>{
+  hands[mySeat].forEach((card,i)=>{
     const d=document.createElement('div');
-    const can=selMulti?(card.v===selMulti.v):(defendState?defendable(card):(turn===0&&!over&&!busy&&playable(card)));
+    const can=selMulti?(card.v===selMulti.v):(defendState&&defendState.defender===mySeat?defendable(card):(turn===mySeat&&!over&&!busy&&playable(card)));
     d.className='card '+(card.c==='wild'?'wild':card.c)+(can?' playable':' dim')+(i===cursor?' cursor':'')+((selMulti&&selMulti.order.includes(i))?' cursor':'');
     d.innerHTML=cardHTML(card);
     d.onclick=()=>{cursor=i;playHuman(i);};
     hand.appendChild(d);
   });
-  $('drawBtn').style.display=(!defendState&&turn===0&&!over&&!busy)?'':'none';
+  $('drawBtn').style.display=(!defendState&&turn===mySeat&&!over&&!busy)?'':'none';
+  $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed)?'':'none';
+  if(NET.mode==='host')netBroadcastState();
 }
-function msg(s){$('msg').textContent=s;}
+function msg(s){lastMsg=s;$('msg').textContent=s;}
 function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
 function newGame(resetMatch=true){
   if(resetMatch)scores=[0,0,0,0];
-  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;selMulti=null;defendState=null;$('defend').style.display='none';
+  deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;$('defend').style.display='none';
   clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
   for(let p=0;p<4;p++)drawCards(p,7);
@@ -245,11 +275,11 @@ function defendable(c){
 function defendChain(defender,total){
   const has=v=>hands[defender].some(c=>c.v===v&&defendable(c));
   const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
-  if(!canDefend||(defender!==0&&Math.random()>=0.85)){
+  if(!canDefend||(!isHuman(defender)&&Math.random()>=0.85)){
     drawCards(defender,total);msg(T[lang].plus(nameOf(defender),total));
     turn=defender;nextPlayer(1);render();later(maybeCpu,800);return;
   }
-  if(defender===0){defendPrompt(total,has);return;}
+  if(isHuman(defender)){defendPrompt(defender,total);return;}
   const kinds=['⊘','⇄','+2','+4'].filter(has);
   doDefend(defender,kinds[rnd(kinds.length)],total,null,undefined,RULES.multiNum);
 }
@@ -273,14 +303,19 @@ function doDefend(defender,kind,total,chosen,idx,multi){
   turn=defender;nextPlayer(kind==='⊘'?n:1);const nxt=turn;render();
   later(()=>defendChain(nxt,total),850);
 }
-function defendPrompt(total,has){
-  busy=false;defendState={total};
+function defendPrompt(defender,total){
+  busy=false;defendState={defender,total};
   msg(T[lang].defendQ(total));render();
+  if(defender!==mySeat)return;
+  showDefendDraw(total);
+}
+function showDefendDraw(total){
   const box=$('defend');box.innerHTML='';box.style.display='flex';
   const b=document.createElement('button');b.className='act';b.type='button';
   b.textContent=T[lang].defDraw(total);
-  b.onclick=()=>{box.style.display='none';defendState=null;
-    drawCards(0,total);msg(T[lang].plus(nameOf(0),total));turn=0;nextPlayer(1);render();maybeCpu();};
+  b.onclick=()=>{box.style.display='none';
+    if(isGuest()){netSend({t:'act',a:'defendDraw'});defendState=null;render();return;}
+    defendState=null;drawCards(mySeat,total);msg(T[lang].plus(nameOf(mySeat),total));turn=mySeat;nextPlayer(1);render();maybeCpu();};
   box.appendChild(b);
 }
 function playCard(p,idx,chosenColor,multi){
@@ -299,10 +334,10 @@ function playCard(p,idx,chosenColor,multi){
     drawCards(p,3);msg(T[lang].symDraw(nameOf(p)));beep(240,.25,'square',.08);
   }
   if(hands[p].length===1){
-    if(p===0){unoArmed=true;$('unoBtn').style.display='';
+    if(isHuman(p)){unoArmed=true;unoSeat=p;
       clearTimeout(unoTimer);
-      unoTimer=setTimeout(function unoTick(){if(paused){unoTimer=setTimeout(unoTick,300);return;}if(unoArmed){unoArmed=false;$('unoBtn').style.display='none';
-        drawCards(0,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);render();}},3500);
+      unoTimer=setTimeout(function unoTick(){if(paused){unoTimer=setTimeout(unoTick,300);return;}if(unoArmed&&unoSeat===p){unoArmed=false;unoSeat=-1;
+        drawCards(p,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);render();}},3500);
     }else msg(T[lang].unoCall(nameOf(p)));
   }
   render();
@@ -310,7 +345,7 @@ function playCard(p,idx,chosenColor,multi){
 }
 let selMulti=null;
 function startMulti(i,mode,total){
-  const card=hands[0][i];
+  const card=hands[mySeat][i];
   selMulti={base:i,v:card.v,order:[i],mode:mode,total:total};
   busy=true;
   msg(lang==='ja'?'出すカードを選んで「出す」':'Pick cards, then Play');
@@ -320,27 +355,36 @@ function startMulti(i,mode,total){
   mk(lang==='ja'?'出す':'Play',()=>{
     const order=selMulti.order.slice();
     const top=order[order.length-1];
-    const extra=order.slice(0,-1).map(j=>hands[0][j]);
+    const extra=order.slice(0,-1).map(j=>hands[mySeat][j]);
     const m=selMulti.mode,t=selMulti.total;
     selMulti=null;box.style.display='none';busy=false;
-    const topCard=hands[0][top];
+    const topCard=hands[mySeat][top];
+    if(isGuest()){
+      if(topCard.c==='wild'){
+        busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
+        document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
+          $('colorPick').style.display='none';busy=false;
+          netSend({t:'act',a:m==='defend'?'defend':'play',order,chosen:b.dataset.c});});
+        return;
+      }
+      netSend({t:'act',a:m==='defend'?'defend':'play',order});return;
+    }
     if(topCard.c==='wild'){
       busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
       document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
         $('colorPick').style.display='none';busy=false;
-        if(m==='defend')doDefend(0,topCard.v,t,b.dataset.c,top,extra);
-        else playCard(0,top,b.dataset.c,extra);});
+        if(m==='defend')doDefend(mySeat,topCard.v,t,b.dataset.c,top,extra);
+        else playCard(mySeat,top,b.dataset.c,extra);});
       return;
     }
-    if(m==='defend')doDefend(0,topCard.v,t,null,top,extra);
-    else playCard(0,top,null,extra);
+    if(m==='defend')doDefend(mySeat,topCard.v,t,null,top,extra);
+    else playCard(mySeat,top,null,extra);
   });
   mk(lang==='ja'?'やめる':'Cancel',()=>{
     const m=selMulti.mode,t=selMulti.total;
     selMulti=null;box.style.display='none';busy=false;
-    if(m==='defend'){defendState={total:t};msg(T[lang].defendQ(t));
-      const has=v=>hands[0].some(c=>c.v===v&&defendable(c));
-      defendPrompt(t,has);}
+    if(m==='defend'){defendState={defender:mySeat,total:t};msg(T[lang].defendQ(t));
+      showDefendDraw(t);}
     else msg(T[lang].yourTurn);
     render();
   });
@@ -348,38 +392,44 @@ function startMulti(i,mode,total){
 }
 function playHuman(i){
   if(selMulti){
-    const card=hands[0][i];
+    const card=hands[mySeat][i];
     if(!card||card.v!==selMulti.v||i===selMulti.base)return;
     const k=selMulti.order.indexOf(i);
     if(k>=0)selMulti.order.splice(k,1);else selMulti.order.push(i);
     render();return;
   }
   if(defendState){
-    const card=hands[0][i];
+    const card=hands[mySeat][i];
     if(!card||!defendable(card)){beep(220,.08,'square',.06);return;}
     const total=defendState.total;
-    if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
+    if(RULES.multiNum&&hands[mySeat].filter(c=>c.v===card.v).length>1){
       defendState=null;startMulti(i,'defend',total);return;
     }
     defendState=null;$('defend').style.display='none';
     if(card.v==='+4'){busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
       document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
-        $('colorPick').style.display='none';busy=false;doDefend(0,'+4',total,b.dataset.c,i,false);});
+        $('colorPick').style.display='none';busy=false;
+        if(isGuest())netSend({t:'act',a:'defend',order:[i],chosen:b.dataset.c});
+        else doDefend(mySeat,'+4',total,b.dataset.c,i,false);});
       return;}
-    doDefend(0,card.v,total,null,i,false);return;
+    if(isGuest())netSend({t:'act',a:'defend',order:[i]});
+    else doDefend(mySeat,card.v,total,null,i,false);return;
   }
-  if(turn!==0||over||busy)return;
-  const card=hands[0][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
-  if(RULES.multiNum&&hands[0].filter(c=>c.v===card.v).length>1){
+  if(turn!==mySeat||over||busy)return;
+  const card=hands[mySeat][i];if(!card||!playable(card)){beep(220,.08,'square',.06);return;}
+  if(RULES.multiNum&&hands[mySeat].filter(c=>c.v===card.v).length>1){
     startMulti(i,'normal',0);return;
   }
   if(card.c==='wild'){
     busy=true;msg(T[lang].pickColor);$('colorPick').style.display='flex';render();
     document.querySelectorAll('#colorPick button').forEach(b=>b.onclick=()=>{
-      $('colorPick').style.display='none';busy=false;playCard(0,i,b.dataset.c);});
+      $('colorPick').style.display='none';busy=false;
+      if(isGuest())netSend({t:'act',a:'play',order:[i],chosen:b.dataset.c});
+      else playCard(mySeat,i,b.dataset.c);});
     return;
   }
-  playCard(0,i);
+  if(isGuest())netSend({t:'act',a:'play',order:[i]});
+  else playCard(mySeat,i);
 }
 function cpuChoose(p){
   const hand=hands[p];
@@ -395,7 +445,8 @@ function cpuColor(p){
   return COLORS.sort((a,b)=>cnt[b]-cnt[a])[0];
 }
 function maybeCpu(){
-  if(over||turn===0){if(turn===0&&!over)msg(T[lang].yourTurn);render();return;}
+  if(isGuest()){render();return;}
+  if(over||isHuman(turn)){if(turn===mySeat&&!over&&!defendState)msg(T[lang].yourTurn);render();return;}
   busy=true;render();
   later(()=>{
     const p=turn;const idx=cpuChoose(p);
@@ -408,30 +459,35 @@ function maybeCpu(){
 }
 function cardPoints(c){return c.c==='wild'?50:(c.v==='⊘'||c.v==='⇄'||c.v==='+2')?20:+c.v;}
 function endGame(p){
-  over=true;clearTimeout(unoTimer);$('unoBtn').style.display='none';
+  over=true;lastWinner=p;clearTimeout(unoTimer);unoArmed=false;unoSeat=-1;$('unoBtn').style.display='none';
   let gained=0;hands.forEach((h,i)=>{if(i!==p)h.forEach(c=>gained+=cardPoints(c));});
-  if(RULES.points)scores[p]+=gained;matchOver=!RULES.points||scores[p]>=500;
-  if(p===0){wins++;localStorage.setItem('cm-wins',wins);
+  lastGained=gained;if(RULES.points)scores[p]+=gained;matchOver=!RULES.points||scores[p]>=500;
+  if(countedRound!==roundId){countedRound=roundId;
+    if(p===mySeat){wins++;localStorage.setItem('cm-wins',wins);}else{losses++;localStorage.setItem('cm-losses',losses);}}
+  if(p===mySeat){
     [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.16,'sine',.13),i*110));}
-  else{losses++;localStorage.setItem('cm-losses',losses);beep(240,.4,'sawtooth',.07);}
-  $('overText').textContent=!RULES.points?(p===0?T[lang].win:T[lang].lose(nameOf(p))):(matchOver?T[lang].matchWin(nameOf(p)):T[lang].roundWin(nameOf(p),gained));
+  else{beep(240,.4,'sawtooth',.07);}
+  $('overText').textContent=!RULES.points?(p===mySeat?T[lang].win:T[lang].lose(nameOf(p))):(matchOver?T[lang].matchWin(nameOf(p)):T[lang].roundWin(nameOf(p),gained));
   $('againBtn').textContent=matchOver?T[lang].again:T[lang].nextRound;
   $('over').style.display='block';msg('');render();
 }
 $('drawBtn').onclick=()=>{
-  if(turn!==0||over||busy)return;
-  drawCards(0,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
+  if(turn!==mySeat||over||busy||defendState)return;
+  if(isGuest()){netSend({t:'act',a:'draw'});busy=true;render();return;}
+  drawCards(mySeat,1);beep(440,.07,'sine',.06);msg(T[lang].drawn);render();
   busy=true;later(()=>{busy=false;nextPlayer(1);render();maybeCpu();},700);
 };
 $('deck').onclick=()=>$('drawBtn').onclick();
 $('unoBtn').onclick=()=>{
-  if(!unoArmed)return;unoArmed=false;clearTimeout(unoTimer);
-  $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(0)));beep(1180,.15,'triangle',.14);
+  if(!unoArmed||unoSeat!==mySeat)return;
+  if(isGuest()){netSend({t:'act',a:'uno'});unoArmed=false;$('unoBtn').style.display='none';return;}
+  unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
+  $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(mySeat)));beep(1180,.15,'triangle',.14);render();
 };
-$('newBtn').onclick=()=>{rulesReturn=false;paused=true;drawRules();
+$('newBtn').onclick=()=>{if(isGuest())return;rulesReturn=false;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('rules').style.display='flex';};
-$('againBtn').onclick=()=>{if(matchOver){rulesReturn=false;paused=true;drawRules();
+$('againBtn').onclick=()=>{if(isGuest())return;if(matchOver){rulesReturn=false;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('over').style.display='none';$('rules').style.display='flex';}
   else newGame(false);};
@@ -449,11 +505,11 @@ function applyLang(){
   localStorage.setItem('mon-lang',lang);
   if(hands)render();
 }
-$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();drawRules();};
 addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='a')cursor=Math.max(0,cursor-1);
-  else if(k==='arrowright'||k==='d')cursor=Math.min(hands[0].length-1,cursor+1);
+  else if(k==='arrowright'||k==='d')cursor=Math.min(hands[mySeat].length-1,cursor+1);
   else if(k===' '||k==='enter'){e.preventDefault();playHuman(cursor);return;}
   else if(k==='u'){$('unoBtn').onclick();return;}
   else return;
@@ -465,7 +521,7 @@ setInterval(()=>{
   if(!gp||!hands)return;
   const b=gp.buttons.map(x=>x.pressed);const hit=i=>b[i]&&!padPrev[i];
   if(hit(14))cursor=Math.max(0,cursor-1);
-  if(hit(15))cursor=Math.min(hands[0].length-1,cursor+1);
+  if(hit(15))cursor=Math.min(hands[mySeat].length-1,cursor+1);
   if(hit(0))playHuman(cursor);
   if(hit(1))$('unoBtn').onclick();
   if(hit(2))$('drawBtn').onclick();
@@ -478,19 +534,270 @@ function drawRules(){
   const names={skipPass:[t.rSkip,t.rSkipD],revPass:[t.rRev,t.rRevD],crossStack:[t.rCross,t.rCrossD],points:[t.rPts,t.rPtsD],multiNum:[t.rMulti,t.rMultiD],symbolFinish:[t.rSym,t.rSymD]};
   document.querySelectorAll('[data-r]').forEach(e=>e.textContent=names[e.dataset.r][0]);
   document.querySelectorAll('[data-rd]').forEach(e=>e.textContent=names[e.dataset.rd][1]);
-  document.querySelectorAll('[data-sw]').forEach(b=>b.classList.toggle('on',!!RULES[b.dataset.sw]));
+  document.querySelectorAll('[data-sw]').forEach(b=>{b.classList.toggle('on',!!RULES[b.dataset.sw]);if(isGuest())b.disabled=true;});
+  netDrawUI();
 }
 document.querySelectorAll('[data-sw]').forEach(b=>b.onclick=()=>{
   RULES[b.dataset.sw]=!RULES[b.dataset.sw];
   localStorage.setItem('cm-rules',JSON.stringify(RULES));drawRules();beep(700,.06,'sine',.07);});
 let rulesReturn=false;
-$('startBtn').onclick=()=>{$('rules').style.display='none';
-  if(rulesReturn){rulesReturn=false;paused=false;render();}else{paused=false;newGame(true);}};
+$('startBtn').onclick=()=>{
+  if(isGuest()&&!rulesReturn)return;
+  $('rules').style.display='none';
+  if(rulesReturn){rulesReturn=false;paused=false;render();}
+  else{paused=false;if(NET.mode==='host'){NET.started=true;netBroadcastLobby();}newGame(true);}};
 $('rulesBtn').onclick=()=>{rulesReturn=true;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=true);
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
   $('rules').style.display='flex';};
-applyLang();drawRules();newGame(true);
+/* ---- Online play (PeerJS rooms, 6-char code, host authoritative) ---- */
+const NET_ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turns:openrelay.metered.ca:443'],username:'openrelayproject',credential:'openrelayproject'}];
+const NET_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+let netStatusKey='',netPeerLoading=null;
+function netStatus(k){netStatusKey=k;netDrawUI();}
+function netDrawUI(){
+  const t=T[lang];
+  $('netTtl').textContent=t.online;$('netCreateBtn').textContent=t.netCreate;$('netJoinBtn').textContent=t.netJoin;
+  $('netCodeLbl').textContent=t.netCode;$('netCopyBtn').textContent=t.netCopy;$('netLeaveBtn').textContent=t.netLeave;
+  $('netCodeInput').placeholder=t.netCode;
+  const inRoom=NET.mode==='host'||NET.mode==='guest';
+  $('netIdle').style.display=inRoom?'none':'flex';
+  $('netLobby').style.display=inRoom?'flex':'none';
+  $('netCodeBig').textContent=NET.code||'';
+  $('netCreateBtn').disabled=NET.busy;$('netJoinBtn').disabled=NET.busy;
+  let st='';
+  if(netStatusKey)st=t[netStatusKey]||'';
+  else if(inRoom){
+    const n=Object.keys(NET.humans).length;
+    st=t.netMembers(n)+'\n'+(NET.mode==='host'?t.netShare:t.netGuestWait);
+  }
+  $('netStatus').innerText=st;
+  if(!rulesReturn){
+    if(NET.mode==='guest'){$('startBtn').textContent=t.netGuestWait;$('startBtn').disabled=true;}
+    else if(NET.mode==='host'){$('startBtn').textContent=t.netStartAll;$('startBtn').disabled=false;}
+    else{$('startBtn').textContent=t.start;$('startBtn').disabled=false;}
+  }
+}
+function netLoadPeer(cb){
+  if(typeof Peer!=='undefined')return cb(true);
+  if(netPeerLoading){netPeerLoading.push(cb);return;}
+  netPeerLoading=[cb];
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js',
+              'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'];
+  const done=ok=>{const cbs=netPeerLoading;netPeerLoading=null;cbs.forEach(f=>f(ok));};
+  (function load(i){
+    if(i>=urls.length)return done(false);
+    const sc=document.createElement('script');sc.src=urls[i];
+    sc.onload=()=>typeof Peer!=='undefined'?done(true):load(i+1);
+    sc.onerror=()=>load(i+1);
+    document.head.appendChild(sc);
+  })(0);
+}
+function netGenCode(){let c='';for(let i=0;i<6;i++)c+=NET_CHARS[rnd(NET_CHARS.length)];return c;}
+function netPeerId(code){return 'colormatch-room-'+code;}
+function netResetSolo(){
+  try{NET.peer&&NET.peer.destroy();}catch(e){}
+  NET.mode=null;NET.peer=null;NET.conns={};NET.seatOf={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
+  mySeat=0;netStatusKey='';
+  document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
+  paused=true;drawRules();$('rules').style.display='flex';newGame(true);paused=true;
+}
+function netCreateRoom(attempt){
+  attempt=attempt||0;
+  if(NET.busy||NET.mode)return;
+  NET.busy=true;netStatus('netCreating');
+  netLoadPeer(ok=>{
+    if(!ok){NET.busy=false;netStatus('netErrConn');return;}
+    const code=netGenCode();
+    const peer=new Peer(netPeerId(code),{config:{iceServers:NET_ICE}});
+    let settled=false;
+    peer.on('open',()=>{
+      settled=true;NET.mode='host';NET.peer=peer;NET.code=code;NET.humans={0:true};mySeat=0;NET.busy=false;netStatusKey='';
+      paused=true;drawRules();
+    });
+    peer.on('connection',conn=>netHostOnConn(conn));
+    peer.on('disconnected',()=>{if(NET.peer===peer&&!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);});
+    peer.on('error',err=>{
+      if(!settled){
+        try{peer.destroy();}catch(e){}
+        if(err&&err.type==='unavailable-id'&&attempt<5){NET.busy=false;netCreateRoom(attempt+1);return;}
+        NET.busy=false;netStatus('netErrConn');
+      }
+    });
+  });
+}
+function netJoinRoom(){
+  if(NET.busy||NET.mode)return;
+  const code=$('netCodeInput').value.trim().toUpperCase();
+  if(code.length!==6){netStatus('netErrCode');return;}
+  NET.busy=true;netStatus('netConnecting');
+  netLoadPeer(ok=>{
+    if(!ok){NET.busy=false;netStatus('netErrConn');return;}
+    const peer=new Peer({config:{iceServers:NET_ICE}});
+    let settled=false;
+    const fail=k=>{if(settled)return;settled=true;NET.busy=false;try{peer.destroy();}catch(e){}netStatus(k);};
+    const timer=setTimeout(()=>fail('netErrCode'),15000);
+    peer.on('open',()=>{
+      const conn=peer.connect(netPeerId(code),{reliable:true});
+      conn.on('open',()=>conn.send({t:'hello'}));
+      conn.on('data',d=>{
+        if(d&&d.t==='welcome'){
+          settled=true;clearTimeout(timer);
+          NET.mode='guest';NET.peer=peer;NET.code=code;NET.conns={host:conn};mySeat=d.seat;
+          NET.humans=d.humans;RULES=d.rules;NET.started=d.started;NET.busy=false;netStatusKey='';
+          paused=true;drawRules();
+          if(d.state)netApplyState(d.state);
+        }else if(d&&d.t==='reject'){clearTimeout(timer);fail(d.reason==='full'?'netErrFull':'netErrRace');}
+        else netGuestOnData(d);
+      });
+      conn.on('close',()=>{if(NET.mode==='guest'){netResetSolo();netStatus('netHostLeft');}});
+      conn.on('error',()=>fail('netErrCode'));
+    });
+    peer.on('error',err=>{
+      if(err&&err.type==='peer-unavailable')fail('netErrCode');
+      else if(!settled)fail('netErrConn');
+    });
+  });
+}
+function netHostOnConn(conn){
+  conn.on('data',d=>{
+    if(d&&d.t==='hello'){
+      if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
+      const free=[1,2,3].find(p=>!NET.humans[p]);
+      if(free===undefined){conn.send({t:'reject',reason:'full'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
+      NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;
+      conn.send({t:'welcome',seat:free,humans:NET.humans,rules:RULES,started:NET.started,
+                 state:NET.started?netStateFor(free):null});
+      netBroadcastLobby();drawRules();
+      return;
+    }
+    const seat=NET.seatOf[conn.peer];
+    if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d);
+    if(d&&d.t==='bye')netGuestGone(conn.peer);
+  });
+  conn.on('close',()=>netGuestGone(conn.peer));
+  conn.on('error',()=>netGuestGone(conn.peer));
+}
+function netGuestGone(pid){
+  const seat=NET.seatOf[pid];
+  if(seat===undefined)return;
+  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.humans[seat];
+  msg(T[lang].netLeftCpu(nameOf(seat)));
+  netBroadcastLobby();drawRules();
+  if(NET.started&&!over){
+    if(defendState&&defendState.defender===seat){
+      const total=defendState.total;defendState=null;
+      later(()=>defendChain(seat,total),400);
+    }else if(turn===seat)later(maybeCpu,400);
+  }
+  render();
+}
+function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
+function netBroadcastLobby(){
+  if(NET.mode!=='host')return;
+  for(const pid in NET.conns){const c=NET.conns[pid];
+    if(c.open)c.send({t:'lobby',humans:NET.humans,rules:RULES,started:NET.started});}
+}
+function netStateFor(seat){
+  return {hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
+    turn,dir,curColor,scores,over,matchOver,rules:RULES,humans:NET.humans,
+    defendState,unoSeat,unoArmed,msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),winner:lastWinner,gained:lastGained,roundId};
+}
+function netBroadcastState(){
+  if(NET.mode!=='host'||!NET.started||!hands)return;
+  for(const pid in NET.conns){const c=NET.conns[pid];
+    if(c.open)c.send({t:'state',state:netStateFor(NET.seatOf[pid])});}
+}
+function netGuestOnData(d){
+  if(!d)return;
+  if(d.t==='lobby'){NET.humans=d.humans;RULES=d.rules;NET.started=d.started;drawRules();}
+  else if(d.t==='state')netApplyState(d.state);
+  else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
+}
+function netApplyState(st){
+  if(!st)return;
+  RULES=st.rules;NET.humans=st.humans;scores=st.scores;turn=st.turn;dir=st.dir;
+  curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;
+  lastWinner=st.winner;lastGained=st.gained;
+  hands=[0,1,2,3].map(p=>p===mySeat?st.hand:Array.from({length:st.counts[p]},()=>({c:'red',v:'0'})));
+  deck=Array.from({length:st.deckCount},()=>({c:'red',v:'0'}));
+  discard=[st.top];
+  if(!selMulti){defendState=st.defendState;}
+  unoSeat=st.unoSeat;unoArmed=st.unoArmed&&st.unoSeat===mySeat;
+  if(!selMulti)busy=false;
+  paused=false;$('rules').style.display='none';
+  if(over){
+    if(countedRound!==roundId){countedRound=roundId;
+      if(lastWinner===mySeat){wins++;localStorage.setItem('cm-wins',wins);}
+      else{losses++;localStorage.setItem('cm-losses',losses);}}
+    $('overText').textContent=!RULES.points?(lastWinner===mySeat?T[lang].win:T[lang].lose(nameOf(lastWinner)))
+      :(matchOver?T[lang].matchWin(nameOf(lastWinner)):T[lang].roundWin(nameOf(lastWinner),lastGained));
+    $('againBtn').textContent=matchOver?T[lang].again:T[lang].nextRound;
+    $('over').style.display='block';
+  }else $('over').style.display='none';
+  msg((st.msg||'').split('\u0001YOU\u0001').join(nameOf(0)));
+  render();
+  if(defendState&&defendState.defender===mySeat&&!selMulti)showDefendDraw(defendState.total);
+  else if(!selMulti)$('defend').style.display='none';
+}
+function netHostAction(seat,d){
+  if(over||!NET.started)return;
+  if(d.a==='uno'){
+    if(unoArmed&&unoSeat===seat){unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
+      msg(T[lang].unoCall(nameOf(seat)));render();}
+    return;
+  }
+  if(d.a==='draw'){
+    if(turn!==seat||defendState||busy)return;
+    drawCards(seat,1);msg(nameOf(seat)+': '+T[lang].drawn);render();
+    busy=true;later(()=>{busy=false;turn=seat;nextPlayer(1);render();maybeCpu();},700);
+    return;
+  }
+  if(d.a==='defendDraw'){
+    if(!defendState||defendState.defender!==seat)return;
+    const total=defendState.total;defendState=null;
+    drawCards(seat,total);msg(T[lang].plus(nameOf(seat),total));
+    turn=seat;nextPlayer(1);render();maybeCpu();return;
+  }
+  if(d.a==='play'||d.a==='defend'){
+    const order=d.order;
+    if(!Array.isArray(order)||!order.length||order.length>8)return;
+    if(new Set(order).size!==order.length)return;
+    if(order.some(i=>!Number.isInteger(i)||!hands[seat][i]))return;
+    const topIdx=order[order.length-1],card=hands[seat][topIdx];
+    if(order.some(i=>hands[seat][i].v!==card.v))return;
+    if(order.length>1&&!RULES.multiNum)return;
+    const extra=order.slice(0,-1).map(i=>hands[seat][i]);
+    const chosen=COLORS.includes(d.chosen)?d.chosen:null;
+    if(d.a==='play'){
+      if(turn!==seat||defendState||busy||!playable(card))return;
+      if(card.c==='wild'&&!chosen)return;
+      playCard(seat,topIdx,chosen,extra.length?extra:false);
+    }else{
+      if(!defendState||defendState.defender!==seat||!defendable(card))return;
+      if(card.c==='wild'&&!chosen)return;
+      const total=defendState.total;defendState=null;
+      doDefend(seat,card.v,total,chosen,topIdx,extra.length?extra:false);
+    }
+  }
+}
+$('netCreateBtn').onclick=()=>netCreateRoom(0);
+$('netJoinBtn').onclick=netJoinRoom;
+$('netCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')netJoinRoom();});
+$('netCodeInput').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'');});
+$('netCopyBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText(NET.code||'');netStatus('netCopied');
+    setTimeout(()=>{if(netStatusKey==='netCopied'){netStatusKey='';netDrawUI();}},1500);}catch(e){}
+};
+$('netLeaveBtn').onclick=()=>{
+  if(NET.mode==='host')for(const pid in NET.conns){try{NET.conns[pid].send({t:'bye'});}catch(e){}}
+  if(NET.mode==='guest')netSend({t:'bye'});
+  setTimeout(netResetSolo,150);
+};
+document.querySelectorAll('[data-sw]').forEach(b=>b.addEventListener('click',()=>netBroadcastLobby()));
+applyLang();drawRules();newGame(true);paused=true;
 </script>
 </body>
 </html>
