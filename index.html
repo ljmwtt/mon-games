@@ -239,6 +239,131 @@
     .game:hover,.game:active{transform:none}
   }
 </style>
+<!-- MON-GAMES Googleログイン＋クラウドセーブ (Firebase Auth + Firestore)
+     設定投入手順: 下の MON_FIREBASE_CONFIG に Firebaseコンソールで発行した
+     ウェブアプリ設定を貼るだけ。未投入(null)の間は何も表示されず、
+     セーブは今まで通りこのブラウザの localStorage のみ。
+     同期設計:
+       - 対象セーブ: ayumon-save-v1 / super-mon-world-save-v1
+       - 保存のたびに時刻を記録し、ログイン中は Firestore saves/{uid} へ
+         2秒デバウンスでアップロード。オフライン時は次回オンライン/次回起動で再送。
+       - 起動時(ログイン済み)はクラウドとローカルの時刻を比べ、新しい方を採用。
+         クラウドが新しければローカルへ書き戻して1回だけ再読み込み。
+         競合は「最後に保存した方勝ち」(同時編集は想定しない)。
+       - ログインはトップページのボタン1個。同じドメインのゲームは
+         Firebaseの永続化によりログイン状態を引き継ぐ。 -->
+<script>
+(function(){
+  var MON_FIREBASE_CONFIG = {
+    apiKey: "AIzaSyC0qCzik5w54xMK3VZR6u_WlyxMtogIwXc",
+    authDomain: "mon-games-5f682.firebaseapp.com",
+    projectId: "mon-games-5f682",
+    storageBucket: "mon-games-5f682.firebasestorage.app",
+    messagingSenderId: "112173324049",
+    appId: "1:112173324049:web:c93f63c97170f3ad2cdeb0"
+  };
+  var SAVE_KEYS = ['ayumon-save-v1','super-mon-world-save-v1'];
+  if(!MON_FIREBASE_CONFIG || !MON_FIREBASE_CONFIG.apiKey) return;
+
+  var user=null, db=null, pushTimer=null, pending={};
+  function tsKey(k){return k+':ts';}
+  function localTs(k){return +localStorage.getItem(tsKey(k))||0;}
+
+  /* セーブ書き込みを捕まえて時刻記録＋アップロード予約 */
+  var origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
+  Storage.prototype.setItem=function(k,v){
+    origSet.call(this,k,v);
+    if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
+      origSet.call(this,tsKey(k),String(Date.now()));
+      queuePush(k);
+    }
+  };
+  Storage.prototype.removeItem=function(k){
+    origRemove.call(this,k);
+    if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
+      origSet.call(this,tsKey(k),String(Date.now()));
+      queuePush(k);
+    }
+  };
+  function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(flush,2000); }
+  function flush(){
+    if(!user||!db) return;
+    var data={};
+    Object.keys(pending).forEach(function(k){
+      data[k]={data:localStorage.getItem(k), ts:localTs(k)};
+    });
+    pending={};
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js').then(function(fs){
+      return fs.setDoc(fs.doc(db,'saves',user.uid),data,{merge:true});
+    }).catch(function(){ Object.keys(data).forEach(function(k){pending[k]=1;}); });
+  }
+  window.addEventListener('online',flush);
+
+  function syncDown(fs){
+    return fs.getDoc(fs.doc(db,'saves',user.uid)).then(function(snap){
+      if(!snap.exists()){ SAVE_KEYS.forEach(queuePush); return; }
+      var cloud=snap.data(), needReload=false;
+      SAVE_KEYS.forEach(function(k){
+        var c=cloud[k]; if(!c) { if(localStorage.getItem(k)) queuePush(k); return; }
+        if(c.ts>localTs(k)){
+          if(c.data==null) origRemove.call(localStorage,k);
+          else origSet.call(localStorage,k,c.data);
+          origSet.call(localStorage,tsKey(k),String(c.ts));
+          needReload=true;
+        }else if(localTs(k)>c.ts){ queuePush(k); }
+      });
+      var flag='mon-cloud-reloaded';
+      if(needReload && !sessionStorage.getItem(flag)){
+        sessionStorage.setItem(flag,'1'); location.reload();
+      }
+    }).catch(function(){});
+  }
+
+  function loginButton(authMod,auth){
+    /* トップページにだけ置く(ゲーム画面には出さない) */
+    if(!/\/(mon-games\/?)?$/.test(location.pathname)) return;
+    var en=(localStorage.getItem('mon-lang')==='en');
+    var btn=document.createElement('button');
+    btn.id='monLoginBtn';
+    btn.style.cssText='position:fixed;top:14px;left:14px;z-index:10;min-width:52px;height:36px;'+
+      'padding:0 14px;border:1px solid #46536a;border-radius:999px;background:rgba(11,18,32,.85);'+
+      'color:#f2f5fa;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
+    function render(){
+      btn.textContent=user ? (user.displayName||user.email||'')
+                           : (en?'Sign in with Google':'Googleでログイン');
+      btn.title=user ? (en?'Sign out':'ログアウト') : '';
+    }
+    btn.onclick=function(){
+      if(user){ authMod.signOut(auth); }
+      else{
+        var provider=new authMod.GoogleAuthProvider();
+        authMod.signInWithPopup(auth,provider).catch(function(){
+          authMod.signInWithRedirect(auth,provider);
+        });
+      }
+    };
+    document.body.appendChild(btn);
+    render();
+    return render;
+  }
+
+  Promise.all([
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
+    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
+  ]).then(function(mods){
+    var app=mods[0].initializeApp(MON_FIREBASE_CONFIG);
+    var auth=mods[1].getAuth(app);
+    db=mods[2].getFirestore(app);
+    var render=loginButton(mods[1],auth);
+    mods[1].onAuthStateChanged(auth,function(u){
+      user=u; if(render)render();
+      if(u){ syncDown(mods[2]); flush(); }
+    });
+  }).catch(function(){});
+})();
+</script>
+
 </head>
 <body>
 <button id="langBtn" type="button" aria-label="Switch to English">EN</button>
