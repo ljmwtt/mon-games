@@ -341,7 +341,8 @@ var VW=512, VH=288, TILE=32, ROWS=14;
 var LEVEL_W=228;               // tiles (per course)
 var COURSES=[
   {id:'1-1',name:'はじまりの丘',theme:'hill',w:228,check:104,goal:214},
-  {id:'1-2',name:'ひかるどうくつ',theme:'cave',w:218,check:104,goal:204}
+  {id:'1-2',name:'ひかるどうくつ',theme:'cave',w:218,check:104,goal:204},
+  {id:'1-3',name:'ゆうやけの丘',theme:'sunset',w:224,check:110,goal:208}
 ];
 var courseIdx=0, selectedCourse=0, theme='hill';
 var platforms=[], platT=0, lavaPits=[];
@@ -479,16 +480,27 @@ var BASS_CAVE=[110,0,0,165,0,0,110,0,98,0,0,147,0,0,98,0,
                87,0,0,131,0,0,87,0,82,0,0,123,0,0,82,0,
                110,0,0,165,0,0,110,0,98,0,0,147,0,0,98,0,
                87,0,0,131,0,0,82,0,110,0,0,0,0,0,0,0];
+/* original gentle sunset loop (F major, composed for this game) */
+var MEL_SUNSET=[349,0,440,523, 587,0,523,440, 349,0,392,440, 523,0,0,0,
+                466,0,440,392, 349,0,392,440, 587,0,523,466, 440,0,0,0,
+                349,0,440,523, 698,0,587,523, 466,0,523,587, 659,0,0,0,
+                587,523,466,440, 392,440,349,0, 349,0,0,0, 0,0,0,0];
+var BASS_SUNSET=[87,0,131,0,98,0,131,0,87,0,131,0,98,0,131,0,
+                 116,0,147,0,87,0,131,0,98,0,147,0,131,0,98,0,
+                 87,0,131,0,116,0,147,0,98,0,131,0,131,0,165,0,
+                 98,0,147,0,87,0,131,0,87,0,0,0,0,0,0,0];
 function musicTick(){
   if(muted||!AC||state!=='play') return;
   var now=AC.currentTime;
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
     var i=musicStep%64, d=nextNoteAt-now;
-    var mel=theme==='cave'?MEL_CAVE:MEL, bass=theme==='cave'?BASS_CAVE:BASS;
-    if(mel[i]) tone(mel[i],theme==='cave'?0.34:0.2,theme==='cave'?'triangle':'square',theme==='cave'?0.045:0.028,null,d);
+    var mel=theme==='cave'?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:MEL);
+    var bass=theme==='cave'?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:BASS);
+    var soft=theme!=='hill';
+    if(mel[i]) tone(mel[i],soft?0.34:0.2,soft?'triangle':'square',soft?0.045:0.028,null,d);
     if(bass[i]) tone(bass[i],0.3,'triangle',0.05,null,d);
-    musicStep++; nextNoteAt+=theme==='cave'?0.27:0.21;
+    musicStep++; nextNoteAt+=theme==='cave'?0.27:(theme==='sunset'?0.24:0.21);
   }
 }
 function toggleMute(){
@@ -528,6 +540,11 @@ function movingPlat(tx,ty,axis,rangeTiles,period,phase){
     axis:axis,range:rangeTiles*TILE,period:period,phase:phase||0,dx:0,dy:0});
 }
 function turtle(tx){ enemies.push(mkEnemy('turtle',tx)); }
+function flyer(tx,ty){ /* bird enemy: sine patrol around its home tile */
+  var e=mkEnemy('flyer',tx);
+  e.y=ty*TILE+3; e.baseX=e.x; e.baseY=e.y; e.t=(tx%7)*0.9;
+  enemies.push(e);
+}
 function mkEnemy(kind,tx){
   return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-26,w:24,h:26,vx:0,vy:0,dir:-1,
           state:'walk',dead:false,squash:0,active:false,spin:0};
@@ -537,7 +554,7 @@ function buildLevel(){
   LEVEL_W=c.w; theme=c.theme; CHECK_X=c.check*TILE; GOAL_X=c.goal*TILE;
   tiles={}; coins=[]; bigCoins=[]; enemies=[]; items=[]; particles=[]; floats=[];
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
-  if(courseIdx===1) buildCourse2(); else buildCourse1();
+  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else buildCourse1();
   var taken=courseBigTaken(courseIdx);
   bigGot=0;
   bigCoins.forEach(function(bc,i){ bc.taken=taken.indexOf(i)>=0; if(bc.taken) bigGot++; });
@@ -658,6 +675,69 @@ function buildCourse2(){
     {x:118*TILE+16,y:5*TILE+16,taken:false},
     {x:137*TILE+16,y:5*TILE+16,taken:false},
     {x:182*TILE+16,y:6*TILE+16,taken:false}
+  ];
+}
+
+function buildCourse3(){
+  SIGNS=SIGNS_3;
+  /* ground segments with pits; 141-151 is a wide valley crossed by
+     moving platforms (cape flight also works) */
+  ground(0,26); ground(30,54); ground(59,84); ground(89,112);
+  ground(117,140); ground(152,176); ground(181,223);
+  /* raised plateaus */
+  ground(40,46,9); ground(70,76,9); ground(124,130,9); ground(162,168,9);
+  /* --- opening: meet the bird --- */
+  blocks(8,8,'?'); blocks(11,8,'B?B'); blocks(12,5,'P');
+  walker(15); flyer(20,7);
+  pipe(23,2); coinRow(23,7,2);
+  coinArc(28,9); flyer(28,8);
+  /* --- feather on the plateau --- */
+  blocks(33,8,'?B?'); turtle(37);
+  blocks(42,5,'F'); /* cape feather */
+  coinRow(40,7,6);
+  flyer(50,6); pipe(51,3); coinRow(51,6,2);
+  coinArc(56,9);
+  /* --- spikes under the sunset --- */
+  blocks(61,8,'B?B'); blocks(62,5,'?');
+  spike(66); walker(68);
+  blocks(72,6,'R R'.replace(' ',''));
+  coinRow(70,7,6);
+  flyer(79,7); turtle(81);
+  coinArc(86,9);
+  /* --- checkpoint stretch --- */
+  blocks(91,8,'?B?B?'); walker(96); flyer(100,6);
+  coinRow(102,7,4);
+  /* checkpoint gate at x=110 */
+  spike(111);
+  coinArc(114,9);
+  /* --- second half --- */
+  blocks(119,8,'B?B'); blocks(120,5,'P');
+  turtle(123);
+  coinRow(124,7,7);
+  flyer(133,6); spike(136); blocks(138,8,'?');
+  /* --- wide valley: two moving platforms, bird on guard --- */
+  movingPlat(143,9,'y',1.6,3.6,0);
+  movingPlat(148,8,'x',1.8,4.2,1.0);
+  coinRow(143,6,3); coinRow(148,5,2);
+  flyer(146,5);
+  /* --- after the valley --- */
+  blocks(155,8,'?B?'); walker(159);
+  blocks(164,6,'R R'.replace(' ',''));
+  coinRow(162,7,7);
+  blocks(171,8,'F'); flyer(174,7);
+  coinArc(178,9);
+  /* --- finale --- */
+  blocks(184,8,'B?B?B'); turtle(190); flyer(194,6);
+  walker(197); walker(199);
+  blocks(201,8,'?'); coinRow(202,6,4);
+  stairs(204,4,1);
+  /* 5 large collectible coins */
+  bigCoins=[
+    {x:28*TILE+16,y:5*TILE+16,taken:false},
+    {x:73*TILE+16,y:4*TILE+16,taken:false},
+    {x:86*TILE+16,y:5*TILE+16,taken:false},
+    {x:146*TILE+16,y:3*TILE+16,taken:false},
+    {x:178*TILE+16,y:5*TILE+16,taken:false}
   ];
 }
 
@@ -1190,6 +1270,13 @@ function updateEnemies(dt){
           burst(o.x+12,o.y+12,'#c5e1a5',10,130);
         }
       });
+    }else if(e.kind==='flyer'){
+      /* sine patrol: drifts side to side, bobbing; no gravity */
+      e.t+=dt;
+      var nx=e.baseX+Math.sin(e.t*0.85)*3*TILE;
+      e.dir=nx>=e.x?1:-1;
+      e.x=nx;
+      e.y=e.baseY+Math.sin(e.t*2.3)*15;
     }else{
       var spd=e.kind==='turtle'?34:(e.kind==='spike'?38:42);
       e.vx=e.dir*spd;
@@ -1436,8 +1523,55 @@ function drawCaveBackground(){
     ctx.globalAlpha=1;
   }
 }
+function drawSunsetBackground(){
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#5b3a8e'); g.addColorStop(0.45,'#c94f7c');
+  g.addColorStop(0.75,'#f2804f'); g.addColorStop(1,'#ffb26b');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  /* low sun (slow parallax) with glow */
+  var sunX=VW*0.72-(cam.x*0.05)%(VW*1.4), sunY=VH-96-cam.y*0.15;
+  ctx.globalAlpha=0.28; circle(sunX,sunY,62,'#ffd9a0'); ctx.globalAlpha=1;
+  circle(sunX,sunY,40,'#ffe3ae');
+  circle(sunX,sunY,34,'#fff3d6');
+  /* pink clouds */
+  for(var i=0;i<8;i++){
+    var cx=((i*197+60-cam.x*0.22)%(VW+200)+VW+200)%(VW+200)-100;
+    var cy=20+(i%3)*30;
+    circle(cx,cy,14,'rgba(255,183,197,0.9)'); circle(cx+17,cy+3,11,'rgba(255,183,197,0.9)');
+    circle(cx-17,cy+4,10,'rgba(255,183,197,0.9)');
+    R(cx-24,cy+2,50,9,'rgba(255,183,197,0.9)');
+    R(cx-24,cy+8,50,3,'rgba(201,79,124,0.55)');
+  }
+  /* distant birds */
+  ctx.strokeStyle='rgba(43,24,64,0.8)'; ctx.lineWidth=2; ctx.lineCap='round';
+  for(var b=0;b<5;b++){
+    var bx=((b*149+frame*0.35-cam.x*0.35)%(VW+80)+VW+80)%(VW+80)-40;
+    var by=34+(b%3)*22+Math.sin(frame*0.05+b*2)*3;
+    var flap=Math.sin(frame*0.3+b*1.7)*3;
+    ctx.beginPath();
+    ctx.moveTo(bx-7,by-flap); ctx.quadraticCurveTo(bx-2,by+2,bx,by);
+    ctx.quadraticCurveTo(bx+2,by+2,bx+7,by-flap); ctx.stroke();
+  }
+  /* purple far hills */
+  for(var j=0;j<6;j++){
+    var hx=((j*260+60-cam.x*0.45)%(VW+340)+VW+340)%(VW+340)-170;
+    var base=VH-64-cam.y*0.25;
+    ctx.fillStyle='#6e3b6e';
+    ctx.beginPath(); ctx.moveTo(hx-95,base); ctx.quadraticCurveTo(hx,base-110,hx+95,base); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#8a4a7d';
+    ctx.beginPath(); ctx.moveTo(hx-60,base); ctx.quadraticCurveTo(hx,base-82,hx+40,base); ctx.closePath(); ctx.fill();
+  }
+  /* dark bushes */
+  for(var b2=0;b2<8;b2++){
+    var bx2=((b2*190+30-cam.x*0.7)%(VW+220)+VW+220)%(VW+220)-110;
+    var by2=VH-58-cam.y*0.55;
+    circle(bx2,by2,17,'#4a2c5a'); circle(bx2+20,by2+3,13,'#4a2c5a'); circle(bx2-20,by2+4,12,'#4a2c5a');
+    circle(bx2-6,by2-6,3,'#e8833a'); circle(bx2+14,by2-2,3,'#ffb26b');
+  }
+}
 function drawBackground(){
   if(theme==='cave'){ drawCaveBackground(); return; }
+  if(theme==='sunset'){ drawSunsetBackground(); return; }
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#2f9df6'); g.addColorStop(0.7,'#79c7f7'); g.addColorStop(1,'#bde8ff');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
@@ -1483,6 +1617,12 @@ function drawTile(t,tx,ty,sx,sy){
       ctx.beginPath(); ctx.moveTo(sx+11,sy-10); ctx.lineTo(sx+15,sy); ctx.lineTo(sx+11,sy); ctx.closePath(); ctx.fill();
     }
     if((tx*11)%13===0){ circle(sx+24,sy-4,2.6,'#ffd9f2'); circle(sx+24,sy-4,1.2,'#fff'); }
+  }else if(t==='ground'&&theme==='sunset'){
+    R(sx,sy,32,32,'#7a4038');
+    R(sx,sy,32,11,'#d96c47'); R(sx,sy,32,4,'#ffb26b');
+    R(sx+4,sy+16,5,4,'#5e2f2c'); R(sx+20,sy+22,6,4,'#5e2f2c'); R(sx+12,sy+26,4,3,'#96503f');
+    if((tx*7)%5===0){ R(sx+6,sy-4,3,5,'#b8502f'); R(sx+11,sy-6,3,7,'#d96c47'); }
+    if((tx*11)%13===0){ R(sx+22,sy-6,2,6,'#8a4a2a'); circle(sx+23,sy-8,3.4,'#ffd166'); circle(sx+23,sy-8,1.4,'#fff3bf'); }
   }else if(t==='ground'){
     R(sx,sy,32,32,'#8a5a2b');
     R(sx,sy,32,11,'#37b24d'); R(sx,sy,32,4,'#69db7c');
@@ -1495,6 +1635,10 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx+5,sy+7,6,4,'#453f6e'); R(sx+19,sy+17,7,4,'#453f6e'); R(sx+10,sy+25,5,3,'#554e7d');
     R(sx,sy,2,32,'#211d38');
     if((tx*13+ty*7)%17===0) circle(sx+24,sy+10,2,'#7ef0d4');
+  }else if(t==='dirt'&&theme==='sunset'){
+    R(sx,sy,32,32,'#7a4038');
+    R(sx+5,sy+7,6,4,'#5e2f2c'); R(sx+19,sy+17,7,4,'#5e2f2c'); R(sx+10,sy+25,5,3,'#96503f');
+    R(sx,sy,2,32,'#63332e');
   }else if(t==='dirt'){
     R(sx,sy,32,32,'#8a5a2b');
     R(sx+5,sy+7,6,4,'#6d4520'); R(sx+19,sy+17,7,4,'#6d4520'); R(sx+10,sy+25,5,3,'#a06a35');
@@ -1542,6 +1686,9 @@ function drawTile(t,tx,ty,sx,sy){
     if(theme==='cave'){
       R(sx,sy,32,12,'#5b6b8c'); R(sx,sy,32,5,'#37c8b4'); R(sx,sy,32,2,'#7ef0d4');
       R(sx+3,sy+8,4,3,'#39477a'); R(sx+24,sy+8,4,3,'#39477a');
+    }else if(theme==='sunset'){
+      R(sx,sy,32,12,'#a9743a'); R(sx,sy,32,5,'#d96c47'); R(sx,sy,32,2,'#ffb26b');
+      R(sx+3,sy+8,4,3,'#7a4a16'); R(sx+24,sy+8,4,3,'#7a4a16');
     }else{
       R(sx,sy,32,12,'#a9743a'); R(sx,sy,32,5,'#37b24d'); R(sx,sy,32,2,'#69db7c');
       R(sx+3,sy+8,4,3,'#7a4a16'); R(sx+24,sy+8,4,3,'#7a4a16');
@@ -1585,7 +1732,8 @@ function drawEnemy(e){
   var x=e.x-cam.x, y=e.y-cam.y;
   if(e.dead){
     if(e.squash<=0) return;
-    if(e.kind==='spike'){ R(x,y+e.h-8,e.w,8,'#5e35b1'); }
+    if(e.kind==='flyer'){ R(x,y+e.h-8,e.w,8,'#26a6b8'); }
+    else if(e.kind==='spike'){ R(x,y+e.h-8,e.w,8,'#5e35b1'); }
     else if(e.kind==='walker'){ R(x,y+e.h-8,e.w,8,'#a9743a'); circle(x+8,y+e.h-10,2,'#333'); circle(x+16,y+e.h-10,2,'#333'); }
     else { R(x,y+e.h-8,e.w,8,'#2e9e4f'); }
     return;
@@ -1598,7 +1746,35 @@ function drawEnemy(e){
     circle(x+12,y+8+sh,5,'#1e7a38'); circle(x+12,y+8+sh,2.4,'#a5d6a7');
     return;
   }
-  if(e.kind==='spike'){ /* spiky critter: do not stomp (spin jump bounces) */
+  if(e.kind==='flyer'){ /* round bird: stomp it, mind the side contact */
+    var flap2=Math.sin(frame*0.55+e.spin)*7;
+    /* tail */
+    ctx.fillStyle='#1b7f8e';
+    ctx.beginPath();
+    ctx.moveTo(x+12-e.dir*9,y+15); ctx.lineTo(x+12-e.dir*19,y+10);
+    ctx.lineTo(x+12-e.dir*18,y+19); ctx.closePath(); ctx.fill();
+    /* body */
+    circle(x+12,y+14,11,'#35b6c9');
+    circle(x+12+e.dir*2,y+17,6.5,'#e0f7fa');
+    /* wing (flapping) */
+    ctx.fillStyle='#1b7f8e';
+    ctx.beginPath(); ctx.ellipse(x+10,y+12-flap2*0.5,9,4.6,-0.5-flap2*0.06,0,6.283); ctx.fill();
+    ctx.fillStyle='#26a6b8';
+    ctx.beginPath(); ctx.ellipse(x+10,y+13-flap2*0.5,6.5,3.2,-0.5-flap2*0.06,0,6.283); ctx.fill();
+    /* crest */
+    ctx.strokeStyle='#1b7f8e'; ctx.lineWidth=2.4; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x+12,y+4); ctx.quadraticCurveTo(x+12-e.dir*2,y-2,x+12-e.dir*6,y-1); ctx.stroke();
+    /* beak + eye + cheek */
+    ctx.fillStyle='#ff9800';
+    ctx.beginPath();
+    ctx.moveTo(x+12+e.dir*9,y+11); ctx.lineTo(x+12+e.dir*17,y+14);
+    ctx.lineTo(x+12+e.dir*9,y+17); ctx.closePath(); ctx.fill();
+    circle(x+12+e.dir*5,y+11,2.6,'#fff');
+    circle(x+12+e.dir*6,y+11,1.4,'#14303a');
+    circle(x+12+e.dir*2,y+16,2.4,'rgba(244,167,185,0.9)');
+    /* tucked feet */
+    R(x+8,y+24,3,3,'#ff9800'); R(x+14,y+24,3,3,'#ff9800');
+  }else if(e.kind==='spike'){ /* spiky critter: do not stomp (spin jump bounces) */
     R(x+3,y+21+Math.max(0,step),8,5,'#311b5e'); R(x+14,y+21+Math.max(0,-step),8,5,'#311b5e');
     ctx.fillStyle='#ede7f6';
     for(var si=0;si<9;si++){
@@ -1756,6 +1932,11 @@ var SIGNS_2=[
   {tx:4,lines:['トゲトゲは踏むとケガするよ！','スピンジャンプなら跳ね返れる。']},
   {tx:29,lines:['甲羅を蹴ればトゲトゲも倒せるよ。']},
   {tx:100,lines:['動く足場に乗って溶岩を渡ろう。','落ちたら大変！']}
+];
+var SIGNS_3=[
+  {tx:5,lines:['とりは踏んでやっつけよう。','横から当たるとケガするよ！']},
+  {tx:60,lines:['羽根で飛んだら、空中で左右のリズム！','←で頭を上げ、→で頭を下げて高度を保とう。']},
+  {tx:139,lines:['動く足場で大きな谷を渡ろう。','羽根で飛んで渡ってもいいよ！']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -1916,38 +2097,48 @@ function drawHUD(){
   text('WORLD '+COURSES[courseIdx].id,14,VH-10,11,'rgba(255,255,255,0.9)');
 }
 
-var MAP_NODES=[{x:96,y:104},{x:398,y:88}];
+var MAP_NODES=[{x:70,y:128},{x:256,y:92},{x:442,y:118}];
 function drawTitle(){
   var keepTheme=theme; theme='hill';
   drawBackground();
   theme=keepTheme;
   ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
+  /* sunset mesa with low sun (course 1-3) */
+  ctx.globalAlpha=0.3; circle(442,58,44,'#ffd9a0'); ctx.globalAlpha=1;
+  circle(442,58,30,'#ffe3ae'); circle(442,58,25,'#fff3d6');
+  ctx.fillStyle='#b8502f';
+  ctx.beginPath(); ctx.moveTo(352,196); ctx.lineTo(398,118); ctx.lineTo(486,118); ctx.lineTo(524,196); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#d96c47';
+  ctx.beginPath(); ctx.moveTo(398,118); ctx.lineTo(486,118); ctx.lineTo(524,196); ctx.lineTo(442,196); ctx.closePath(); ctx.fill();
+  R(398,114,88,7,'#ffb26b');
+  circle(420,150,4,'#8a3a24'); circle(466,168,4,'#8a3a24'); circle(444,138,3,'#ffd166');
   /* distant mountain with cave mouth (course 1-2) */
   ctx.fillStyle='#6d7fa8';
-  ctx.beginPath(); ctx.moveTo(292,196); ctx.lineTo(398,34); ctx.lineTo(506,196); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(150,196); ctx.lineTo(256,30); ctx.lineTo(362,196); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#8798bd';
-  ctx.beginPath(); ctx.moveTo(398,34); ctx.lineTo(506,196); ctx.lineTo(398,196); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(256,30); ctx.lineTo(362,196); ctx.lineTo(256,196); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.moveTo(398,34); ctx.lineTo(424,74); ctx.lineTo(410,66); ctx.lineTo(398,78);
-  ctx.lineTo(386,64); ctx.lineTo(374,72); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(256,30); ctx.lineTo(282,70); ctx.lineTo(268,62); ctx.lineTo(256,74);
+  ctx.lineTo(244,60); ctx.lineTo(232,68); ctx.closePath(); ctx.fill();
   /* cave mouth */
   ctx.fillStyle='#141a33';
-  ctx.beginPath(); ctx.moveTo(368,196); ctx.lineTo(368,146);
-  ctx.quadraticCurveTo(398,96,428,146); ctx.lineTo(428,196); ctx.closePath(); ctx.fill();
-  circle(384,158,3,'#7ef0d4'); circle(414,168,2.4,'#ffd9f2'); circle(398,140,2,'#a8c8ff');
+  ctx.beginPath(); ctx.moveTo(226,196); ctx.lineTo(226,146);
+  ctx.quadraticCurveTo(256,96,286,146); ctx.lineTo(286,196); ctx.closePath(); ctx.fill();
+  circle(242,158,3,'#7ef0d4'); circle(272,168,2.4,'#ffd9f2'); circle(256,140,2,'#a8c8ff');
   /* green hill (course 1-1) */
   ctx.fillStyle='#3fae4a';
-  ctx.beginPath(); ctx.moveTo(-20,196); ctx.quadraticCurveTo(96,74,214,196); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-30,196); ctx.quadraticCurveTo(70,84,170,196); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#57c75e';
-  ctx.beginPath(); ctx.moveTo(20,196); ctx.quadraticCurveTo(96,102,168,196); ctx.closePath(); ctx.fill();
-  circle(58,142,4,'#2c7a35'); circle(140,150,4,'#2c7a35');
-  circle(76,124,3,'#ff8fab'); circle(122,132,3,'#fff3bf');
+  ctx.beginPath(); ctx.moveTo(2,196); ctx.quadraticCurveTo(70,110,140,196); ctx.closePath(); ctx.fill();
+  circle(40,150,4,'#2c7a35'); circle(104,156,4,'#2c7a35');
+  circle(56,132,3,'#ff8fab'); circle(92,140,3,'#fff3bf');
   /* ground band */
   R(0,196,512,220,'#37b24d'); R(0,196,512,8,'#69db7c');
-  /* winding path between nodes */
+  /* winding path through the nodes in order */
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(MAP_NODES[0].x,MAP_NODES[0].y+14);
-  ctx.bezierCurveTo(190,196,300,196,MAP_NODES[1].x,MAP_NODES[1].y+34);
+  ctx.bezierCurveTo(150,196,180,196,MAP_NODES[1].x,MAP_NODES[1].y+34);
+  ctx.bezierCurveTo(330,196,370,196,MAP_NODES[2].x,MAP_NODES[2].y+16);
   ctx.stroke(); ctx.setLineDash([]);
   /* nodes */
   MAP_NODES.forEach(function(n,i){
@@ -2337,7 +2528,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "ひかるどうくつ": "Glittering Cave", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って溶岩を渡ろう。": "Ride the moving platforms over the lava.", "落ちたら大変！": "Do not fall in!"};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "ひかるどうくつ": "Glittering Cave", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って溶岩を渡ろう。": "Ride the moving platforms over the lava.", "落ちたら大変！": "Do not fall in!", "ゆうやけの丘": "Sunset Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!"};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
