@@ -1908,7 +1908,7 @@ window.SHIRO_GAME={
   document.addEventListener('touchstart',function(e){
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
-      if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin'))active[t.identifier]=el.id;
+      if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin')){active[t.identifier]=el.id; if(el.id==='btnJump'||el.id==='btnSpin')jumped[t.identifier]=1;}
     }
   },{passive:false});
   function clear(e){for(var i=0;i<e.changedTouches.length;i++){
