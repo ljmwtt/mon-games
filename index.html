@@ -255,7 +255,11 @@
          Firebaseの永続化によりログイン状態を引き継ぐ。
        - 初期ゲートは Firebase永続化キー(firebase:authUser:…)の有無で開閉し、
          onAuthStateChangedで確定した状態と食い違ったら、sessionStorageの
-         マーカーを確定側に合わせて1回だけ再読み込みする(ループ防止)。 -->
+         マーカーを確定側に合わせて1回だけ再読み込みする(ループ防止)。
+       - ログイン(2026-12-23修正): クリック直後に直接 signInWithPopup を呼ぶ
+         (前に非同期処理を挟むとiPhoneでポップアップが開けないことがある。
+         永続化は initializeAuth の browserLocalPersistence で足りる)。
+         失敗したら理由をボタンの下に表示する。握り潰さない。 -->
 <script>
 (function(){
   var MON_FIREBASE_CONFIG = {
@@ -382,7 +386,20 @@
     },2600);
   },true);
 
-  var renderBtn=null;
+  var renderBtn=null, showLoginError=null;
+  function loginErrorText(code,en){
+    if(code==='auth/too-many-requests')
+      return en?'Too many sign-in attempts. Please wait a while and try again.'
+               :'ログインが多すぎるため一時停止中。しばらく待ってからもう一度';
+    if(code==='auth/popup-blocked')
+      return en?'Could not open the sign-in screen.':'ログイン画面を開けませんでした';
+    if(code==='auth/unauthorized-domain')
+      return en?'Sign-in is not available on this page.':'この画面ではログインできません';
+    if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')
+      return '';
+    return en?('Sign-in failed ('+(code||'unknown')+')')
+             :('ログインできませんでした（'+(code||'不明')+'）');
+  }
   function loginButton(authMod,auth){
     /* トップページにだけ置く(ゲーム画面には出さない) */
     if(!isTopPage()) return null;
@@ -392,12 +409,26 @@
       'max-width:min(64vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+
       'padding:0 14px;border:1px solid #46536a;border-radius:999px;background:rgba(11,18,32,.85);'+
       'color:#f2f5fa;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
+    /* 失敗理由: 見出しの下・カードの上に差し込む(重ならない) */
+    var errBox=document.createElement('div');
+    errBox.id='monLoginError';
+    errBox.setAttribute('role','alert');
+    errBox.style.cssText='display:none;margin:-18px auto 16px;max-width:420px;'+
+      'padding:8px 14px;border:1px solid #8a4a4a;border-radius:12px;'+
+      'background:rgba(60,18,24,.92);color:#ffd7d7;font-size:13px;font-weight:700;'+
+      'line-height:1.5;text-align:center;';
+    var lastErrorCode=null;
+    showLoginError=function(err){
+      lastErrorCode=(err&&err.code)||'unknown';
+      render();
+    };
     function render(){
       var en=isEn();
       btn.disabled=!authReady||signingIn;
       btn.style.opacity=btn.disabled?'0.65':'1';
       btn.style.cursor=btn.disabled?'default':'pointer';
-      if(!authReady||signingIn){ btn.textContent='…'; }
+      if(signingIn){ btn.textContent=en?'Signing in…':'ログイン中…'; }
+      else if(!authReady){ btn.textContent='…'; }
       else if(user){
         var name=user.displayName||user.email||'';
         var maxName=en?8:6;
@@ -407,30 +438,55 @@
         btn.textContent=en?'Sign in to save':'Googleログインでセーブ';
       }
       btn.title=user ? (en?'Sign out':'ログアウト') : '';
+      var msg=lastErrorCode?loginErrorText(lastErrorCode,en):'';
+      errBox.textContent=msg;
+      errBox.style.display=msg?'block':'none';
     }
+    /* providerは先に作っておく。クリック時は余計な処理を挟まない */
+    var provider=new authMod.GoogleAuthProvider();
     btn.onclick=function(){
       if(signingIn) return;
-      signingIn=true; render();
+      lastErrorCode=null;
       if(user){
+        signingIn=true; render();
         explicitLogout=true;
-        authMod.signOut(auth).catch(function(){ signingIn=false; render(); });
-      }else{
-        var provider=new authMod.GoogleAuthProvider();
-        authMod.setPersistence(auth,authMod.browserLocalPersistence).then(function(){
-          return authMod.signInWithPopup(auth,provider);
-        }).catch(function(err){
-          var code=err&&err.code;
-          if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
-            authMod.signInWithRedirect(auth,provider);
-          }else{
-            signingIn=false; render();
-          }
+        authMod.signOut(auth).catch(function(err){
+          signingIn=false; showLoginError(err);
         });
+        return;
       }
+      signingIn=true; render();
+      /* クリック直後に直接呼ぶ。前にawait/thenを挟むと
+         iPhone/Safariでポップアップが開けないことがある */
+      authMod.signInWithPopup(auth,provider).then(function(){
+        signingIn=false; lastErrorCode=null; render();
+      }).catch(function(err){
+        var code=err&&err.code;
+        if(code==='auth/popup-blocked'||
+           code==='auth/operation-not-supported-in-this-environment'){
+          /* ポップアップが開けない環境では画面遷移方式に切り替える */
+          authMod.signInWithRedirect(auth,provider).catch(function(){
+            signingIn=false; showLoginError(err);
+          });
+        }else{
+          signingIn=false; showLoginError(err);
+        }
+      });
     };
     function append(){
-      if(document.body) document.body.appendChild(btn);
-      else document.addEventListener('DOMContentLoaded',append,{once:true});
+      if(!document.body){ document.addEventListener('DOMContentLoaded',append,{once:true}); return; }
+      document.body.appendChild(btn);
+      var main=document.querySelector('main');
+      if(main){
+        var sub=main.querySelector('.sub');
+        if(sub&&sub.nextSibling) main.insertBefore(errBox,sub.nextSibling);
+        else main.appendChild(errBox);
+      }else{
+        errBox.style.position='fixed';
+        errBox.style.top='58px'; errBox.style.left='14px'; errBox.style.right='14px';
+        errBox.style.zIndex='10';
+        document.body.appendChild(errBox);
+      }
     }
     append();
     render();
@@ -466,7 +522,9 @@
     }catch(e){ auth=mods[1].getAuth(app); }
     db=mods[2].getFirestore(app);
     renderBtn=loginButton(mods[1],auth);
-    mods[1].getRedirectResult(auth).catch(function(){});
+    mods[1].getRedirectResult(auth).catch(function(err){
+      if(showLoginError) showLoginError(err);
+    });
     mods[1].onAuthStateChanged(auth,function(u){
       var wasOpen=gateOpen;
       authReady=true; signingIn=false;
