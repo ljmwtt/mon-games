@@ -12,13 +12,13 @@
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.05em}
   #langBtn{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer}
   body.in-match #langBtn{opacity:.35;pointer-events:none}
-  #leaveConfirm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:18px}
-  #leaveConfirm .panel{background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-  #leaveConfirm h2{margin:0 0 8px;font-size:20px;color:#14532d}
-  #leaveConfirm p{margin:0 0 16px;font-weight:700;line-height:1.6}
-  #leaveConfirm .row{display:flex;gap:10px;justify-content:center}
-  #leaveStayBtn{background:#eceff1;color:#263238}
-  #leaveGoBtn{background:#e5382b;color:#fff}
+  #leaveConfirm,#newConfirm{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:18px}
+  #leaveConfirm .panel,#newConfirm .panel{background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #leaveConfirm h2,#newConfirm h2{margin:0 0 8px;font-size:20px;color:#14532d}
+  #leaveConfirm p,#newConfirm p{margin:0 0 16px;font-weight:700;line-height:1.6}
+  #leaveConfirm .row,#newConfirm .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #leaveStayBtn,#newStayBtn{background:#eceff1;color:#263238}
+  #leaveGoBtn,#newGoBtn{background:#e5382b;color:#fff}
   main{padding:50px 8px 8px;max-width:720px;margin:0 auto;text-align:center;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
   main>*{flex:none}
   .cpuRow{display:flex;justify-content:space-around;gap:6px}
@@ -50,6 +50,8 @@
   #hand .card.cursor{outline:4px solid #fff;outline-offset:2px}
   #hand .card.dim{filter:brightness(.72)}
   .btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+  #mainBtns{margin-top:16px;padding-bottom:2px}
+  #newBtn,#rulesBtn{font-size:13px;padding:8px 14px;opacity:.94}
   button.act{font-family:inherit;font-weight:900;font-size:15px;border:none;border-radius:999px;padding:10px 20px;cursor:pointer;background:#fff;color:#14532d;box-shadow:0 4px 0 rgba(0,0,0,.35)}
   button.act:active{transform:translateY(3px);box-shadow:none}
   #unoBtn{background:#e5382b;color:#fff;font-size:20px;padding:12px 30px;display:none;animation:pulse .6s infinite alternate}
@@ -88,6 +90,8 @@
     #hand .card.selected{transform:translateY(-14px) scale(1.08)}
     #hand .card.selected::before{width:20px;height:20px;font-size:11px;top:-10px;right:-7px}
     button.act{padding:6px 16px}
+    #mainBtns{margin-top:10px}
+    #newBtn,#rulesBtn{font-size:12px;padding:5px 12px}
     #playSelBtn{padding:7px 26px!important;font-size:17px!important}
     .btns{margin-top:2px}
   }
@@ -116,7 +120,7 @@
   </div>
   <div class="btns" id="defend" style="display:none"></div>
   <div id="hand"></div>
-  <div class="btns">
+  <div class="btns" id="mainBtns">
     <button class="act" id="unoBtn" type="button">UNO!</button>
     <button class="act" id="drawBtn" type="button">1枚引く</button>
     <button class="act" id="newBtn" type="button">新しいゲーム</button>
@@ -134,6 +138,14 @@
   <div class="row">
     <button class="act" id="leaveStayBtn" type="button"></button>
     <button class="act" id="leaveGoBtn" type="button"></button>
+  </div>
+</div></div>
+<div id="newConfirm"><div class="panel">
+  <h2 id="newTitle"></h2>
+  <p id="newText"></p>
+  <div class="row">
+    <button class="act" id="newStayBtn" type="button"></button>
+    <button class="act" id="newGoBtn" type="button"></button>
   </div>
 </div></div>
 <div id="rules"><div class="panel">
@@ -176,6 +188,7 @@ const T={
   rPts:'点数制',rPtsD:'500点先取。オフは1回勝負',rMulti:'同じカードをまとめて出す',rMultiD:'同じ数字・記号のカードを選んでまとめて出せる。最後に選んだ色が場の色',multiQ:(v,n)=>v+'が'+n+'枚ある。どうする？',multiAll:'まとめて出す',multiOne:'1枚だけ',rSym:'記号カードで上がれる',rSymD:'オフだと、記号カードが最後に残った時に3枚引く',symDraw:n=>n+' は記号が残ったので3枚引く',defendQ:k=>'合計'+k+'枚が来た！回すカードをタップ',defSkip:'⊘ スキップで回す',defRev:'⇄ リバースで回す',defPlus:'+2を重ねる',defPlus4:'+4を重ねる',defDraw:k=>k+'枚引く',passed:(n,k)=>n+' が回した！合計'+k+'枚',
   online:'通信対戦（最大4人・残りはCPU）',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーした！',netLeave:'部屋を出る',netMembers:n=>'参加中 '+n+'/4人',netCreating:'部屋を作っています…',netConnecting:'部屋に入っています…',netShare:'合言葉を友達に教えてね。ルールはホストが決めるよ。',netGuestWait:'ルールはホストが決めるよ。スタートを待ってね。',netErrCode:'その合言葉の部屋が見つからないよ。ホストが部屋を開いたままか、合言葉が合ってるか確認してね。',netErrFormat:'合言葉は6文字の英数字だよ。全角でも大丈夫。',netSearching:n=>'部屋を探しています…（'+n+'回目）',netReconnecting:'接続が切れたので、部屋をつなぎ直しています…',netErrTimeout:'部屋は見つかったけど、つながるのに時間がかかりすぎたよ。もう一度試してね。',netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrFull:'その部屋は満員（4人）だよ。',netErrRace:'その部屋は対戦中だよ。終わるまで待ってね。',netHostLeft:'ホストが部屋を閉じたよ。',netStartAll:'みんなでスタート！',netLeftCpu:n=>n+' が切断したのでCPUが引き継いだよ',player:n=>'プレイヤー'+n,
   leaveTitle:'試合をやめて戻る？',leaveSolo:'今の試合は終わるよ。',leaveOnline:'通信対戦から切断されるよ。',leaveStay:'試合をつづける',leaveGo:'やめて戻る',
+  newTitle:'新しいゲームを始める？',newText:'今の試合は終わるよ。',newStay:'試合をつづける',newGo:'新しく始める',
   shareText:w=>'カラーマッチで勝った！🃏 通算'+w+'勝 https://ljmwtt.github.io/mon-games/color-match/'},
  en:{back:'‹ MON-GAMES',gname:'COLOR MATCH',draw:'Draw 1',newG:'New game',again:'Play again',share:'Share result',
   you:'You',cpu:n=>'CPU '+n,yourTurn:'Your turn! Match color or number',drawn:'Drew a card.',
@@ -188,6 +201,7 @@ const T={
   rPts:'Points',rPtsD:'First to 500. Off means one round',rMulti:'Play matching cards together',rMultiD:'Pick cards with the same number or symbol to play together. The last color picked stays',multiQ:(v,n)=>'You have '+n+' x '+v+'. What now?',multiAll:'Play them all',multiOne:'Just one',rSym:'Finish with symbol cards',rSymD:'Off: draw 3 if a symbol card is your last card',symDraw:n=>n+' draws 3 (symbol card left)',defendQ:k=>k+' cards incoming! Tap a card to pass',defSkip:'⊘ Pass with Skip',defRev:'⇄ Pass with Reverse',defPlus:'Stack +2',defPlus4:'Stack +4',defDraw:k=>'Draw '+k,passed:(n,k)=>n+' passed it on! Total '+k,
   online:'Online play (up to 4 humans, rest CPU)',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',netLeave:'Leave room',netMembers:n=>n+'/4 in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netShare:'Tell your friends the room code. The host picks the rules.',netGuestWait:'The host picks the rules. Hang tight for the start.',netErrCode:'No room with that code. Check the host still has the room open and the code is right.',netErrFormat:'The room code is 6 letters/digits.',netSearching:n=>'Looking for the room… (try '+n+')',netReconnecting:'Connection dropped; reopening the room…',netErrTimeout:'Found the room but connecting timed out. Try again.',netErrConn:'Could not connect for online play. Solo still works.',netErrFull:'That room is full (4 humans).',netErrRace:'That room is mid-game. Wait for it to finish.',netHostLeft:'The host closed the room.',netStartAll:'Start together!',netLeftCpu:n=>n+' disconnected; a CPU took over',player:n=>'Player '+n,
   leaveTitle:'Leave the match?',leaveSolo:'This match will end.',leaveOnline:'You will disconnect from online play.',leaveStay:'Keep playing',leaveGo:'Quit',
+  newTitle:'Start a new game?',newText:'This match will end.',newStay:'Keep playing',newGo:'Start new',
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
@@ -531,9 +545,21 @@ $('unoBtn').onclick=()=>{
   unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(mySeat)));beep(1180,.15,'triangle',.14);render();
 };
-$('newBtn').onclick=()=>{if(isGuest())return;matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
+function openNewGame(){matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
-  $('rules').style.display='flex';};
+  $('rules').style.display='flex';}
+$('newBtn').onclick=()=>{if(isGuest())return;
+  if(!(matchLive&&!over)){openNewGame();return;}
+  const t=T[lang];
+  $('newTitle').textContent=t.newTitle;
+  $('newText').textContent=t.newText;
+  $('newStayBtn').textContent=t.newStay;
+  $('newGoBtn').textContent=t.newGo;
+  paused=true;$('newConfirm').style.display='flex';};
+function closeNewConfirm(){$('newConfirm').style.display='none';paused=false;render();}
+$('newStayBtn').onclick=closeNewConfirm;
+$('newConfirm').onclick=e=>{if(e.target===$('newConfirm'))closeNewConfirm();};
+$('newGoBtn').onclick=()=>{$('newConfirm').style.display='none';openNewGame();};
 $('againBtn').onclick=()=>{if(isGuest())return;if(matchOver){matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('over').style.display='none';$('rules').style.display='flex';}
@@ -568,6 +594,7 @@ $('leaveConfirm').onclick=e=>{if(e.target===$('leaveConfirm'))$('leaveConfirm').
 $('leaveGoBtn').onclick=()=>{location.href=$('back').href;};
 addEventListener('resize',()=>{if(hands)fitHand();});
 addEventListener('keydown',e=>{
+  if($('newConfirm').style.display==='flex')return;
   const k=e.key.toLowerCase();
   if(k==='arrowleft'||k==='a')cursor=Math.max(0,cursor-1);
   else if(k==='arrowright'||k==='d')cursor=Math.min(hands[mySeat].length-1,cursor+1);
@@ -579,7 +606,7 @@ addEventListener('keydown',e=>{
 let padPrev=[];
 setInterval(()=>{
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
-  if(!gp||!hands)return;
+  if(!gp||!hands||$('newConfirm').style.display==='flex')return;
   const b=gp.buttons.map(x=>x.pressed);const hit=i=>b[i]&&!padPrev[i];
   if(hit(14))cursor=Math.max(0,cursor-1);
   if(hit(15))cursor=Math.min(hands[mySeat].length-1,cursor+1);
