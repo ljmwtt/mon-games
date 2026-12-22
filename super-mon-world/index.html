@@ -111,7 +111,7 @@
   }
 
   @media (max-aspect-ratio:1/1){
-    #overlay{position:fixed;left:0;right:0;top:calc(46px + 75vw + 10px);bottom:auto;padding:0 12px}
+    #overlay{position:fixed;left:0;right:0;top:calc(46px + 56.25vw + 10px);bottom:auto;padding:0 12px}
     #bigBtn{margin-top:8px}
   }
 
@@ -1754,7 +1754,7 @@ cv.addEventListener('pointerdown',function(e){
 function fit(){
   var stage=document.getElementById('stage');
   var w=stage.clientWidth, h=stage.clientHeight;
-  var newVW=w<h?384:512;
+  var newVW=512;
   if(newVW!==VW){ VW=newVW; cv.width=VW; }
   var scale=Math.min(w/VW,h/VH);
   var cw=Math.floor(VW*scale), ch=Math.floor(VH*scale);
