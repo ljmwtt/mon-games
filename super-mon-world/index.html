@@ -146,18 +146,22 @@
   }
 </style>
 <!-- MON-GAMES Googleログイン＋クラウドセーブ (Firebase Auth + Firestore)
-     設定投入手順: 下の MON_FIREBASE_CONFIG に Firebaseコンソールで発行した
-     ウェブアプリ設定を貼るだけ。未投入(null)の間は何も表示されず、
-     セーブは今まで通りこのブラウザの localStorage のみ。
-     同期設計:
+     セーブ仕様(2026-12-23 ユーザー決定): Googleログイン以外はセーブなし。
        - 対象セーブ: ayumon-save-v1 / super-mon-world-save-v1
-       - 保存のたびに時刻を記録し、ログイン中は Firestore saves/{uid} へ
+       - 未ログイン: ゲームからはセーブが読めず、書き込み・削除も効かない。
+         既存のブラウザ内セーブは消さずに温存し、次にログインした時に引き継ぐ。
+       - ログイン中: 保存のたびに時刻を記録し Firestore saves/{uid} へ
          2秒デバウンスでアップロード。オフライン時は次回オンライン/次回起動で再送。
-       - 起動時(ログイン済み)はクラウドとローカルの時刻を比べ、新しい方を採用。
+         起動時はクラウドとローカルの時刻を比べ、新しい方を採用。
          クラウドが新しければローカルへ書き戻して1回だけ再読み込み。
          競合は「最後に保存した方勝ち」(同時編集は想定しない)。
+       - 明示的ログアウト時: ブラウザ内のセーブを消す(クラウド側は残る)。
+         初回ロードで未ログインと分かっただけでは温存セーブを消さない。
        - ログインはトップページのボタン1個。同じドメインのゲームは
-         Firebaseの永続化によりログイン状態を引き継ぐ。 -->
+         Firebaseの永続化によりログイン状態を引き継ぐ。
+       - 初期ゲートは Firebase永続化キー(firebase:authUser:…)の有無で開閉し、
+         onAuthStateChangedで確定した状態と食い違ったら、sessionStorageの
+         マーカーを確定側に合わせて1回だけ再読み込みする(ループ防止)。 -->
 <script>
 (function(){
   var MON_FIREBASE_CONFIG = {
@@ -171,32 +175,64 @@
   var SAVE_KEYS = ['ayumon-save-v1','super-mon-world-save-v1'];
   if(!MON_FIREBASE_CONFIG || !MON_FIREBASE_CONFIG.apiKey) return;
 
-  var user=null, db=null, pushTimer=null, pending={}, authReady=false;
+  var origGet=Storage.prototype.getItem,
+      origSet=Storage.prototype.setItem,
+      origRemove=Storage.prototype.removeItem;
+  function rawGet(k){ try{return origGet.call(localStorage,k);}catch(e){return null;} }
   function tsKey(k){return k+':ts';}
-  function localTs(k){return +localStorage.getItem(tsKey(k))||0;}
+  function localTs(k){return +rawGet(tsKey(k))||0;}
+  function isSaveKey(k){ return SAVE_KEYS.indexOf(k)>=0 ||
+    (typeof k==='string' && k.slice(-3)===':ts' && SAVE_KEYS.indexOf(k.slice(0,-3))>=0); }
 
-  /* セーブ書き込みを捕まえて時刻記録＋アップロード予約 */
-  var origSet=Storage.prototype.setItem, origRemove=Storage.prototype.removeItem;
+  /* ---- セーブゲート: ログイン中だけセーブが読める/書ける ---- */
+  var GATE_MARKER='mon-save-gate';
+  function getMarker(){ try{return sessionStorage.getItem(GATE_MARKER);}catch(e){return null;} }
+  function setMarker(v){ try{sessionStorage.setItem(GATE_MARKER,v);return true;}catch(e){return false;} }
+  function hasFirebaseAuthKey(){
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k && k.indexOf('firebase:authUser:')===0) return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  var marker=getMarker();
+  var gateOpen = marker ? (marker==='open') : hasFirebaseAuthKey();
+
+  var user=null, db=null, pushTimer=null, pending={}, authReady=false,
+      signingIn=false, hadUser=false, explicitLogout=false;
+
+  Storage.prototype.getItem=function(k){
+    if(this===localStorage && !gateOpen && isSaveKey(k)) return null;
+    return origGet.call(this,k);
+  };
   Storage.prototype.setItem=function(k,v){
-    origSet.call(this,k,v);
     if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
+      if(!gateOpen) return; /* 未ログイン: 温存セーブを上書きしない */
+      origSet.call(this,k,v);
       origSet.call(this,tsKey(k),String(Date.now()));
       queuePush(k);
+      return;
     }
+    origSet.call(this,k,v);
   };
   Storage.prototype.removeItem=function(k){
-    origRemove.call(this,k);
     if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
+      if(!gateOpen) return; /* 未ログイン: はじめからでも温存セーブを消さない */
+      origRemove.call(this,k);
       origSet.call(this,tsKey(k),String(Date.now()));
       queuePush(k);
+      return;
     }
+    origRemove.call(this,k);
   };
   function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(flush,2000); }
   function flush(){
     if(!user||!db) return;
     var data={};
     Object.keys(pending).forEach(function(k){
-      data[k]={data:localStorage.getItem(k), ts:localTs(k)};
+      data[k]={data:rawGet(k), ts:localTs(k)};
     });
     pending={};
     import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js').then(function(fs){
@@ -204,13 +240,18 @@
     }).catch(function(){ Object.keys(data).forEach(function(k){pending[k]=1;}); });
   }
   window.addEventListener('online',flush);
+  /* 他タブでのログアウト検知(storageイベントは他タブの変更でのみ発火) */
+  window.addEventListener('storage',function(e){
+    if(e.key && e.key.indexOf('firebase:authUser:')===0 && e.newValue===null)
+      explicitLogout=true;
+  });
 
   function syncDown(fs){
     return fs.getDoc(fs.doc(db,'saves',user.uid)).then(function(snap){
-      if(!snap.exists()){ SAVE_KEYS.forEach(queuePush); return; }
+      if(!snap.exists()){ SAVE_KEYS.forEach(function(k){ if(rawGet(k)) queuePush(k); }); return; }
       var cloud=snap.data(), needReload=false;
       SAVE_KEYS.forEach(function(k){
-        var c=cloud[k]; if(!c) { if(localStorage.getItem(k)) queuePush(k); return; }
+        var c=cloud[k]; if(!c) { if(rawGet(k)) queuePush(k); return; }
         if(c.ts>localTs(k)){
           if(c.data==null) origRemove.call(localStorage,k);
           else origSet.call(localStorage,k,c.data);
@@ -225,25 +266,61 @@
     }).catch(function(){});
   }
 
+  function isTopPage(){ return /^\/(mon-games\/?)?$/.test(location.pathname) || /\/mon-games\/(index\.html)?$/.test(location.pathname) || /^\/(index\.html)?$/.test(location.pathname); }
+  function isGamePage(){ return /\/(mon-quest|super-mon-world)\//.test(location.pathname); }
+  function isEn(){
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q) return q==='en';
+    return rawGet('mon-lang')==='en';
+  }
+
+  /* スーパーモンワールドのクリア後セーブボタン: 未ログインで嘘をつかない */
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t || t.id!=='saveBtn' || gateOpen) return;
+    e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
+    var en=isEn();
+    t.textContent=en?'Sign in to save':'ログインしないとセーブされません';
+    t.style.fontSize='13px';
+    clearTimeout(t._monSaveMsgTimer);
+    t._monSaveMsgTimer=setTimeout(function(){
+      t.textContent=en?'Save':'セーブする'; t.style.fontSize='';
+    },2600);
+  },true);
+
+  var renderBtn=null;
   function loginButton(authMod,auth){
     /* トップページにだけ置く(ゲーム画面には出さない) */
-    if(!/^\/(mon-games\/?)?$/.test(location.pathname)) return;
-    var en=(localStorage.getItem('mon-lang')==='en');
+    if(!isTopPage()) return null;
     var btn=document.createElement('button');
     btn.id='monLoginBtn';
     btn.style.cssText='position:fixed;top:14px;left:14px;z-index:10;min-width:52px;height:36px;'+
+      'max-width:min(64vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+
       'padding:0 14px;border:1px solid #46536a;border-radius:999px;background:rgba(11,18,32,.85);'+
       'color:#f2f5fa;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
     function render(){
-      btn.disabled=!authReady;
-      btn.textContent=!authReady ? '…'
-        : user ? (user.displayName||user.email||'')
-               : (en?'Sign in with Google':'Googleでログイン');
+      var en=isEn();
+      btn.disabled=!authReady||signingIn;
+      btn.style.opacity=btn.disabled?'0.65':'1';
+      btn.style.cursor=btn.disabled?'default':'pointer';
+      if(!authReady||signingIn){ btn.textContent='…'; }
+      else if(user){
+        var name=user.displayName||user.email||'';
+        var maxName=en?8:6;
+        if(name.length>maxName) name=name.slice(0,maxName)+'…';
+        btn.textContent=en?(name+' · Save syncing'):(name+'・セーブ同期中');
+      }else{
+        btn.textContent=en?'Sign in to save':'Googleログインでセーブ';
+      }
       btn.title=user ? (en?'Sign out':'ログアウト') : '';
     }
     btn.onclick=function(){
-      if(user){ authMod.signOut(auth); }
-      else{
+      if(signingIn) return;
+      signingIn=true; render();
+      if(user){
+        explicitLogout=true;
+        authMod.signOut(auth).catch(function(){ signingIn=false; render(); });
+      }else{
         var provider=new authMod.GoogleAuthProvider();
         authMod.setPersistence(auth,authMod.browserLocalPersistence).then(function(){
           return authMod.signInWithPopup(auth,provider);
@@ -251,6 +328,8 @@
           var code=err&&err.code;
           if(code==='auth/popup-blocked'||code==='auth/operation-not-supported-in-this-environment'){
             authMod.signInWithRedirect(auth,provider);
+          }else{
+            signingIn=false; render();
           }
         });
       }
@@ -262,6 +341,20 @@
     append();
     render();
     return render;
+  }
+
+  function clearLocalSaves(){
+    SAVE_KEYS.forEach(function(k){
+      origRemove.call(localStorage,k);
+      origRemove.call(localStorage,tsKey(k));
+    });
+    pending={};
+  }
+  function onTitleScreen(){
+    var t=document.getElementById('title');
+    if(t) return t.style.display!=='none';
+    if(typeof window.state!=='undefined') return window.state==='title';
+    return false;
   }
 
   Promise.all([
@@ -278,13 +371,42 @@
       });
     }catch(e){ auth=mods[1].getAuth(app); }
     db=mods[2].getFirestore(app);
-    var render=loginButton(mods[1],auth);
+    renderBtn=loginButton(mods[1],auth);
     mods[1].getRedirectResult(auth).catch(function(){});
     mods[1].onAuthStateChanged(auth,function(u){
-      user=u; authReady=true; if(render)render();
-      if(u){ syncDown(mods[2]); flush(); }
+      var wasOpen=gateOpen;
+      authReady=true; signingIn=false;
+      if(u){
+        hadUser=true; user=u; gateOpen=true; setMarker('open');
+        if(renderBtn)renderBtn();
+        if(!wasOpen && isGamePage()){
+          /* ゲームはセーブ無しで読み込み済み。ゲートを開けて読み直す。
+             マーカーが open になるので次回は食い違わず、ループしない。 */
+          location.reload(); return;
+        }
+        syncDown(mods[2]); flush();
+      }else{
+        user=null; gateOpen=false;
+        var markerOk=setMarker('closed');
+        if(hadUser){
+          /* 明示的ログアウトの時だけブラウザ内セーブを消す(期限切れでは消さない) */
+          hadUser=false;
+          if(explicitLogout) clearLocalSaves();
+          explicitLogout=false;
+          if(renderBtn)renderBtn();
+          if(isGamePage() && onTitleScreen()) location.reload();
+        }else{
+          /* 初回ロードで未ログイン: 温存セーブは消さない */
+          if(renderBtn)renderBtn();
+          if(wasOpen && markerOk && isGamePage()) location.reload();
+        }
+      }
     });
-  }).catch(function(){});
+  }).catch(function(){
+    /* Firebaseが読めない時は初期ゲートのまま。ボタンは押せない表示にする */
+    authReady=false;
+    if(renderBtn)renderBtn();
+  });
 })();
 </script>
 
