@@ -90,6 +90,11 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 @media(min-aspect-ratio:1/1){
   #hud{position:fixed;top:56px;left:10px;z-index:5}
 }
+
+body.in-battle #hud{position:absolute;top:8px;left:8px}
+@media(max-aspect-ratio:1/1){
+  body.in-battle #battleUI{top:calc(46px + 75vw + 12px)}
+}
 </style>
 </head>
 <body>
@@ -420,7 +425,7 @@ function startBattle(kind){
   battle={kind,name:T[lang].enemies[kind],hp:Math.round(base.hp*scale),maxhp:Math.round(base.hp*scale),
     atk:base.atk+Math.floor((hero.lv-1)/2),def:base.def,exp:base.exp,gold:base.gold,weak:base.weak,
     phase:'intro',sel:0,t:0,shake:0,flash:0,lunge:0,heroLunge:0,heroFlash:0,dead:0,popups:[],fx:[]};
-  $('battleUI').style.display='flex';$('pad').style.visibility='hidden';$('btnA').style.visibility='hidden';
+  $('battleUI').style.display='flex';$('pad').style.visibility='hidden';$('btnA').style.visibility='hidden';document.body.classList.add('in-battle');
   $('bmenu').style.display='none';
   bmsg(T[lang].appear(battle.name));
   tone(57,.3,'sawtooth',.05);tone(60,.3,'sawtooth',.05,.12);
@@ -541,7 +546,7 @@ async function defeat(){
   });
 }
 function endBattle(how){
-  battle=null;grace=3;stepAcc=0;$('pad').style.visibility='visible';$('btnA').style.visibility='visible';
+  battle=null;grace=3;stepAcc=0;$('pad').style.visibility='visible';$('btnA').style.visibility='visible';document.body.classList.remove('in-battle');
   $('battleUI').style.display='none';
   updateHud();save();
 }
