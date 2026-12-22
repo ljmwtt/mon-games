@@ -1770,7 +1770,8 @@ function fit(){
   reserveBtn.style.top=Math.max(0,Math.round(23*scale-size/2))+'px';
 }
 window.addEventListener('resize',fit);
-window.addEventListener('orientationchange',function(){ setTimeout(fit,60); });
+window.addEventListener('orientationchange',function(){ setTimeout(fit,60); setTimeout(fit,300); setTimeout(fit,700); });
+if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
 /* ---------- main loop (fixed timestep) ---------- */
 resetGame(true);
