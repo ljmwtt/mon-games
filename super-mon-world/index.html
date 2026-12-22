@@ -1873,6 +1873,36 @@ window.SHIRO_GAME={
     cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
   }
 };
+
+/* slide finger between direction buttons */
+(function(){
+  var dirs={btnL:'left',btnR:'right',btnD:'down'};
+  var active={};
+  function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
+    var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
+  document.addEventListener('touchmove',function(e){
+    for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      if(!(t.identifier in active))continue;
+      var el=document.elementFromPoint(t.clientX,t.clientY);
+      var id=el&&dirs[el.id]?el.id:null;
+      if(id!==active[t.identifier]){
+        if(active[t.identifier])setDir(active[t.identifier],false);
+        active[t.identifier]=id;
+        if(id)setDir(id,true);
+      }
+    }
+  },{passive:false});
+  document.addEventListener('touchstart',function(e){
+    for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      var el=document.elementFromPoint(t.clientX,t.clientY);
+      if(el&&dirs[el.id])active[t.identifier]=el.id;
+    }
+  },{passive:false});
+  function clear(e){for(var i=0;i<e.changedTouches.length;i++)
+    delete active[e.changedTouches[i].identifier];}
+  document.addEventListener('touchend',clear);
+  document.addEventListener('touchcancel',clear);
+})();
 </script>
 
 <script>
