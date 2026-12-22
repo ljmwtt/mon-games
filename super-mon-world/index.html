@@ -1890,6 +1890,8 @@ window.SHIRO_GAME={
         if(el2==='btnJump')pressJump(); else pressSpin();
         active[t.identifier]=el2;
       }else if(id!==active[t.identifier]){
+        if(active[t.identifier]==='btnJump')keys.jump=false;
+        if(active[t.identifier]==='btnSpin')keys.spin=false;
         if(active[t.identifier]&&dirs[active[t.identifier]])setDir(active[t.identifier],false);
         active[t.identifier]=id;
         if(id)setDir(id,true);
@@ -1905,6 +1907,8 @@ window.SHIRO_GAME={
   function clear(e){for(var i=0;i<e.changedTouches.length;i++){
     var id=active[e.changedTouches[i].identifier];
     if(id&&dirs[id])setDir(id,false);
+    if(id==='btnJump')keys.jump=false;
+    if(id==='btnSpin')keys.spin=false;
     delete active[e.changedTouches[i].identifier];}}
   document.addEventListener('touchend',clear);
   document.addEventListener('touchcancel',clear);
