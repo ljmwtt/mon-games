@@ -1137,34 +1137,72 @@
     </a>
     <a class="game g-mori" data-url="https://ljmwtt.github.io/mon-games/muse-no-mori/" href="https://ljmwtt.github.io/mon-games/muse-no-mori/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <circle cx="388" cy="16" r="11" fill="#ffe45e"/>
-        <g fill="#ffffff" opacity=".92">
-          <ellipse cx="70" cy="14" rx="24" ry="8"/><ellipse cx="88" cy="10" rx="16" ry="7"/>
-          <ellipse cx="250" cy="10" rx="20" ry="7"/>
+        <defs>
+          <linearGradient id="moriSky" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fd3e8"/><stop offset="1" stop-color="#dff5ff"/>
+          </linearGradient>
+          <linearGradient id="moriGround" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fd45e"/><stop offset="1" stop-color="#57a639"/>
+          </linearGradient>
+          <radialGradient id="moriLeaf" cx="0.35" cy="0.3" r="0.9">
+            <stop offset="0" stop-color="#9fe870"/><stop offset="0.55" stop-color="#57a639"/><stop offset="1" stop-color="#35702a"/>
+          </radialGradient>
+          <radialGradient id="moriPink" cx="0.35" cy="0.3" r="0.9">
+            <stop offset="0" stop-color="#ffd3e6"/><stop offset="0.55" stop-color="#f28bb4"/><stop offset="1" stop-color="#d95f92"/>
+          </radialGradient>
+          <linearGradient id="moriRoof" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff7a5c"/><stop offset="1" stop-color="#c0392b"/>
+          </linearGradient>
+          <linearGradient id="moriPond" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#8fd8f2"/><stop offset="1" stop-color="#2f93c4"/>
+          </linearGradient>
+        </defs>
+        <rect x="0" y="0" width="420" height="80" fill="url(#moriSky)"/>
+        <circle cx="394" cy="13" r="10" fill="#ffe45e"/>
+        <circle cx="394" cy="13" r="15" fill="#ffe45e" opacity=".28"/>
+        <g fill="#ffffff" opacity=".95">
+          <ellipse cx="64" cy="13" rx="25" ry="8"/><ellipse cx="84" cy="9" rx="16" ry="7"/>
+          <ellipse cx="238" cy="9" rx="20" ry="7"/><ellipse cx="253" cy="12" rx="14" ry="6"/>
         </g>
-        <path d="M-10 80 Q90 52 200 66 Q310 80 430 58 L430 80 Z" fill="#57a639"/>
+        <path d="M-10 80 L-10 58 Q110 42 230 52 Q340 61 430 48 L430 80 Z" fill="url(#moriGround)"/>
+        <path d="M196 80 L232 56 L262 56 L286 80 Z" fill="#ecd9a4"/>
+        <path d="M210 80 L240 59 L254 59 L268 80 Z" fill="#f7ebc4" opacity=".8"/>
+        <ellipse cx="112" cy="72" rx="46" ry="8" fill="url(#moriPond)"/>
+        <ellipse cx="98" cy="70" rx="20" ry="3" fill="#ffffff" opacity=".55"/>
         <g>
-          <rect x="316" y="34" width="52" height="34" rx="4" fill="#fff3d6"/>
-          <path d="M310 36 L342 14 L374 36 Z" fill="#e8452c"/>
-          <rect x="334" y="48" width="15" height="20" rx="7" fill="#7a4a21"/>
-          <rect x="322" y="42" width="10" height="10" fill="#ffe9a8"/>
-          <rect x="354" y="42" width="10" height="10" fill="#ffe9a8"/>
+          <ellipse cx="338" cy="72" rx="42" ry="6" fill="#2e6b1e" opacity=".28"/>
+          <path d="M306 70 L306 42 L352 42 L352 70 Z" fill="#fff3d6"/>
+          <path d="M352 42 L368 34 L368 62 L352 70 Z" fill="#e8d5ae"/>
+          <path d="M298 44 L329 20 L360 44 Z" fill="url(#moriRoof)"/>
+          <path d="M329 20 L376 36 L360 44 Z" fill="#a93226"/>
+          <rect x="321" y="52" width="15" height="18" rx="7" fill="#7a4a21"/>
+          <rect x="309" y="47" width="10" height="10" rx="2" fill="#ffe9a8"/>
+          <rect x="341" y="47" width="10" height="10" rx="2" fill="#ffe9a8"/>
+          <rect x="354" y="45" width="9" height="10" rx="2" fill="#ffe9a8" transform="skewY(-8)"/>
         </g>
         <g>
-          <rect x="272" y="52" width="7" height="18" fill="#7a4a21"/>
-          <circle cx="276" cy="40" r="19" fill="#3e8e35"/>
-          <circle cx="264" cy="50" r="13" fill="#57a639"/>
-          <circle cx="288" cy="50" r="13" fill="#57a639"/>
-          <g fill="#e8452c"><circle cx="268" cy="38" r="3"/><circle cx="284" cy="46" r="3"/><circle cx="276" cy="30" r="3"/></g>
+          <rect x="272" y="50" width="8" height="20" rx="3" fill="#7a4a21"/>
+          <circle cx="276" cy="36" r="20" fill="url(#moriLeaf)"/>
+          <circle cx="261" cy="47" r="13" fill="url(#moriLeaf)"/>
+          <circle cx="291" cy="47" r="13" fill="url(#moriLeaf)"/>
+          <g fill="#e8452c"><circle cx="267" cy="34" r="3.2"/><circle cx="285" cy="43" r="3.2"/><circle cx="276" cy="25" r="3.2"/></g>
         </g>
         <g>
-          <rect x="392" y="56" width="6" height="15" fill="#7a4a21"/>
-          <circle cx="395" cy="46" r="15" fill="#f28bb4"/>
-          <circle cx="386" cy="54" r="10" fill="#f7b8d0"/>
-          <circle cx="404" cy="54" r="10" fill="#f7b8d0"/>
+          <rect x="398" y="54" width="7" height="16" rx="3" fill="#7a4a21"/>
+          <circle cx="401" cy="43" r="16" fill="url(#moriPink)"/>
+          <circle cx="390" cy="52" r="10" fill="url(#moriPink)"/>
+          <circle cx="411" cy="52" r="10" fill="url(#moriPink)"/>
         </g>
-        <g fill="#ff8fb5"><circle cx="40" cy="70" r="3"/><circle cx="120" cy="74" r="3"/><circle cx="210" cy="70" r="3"/></g>
-        <g fill="#ffd75e"><circle cx="80" cy="74" r="3"/><circle cx="165" cy="72" r="3"/><circle cx="240" cy="75" r="3"/></g>
+        <g>
+          <ellipse cx="176" cy="73" rx="17" ry="3.4" fill="#2e6b1e" opacity=".3"/>
+          <circle cx="176" cy="55" r="10" fill="#fdf3d8"/>
+          <rect x="166" y="51" width="9" height="7" rx="3.5" fill="#14100c"/>
+          <rect x="178" y="51" width="9" height="7" rx="3.5" fill="#14100c"/>
+          <ellipse cx="176" cy="67" rx="10" ry="7" fill="#fdf3d8"/>
+          <ellipse cx="186" cy="67" rx="7" ry="5" fill="#c0392b" transform="rotate(-24 186 67)"/>
+        </g>
+        <g fill="#ff8fb5"><circle cx="36" cy="66" r="3"/><circle cx="150" cy="62" r="3"/><circle cx="300" cy="74" r="3"/></g>
+        <g fill="#ffd75e"><circle cx="70" cy="61" r="3"/><circle cx="205" cy="68" r="3"/><circle cx="382" cy="74" r="3"/></g>
       </svg>
       <span class="name" data-ja="みゅーずのもり" data-en="MUSE NO MORI">みゅーずのもり</span>
       <span class="arrow" aria-hidden="true">›</span>
