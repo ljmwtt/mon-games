@@ -214,7 +214,7 @@ const COLORS=['red','blue','green','yellow'];
 let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
 let mySeat=0,unoSeat=-1,roundId=0,roundNo=1,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='',autoDrawKey='',lastAction=null;
-const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},code:null,humans:{0:true},started:false,busy:false,diag:'',hostDiag:{}};
+const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},code:null,humans:{0:true},names:{},started:false,busy:false,diag:'',hostDiag:{}};
 function isHuman(p){return !!NET.humans[p];}
 function isGuest(){return NET.mode==='guest';}
 function later(fn,ms){const t0=Date.now();const tick=()=>{
@@ -240,7 +240,11 @@ function buildDeck(){
   for(let i=0;i<4;i++){d.push({c:'wild',v:'★'});d.push({c:'wild',v:'+4'});}
   return shuffle(d);
 }
-function nameOf(p){return p===mySeat?T[lang].you:(isHuman(p)?T[lang].player(p+1):T[lang].cpu(p));}
+
+function monSanitizeName(n){if(typeof n!=='string')return '';return Array.from(n.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,10).join('');}
+function monMyName(){try{var s=JSON.parse(localStorage.getItem('mon-drive-session'));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return '';}
+function monEscHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nameOf(p){if(p===mySeat)return T[lang].you;if(isHuman(p)&&NET.names&&NET.names[p])return NET.names[p];return isHuman(p)?T[lang].player(p+1):T[lang].cpu(p);}
 function topCard(){return discard[discard.length-1];}
 function playable(card){const t=topCard();return card.c==='wild'||card.c===curColor||card.v===t.v;}
 function drawCards(p,k){
@@ -322,7 +326,7 @@ function render(){
   const cpus=$('cpus');cpus.innerHTML='';
   for(const p of [1,2,3].map(k=>(mySeat+k)%4)){
     const d=document.createElement('div');d.className='cpu'+(turn===p&&!over?' turn':'');
-    d.innerHTML='<div class="nm">'+nameOf(p)+'</div><div class="cnt">🃏 '+hands[p].length+'</div>'+
+    d.innerHTML='<div class="nm">'+monEscHtml(nameOf(p))+'</div><div class="cnt">🃏 '+hands[p].length+'</div>'+
       '<div class="uno">'+(hands[p].length===1?'UNO!':(RULES.points?T[lang].pts(scores[p]):''))+'</div>';
     cpus.appendChild(d);
   }
@@ -1532,7 +1536,7 @@ function netGenCode(){let c='';for(let i=0;i<6;i++)c+=NET_CHARS[rnd(NET_CHARS.le
 function netPeerId(code){return 'colormatch-room-'+code;}
 function netResetSolo(){
   try{NET.peer&&NET.peer.destroy();}catch(e){}
-  NET.mode=null;(NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.diag='';NET.hostDiag={};NET.code=null;NET.humans={0:true};NET.started=false;NET.busy=false;
+  NET.mode=null;(NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.diag='';NET.hostDiag={};NET.code=null;NET.humans={0:true};NET.names={};NET.started=false;NET.busy=false;
   mySeat=0;netStatusKey='';
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   paused=true;drawRules();$('rules').style.display='flex';newGame(true);paused=true;
@@ -1680,7 +1684,7 @@ function netJoinRoom(){
       conn.on('open',()=>{
         if(settled||won)return;
         stage='welcome-wait';helloCtls.push(conn);
-        const hello=()=>{if(!won&&!settled)try{conn.send({t:'hello'});}catch(e){}};
+        const hello=()=>{if(!won&&!settled)try{conn.send({t:'hello',name:monMyName()});}catch(e){}};
         hello();
         /* welcome can be lost on a relay path; re-hello until
            answered (host re-welcomes duplicate hellos) */
@@ -1692,7 +1696,7 @@ function netJoinRoom(){
           livePeers.forEach(p=>{if(p!==peer)try{p.destroy();}catch(e){}});
           NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
           NET.conns={host:conn};mySeat=d.seat;
-          NET.humans=d.humans;RULES=d.rules;NET.started=d.started;
+          NET.humans=d.humans;NET.names=d.names||{};RULES=d.rules;NET.started=d.started;
           NET.busy=false;netStatusKey='';NET.diag='';
           paused=true;drawRules();
           if(d.state)netApplyState(d.state);
@@ -1722,15 +1726,16 @@ function netHostOnConn(conn){
   if(!NET.connList[pid].includes(conn))NET.connList[pid].push(conn);
   conn.on('data',d=>{
     if(d&&d.t==='hello'){
+      NET.names[0]=monMyName();
       const exist=NET.seatOf[conn.peer];
-      if(exist!==undefined){NET.conns[conn.peer]=conn;
-        conn.send({t:'welcome',seat:exist,humans:NET.humans,rules:RULES,started:NET.started,
+      if(exist!==undefined){NET.conns[conn.peer]=conn;NET.names[exist]=monSanitizeName(d.name);
+        conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,rules:RULES,started:NET.started,
                    state:NET.started?netStateFor(exist):null});return;}
       if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
       const free=[1,2,3].find(p=>!NET.humans[p]);
       if(free===undefined){conn.send({t:'reject',reason:'full'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
-      NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;
-      conn.send({t:'welcome',seat:free,humans:NET.humans,rules:RULES,started:NET.started,
+      NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;NET.names[free]=monSanitizeName(d.name);
+      conn.send({t:'welcome',seat:free,humans:NET.humans,names:NET.names,rules:RULES,started:NET.started,
                  state:NET.started?netStateFor(free):null});
       netBroadcastLobby();drawRules();
       return;
@@ -1756,7 +1761,7 @@ function netHostOnConn(conn){
 function netGuestGone(pid){
   const seat=NET.seatOf[pid];
   if(seat===undefined)return;
-  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.humans[seat];
+  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.humans[seat];delete NET.names[seat];
   msg(T[lang].netLeftCpu(nameOf(seat)));
   netBroadcastLobby();drawRules();
   if(NET.started&&!over){
@@ -1771,11 +1776,11 @@ function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
 function netBroadcastLobby(){
   if(NET.mode!=='host')return;
   for(const pid in NET.connList)for(const c of NET.connList[pid])
-    if(c.open)c.send({t:'lobby',humans:NET.humans,rules:RULES,started:NET.started});
+    if(c.open)c.send({t:'lobby',humans:NET.humans,names:NET.names,rules:RULES,started:NET.started});
 }
 function netStateFor(seat){
   return {hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
-    turn,dir,curColor,scores,over,matchOver,busy,rules:RULES,humans:NET.humans,
+    turn,dir,curColor,scores,over,matchOver,busy,rules:RULES,humans:NET.humans,names:NET.names,
     defendState,unoSeat,unoArmed,lastAction,msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),winner:lastWinner,gained:lastGained,roundId,roundNo};
 }
 function netBroadcastState(){
@@ -1785,13 +1790,13 @@ function netBroadcastState(){
 }
 function netGuestOnData(d){
   if(!d)return;
-  if(d.t==='lobby'){NET.humans=d.humans;RULES=d.rules;NET.started=d.started;drawRules();}
+  if(d.t==='lobby'){NET.humans=d.humans;NET.names=d.names||{};RULES=d.rules;NET.started=d.started;drawRules();}
   else if(d.t==='state')netApplyState(d.state);
   else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
 }
 function netApplyState(st){
   if(!st)return;
-  RULES=st.rules;NET.humans=st.humans;scores=st.scores;turn=st.turn;dir=st.dir;
+  RULES=st.rules;NET.humans=st.humans;NET.names=st.names||NET.names;scores=st.scores;turn=st.turn;dir=st.dir;
   curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;roundNo=st.roundNo||1;matchLive=true;
   lastWinner=st.winner;lastGained=st.gained;lastAction=st.lastAction||null;
   hands=[0,1,2,3].map(p=>p===mySeat?st.hand:Array.from({length:st.counts[p]},()=>({c:'red',v:'0'})));

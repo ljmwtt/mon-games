@@ -7750,6 +7750,9 @@ var NET_PROJ_TYPES=["shell","red","bomb","blue"];
 var netPeerLoading=null;
 
 function netPeerIdFor(code){return "kaosuresu-room-"+code;}
+
+function monSanitizeName(n){if(typeof n!=="string")return "";return Array.from(n.replace(/[\u0000-\u001f\u007f]/g,"").trim()).slice(0,10).join("");}
+function monMyName(){try{var s=JSON.parse(localStorage.getItem("mon-drive-session"));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return "";}
 function netEscapeHtml(t){
   return String(t).replace(/[&<>"']/g,function(c){
     return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
@@ -8907,7 +8910,7 @@ function netHostOpen(code,attempt,tried){
     opened=true;NET.busy=false;
     NET.mode="host";NET.code=code;NET.myHumanIdx=0;
     NET.peer=peer;
-    NET.members=[{peerId:hostId,humanIdx:0,name:"P1"}];
+    NET.members=[{peerId:hostId,humanIdx:0,name:monMyName()||"P1"}];
     NET.statusKey=null;NET.diag="";
     netRenderLobby();
     var early=earlyConns;earlyConns=[];
@@ -9132,6 +9135,7 @@ function netHostOnData(pid,conn,data){
          came back on the same id after a blip): answer again
          and cancel any grace countdown */
       if(data.resumeToken)NET.memberTokens[pid]=String(data.resumeToken);
+      if(monSanitizeName(data.name))existing.name=monSanitizeName(data.name);
       netHostRestoreGuest(existing,pid);
       try{conn.send(netHostWelcomePayload(existing,true));}catch(e){}
       if(NET.inRace)setTimeout(function(){
@@ -9180,7 +9184,7 @@ function netHostOnData(pid,conn,data){
     }
     var used={};NET.members.forEach(function(m){used[m.humanIdx]=true;});
     var idx=1;while(used[idx])idx++;
-    var member={peerId:pid,humanIdx:idx,name:"P"+(idx+1),away:false};
+    var member={peerId:pid,humanIdx:idx,name:monSanitizeName(data.name)||("P"+(idx+1)),away:false};
     NET.members.push(member);
     if(clientKey)NET.memberTokens[pid]=clientKey;
     try{conn.send(netHostWelcomePayload(member,false));}catch(e){}
@@ -9492,7 +9496,7 @@ function netGuestConnect(code,opts,cb){
           stage="welcome-wait";
           helloSent=true;helloCtls.push(ctl);
           var cid=netClientId();
-          try{ctl.send({t:"hello",clientId:cid,resumeToken:cid,
+          try{ctl.send({t:"hello",name:monMyName(),clientId:cid,resumeToken:cid,
             resumeIdx:(opts.resumeIdx===undefined?NET.myHumanIdx:opts.resumeIdx),
             reconnect:opts.reconnect?1:0});}catch(e){}
         });

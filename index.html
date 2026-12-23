@@ -239,39 +239,13 @@
     .game:hover,.game:active{transform:none}
   }
 </style>
-<!-- MON-GAMES Googleログイン＋クラウドセーブ (Firebase Auth + Firestore)
-     セーブ仕様(2026-12-23 ユーザー決定): Googleログイン以外はセーブなし。
-       - 対象セーブ: ayumon-save-v1 / super-mon-world-save-v1
-       - 未ログイン: ゲームからはセーブが読めず、書き込み・削除も効かない。
-         既存のブラウザ内セーブは消さずに温存し、次にログインした時に引き継ぐ。
-       - ログイン中: 保存のたびに時刻を記録し Firestore saves/{uid} へ
-         2秒デバウンスでアップロード。オフライン時は次回オンライン/次回起動で再送。
-         起動時はクラウドとローカルの時刻を比べ、新しい方を採用。
-         クラウドが新しければローカルへ書き戻して1回だけ再読み込み。
-         競合は「最後に保存した方勝ち」(同時編集は想定しない)。
-       - 明示的ログアウト時: ブラウザ内のセーブを消す(クラウド側は残る)。
-         初回ロードで未ログインと分かっただけでは温存セーブを消さない。
-       - ログインはトップページのボタン1個。同じドメインのゲームは
-         Firebaseの永続化によりログイン状態を引き継ぐ。
-       - 初期ゲートは Firebase永続化キー(firebase:authUser:…)の有無で開閉し、
-         onAuthStateChangedで確定した状態と食い違ったら、sessionStorageの
-         マーカーを確定側に合わせて1回だけ再読み込みする(ループ防止)。
-       - ログイン(2026-12-23修正): クリック直後に直接 signInWithPopup を呼ぶ
-         (前に非同期処理を挟むとiPhoneでポップアップが開けないことがある。
-         永続化は initializeAuth の browserLocalPersistence で足りる)。
-         失敗したら理由をボタンの下に表示する。握り潰さない。 -->
+<!-- MON-GAMES ログイン＋セーブ -->
 <script>
 (function(){
-  var MON_FIREBASE_CONFIG = {
-    apiKey: "AIzaSyC0qCzik5w54xMK3VZR6u_WlyxMtogIwXc",
-    authDomain: "mon-games-5f682.firebaseapp.com",
-    projectId: "mon-games-5f682",
-    storageBucket: "mon-games-5f682.firebasestorage.app",
-    messagingSenderId: "112173324049",
-    appId: "1:112173324049:web:c93f63c97170f3ad2cdeb0"
-  };
+  var MON_DRIVE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwfNhgXnVkSKk5vTP9Lm3te_sYZrLT_deRkJiuhElFZmKXYeyRZhf_l7SQ0geLagoNu9A/exec";
   var SAVE_KEYS = ['ayumon-save-v1','super-mon-world-save-v1'];
-  if(!MON_FIREBASE_CONFIG || !MON_FIREBASE_CONFIG.apiKey) return;
+  var SESSION_KEY='mon-drive-session';
+  var PBKDF2_ITER=210000;
 
   var origGet=Storage.prototype.getItem,
       origSet=Storage.prototype.setItem,
@@ -282,24 +256,17 @@
   function isSaveKey(k){ return SAVE_KEYS.indexOf(k)>=0 ||
     (typeof k==='string' && k.slice(-3)===':ts' && SAVE_KEYS.indexOf(k.slice(0,-3))>=0); }
 
-  /* ---- セーブゲート: ログイン中だけセーブが読める/書ける ---- */
-  var GATE_MARKER='mon-save-gate';
-  function getMarker(){ try{return sessionStorage.getItem(GATE_MARKER);}catch(e){return null;} }
-  function setMarker(v){ try{sessionStorage.setItem(GATE_MARKER,v);return true;}catch(e){return false;} }
-  function hasFirebaseAuthKey(){
+  /* ---- セッション(ログイン状態) ---- */
+  function loadSession(){
     try{
-      for(var i=0;i<localStorage.length;i++){
-        var k=localStorage.key(i);
-        if(k && k.indexOf('firebase:authUser:')===0) return true;
-      }
+      var s=JSON.parse(rawGet(SESSION_KEY));
+      if(s&&s.id&&s.token&&s.encKey&&s.exp&&s.exp>Date.now()) return s;
     }catch(e){}
-    return false;
+    return null;
   }
-  var marker=getMarker();
-  var gateOpen = marker ? (marker==='open') : hasFirebaseAuthKey();
-
-  var user=null, db=null, pushTimer=null, pending={}, authReady=false,
-      signingIn=false, hadUser=false, explicitLogout=false;
+  var session=loadSession();
+  var gateOpen=!!session;
+  var pushTimer=null, pending={}, signingIn=false;
 
   Storage.prototype.getItem=function(k){
     if(this===localStorage && !gateOpen && isSaveKey(k)) return null;
@@ -307,7 +274,7 @@
   };
   Storage.prototype.setItem=function(k,v){
     if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
-      if(!gateOpen) return; /* 未ログイン: 温存セーブを上書きしない */
+      if(!gateOpen) return;
       origSet.call(this,k,v);
       origSet.call(this,tsKey(k),String(Date.now()));
       queuePush(k);
@@ -317,7 +284,7 @@
   };
   Storage.prototype.removeItem=function(k){
     if(this===localStorage && SAVE_KEYS.indexOf(k)>=0){
-      if(!gateOpen) return; /* 未ログイン: はじめからでも温存セーブを消さない */
+      if(!gateOpen) return;
       origRemove.call(this,k);
       origSet.call(this,tsKey(k),String(Date.now()));
       queuePush(k);
@@ -326,43 +293,15 @@
     origRemove.call(this,k);
   };
   function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(flush,2000); }
-  function flush(){
-    if(!user||!db) return;
-    var data={};
-    Object.keys(pending).forEach(function(k){
-      data[k]={data:rawGet(k), ts:localTs(k)};
-    });
-    pending={};
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js').then(function(fs){
-      return fs.setDoc(fs.doc(db,'saves',user.uid),data,{merge:true});
-    }).catch(function(){ Object.keys(data).forEach(function(k){pending[k]=1;}); });
-  }
-  window.addEventListener('online',flush);
-  /* 他タブでのログアウト検知(storageイベントは他タブの変更でのみ発火) */
+  window.addEventListener('online',function(){ flush(); });
+  /* 他タブでのログアウト検知 */
   window.addEventListener('storage',function(e){
-    if(e.key && e.key.indexOf('firebase:authUser:')===0 && e.newValue===null)
-      explicitLogout=true;
+    if(e.key===SESSION_KEY && e.newValue===null && session){
+      session=null; gateOpen=false;
+      if(renderBtn)renderBtn();
+      if(isGamePage() && onTitleScreen()) location.reload();
+    }
   });
-
-  function syncDown(fs){
-    return fs.getDoc(fs.doc(db,'saves',user.uid)).then(function(snap){
-      if(!snap.exists()){ SAVE_KEYS.forEach(function(k){ if(rawGet(k)) queuePush(k); }); return; }
-      var cloud=snap.data(), needReload=false;
-      SAVE_KEYS.forEach(function(k){
-        var c=cloud[k]; if(!c) { if(rawGet(k)) queuePush(k); return; }
-        if(c.ts>localTs(k)){
-          if(c.data==null) origRemove.call(localStorage,k);
-          else origSet.call(localStorage,k,c.data);
-          origSet.call(localStorage,tsKey(k),String(c.ts));
-          needReload=true;
-        }else if(localTs(k)>c.ts){ queuePush(k); }
-      });
-      var flag='mon-cloud-reloaded';
-      if(needReload && !sessionStorage.getItem(flag)){
-        sessionStorage.setItem(flag,'1'); location.reload();
-      }
-    }).catch(function(){});
-  }
 
   function isTopPage(){ return /^\/(mon-games\/?)?$/.test(location.pathname) || /\/mon-games\/(index\.html)?$/.test(location.pathname) || /^\/(index\.html)?$/.test(location.pathname); }
   function isGamePage(){ return /\/(mon-quest|super-mon-world)\//.test(location.pathname); }
@@ -378,7 +317,7 @@
     if(!t || t.id!=='saveBtn' || gateOpen) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     var en=isEn();
-    t.textContent=en?'Sign in to save':'ログインしないとセーブされません';
+    t.textContent=en?'Log in to save':'ログインしないとセーブされません';
     t.style.fontSize='13px';
     clearTimeout(t._monSaveMsgTimer);
     t._monSaveMsgTimer=setTimeout(function(){
@@ -386,22 +325,197 @@
     },2600);
   },true);
 
-  var renderBtn=null, showLoginError=null;
+  /* ---- 暗号まわり ---- */
+  function b64enc(buf){
+    var bytes=new Uint8Array(buf), s='';
+    for(var i=0;i<bytes.length;i+=8192)
+      s+=String.fromCharCode.apply(null,bytes.subarray(i,i+8192));
+    return btoa(s);
+  }
+  function b64dec(str){
+    var s=atob(str), bytes=new Uint8Array(s.length);
+    for(var i=0;i<s.length;i++) bytes[i]=s.charCodeAt(i);
+    return bytes;
+  }
+  function sha256(bytes){ return crypto.subtle.digest('SHA-256',bytes); }
+  function concat(a,b){
+    var out=new Uint8Array(a.length+b.length);
+    out.set(a); out.set(b,a.length); return out;
+  }
+  /* パスワード+ソルトから、照合値と暗号鍵を別々に導出する。
+     照合値を知っても暗号鍵は分からない。 */
+  function deriveKeys(password,saltBytes){
+    var enc=new TextEncoder();
+    return crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
+    .then(function(key){
+      return crypto.subtle.deriveBits(
+        {name:'PBKDF2',salt:saltBytes,iterations:PBKDF2_ITER,hash:'SHA-256'},key,256);
+    }).then(function(master){
+      var m=new Uint8Array(master);
+      return Promise.all([
+        sha256(concat(m,enc.encode('|mon-games verifier v1'))),
+        sha256(concat(m,enc.encode('|mon-games enc key v1')))
+      ]);
+    }).then(function(parts){
+      return {verifier:b64enc(parts[0]), encKeyRaw:b64enc(parts[1])};
+    });
+  }
+  function importEncKey(encKeyRawB64){
+    return crypto.subtle.importKey('raw',b64dec(encKeyRawB64),
+      {name:'AES-GCM'},false,['encrypt','decrypt']);
+  }
+  function encryptBundle(encKeyRawB64,id){
+    var bundle={};
+    SAVE_KEYS.forEach(function(k){
+      bundle[k]={data:rawGet(k), ts:localTs(k)};
+    });
+    var iv=crypto.getRandomValues(new Uint8Array(12));
+    var plain=new TextEncoder().encode(JSON.stringify(bundle));
+    return importEncKey(encKeyRawB64).then(function(key){
+      return crypto.subtle.encrypt(
+        {name:'AES-GCM',iv:iv,additionalData:new TextEncoder().encode(id)},key,plain);
+    }).then(function(ct){
+      return {ciphertext:b64enc(ct), iv:b64enc(iv),
+              ts:Math.max.apply(null,SAVE_KEYS.map(localTs).concat([0]))};
+    });
+  }
+  function decryptBundle(encKeyRawB64,id,save){
+    return importEncKey(encKeyRawB64).then(function(key){
+      return crypto.subtle.decrypt(
+        {name:'AES-GCM',iv:b64dec(save.iv),
+         additionalData:new TextEncoder().encode(id)},key,b64dec(save.ciphertext));
+    }).then(function(pt){
+      return JSON.parse(new TextDecoder().decode(pt));
+    });
+  }
+
+  /* ---- Apps Scriptとの通信(CORS回避のためtext/plainで送る) ---- */
+  function api(action,payload){
+    if(!MON_DRIVE_ENDPOINT){
+      var e=new Error('not-configured'); e.code='not-configured';
+      return Promise.reject(e);
+    }
+    var body=Object.assign({action:action},payload||{});
+    return fetch(MON_DRIVE_ENDPOINT,{
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(body)
+    }).then(function(res){
+      return res.text();
+    }).then(function(text){
+      var data;
+      try{ data=JSON.parse(text); }catch(e){
+        var err=new Error('bad-response'); err.code='bad-response'; throw err;
+      }
+      if(!data.ok){
+        var err2=new Error(data.error||'server');
+        err2.code=data.error||'server';
+        throw err2;
+      }
+      return data;
+    },function(){
+      var err=new Error('network'); err.code='network'; throw err;
+    });
+  }
+
+  function flush(){
+    if(!session) return;
+    if(!Object.keys(pending).length) return;
+    var keys=Object.keys(pending); pending={};
+    encryptBundle(session.encKey,session.id).then(function(save){
+      return api('save',{id:session.id,token:session.token,save:save});
+    }).catch(function(err){
+      keys.forEach(function(k){ pending[k]=1; });
+      if(err&&err.code==='invalid-session') handleSessionInvalid();
+    });
+  }
+  /* ドライブ側のセーブとローカルを比べ、新しい方を採用する */
+  function applyCloudSave(bundle){
+    var needReload=false, localNewer=false;
+    SAVE_KEYS.forEach(function(k){
+      var c=bundle?bundle[k]:null;
+      if(!c){ if(rawGet(k)) localNewer=true; return; }
+      if(c.ts>localTs(k)){
+        if(c.data==null) origRemove.call(localStorage,k);
+        else origSet.call(localStorage,k,c.data);
+        origSet.call(localStorage,tsKey(k),String(c.ts));
+        needReload=true;
+      }else if(localTs(k)>c.ts){ localNewer=true; }
+    });
+    if(localNewer) SAVE_KEYS.forEach(function(k){ pending[k]=1; });
+    if(needReload){
+      var flag='mon-drive-reloaded';
+      if(!sessionStorage.getItem(flag)){
+        sessionStorage.setItem(flag,'1'); location.reload(); return;
+      }
+    }
+    if(localNewer) flush();
+  }
+  function syncDown(){
+    if(!session) return;
+    api('fetch',{id:session.id,token:session.token}).then(function(data){
+      if(!data.save){
+        /* ドライブ側にまだ無い: 温存セーブがあれば引き継いで預ける */
+        if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
+          SAVE_KEYS.forEach(function(k){ pending[k]=1; });
+          flush();
+        }
+        return;
+      }
+      return decryptBundle(session.encKey,session.id,data.save)
+        .then(applyCloudSave);
+    }).catch(function(err){
+      if(err&&err.code==='invalid-session') handleSessionInvalid();
+    });
+  }
+  function handleSessionInvalid(){
+    /* トークン期限切れ等: ローカルセーブは消さず、ゲートだけ閉じる */
+    session=null; gateOpen=false;
+    try{ origRemove.call(localStorage,SESSION_KEY); }catch(e){}
+    if(renderBtn)renderBtn();
+    if(isGamePage() && onTitleScreen()) location.reload();
+  }
+  function clearLocalSaves(){
+    SAVE_KEYS.forEach(function(k){
+      origRemove.call(localStorage,k);
+      origRemove.call(localStorage,tsKey(k));
+    });
+    pending={};
+  }
+  function onTitleScreen(){
+    var t=document.getElementById('title');
+    if(t) return t.style.display!=='none';
+    if(typeof window.state!=='undefined') return window.state==='title';
+    return false;
+  }
+
   function loginErrorText(code,en){
-    if(code==='auth/too-many-requests')
-      return en?'Too many sign-in attempts. Please wait a while and try again.'
-               :'ログインが多すぎるため一時停止中。しばらく待ってからもう一度';
-    if(code==='auth/popup-blocked')
-      return en?'Could not open the sign-in screen.':'ログイン画面を開けませんでした';
-    if(code==='auth/unauthorized-domain')
-      return en?'Sign-in is not available on this page.':'この画面ではログインできません';
-    if(code==='auth/popup-closed-by-user'||code==='auth/cancelled-popup-request')
-      return '';
+    if(code==='id-taken')
+      return en?'This ID is already taken.':'このIDは使われています';
+    if(code==='invalid-credentials')
+      return en?'Wrong ID or password.':'IDかパスワードが違います';
+    if(code==='invalid-name')
+      return en?'Name must be 1-10 characters.':'名前は1〜10文字です';
+    if(code==='weak-password')
+      return en?'Password must be at least 6 characters.':'パスワードは6文字以上です';
+    if(code==='invalid-id')
+      return en?'ID must be 3-20 characters: letters, numbers, _ or -.'
+               :'IDは英数字と _ - で3〜20文字です';
+    if(code==='too-many')
+      return en?'Too many attempts. Please wait a while and try again.'
+               :'試行が多すぎるため一時停止中。しばらく待ってからもう一度';
+    if(code==='not-configured')
+      return en?'Login is not available yet.':'ログインはまだ使えません';
+    if(code==='network')
+      return en?'Could not connect. Check your connection and try again.'
+               :'通信できませんでした。接続を確認してもう一度';
     return en?('Sign-in failed ('+(code||'unknown')+')')
              :('ログインできませんでした（'+(code||'不明')+'）');
   }
-  function loginButton(authMod,auth){
-    /* トップページにだけ置く(ゲーム画面には出さない) */
+
+  var renderBtn=null;
+
+  function loginButton(){
     if(!isTopPage()) return null;
     var btn=document.createElement('button');
     btn.id='monLoginBtn';
@@ -409,7 +523,6 @@
       'max-width:min(64vw,320px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;'+
       'padding:0 14px;border:1px solid #46536a;border-radius:999px;background:rgba(11,18,32,.85);'+
       'color:#f2f5fa;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;';
-    /* 失敗理由: 見出しの下・カードの上に差し込む(重ならない) */
     var errBox=document.createElement('div');
     errBox.id='monLoginError';
     errBox.setAttribute('role','alert');
@@ -418,64 +531,223 @@
       'background:rgba(60,18,24,.92);color:#ffd7d7;font-size:13px;font-weight:700;'+
       'line-height:1.5;text-align:center;';
     var lastErrorCode=null;
-    showLoginError=function(err){
-      lastErrorCode=(err&&err.code)||'unknown';
-      render();
-    };
+
+    var overlay=document.createElement('div');
+    overlay.id='monLoginOverlay';
+    overlay.style.cssText='display:none;position:fixed;inset:0;z-index:50;'+
+      'background:rgba(4,8,18,.72);overflow-y:auto;-webkit-overflow-scrolling:touch;'+
+      'padding:24px 16px;box-sizing:border-box;';
+    var panel=document.createElement('div'); panel.id='monLoginPanel';
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-modal','true');
+    panel.style.cssText='max-width:340px;margin:8dvh auto 0;padding:20px 18px 16px;'+
+      'border:1px solid #46536a;border-radius:18px;background:#101a2e;color:#f2f5fa;'+
+      'font-family:inherit;box-shadow:0 12px 40px rgba(0,0,0,.5);';
+    var title=document.createElement('div'); title.id='monLoginTitle';
+    title.style.cssText='font-size:17px;font-weight:800;text-align:center;margin-bottom:14px;';
+    function makeLabel(){ var l=document.createElement('label');
+      l.style.cssText='display:block;font-size:13px;font-weight:700;margin:0 0 5px;'; return l; }
+    function makeInput(type,autocomplete){
+      var i=document.createElement('input');
+      i.type=type; i.autocomplete=autocomplete;
+      i.setAttribute('autocapitalize','off'); i.setAttribute('autocorrect','off');
+      i.spellcheck=false;
+      i.style.cssText='display:block;width:100%;box-sizing:border-box;height:44px;'+
+        'margin:0 0 12px;padding:0 12px;border:1px solid #46536a;border-radius:10px;'+
+        'background:#0b1220;color:#f2f5fa;font-family:inherit;font-size:16px;';
+      return i;
+    }
+    var nameLabel=makeLabel(), idLabel=makeLabel(), pwLabel=makeLabel();
+    var nameInput=makeInput('text','nickname'); nameInput.id='monLoginName'; nameInput.maxLength=10;
+    var idInput=makeInput('text','username'); idInput.id='monLoginId'; idInput.maxLength=20;
+    var pwInput=makeInput('password','current-password'); pwInput.id='monLoginPw';
+    var modalErr=document.createElement('div');
+    modalErr.id='monLoginModalError';
+    modalErr.setAttribute('role','alert');
+    modalErr.style.cssText='display:none;margin:0 0 12px;padding:8px 12px;'+
+      'border:1px solid #8a4a4a;border-radius:10px;background:rgba(60,18,24,.92);'+
+      'color:#ffd7d7;font-size:13px;font-weight:700;line-height:1.5;text-align:center;';
+    var note=document.createElement('div'); note.id='monLoginNote';
+    note.style.cssText='font-size:12px;line-height:1.6;color:#b9c4d8;text-align:center;margin:0 0 14px;';
+    function makeBtn(primary){
+      var b=document.createElement('button'); b.type='button';
+      b.style.cssText='display:block;width:100%;height:46px;margin:0 0 10px;'+
+        'border-radius:999px;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;'+
+        (primary?'border:1px solid #ffd75e;background:#ffd75e;color:#3a2a00;'
+                :'border:1px solid #46536a;background:rgba(11,18,32,.85);color:#f2f5fa;');
+      return b;
+    }
+    var loginBtn=makeBtn(true); loginBtn.id='monLoginSubmit';
+    var createBtn=makeBtn(false); createBtn.id='monLoginCreate';
+    var closeBtn=makeBtn(false); closeBtn.id='monLoginClose';
+    closeBtn.style.cssText+='height:40px;margin-bottom:0;border-color:transparent;background:transparent;color:#b9c4d8;';
+    panel.appendChild(title);
+    panel.appendChild(nameLabel); panel.appendChild(nameInput);
+    panel.appendChild(idLabel); panel.appendChild(idInput);
+    panel.appendChild(pwLabel); panel.appendChild(pwInput);
+    panel.appendChild(modalErr); panel.appendChild(note);
+    panel.appendChild(loginBtn); panel.appendChild(createBtn); panel.appendChild(closeBtn);
+    overlay.appendChild(panel);
+    var style=document.createElement('style');
+    style.textContent='@media (max-height:500px){'+
+      '#monLoginOverlay{padding:8px 16px !important}'+
+      '#monLoginPanel{margin-top:0 !important;padding:10px 16px 6px !important}'+
+      '#monLoginTitle{font-size:15px !important;margin-bottom:6px !important}'+
+      '#monLoginOverlay label{font-size:12px !important;margin-bottom:2px !important}'+
+      '#monLoginOverlay input{height:34px !important;margin-bottom:6px !important}'+
+      '#monLoginNote{font-size:11px !important;margin-bottom:6px !important}'+
+      '#monLoginOverlay button{height:36px !important;margin-bottom:5px !important}'+
+      '#monLoginClose{height:30px !important;margin-bottom:0 !important}}';
+    overlay.appendChild(style);
+
+    var modalErrorCode=null, busyMode=null;
+    function renderModal(){
+      var en=isEn();
+      title.textContent=en?'Log in to save':'ログインでセーブ';
+      nameLabel.textContent=en?'Name (shown to opponents)':'名前（対戦相手に表示）';
+      idLabel.textContent='ID';
+      pwLabel.textContent=en?'Password':'パスワード';
+      nameInput.placeholder=en?'1-10 characters':'1〜10文字';
+      idInput.placeholder=en?'3-20 chars: letters, numbers, _ -':'英数字と _ - で3〜20文字';
+      pwInput.placeholder=en?'At least 6 characters':'6文字以上';
+      note.textContent=en?'If you forget your password, your save cannot be recovered.'
+                         :'パスワードを忘れるとセーブは戻りません';
+      loginBtn.textContent=busyMode==='login'?(en?'Signing in…':'ログイン中…')
+                                             :(en?'Log in':'ログイン');
+      createBtn.textContent=busyMode==='create'?(en?'Creating…':'作成中…')
+                                               :(en?'Create account':'アカウント作成');
+      closeBtn.textContent=en?'Close':'閉じる';
+      var busy=!!busyMode;
+      loginBtn.disabled=busy; createBtn.disabled=busy; closeBtn.disabled=busy;
+      nameInput.disabled=busy; idInput.disabled=busy; pwInput.disabled=busy;
+      loginBtn.style.opacity=busy?'0.65':'1';
+      createBtn.style.opacity=busy?'0.65':'1';
+      var msg=modalErrorCode?loginErrorText(modalErrorCode,en):'';
+      modalErr.textContent=msg;
+      modalErr.style.display=msg?'block':'none';
+    }
+    function openModal(){
+      modalErrorCode=null; busyMode=null;
+      renderModal();
+      overlay.style.display='block';
+      setTimeout(function(){ idInput.focus(); },50);
+    }
+    function closeModal(){
+      overlay.style.display='none';
+      pwInput.value='';
+      modalErrorCode=null; busyMode=null;
+    }
+    closeBtn.onclick=function(){ if(!busyMode) closeModal(); };
+    overlay.addEventListener('click',function(e){
+      if(e.target===overlay && !busyMode) closeModal();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape' && overlay.style.display==='block' && !busyMode) closeModal();
+    });
+
+    function submit(mode){
+      if(busyMode) return;
+      var id=idInput.value.trim().toLowerCase();
+      var pw=pwInput.value;
+      if(!/^[a-z0-9_-]{3,20}$/.test(id)){
+        modalErrorCode='invalid-id'; renderModal(); return;
+      }
+      if(pw.length<6){
+        modalErrorCode='weak-password'; renderModal(); return;
+      }
+      var displayName=nameInput.value.trim();
+      if(mode==='create' && (Array.from(displayName).length<1 ||
+          Array.from(displayName).length>10 || /[\u0000-\u001f\u007f]/.test(displayName))){
+        modalErrorCode='invalid-name'; renderModal(); return;
+      }
+      busyMode=mode; modalErrorCode=null; signingIn=true;
+      renderModal(); render();
+      var flow;
+      if(mode==='create'){
+        var salt=crypto.getRandomValues(new Uint8Array(16));
+        flow=deriveKeys(pw,salt).then(function(keys){
+          return api('create',{id:id,name:displayName,salt:b64enc(salt),verifier:keys.verifier})
+            .then(function(data){ return {data:data,keys:keys}; });
+        });
+      }else{
+        flow=api('salt',{id:id}).then(function(data){
+          return deriveKeys(pw,b64dec(data.salt));
+        }).then(function(keys){
+          return api('login',{id:id,verifier:keys.verifier})
+            .then(function(data){ return {data:data,keys:keys}; });
+        });
+      }
+      flow.then(function(result){
+        var data=result.data;
+        session={id:id,name:data.name||displayName||'',token:data.token,exp:data.exp,encKey:result.keys.encKeyRaw};
+        try{ origSet.call(localStorage,SESSION_KEY,JSON.stringify(session)); }catch(e){}
+        gateOpen=true; signingIn=false; lastErrorCode=null;
+        closeModal(); render();
+        if(data.save){
+          decryptBundle(session.encKey,id,data.save)
+            .then(applyCloudSave)
+            .catch(function(){ /* 復号できない場合はローカルを優先 */ });
+        }else if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
+          /* 温存セーブを引き継いで預ける */
+          SAVE_KEYS.forEach(function(k){ pending[k]=1; });
+          flush();
+        }
+      }).catch(function(err){
+        signingIn=false; busyMode=null;
+        modalErrorCode=(err&&err.code)||'unknown';
+        renderModal(); render();
+      });
+    }
+    loginBtn.onclick=function(){ submit('login'); };
+    createBtn.onclick=function(){ submit('create'); };
+    [nameInput,idInput,pwInput].forEach(function(i){
+      i.addEventListener('keydown',function(e){
+        if(e.key==='Enter'){ e.preventDefault(); submit('login'); }
+      });
+    });
+
     function render(){
       var en=isEn();
-      btn.disabled=!authReady||signingIn;
+      btn.disabled=signingIn;
       btn.style.opacity=btn.disabled?'0.65':'1';
       btn.style.cursor=btn.disabled?'default':'pointer';
-      if(signingIn){ btn.textContent=en?'Signing in…':'ログイン中…'; }
-      else if(!authReady){ btn.textContent='…'; }
-      else if(user){
-        var name=user.displayName||user.email||'';
-        var maxName=en?8:6;
+      if(signingIn && overlay.style.display!=='block'){
+        btn.textContent=en?'Signing in…':'ログイン中…';
+      }else if(session){
+        var name=session.name||session.id;
+        var maxName=en?12:10;
         if(name.length>maxName) name=name.slice(0,maxName)+'…';
         btn.textContent=en?(name+' · Save syncing'):(name+'・セーブ同期中');
       }else{
-        btn.textContent=en?'Sign in to save':'Googleログインでセーブ';
+        btn.textContent=en?'Log in to save':'ログインでセーブ';
       }
-      btn.title=user ? (en?'Sign out':'ログアウト') : '';
+      btn.title=session ? (en?'Sign out':'ログアウト') : '';
       var msg=lastErrorCode?loginErrorText(lastErrorCode,en):'';
       errBox.textContent=msg;
       errBox.style.display=msg?'block':'none';
+      if(overlay.style.display==='block') renderModal();
     }
-    /* providerは先に作っておく。クリック時は余計な処理を挟まない */
-    var provider=new authMod.GoogleAuthProvider();
     btn.onclick=function(){
       if(signingIn) return;
       lastErrorCode=null;
-      if(user){
-        signingIn=true; render();
-        explicitLogout=true;
-        authMod.signOut(auth).catch(function(err){
-          signingIn=false; showLoginError(err);
-        });
+      if(session){
+        var en=isEn();
+        if(!window.confirm(en?'Sign out?':'ログアウトしますか？')){ render(); return; }
+        var old=session;
+        session=null; gateOpen=false;
+        try{ origRemove.call(localStorage,SESSION_KEY); }catch(e){}
+        clearLocalSaves();
+        render();
+        api('logout',{id:old.id,token:old.token}).catch(function(){});
         return;
       }
-      signingIn=true; render();
-      /* クリック直後に直接呼ぶ。前にawait/thenを挟むと
-         iPhone/Safariでポップアップが開けないことがある */
-      authMod.signInWithPopup(auth,provider).then(function(){
-        signingIn=false; lastErrorCode=null; render();
-      }).catch(function(err){
-        var code=err&&err.code;
-        if(code==='auth/popup-blocked'||
-           code==='auth/operation-not-supported-in-this-environment'){
-          /* ポップアップが開けない環境では画面遷移方式に切り替える */
-          authMod.signInWithRedirect(auth,provider).catch(function(){
-            signingIn=false; showLoginError(err);
-          });
-        }else{
-          signingIn=false; showLoginError(err);
-        }
-      });
+      render();
+      openModal();
     };
     function append(){
       if(!document.body){ document.addEventListener('DOMContentLoaded',append,{once:true}); return; }
       document.body.appendChild(btn);
+      document.body.appendChild(overlay);
       var main=document.querySelector('main');
       if(main){
         var sub=main.querySelector('.sub');
@@ -493,72 +765,8 @@
     return render;
   }
 
-  function clearLocalSaves(){
-    SAVE_KEYS.forEach(function(k){
-      origRemove.call(localStorage,k);
-      origRemove.call(localStorage,tsKey(k));
-    });
-    pending={};
-  }
-  function onTitleScreen(){
-    var t=document.getElementById('title');
-    if(t) return t.style.display!=='none';
-    if(typeof window.state!=='undefined') return window.state==='title';
-    return false;
-  }
-
-  Promise.all([
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'),
-    import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')
-  ]).then(function(mods){
-    var app=mods[0].initializeApp(MON_FIREBASE_CONFIG);
-    var auth;
-    try{
-      auth=mods[1].initializeAuth(app,{
-        persistence:[mods[1].browserLocalPersistence,mods[1].indexedDBLocalPersistence],
-        popupRedirectResolver:mods[1].browserPopupRedirectResolver
-      });
-    }catch(e){ auth=mods[1].getAuth(app); }
-    db=mods[2].getFirestore(app);
-    renderBtn=loginButton(mods[1],auth);
-    mods[1].getRedirectResult(auth).catch(function(err){
-      if(showLoginError) showLoginError(err);
-    });
-    mods[1].onAuthStateChanged(auth,function(u){
-      var wasOpen=gateOpen;
-      authReady=true; signingIn=false;
-      if(u){
-        hadUser=true; user=u; gateOpen=true; setMarker('open');
-        if(renderBtn)renderBtn();
-        if(!wasOpen && isGamePage()){
-          /* ゲームはセーブ無しで読み込み済み。ゲートを開けて読み直す。
-             マーカーが open になるので次回は食い違わず、ループしない。 */
-          location.reload(); return;
-        }
-        syncDown(mods[2]); flush();
-      }else{
-        user=null; gateOpen=false;
-        var markerOk=setMarker('closed');
-        if(hadUser){
-          /* 明示的ログアウトの時だけブラウザ内セーブを消す(期限切れでは消さない) */
-          hadUser=false;
-          if(explicitLogout) clearLocalSaves();
-          explicitLogout=false;
-          if(renderBtn)renderBtn();
-          if(isGamePage() && onTitleScreen()) location.reload();
-        }else{
-          /* 初回ロードで未ログイン: 温存セーブは消さない */
-          if(renderBtn)renderBtn();
-          if(wasOpen && markerOk && isGamePage()) location.reload();
-        }
-      }
-    });
-  }).catch(function(){
-    /* Firebaseが読めない時は初期ゲートのまま。ボタンは押せない表示にする */
-    authReady=false;
-    if(renderBtn)renderBtn();
-  });
+  renderBtn=loginButton();
+  if(session) syncDown();
 })();
 </script>
 
