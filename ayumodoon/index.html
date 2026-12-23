@@ -75,6 +75,10 @@
   .smallBtn:active { transform:scale(.94); }
   #gyroBtn.needsPermit { border-color:#fde047; color:#fef9c3; animation:readyPulse .5s ease-in-out infinite alternate; }
   #soundBtn { font-size:17px; line-height:1; }
+  #restartBtn,#soundBtn { width:42px; height:42px; min-width:42px; min-height:42px;
+    padding:0; border-radius:50%; font-size:19px; line-height:1;
+    display:inline-flex; align-items:center; justify-content:center; }
+  #gyroBtn { min-height:42px; }
 
   /* ---------- crosshair ---------- */
   #crosshair { position:absolute; z-index:6; left:50%; top:50%; width:34px; height:34px;
@@ -100,7 +104,7 @@
     letter-spacing:.1em; text-shadow:0 1px 4px #000; opacity:.85;
     bottom:calc(258px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   .ctlBtn { position:absolute; pointer-events:auto; border-radius:50%; border:3px solid rgba(255,255,255,.45);
-    background:rgba(12,16,40,.55); color:#fff; font:inherit; font-weight:900; cursor:pointer;
+    background:rgba(12,16,40,.62); color:#fff; font:inherit; font-weight:900; cursor:pointer;
     display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.12;
     text-shadow:0 1px 3px rgba(0,0,0,.85); box-shadow:0 4px 14px rgba(0,0,0,.45); padding:4px;
     backdrop-filter:blur(3px); touch-action:none; }
@@ -114,13 +118,13 @@
     bottom:calc(30px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
   #swimBtn { width:68px; height:68px; font-size:12px; right:calc(34px + env(safe-area-inset-right,0px));
     bottom:calc(138px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
-  #specialBtn { width:72px; height:72px; font-size:10.5px; white-space:nowrap; right:calc(118px + env(safe-area-inset-right,0px));
+  #specialBtn { width:74px; height:74px; font-size:11.5px; white-space:nowrap; right:calc(118px + env(safe-area-inset-right,0px));
     bottom:calc(112px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     background:conic-gradient(#facc15 calc(var(--charge,0)*1%), rgba(12,16,40,.6) 0); }
   #specialBtn.ready { border-color:#fde047; color:#fef9c3; animation:readyPulse .45s ease-in-out infinite alternate; }
   #bombBtn { width:62px; height:62px; font-size:12px; right:calc(202px + env(safe-area-inset-right,0px));
     bottom:calc(104px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
-  #superBtn { width:70px; height:70px; font-size:11px; left:calc(20px + env(safe-area-inset-left,0px));
+  #superBtn { width:76px; height:76px; font-size:11px; line-height:1.3; padding:8px; left:calc(20px + env(safe-area-inset-left,0px));
     bottom:calc(176px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
     background:rgba(124,58,237,.55); border-color:rgba(196,181,253,.85); }
   #chargeWrap { position:absolute; z-index:6; left:50%; transform:translateX(-50%); width:min(200px,34vw);
@@ -263,17 +267,17 @@
   }
   @media (max-width:560px) {
     .pct { min-width:64px; }
-    .panel { padding:8px 12px; }
+    .panel { padding:10px 14px; }
     .langRow { margin-bottom:3px; }
     .langSeg button { min-height:32px; padding:3px 20px; font-size:15px; }
-    h1.logo { font-size:30px; }
-    .tagline { font-size:12.5px; margin-top:2px; }
-    .howto { gap:5px; margin-top:6px; }
-    .howto div { padding:4px 8px; font-size:11px; line-height:1.32; }
-    .howto b { font-size:11.5px; }
+    h1.logo { font-size:36px; }
+    .tagline { font-size:13.5px; margin-top:2px; }
+    .howto { gap:6px; margin-top:8px; }
+    .howto div { padding:6px 8px; font-size:12px; line-height:1.42; word-break:keep-all; overflow-wrap:anywhere; }
+    .howto b { font-size:11.5px; letter-spacing:-.5px; }
     .segLabel { margin:5px 0 2px; font-size:11px; }
-    .seg button { min-height:32px; padding:3px 13px; }
-    .weaponSeg button { min-height:33px; padding:3px 9px; font-size:12.5px; }
+    .seg button { min-height:37px; padding:4px 13px; }
+    .weaponSeg button { min-height:37px; padding:4px 10px; font-size:13px; }
     #weaponDesc { margin-top:2px; font-size:11.5px; min-height:15px; }
     #modeDesc { margin-top:3px; font-size:11px; line-height:1.32; }
     .modeSeg button { padding:3px 10px; font-size:13px; }
@@ -287,9 +291,9 @@
     .stageName { font-size:14px; }
     .stageDesc { display:none; }
     .gearRow { margin-top:2px; gap:5px; }
-    .gearRow .gearName { width:42px; font-size:11.5px; white-space:nowrap; }
-    .swatch { width:25px; height:25px; }
-    .bigBtn { margin-top:7px; min-height:46px; font-size:19px; }
+    .gearRow .gearName { width:42px; font-size:12px; white-space:nowrap; }
+    .swatch { width:30px; height:30px; }
+    .bigBtn { margin-top:9px; min-height:52px; font-size:20px; }
     #inkWrap { left:41%; }
     #minimap { width:96px; height:66px; }
     #feed { top:calc(150px + env(safe-area-inset-top,0px)); }
@@ -334,8 +338,8 @@
       #menuOverlay .langRow { grid-area:lang; flex-wrap:nowrap; margin:0; gap:6px; }
       #menuOverlay .langSeg button { min-height:28px; padding:2px 14px; font-size:13px; }
       #menuOverlay #menuGyroBtn { min-height:28px; padding:2px 10px; font-size:11.5px; white-space:nowrap; }
-      #menuOverlay h1.logo { grid-area:logo; font-size:30px; line-height:1.1; }
-      #menuOverlay .tagline { grid-area:tagline; font-size:12.5px; margin:1px 0 0; }
+      #menuOverlay h1.logo { grid-area:logo; font-size:36px; line-height:1.1; }
+      #menuOverlay .tagline { grid-area:tagline; font-size:14px; margin:2px 0 0; }
       #menuOverlay .segLabel { margin:5px 0 2px; font-size:11px; }
       #menuOverlay #weaponLabel { grid-area:weaponLabel; margin-top:1px; }
       #menuOverlay #weaponSeg { grid-area:weapon; justify-self:center; flex-wrap:nowrap; }
@@ -345,7 +349,7 @@
       #menuOverlay #gearRows { grid-area:gear; }
       #menuOverlay .gearRow { margin-top:2px; gap:5px; }
       #menuOverlay .gearRow .gearName { width:40px; font-size:11.5px; white-space:nowrap; }
-      #menuOverlay .swatch { width:22px; height:22px; }
+      #menuOverlay .swatch { width:26px; height:26px; }
       #menuOverlay #modeLabel { grid-area:modeLabel; }
       #menuOverlay #modeSeg { grid-area:mode; justify-self:center; flex-wrap:nowrap; }
       #menuOverlay #modeDesc { grid-area:modeDesc; margin-top:2px; font-size:11px; line-height:1.3; }
@@ -355,8 +359,8 @@
       #menuOverlay .stagePreview { width:54px; height:37px; }
       #menuOverlay .stageName { font-size:14px; }
       #menuOverlay .stageDesc { font-size:10.5px; }
-      #menuOverlay #startBtn { grid-area:start; margin-top:6px; min-height:42px; font-size:19px; }
-      #menuOverlay .modeSeg button { min-height:30px; padding:3px 9px; font-size:12.5px; white-space:nowrap; }
+      #menuOverlay #startBtn { grid-area:start; margin-top:6px; min-height:46px; font-size:20px; }
+      #menuOverlay .modeSeg button { min-height:37px; padding:4px 11px; font-size:13.5px; white-space:nowrap; }
     }
   }
   @media (max-height:680px) and (max-width:639px) {
@@ -432,11 +436,11 @@
     <p class="tagline" id="tagline">ナワバリバトル</p>
     <div class="howto">
       <div><b id="howMoveT">移動</b><span id="howMove">左スティック / WASD</span></div>
-      <div><b id="howAimT">視点・照準</b><span id="howAim">傾ける（ジャイロ）/ 右ドラッグ</span></div>
-      <div><b id="howShootT">撃つ</b><span id="howShoot">発射ボタン / クリック長押し</span></div>
-      <div><b id="howSwimT">潜る</b><span id="howSwim">潜って高速移動＆回復。塗った壁も登れる</span></div>
+      <div><b id="howAimT">視点・照準</b><span id="howAim">ジャイロ / 右ドラッグ</span></div>
+      <div><b id="howShootT">撃つ</b><span id="howShoot">長押しで発射</span></div>
+      <div><b id="howSwimT">潜る</b><span id="howSwim">高速移動＆回復。壁も登れる</span></div>
       <div><b id="howBombT">ボム</b><span id="howBomb">ボムボタン / Fキー</span></div>
-      <div><b id="howSuperT">スーパージャンプ</b><span id="howSuper">味方の場所へ飛ぶ（Tキー）</span></div>
+      <div><b id="howSuperT">スーパージャンプ</b><span id="howSuper">味方へ飛ぶ（Tキー）</span></div>
     </div>
     <div class="segLabel" id="weaponLabel">ぶき</div>
     <div class="seg weaponSeg" id="weaponSeg">
@@ -498,11 +502,11 @@ var LANG = "ja";
 var STR = {
   ja:{ tagline:"ナワバリバトル",
     howMoveT:"移動", howMove:"左スティック / WASD",
-    howAimT:"視点・照準", howAim:"傾ける（ジャイロ）/ 右ドラッグ",
-    howShootT:"撃つ", howShoot:"発射ボタン / 長押し",
-    howSwimT:"潜る・壁登り", howSwim:"潜って高速移動＆回復。塗った壁も登れる",
+    howAimT:"視点・照準", howAim:"ジャイロ / 右ドラッグ",
+    howShootT:"撃つ", howShoot:"長押しで発射",
+    howSwimT:"潜る・壁登り", howSwim:"高速移動＆回復。壁も登れる",
     howBombT:"ボム", howBomb:"ボムボタン / Fキー",
-    howSuperT:"スーパージャンプ", howSuper:"味方の場所へ飛ぶ（Tキー）",
+    howSuperT:"スーパージャンプ", howSuper:"味方へ飛ぶ（Tキー）",
     weaponLabel:"ぶき", gearLabel:"ギアの色",
     hat:"帽子", clothes:"服", shoes:"靴",
     bomb:"ボム", superJump:"スーパージャンプ", superTitle:"スーパージャンプ先",
@@ -789,11 +793,11 @@ var STAGES=[
     ],
     palette:{ floor:"#c9d2e0", floorAlt:"rgba(255,255,255,0.22)",
       line:"rgba(90,104,138,0.30)", center:"rgba(66,80,120,0.55)",
-      sky:["#2f7fc4","#74b8e6","#d8effc"], bg:0x87c5e8, fog:0xa8d4ee,
+      sky:["#1f6fb8","#5aa9e0","#bfe3f7"], bg:0x6fb3e4, fog:0x9fcdf0,
       sun:0xfff2d8, hemiSky:0xcfe8ff, hemiGround:0x8a7a5f, cloud:0xffffff,
       wall:["#e8ecf4","#33406e"], crate:["#f2d492","#b45309"],
       block:["#cfd9ec","#0e7490"], cap:0x46527a, spawnCap:0x7d8fb0,
-      outer:0x9aa5b5, city:[0x7d94b8,0x9db4d4] }
+      outer:0x8b98ab, city:[0x5f7fa8,0x7e9cc2] }
   },
   { id:"pier",
     zone:{x:0,z:-15,w:22,d:14},
@@ -929,7 +933,7 @@ if("outputColorSpace" in renderer) renderer.outputColorSpace=THREE.SRGBColorSpac
 
 var scene=new THREE.Scene();
 scene.background=new THREE.Color(0x87c5e8);
-scene.fog=new THREE.Fog(0xa8d4ee,85,220);
+scene.fog=new THREE.Fog(0xa8d4ee,115,320);
 var camera=new THREE.PerspectiveCamera(62,1,0.1,400);
 
 var hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a7a5f,0.95);

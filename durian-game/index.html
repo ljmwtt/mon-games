@@ -23,12 +23,12 @@
       var(--bg);
     color:var(--ink);
     font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
-    height:100vh;height:100dvh;overflow:hidden;
+    height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
     user-select:none;-webkit-user-select:none;overscroll-behavior:none;
   }
   .wrap{
-    max-width:560px;margin:0 auto;padding:8px 12px 10px;height:100%;
+    max-width:560px;width:100%;margin:0 auto;padding:8px 12px 10px;flex:1 1 auto;min-height:0;
     display:flex;flex-direction:column;
   }
   header{display:flex;align-items:center;gap:10px;margin:0 0 8px;flex:none}
@@ -83,7 +83,7 @@
     border-radius:18px;box-shadow:var(--shadow);padding:6px 8px 2px;flex:none;
   }
   .evo .label{font-size:11px;font-weight:800;color:var(--sub);letter-spacing:.14em;text-align:center;margin-bottom:2px}
-  #evoCanvas{display:block;width:100%;height:auto;aspect-ratio:1060/128}
+  #evoCanvas{display:block;width:100%;height:auto;aspect-ratio:1060/248}
   .howto{text-align:center;color:var(--sub);font-size:12.5px;font-weight:700;margin:8px 4px 0;line-height:1.55;flex:none}
   @media (max-width:400px){h1{font-size:22px}.card .value{font-size:24px}}
   @media (max-height:720px){
@@ -97,7 +97,7 @@
   /* 横向き（背の低い画面）：スコアと進化の順番を左側にまとめ、箱は右側に高さ基準で置く */
   @media (orientation:landscape) and (max-height:620px){
     .wrap{
-      max-width:none;height:100%;min-height:0;overflow:hidden;
+      max-width:none;min-height:0;overflow:hidden;
       padding:6px max(env(safe-area-inset-right,0px),10px) 6px max(env(safe-area-inset-left,0px),10px);
       display:grid;gap:6px 14px;
       grid-template-columns:minmax(0,min(460px,55vw)) minmax(0,1fr);
@@ -1015,21 +1015,21 @@ document.addEventListener("keydown", startMusic);
 function drawEvo(){
   var cv = document.getElementById("evoCanvas");
   var landscape = window.matchMedia("(orientation: landscape) and (max-height: 620px)").matches;
-  var cols = landscape ? 6 : FRUITS.length;
+  var cols = 6;
   var rows = Math.ceil(FRUITS.length / cols);
-  var slotW = landscape ? 120 : 1060 / FRUITS.length;
-  var slotH = landscape ? 130 : 128;
+  var slotW = landscape ? 120 : 1060 / 6;
+  var slotH = landscape ? 130 : 124;
   cv.width = slotW * cols;
   cv.height = slotH * rows;
   var c = cv.getContext("2d");
   var sub = getComputedStyle(document.body).getPropertyValue("--sub") || "#9a7b5f";
   for(var i = 0; i < FRUITS.length; i++){
     var cx = slotW * (i % cols) + slotW / 2;
-    var cy = slotH * Math.floor(i / cols) + (landscape ? 54 : 58);
-    var r = landscape ? 19 + i * 1.7 : 13 + i * 2.1;
+    var cy = slotH * Math.floor(i / cols) + (landscape ? 54 : 50);
+    var r = landscape ? 19 + i * 1.7 : 17 + i * 2.3;
     c.save(); c.translate(cx, cy); drawFruit(c, i, r); c.restore();
     c.fillStyle = sub;
-    var fs = landscape ? 20 : 17;
+    var fs = landscape ? 20 : 27;
     c.font = "700 " + fs + "px 'Hiragino Sans','Noto Sans JP',sans-serif";
     var nw = c.measureText(FRUITS[i].name).width;
     if(nw > slotW - 6){
@@ -1037,11 +1037,11 @@ function drawEvo(){
       c.font = "700 " + fs + "px 'Hiragino Sans','Noto Sans JP',sans-serif";
     }
     c.textAlign = "center";
-    c.fillText(FRUITS[i].name, cx, cy + (landscape ? 64 : 60));
+    c.fillText(FRUITS[i].name, cx, cy + (landscape ? 64 : 66));
     if(i < FRUITS.length - 1){
       c.fillStyle = "#c9a26a";
-      c.font = "900 " + (landscape ? 24 : 20) + "px sans-serif";
-      if(landscape && (i % cols) === cols - 1){
+      c.font = "900 " + (landscape ? 24 : 30) + "px sans-serif";
+      if((i % cols) === cols - 1){
         c.fillText("⌄", cx + slotW / 2 - 4, cy + 10);
       } else {
         c.fillText("›", cx + slotW / 2, cy + 8);

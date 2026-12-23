@@ -51,7 +51,7 @@
     color:#fff;background:linear-gradient(#ffcf3f,#f39c12);border:3px solid #7a4a16;border-radius:999px;
     box-shadow:0 5px 0 #7a4a16;cursor:pointer;font-family:inherit;
   }
-  #saveBtn{display:block;pointer-events:auto;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
+  #saveBtn{display:block;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer}
   #bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16}
   .hidden{display:none!important}
   /* touch controls */
@@ -144,6 +144,37 @@
     #bigBtn{transform:scale(.8)}
     #overlay{justify-content:flex-start;padding-top:0}
   }
+
+  /* 質上げ(2026-12-23): 縦画面で空く下半分を雲と丘の景色にし、
+     余白にあるコース案内と操作ボタンを大きく読みやすくする */
+  body{background:
+    radial-gradient(circle 34px at 14% 55%,#f4fbff 98%,transparent),
+    radial-gradient(circle 44px at 24% 53.5%,#f4fbff 98%,transparent),
+    radial-gradient(circle 30px at 34% 55%,#f4fbff 98%,transparent),
+    radial-gradient(circle 26px at 76% 63%,#eef8ff 98%,transparent),
+    radial-gradient(circle 36px at 85% 61.5%,#eef8ff 98%,transparent),
+    radial-gradient(circle 24px at 93% 63%,#eef8ff 98%,transparent),
+    radial-gradient(circle 30px at 40% 74%,#e2f1fd 98%,transparent),
+    radial-gradient(circle 42px at 52% 72.5%,#e2f1fd 98%,transparent),
+    radial-gradient(circle 28px at 63% 74%,#e2f1fd 98%,transparent),
+    radial-gradient(ellipse 360px 110px at 4% 105%,#4da843 62%,transparent 63%),
+    radial-gradient(ellipse 400px 125px at 98% 106%,#3d9440 62%,transparent 63%),
+    linear-gradient(#2f9df6,#7ecbf7)}
+  #util button{box-shadow:0 3px 8px rgba(0,40,80,.35)}
+  @media (max-aspect-ratio:1/1){
+    #overlay .panel{padding:14px 20px}
+    #overlay h1{font-size:22px}
+    #overlay p{font-size:13.5px;line-height:1.5}
+    #courseNav button{height:38px!important;min-width:56px!important;font-size:18px!important}
+    #bigBtn{min-height:54px;padding:11px 40px;font-size:20px}
+    .dpad{grid-template-columns:64px 8px 64px;grid-template-rows:64px 64px}
+    .abtns{grid-template-columns:repeat(2,72px);grid-template-rows:72px 72px}
+    .pad{width:64px;height:64px;font-size:25px}
+    .pad.down{width:56px;height:56px;font-size:21px}
+    .pad.jump{width:72px;height:72px;font-size:14px}
+    .pad.spin{width:72px;height:72px;font-size:14px}
+    .pad.run{width:72px;height:72px;font-size:14px}
+  }
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -223,7 +254,7 @@
     if(!t || t.id!=='saveBtn' || gateOpen) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     var en=isEn();
-    t.textContent=en?'Log in on the top page to save':'トップでログインしないとセーブされません';
+    t.textContent=en?'Log in to save':'ログインしないとセーブされません';
     t.style.fontSize='13px';
     clearTimeout(t._monSaveMsgTimer);
     t._monSaveMsgTimer=setTimeout(function(){
@@ -3004,7 +3035,7 @@ function drawHUD(){
   function text(str,x,y,size,color,align){
     ctx.font='bold '+size+'px "Hiragino Maru Gothic ProN",sans-serif';
     ctx.textAlign=align||'left';
-    ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText(str,x+2,y+2);
+    ctx.fillStyle='rgba(0,30,70,0.6)'; ctx.fillText(str,x+2,y+2);
     ctx.fillStyle=color||'#fff'; ctx.fillText(str,x,y);
   }
   /* lives */
@@ -3036,9 +3067,9 @@ function drawHUD(){
     drawItem(fake);
   }
   /* score + timer (second row, clear of the utility buttons) */
-  text('SCORE '+String(score).padStart(6,'0'),14,VW<512?80:56,14);
-  text('TIME '+String(Math.max(0,timeLeft)),VW/2,76,14,timeLeft<=60?'#ff8a65':'#fff','center');
-  text('WORLD '+COURSES[courseIdx].id,14,VH-10,11,'rgba(255,255,255,0.9)');
+  text('SCORE '+String(score).padStart(6,'0'),14,VW<512?82:58,15);
+  text('TIME '+String(Math.max(0,timeLeft)),VW/2,78,15,timeLeft<=60?'#ff8a65':'#fff','center');
+  text('WORLD '+COURSES[courseIdx].id,14,VH-10,12,'rgba(255,255,255,0.95)');
   /* boss name + remaining hits (feathers), below the reserve frame */
   if(boss&&boss.mode!=='wait'&&!boss.defeated){
     var bw2=216, bx2=VW/2-bw2/2;

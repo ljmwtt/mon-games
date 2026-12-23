@@ -47,28 +47,31 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
 #loadErr{display:none;text-align:center;font-weight:900;color:#c62828;margin-top:8px}
 @media(max-width:560px){
   #createBody{flex-direction:column;align-items:center}
-  #preview{width:118px;height:130px}
-  .swatch{width:32px;height:32px}
-  .optBtn{min-height:36px;padding:5px 11px}
-  .optRow{margin-bottom:5px}
+  #preview{width:118px;height:122px}
+  .swatch{width:34px;height:34px}
+  .optBtn{min-height:38px;padding:5px 12px}
+  .optRow{margin-bottom:4px}
   #createCard h1{font-size:24px}
   #opts{width:100%}
   #createCard{padding:10px 14px 14px}
 }
 @media(max-height:500px){
-  #createCard{padding:4px 16px 6px;width:min(97vw,760px)}
-  #createCard h1{font-size:16px;margin:0}
+  #createCard{padding:6px 18px 8px;width:min(97vw,760px)}
+  #createCard h1{font-size:18px;margin:0}
   #createSub{display:none}
-  #preview{width:86px;height:96px}
-  #opts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 12px}
+  #preview{width:112px;height:126px}
+  #opts{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
   #opts .optRow:first-child{grid-column:1/-1}
-  .optRow{margin-bottom:3px}
-  .optLabel{font-size:13px;margin-bottom:3px}
-  .optBtn{min-height:26px;padding:2px 8px;font-size:12px}
-  .swatch{width:24px;height:24px}
-  #nameInput{padding:6px 12px;font-size:16px}
-  #startBtn{font-size:14px;padding:4px 26px;margin-top:1px}
+  .optRow{margin-bottom:4px}
+  .optLabel{font-size:13.5px;margin-bottom:4px}
+  .optBtn{min-height:32px;padding:3px 11px;font-size:13px}
+  .swatch{width:26px;height:26px}
+  .optBtns{gap:6px}
+  #nameInput{padding:7px 12px;font-size:16px}
+  #startBtn{font-size:15px;padding:8px 0;margin:0;position:absolute;left:18px;bottom:14px;width:112px;white-space:nowrap}
+  #createCard{position:relative}
 }
+#tapHint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:5;display:none;pointer-events:none;background:rgba(255,251,235,.94);border:3px solid #8a5a2b;border-radius:999px;padding:7px 20px;font-weight:900;font-size:15px;color:#5b3a17;box-shadow:0 4px 14px rgba(40,60,20,.35);white-space:nowrap;transition:opacity .6s}
 #leaveOv{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
 #leaveCard{background:#fffbeb;color:#33402a;border:4px solid #8a5a2b;border-radius:22px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #leaveCard h2{margin:0 0 16px;font-size:20px}
@@ -88,6 +91,7 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
 <div id="wrap">
   <div id="gl"></div>
   <div id="namePlate"></div>
+  <div id="tapHint"></div>
   <div id="create">
     <div id="createCard">
       <h1 id="createTitle">みゅーずのもり</h1>
@@ -174,7 +178,7 @@ function nameSprite(text){
     c.textAlign='center';c.textBaseline='middle';c.fillText(text,192,58);
   });
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  s.scale.set(2.5,0.73,1);return s;
+  s.scale.set(2.95,0.86,1);return s;
 }
 function prismGeo(w,h,d){
   // triangular prism, ridge along z
@@ -1210,6 +1214,7 @@ function buildScene(){
   renderer.domElement.addEventListener('pointerdown',e=>{
     if(state!=='play')return;
     tapPid=e.pointerId;setTapTarget(e.clientX,e.clientY);e.preventDefault();
+    const hint=$('tapHint');if(hint)hint.style.opacity='0';
   });
   let lastTapAt=0,lastTapX=0,lastTapY=0;
   renderer.domElement.addEventListener('pointermove',e=>{
@@ -2281,6 +2286,10 @@ function startPlay(){
   $('create').style.display='none';setPadFocus(null);
   document.body.classList.add('playing');
   const plate=$('namePlate');plate.textContent=app.name;plate.style.display='block';
+  const hint=$('tapHint');
+  hint.textContent=lang==='en'?'Tap where you want to walk':'タップした 場所へ 歩くよ';
+  hint.style.display='block';hint.style.opacity='1';
+  clearTimeout(hint._t);hint._t=setTimeout(()=>{hint.style.opacity='0';},6000);
   camPos.set(player.x,15,player.z+19);
 }
 $('startBtn').addEventListener('click',startPlay);
