@@ -471,6 +471,9 @@ function starShape(r){
 function buildPerson(o){
   // o: skin,hairColor,clothes (hex), hair, eyes, scale
   const g=new THREE.Group();
+  const blob=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),
+    new THREE.MeshBasicMaterial({color:0x1d3a14,transparent:true,opacity:0.2,depthWrite:false}));
+  blob.rotation.x=-Math.PI/2;blob.position.y=0.035;blob.scale.set(1,0.72,1);g.add(blob);
   if(!sharedClothTex)sharedClothTex=clothTex();
   const skin=mat(o.skin,0.62),hairM=mat(o.hairColor,0.72),cloth=new THREE.MeshStandardMaterial({color:o.clothes,map:sharedClothTex,roughness:0.84});
   const dark=mat(0x33302a,0.5);
@@ -535,7 +538,7 @@ function buildPerson(o){
   [-1,1].forEach(s=>{
     const ex=0.25*s,ey=0.02,ez=0.6;
     if(o.eyes===0){
-      const e=mesh(new THREE.SphereGeometry(0.098,14,11),dark,ex,ey,ez,false);
+      const e=mesh(new THREE.SphereGeometry(0.112,14,11),dark,ex,ey,ez,false);
       e.scale.set(0.8,1.35,0.55);headG.add(e);
       const hi=new THREE.Mesh(new THREE.SphereGeometry(0.028,8,6),mat(0xffffff,0.3));
       hi.position.set(ex+0.03,ey+0.05,ez+0.045);headG.add(hi);
@@ -1194,21 +1197,26 @@ function makeShiro(){
 /* ---------- シーン ---------- */
 let renderer,scene,camera,sunLight,playerObj=null,playerPerson=null;
 let grandpa,umi,shiro,pondRings=[],clouds=[],butterflies=[],signs=[],sparkles=[],petals=[],grassMat=null,targetMark=null;
-const player={x:0,z:13,angle:Math.PI,phase:0,moving:false,target:null,stuck:0};
+const player={x:0,z:13,angle:Math.PI,phase:0,moving:false,target:null,path:null,speed:0,stuck:0,stillAt:0,stillX:0,stillZ:13,repaths:0};
 function buildScene(){
   renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-  renderer.setPixelRatio(Math.min(1.35,devicePixelRatio||1));
+  renderer.setPixelRatio(Math.min(1.25,devicePixelRatio||1));
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
-  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   $('gl').appendChild(renderer.domElement);
   let tapPid=null;
   renderer.domElement.addEventListener('pointerdown',e=>{
     if(state!=='play')return;
     tapPid=e.pointerId;setTapTarget(e.clientX,e.clientY);e.preventDefault();
   });
+  let lastTapAt=0,lastTapX=0,lastTapY=0;
   renderer.domElement.addEventListener('pointermove',e=>{
-    if(state==='play'&&e.pointerId===tapPid)setTapTarget(e.clientX,e.clientY);
+    if(state!=='play'||e.pointerId!==tapPid)return;
+    const now=performance.now();
+    if(now-lastTapAt<70&&Math.hypot(e.clientX-lastTapX,e.clientY-lastTapY)<14)return;
+    lastTapAt=now;lastTapX=e.clientX;lastTapY=e.clientY;
+    setTapTarget(e.clientX,e.clientY);
   });
   const tapEnd=e=>{if(e.pointerId===tapPid)tapPid=null;};
   renderer.domElement.addEventListener('pointerup',tapEnd);
@@ -1221,8 +1229,8 @@ function buildScene(){
   sunLight=new THREE.DirectionalLight(0xffe9b8,2.75);
   sunLight.castShadow=true;
   sunLight.shadow.mapSize.set(1024,1024);
-  sunLight.shadow.camera.left=-34;sunLight.shadow.camera.right=34;
-  sunLight.shadow.camera.top=34;sunLight.shadow.camera.bottom=-34;
+  sunLight.shadow.camera.left=-30;sunLight.shadow.camera.right=30;
+  sunLight.shadow.camera.top=30;sunLight.shadow.camera.bottom=-30;
   sunLight.shadow.camera.near=1;sunLight.shadow.camera.far=90;
   sunLight.shadow.bias=-0.0006;
   scene.add(sunLight);scene.add(sunLight.target);
@@ -1330,7 +1338,7 @@ function buildScene(){
   });
   pond.add(pier);
   // 水面のきらめき
-  for(let i=0;i<26;i++){
+  for(let i=0;i<16;i++){
     const sp=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.16),
       new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,depthWrite:false}));
     const a=rnd()*Math.PI*2,rr=Math.sqrt(rnd())*0.82;
@@ -1468,6 +1476,54 @@ function buildScene(){
   solidBox(26,17,5.9,4.9);
   const stage=makeStage();stage.position.set(0,0,-8.5);scene.add(stage);signs.push(stage);
   solidBox(0,-8.5,7.6,3.4);
+
+  // 広場の噴水とベンチ
+  {
+    const fount=new THREE.Group();fount.position.set(PLAZA.x,0,PLAZA.z);
+    const basin=mesh(new THREE.CylinderGeometry(2.35,2.55,0.85,26),
+      new THREE.MeshStandardMaterial({map:stoneTex(),roughness:0.95}),0,0.42,0);
+    fount.add(basin);
+    const rimT=mesh(new THREE.TorusGeometry(2.32,0.24,10,30),mat(0xe8dcc0,0.9),0,0.88,0);
+    rimT.rotation.x=Math.PI/2;fount.add(rimT);
+    const fwater=new THREE.Mesh(new THREE.CircleGeometry(2.12,30),waterMaterial(0.95));
+    fwater.rotation.x=-Math.PI/2;fwater.position.y=0.8;fount.add(fwater);
+    fount.add(mesh(new THREE.CylinderGeometry(0.34,0.5,1.9,14),mat(0xe8dcc0,0.9),0,1.55,0));
+    const upper=mesh(new THREE.CylinderGeometry(1.05,0.72,0.42,20),
+      new THREE.MeshStandardMaterial({map:stoneTex(),roughness:0.95}),0,2.55,0);
+    fount.add(upper);
+    const uw=new THREE.Mesh(new THREE.CircleGeometry(0.9,24),waterMaterial(0.95));
+    uw.rotation.x=-Math.PI/2;uw.position.y=2.78;fount.add(uw);
+    fount.add(mesh(new THREE.SphereGeometry(0.34,16,12),mat(0xffd75e,0.45),0,3.25,0));
+    const fallMat=new THREE.MeshBasicMaterial({color:0xcdeffb,transparent:true,opacity:0.42,depthWrite:false,side:THREE.DoubleSide});
+    for(let i=0;i<8;i++){
+      const a=i/8*Math.PI*2;
+      const fall=new THREE.Mesh(new THREE.PlaneGeometry(0.3,1.75),fallMat);
+      fall.position.set(Math.cos(a)*0.98,1.85,Math.sin(a)*0.98);
+      fall.rotation.y=-a+Math.PI/2;fall.rotation.x=0.1;fount.add(fall);
+    }
+    const jet=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.25,14,1,true),fallMat);
+    jet.position.y=3.75;fount.add(jet);
+    scene.add(fount);solidCircle(PLAZA.x,PLAZA.z,2.85);
+    // ベンチと植木鉢
+    for(let i=0;i<4;i++){
+      const a=i/4*Math.PI*2+Math.PI/4;
+      const bx=PLAZA.x+Math.cos(a)*5.6,bz=PLAZA.z+Math.sin(a)*5.6;
+      const bench=new THREE.Group();bench.position.set(bx,0,bz);bench.rotation.y=-a-Math.PI/2;
+      bench.add(mesh(new THREE.BoxGeometry(2.3,0.18,0.72),
+        new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.9}),0,0.62,0));
+      const backB=mesh(new THREE.BoxGeometry(2.3,0.62,0.14),
+        new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.9}),0,1.12,0.36);
+      backB.rotation.x=-0.16;bench.add(backB);
+      [-0.95,0.95].forEach(x=>bench.add(mesh(new THREE.BoxGeometry(0.16,0.62,0.62),mat(0x37503a,0.8),x,0.31,0)));
+      scene.add(bench);solidCircle(bx,bz,1.05);
+      const px=PLAZA.x+Math.cos(a+0.5)*7.4,pz=PLAZA.z+Math.sin(a+0.5)*7.4;
+      const pot=mesh(new THREE.CylinderGeometry(0.62,0.46,0.72,14),mat(0xc46a3a,0.9),px,0.36,pz);
+      scene.add(pot);
+      const topB=mesh(new THREE.SphereGeometry(0.72,16,12),
+        new THREE.MeshStandardMaterial({color:0x6db35c,map:(sharedLeafTex||(sharedLeafTex=leafTex())),roughness:0.96}),px,1.12,pz);
+      topB.scale.y=0.82;scene.add(topB);solidCircle(px,pz,0.8);
+    }
+  }
 
   // 住民
   grandpa=makeGrandpa();grandpa.position.set(-21,0,-13.6);scene.add(grandpa);
@@ -1608,7 +1664,7 @@ function buildScene(){
     const cloud=new THREE.Group();
     const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.94});
     [[0,0,0,2.6],[-2.2,-0.3,0.4,1.8],[2.3,-0.25,-0.3,1.95],[0.7,0.75,0,1.7]].forEach(([x,y,z,r])=>{
-      const s=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),cm);
+      const s=new THREE.Mesh(new THREE.SphereGeometry(r,12,9),cm);
       s.position.set(x,y,z);s.scale.y=0.58;cloud.add(s);
     });
     cloud.position.set(-55+rnd()*110,25+rnd()*9,-48+rnd()*55);
@@ -1627,7 +1683,7 @@ function buildScene(){
     scene.add(bf);butterflies.push(bf);
   }
   // 舞う花びら・葉
-  for(let i=0;i<42;i++){
+  for(let i=0;i<26;i++){
     const petal=new THREE.Mesh(new THREE.CircleGeometry(0.13,7),
       new THREE.MeshBasicMaterial({color:[0xffc7dc,0xffffff,0xbfe89a][i%3],
         side:THREE.DoubleSide,transparent:true,opacity:0.9}));
@@ -1651,7 +1707,7 @@ function buildScene(){
       o.geometry.computeBoundingSphere();
       const r=o.geometry.boundingSphere?o.geometry.boundingSphere.radius:1;
       const sc=Math.max(o.scale.x,o.scale.y,o.scale.z);
-      if(r*sc<0.42)o.castShadow=false;
+      if(r*sc<0.78)o.castShadow=false;
     }
   });
   rebuildPlayer();
@@ -1686,12 +1742,95 @@ function blocked(x,z){
   return false;
 }
 
+/* ---------- 経路探索（タップ先まで迷わず歩く） ---------- */
+const NAV={x0:-43,z0:-31,w:87,h:63,walk:null};
+function navWalkable(){
+  if(NAV.walk)return NAV.walk;
+  const w=new Uint8Array(NAV.w*NAV.h);
+  for(let gz=0;gz<NAV.h;gz++)for(let gx=0;gx<NAV.w;gx++)
+    w[gz*NAV.w+gx]=blocked(NAV.x0+gx,NAV.z0+gz)?0:1;
+  NAV.walk=w;return w;
+}
+function losClear(x1,z1,x2,z2){
+  const d=Math.hypot(x2-x1,z2-z1),steps=Math.max(1,Math.ceil(d/0.35));
+  for(let i=1;i<steps;i++){
+    const t=i/steps;
+    if(blocked(x1+(x2-x1)*t,z1+(z2-z1)*t))return false;
+  }
+  return true;
+}
+function findPath(sx,sz,tx,tz){
+  if(losClear(sx,sz,tx,tz))return[{x:tx,z:tz}];
+  const walk=navWalkable(),W=NAV.w,H=NAV.h;
+  const toCell=(x,z)=>[Math.max(0,Math.min(W-1,Math.round(x-NAV.x0))),
+                       Math.max(0,Math.min(H-1,Math.round(z-NAV.z0)))];
+  let [sgx,sgz]=toCell(sx,sz);const [tgx,tgz]=toCell(tx,tz);
+  const nearFree=(gx,gz)=>{
+    if(walk[gz*W+gx])return[gx,gz];
+    for(let r=1;r<=4;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
+      const x=gx+dx,z=gz+dz;
+      if(x>=0&&z>=0&&x<W&&z<H&&walk[z*W+x])return[x,z];
+    }
+    return[gx,gz];
+  };
+  [sgx,sgz]=nearFree(sgx,sgz);
+  const [fgx,fgz]=nearFree(tgx,tgz);
+  const start=sgz*W+sgx,goal=fgz*W+fgx;
+  const gScore=new Float32Array(W*H).fill(Infinity);
+  const came=new Int32Array(W*H).fill(-1);
+  const closed=new Uint8Array(W*H);
+  const heap=[start];gScore[start]=0;
+  const hOf=i=>Math.hypot(i%W-fgx,Math.floor(i/W)-fgz);
+  const fScore=new Float32Array(W*H).fill(Infinity);fScore[start]=hOf(start);
+  const pushHeap=i=>{heap.push(i);let c=heap.length-1;
+    while(c>0){const par=(c-1)>>1;if(fScore[heap[par]]<=fScore[heap[c]])break;
+      [heap[par],heap[c]]=[heap[c],heap[par]];c=par;}};
+  const popHeap=()=>{const top=heap[0],lastI=heap.pop();
+    if(heap.length){heap[0]=lastI;let c=0;
+      for(;;){const l=c*2+1,r=l+1;let m=c;
+        if(l<heap.length&&fScore[heap[l]]<fScore[heap[m]])m=l;
+        if(r<heap.length&&fScore[heap[r]]<fScore[heap[m]])m=r;
+        if(m===c)break;[heap[m],heap[c]]=[heap[c],heap[m]];c=m;}}
+    return top;};
+  const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
+  let found=false,guard=0;
+  while(heap.length&&guard++<9000){
+    const cur=popHeap();
+    if(cur===goal){found=true;break;}
+    if(closed[cur])continue;closed[cur]=1;
+    const cx=cur%W,cz=Math.floor(cur/W);
+    for(const[dx,dz,cost]of DIRS){
+      const nx=cx+dx,nz=cz+dz;
+      if(nx<0||nz<0||nx>=W||nz>=H)continue;
+      const ni=nz*W+nx;
+      if(!walk[ni]||closed[ni])continue;
+      if(dx&&dz&&(!walk[cz*W+nx]||!walk[nz*W+cx]))continue;
+      const ng=gScore[cur]+cost;
+      if(ng<gScore[ni]){gScore[ni]=ng;came[ni]=cur;fScore[ni]=ng+hOf(ni);pushHeap(ni);}
+    }
+  }
+  if(!found&&came[goal]<0&&goal!==start)return null;
+  const cells=[];let cur=goal;
+  while(cur>=0){cells.push(cur);if(cur===start)break;cur=came[cur];}
+  cells.reverse();
+  const pts=cells.map(i=>({x:NAV.x0+(i%W),z:NAV.z0+Math.floor(i/W)}));
+  pts.push({x:tx,z:tz});
+  // 見通しのよい区間をまとめて滑らかに
+  const smooth=[];let ax=sx,az=sz,i=0;
+  while(i<pts.length){
+    let j=pts.length-1;
+    while(j>i&&!losClear(ax,az,pts[j].x,pts[j].z))j--;
+    smooth.push(pts[j]);ax=pts[j].x;az=pts[j].z;i=j+1;
+  }
+  return smooth;
+}
+
 /* ---------- キャラ作成プレビュー（3D） ---------- */
 let pvRenderer,pvScene,pvCamera,pvPerson=null;
 function buildPreview(){
   const box=$('preview');
   pvRenderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
-  pvRenderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
+  pvRenderer.setPixelRatio(Math.min(1.5,devicePixelRatio||1));
   pvRenderer.shadowMap.enabled=true;pvRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
   pvRenderer.outputColorSpace=THREE.SRGBColorSpace;
   box.appendChild(pvRenderer.domElement);
@@ -1819,30 +1958,27 @@ function setTapTarget(clientX,clientY){
     point=ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t));
     hitY=groundH(point.x,point.z);
   }
-  // 建物・木などをタップしたら、その手前の歩ける場所へ
+  // 建物などをタップしたら、その手前で止まる行き先にする
   let destPoint=point;
-  const hits=ray.intersectObjects(scene.children,true);
-  for(const hit of hits){
-    let o=hit.object,skip=false;
-    while(o){if(o===targetMark){skip=true;break;}o=o.parent;}
-    if(skip||!hit.object.visible)continue;
-    if(hit.object.material&&hit.object.material.transparent&&hit.object.material.opacity<0.4)continue;
-    const hp=hit.point;
-    if(hp.y>14)continue;
-    if(Math.hypot(hp.x-player.x,hp.z-player.z)>46)break;
-    if(blocked(hp.x,hp.z)||(hp.y>1.25&&nearestWalkable(hp.x,hp.z)&&
-        Math.hypot(nearestWalkable(hp.x,hp.z).x-hp.x,nearestWalkable(hp.x,hp.z).z-hp.z)<4.5)){
-      destPoint=hp;
+  {
+    const dx=point.x-player.x,dz=point.z-player.z;
+    const dist=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(dist/0.4));
+    const largeSolidAt=(x,z)=>solids.some(s=>s.r==null&&s.hw>3&&
+      Math.abs(x-s.x)<s.hw+0.55&&Math.abs(z-s.z)<s.hd+0.55);
+    for(let i=1;i<=steps;i++){
+      const t=i/steps,cx=player.x+dx*t,cz=player.z+dz*t;
+      // 大きな建物の向こうをタップしたら手前まで。小さい障害物は回り込む
+      if(blocked(cx,cz)&&largeSolidAt(cx,cz)){
+        const back=Math.max(0,(i-2)/steps);
+        destPoint={x:player.x+dx*back,z:player.z+dz*back};
+        break;
+      }
     }
-    break;
   }
-  // 遠すぎるタップは届く範囲までに
-  const ddx=destPoint.x-player.x,ddz=destPoint.z-player.z;
-  const dlen=Math.hypot(ddx,ddz);
-  if(dlen>26){destPoint={x:player.x+ddx/dlen*26,z:player.z+ddz/dlen*26};}
   const dest=nearestWalkable(destPoint.x,destPoint.z);
   if(!dest)return;
-  player.target=dest;player.stuck=0;
+  player.target=dest;player.stuck=0;player.repaths=0;
+  player.path=findPath(player.x,player.z,dest.x,dest.z);
   if(targetMark){
     targetMark.position.set(dest.x,groundH(dest.x,dest.z),dest.z);
     targetMark.visible=true;
@@ -1891,7 +2027,7 @@ function loop(now){
     }
     if(pvRenderer)pvRenderer.render(pvScene,pvCamera);
     // 背景の村もゆっくり見せる
-    if(renderer&&now-(loop._bg||0)>120){
+    if(renderer&&now-(loop._bg||0)>190){
       loop._bg=now;
       const a=now/26000;
       camera.position.set(Math.sin(a)*17,17.5,PLAZA.z+Math.cos(a)*17+4);
@@ -1900,34 +2036,50 @@ function loop(now){
     }
   }else{
     let v=inputVec();
-    if(Math.hypot(v.x,v.y)>0.05){player.target=null;if(targetMark)targetMark.visible=false;}
+    const manual=Math.hypot(v.x,v.y)>0.05;
+    if(manual){player.target=null;player.path=null;if(targetMark)targetMark.visible=false;}
     else if(player.target){
-      const dx=player.target.x-player.x,dz=player.target.z-player.z;
-      const dist=Math.hypot(dx,dz);
-      if(dist<0.42){
-        player.target=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};
+      if(!player.path||!player.path.length)
+        player.path=findPath(player.x,player.z,player.target.x,player.target.z)||[player.target];
+      let wp=player.path[0];
+      let dx=wp.x-player.x,dz=wp.z-player.z;
+      let dist=Math.hypot(dx,dz);
+      const finalDist=Math.hypot(player.target.x-player.x,player.target.z-player.z);
+      if(finalDist<0.34){
+        player.target=null;player.path=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};
       }else{
-        const base=Math.atan2(dx,dz);
-        let chosen=null;
-        for(const off of [0,0.5,-0.5,1.0,-1.0,1.55,-1.55]){
-          const a=base+off;
-          const tx=player.x+Math.sin(a)*0.85,tz=player.z+Math.cos(a)*0.85;
-          if(!blocked(tx,tz)){chosen={x:Math.sin(a),y:Math.cos(a)};break;}
+        if(dist<0.5&&player.path.length>1){
+          player.path.shift();wp=player.path[0];
+          dx=wp.x-player.x;dz=wp.z-player.z;dist=Math.hypot(dx,dz)||0.001;
         }
-        if(chosen){v=chosen;player.stuck=0;}
-        else{
-          v={x:0,y:0};player.stuck+=dt;
-          if(player.stuck>0.7){player.target=null;if(targetMark)targetMark.visible=false;}
+        v={x:dx/(dist||1),y:dz/(dist||1)};
+        // 近づいたらゆっくり止まる
+        const ease=Math.max(0.32,Math.min(1,finalDist/2.4));
+        v.x*=ease;v.y*=ease;
+        // 進めていないときは一度だけ経路を引き直す
+        if(now-player.stillAt>650){
+          const moved=Math.hypot(player.x-player.stillX,player.z-player.stillZ);
+          if(moved<0.12&&player.repaths<2){
+            player.repaths++;
+            player.path=findPath(player.x,player.z,player.target.x,player.target.z);
+            if(!player.path){player.target=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};}
+          }else if(moved<0.12){
+            player.target=null;player.path=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};
+          }
+          player.stillAt=now;player.stillX=player.x;player.stillZ=player.z;
         }
       }
     }
     player.moving=Math.hypot(v.x,v.y)>0.05;
     const mag=Math.min(1,Math.hypot(v.x,v.y));
-    if(player.moving){
-      const steps=Math.max(1,Math.ceil(dt/0.045)),sdt=dt/steps;
+    const wantSpeed=player.moving?6.6*mag:0;
+    player.speed+=(wantSpeed-player.speed)*Math.min(1,dt*7);
+    if(player.moving&&player.speed>0.05){
+      const steps=Math.max(1,Math.ceil(dt/0.04)),sdt=dt/steps;
+      const ux=v.x/(mag||1),uy=v.y/(mag||1);
       for(let i=0;i<steps;i++){
-        const sp=7.2*mag*sdt;
-        const nx=player.x+v.x*sp,nz=player.z+v.y*sp;
+        const sp=player.speed*sdt;
+        const nx=player.x+ux*sp,nz=player.z+uy*sp;
         if(!blocked(nx,player.z))player.x=nx;
         if(!blocked(player.x,nz))player.z=nz;
       }
@@ -1935,8 +2087,8 @@ function loop(now){
       let diff=target-player.angle;
       while(diff>Math.PI)diff-=Math.PI*2;
       while(diff<-Math.PI)diff+=Math.PI*2;
-      player.angle+=diff*Math.min(1,dt*11);
-      player.phase+=dt*(6+6*mag);
+      player.angle+=diff*Math.min(1,dt*10);
+      player.phase+=dt*(3.2+player.speed*0.95);
     }
     let py=groundH(player.x,player.z);
     if(Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4){
@@ -1948,11 +2100,13 @@ function loop(now){
     animatePerson(playerPerson,player.phase,player.moving,now);
     // カメラ追従
     const portrait=camera.aspect<1;
-    const offY=portrait?14.9:12.5,offZ=portrait?16.4:14.0;
+    const offY=portrait?13.2:11.2,offZ=portrait?18.2:15.6;
     const desired=new THREE.Vector3(player.x,offY+py*0.5,player.z+offZ);
-    camPos.lerp(desired,Math.min(1,dt*4.2));
+    camPos.lerp(desired,Math.min(1,dt*4.6));
     camera.position.copy(camPos);
-    camera.lookAt(player.x,1.45+py,player.z-3.0);
+    const lookX=player.x+Math.sin(player.angle)*(player.moving?1.1:0);
+    const lookZ=player.z-2.6+Math.cos(player.angle)*(player.moving?0.7:0);
+    camera.lookAt(lookX,1.35+py,lookZ);
     renderer.render(scene,camera);
   }
   // 住民アニメ
@@ -2052,7 +2206,7 @@ function startPlay(){
   $('create').style.display='none';
   document.body.classList.add('playing');
   const plate=$('namePlate');plate.textContent=app.name;plate.style.display='block';
-  camPos.set(player.x,19,player.z+16);
+  camPos.set(player.x,15,player.z+19);
 }
 $('startBtn').addEventListener('click',startPlay);
 function refreshSigns(){
@@ -2109,7 +2263,7 @@ if(typeof THREE!=='undefined'){
   buildPreview();
   applyLang();
   resize();
-  window.__mori={player,app,setTapTarget,nearestWalkable,get state(){return state;},startPlay,blocked,get renderer(){return renderer;},get scene(){return scene;}};
+  window.__mori={player,app,setTapTarget,nearestWalkable,findPath,blocked,get state(){return state;},startPlay,blocked,get renderer(){return renderer;},get scene(){return scene;}};
   requestAnimationFrame(loop);
 }
 
