@@ -76,6 +76,7 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
 #leaveBtns button{border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
 #leaveStay{background:#43a047;color:#fff}
 #leaveGo{background:#ece5d3;color:#5b4a2f}
+.padFocus{outline:4px solid #43a047!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(67,160,71,.35)!important}
 </style>
 </head>
 <body>
@@ -1880,7 +1881,7 @@ function sizePreview(){
 const optsEl=$('opts');
 function refreshChar(){rebuildPreview();rebuildPlayer();}
 function buildOpts(){
-  const t=T[lang];optsEl.innerHTML='';
+  const t=T[lang];optsEl.innerHTML='';padFocusEl=null;
   const nameRow=document.createElement('div');nameRow.className='optRow';
   nameRow.innerHTML='<div class="optLabel"></div>';
   nameRow.firstChild.textContent=t.name;
@@ -2005,6 +2006,79 @@ function inputVec(){
   return{x,y};
 }
 
+/* ---------- コントローラーで選択（スティック/十字キー、A決定、B戻る） ---------- */
+let padFocusEl=null;
+const padPrev={};
+function padFocusables(){
+  if($('leaveOv').style.display==='flex')return[$('leaveStay'),$('leaveGo')];
+  if(state==='create')
+    return[...document.querySelectorAll('#createCard input,#createCard button')]
+      .filter(e=>e.offsetParent!==null);
+  return[];
+}
+function setPadFocus(el){
+  if(padFocusEl)padFocusEl.classList.remove('padFocus');
+  padFocusEl=el||null;
+  if(padFocusEl){
+    padFocusEl.classList.add('padFocus');
+    padFocusEl.scrollIntoView({block:'nearest'});
+  }
+}
+function padMove(dirX,dirY){
+  const els=padFocusables();
+  if(!els.length)return;
+  if(!padFocusEl||!els.includes(padFocusEl)){setPadFocus(els[0]);return;}
+  const cur=padFocusEl.getBoundingClientRect();
+  const cx=cur.left+cur.width/2,cy=cur.top+cur.height/2;
+  let best=null,bestScore=1e18;
+  for(const e of els){
+    if(e===padFocusEl)continue;
+    const r=e.getBoundingClientRect();
+    const dx=(r.left+r.width/2)-cx,dy=(r.top+r.height/2)-cy;
+    if(dirX&&Math.sign(dx)!==dirX)continue;
+    if(dirY&&Math.sign(dy)!==dirY)continue;
+    const along=Math.abs(dirX?dx:dy),across=Math.abs(dirX?dy:dx);
+    const score=along+across*1.7;
+    if(score<bestScore){bestScore=score;best=e;}
+  }
+  if(best)setPadFocus(best);
+}
+function padPress(name,down,fn){
+  if(down&&!padPrev[name])fn();
+  padPrev[name]=!!down;
+}
+function pollGamepadNav(){
+  const pads=navigator.getGamepads?navigator.getGamepads():[];
+  let pad=null;
+  for(const p of pads){if(p&&p.connected!==false){pad=p;break;}}
+  if(!pad)return;
+  const ax=pad.axes[0]||0,ay=pad.axes[1]||0;
+  const btn=i=>!!(pad.buttons[i]&&pad.buttons[i].pressed);
+  const inMenu=state==='create'||$('leaveOv').style.display==='flex';
+  if(inMenu){
+    padPress('left',btn(14)||ax<-0.55,()=>padMove(-1,0));
+    padPress('right',btn(15)||ax>0.55,()=>padMove(1,0));
+    padPress('up',btn(12)||ay<-0.55,()=>padMove(0,-1));
+    padPress('down',btn(13)||ay>0.55,()=>padMove(0,1));
+    padPress('a',btn(0),()=>{
+      const els=padFocusables();
+      if(!padFocusEl||!els.includes(padFocusEl)){setPadFocus(els[0]);return;}
+      if(padFocusEl.id==='nameInput')padFocusEl.focus();
+      else padFocusEl.click();
+    });
+    padPress('b',btn(1),()=>{
+      if($('leaveOv').style.display==='flex'){$('leaveOv').style.display='none';setPadFocus(null);}
+      else if(document.activeElement&&document.activeElement.id==='nameInput')document.activeElement.blur();
+    });
+  }else{
+    // 歩行中はBで戻る確認を開く（スティック/十字キーは歩行に使う）
+    padPress('b',btn(1),()=>{
+      $('leaveOv').style.display='flex';setPadFocus($('leaveStay'));
+    });
+    padPrev.left=padPrev.right=padPrev.up=padPrev.down=padPrev.a=false;
+  }
+}
+
 /* ---------- メインループ ---------- */
 function resize(){
   if(!renderer)return;
@@ -2019,6 +2093,7 @@ addEventListener('resize',resize);
 const camPos=new THREE.Vector3(0,19,29);
 let last=performance.now();
 function loop(now){
+  pollGamepadNav();
   const dt=Math.min(0.25,(now-last)/1000);last=now;
   if(state==='create'){
     if(pvPerson){
@@ -2203,7 +2278,7 @@ function startPlay(){
   app.name=(inp?inp.value:app.name).trim().slice(0,10);
   if(!app.name){if(inp){inp.classList.add('err');inp.focus();}return;}
   state='play';
-  $('create').style.display='none';
+  $('create').style.display='none';setPadFocus(null);
   document.body.classList.add('playing');
   const plate=$('namePlate');plate.textContent=app.name;plate.style.display='block';
   camPos.set(player.x,15,player.z+19);
