@@ -51,7 +51,7 @@
     color:#fff;background:linear-gradient(#ffcf3f,#f39c12);border:3px solid #7a4a16;border-radius:999px;
     box-shadow:0 5px 0 #7a4a16;cursor:pointer;font-family:inherit;
   }
-  #saveBtn{display:block;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer}
+  #saveBtn{display:block;pointer-events:auto;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
   #bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16}
   .hidden{display:none!important}
   /* touch controls */
@@ -223,7 +223,7 @@
     if(!t || t.id!=='saveBtn' || gateOpen) return;
     e.preventDefault(); e.stopPropagation(); e.stopImmediatePropagation();
     var en=isEn();
-    t.textContent=en?'Log in to save':'ログインしないとセーブされません';
+    t.textContent=en?'Log in on the top page to save':'トップでログインしないとセーブされません';
     t.style.fontSize='13px';
     clearTimeout(t._monSaveMsgTimer);
     t._monSaveMsgTimer=setTimeout(function(){
