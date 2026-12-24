@@ -135,6 +135,19 @@ body{background:
   #pad .u{left:58px}#pad .d{left:58px}#pad .l{top:58px}#pad .r{top:58px}
   #btnA{width:80px;height:80px;font-size:27px;right:24px;bottom:62px}
 }
+/* Hero name entry, shown before a new adventure starts. */
+#namePanel{position:fixed;left:50%;top:calc(46px + (100dvh - 46px)/2);transform:translate(-50%,-50%);
+  z-index:41;width:min(92vw,420px);box-sizing:border-box;display:none;text-align:center;
+  background:rgba(8,12,28,.96);border:3px solid #fff;border-radius:16px;padding:20px 18px}
+#nameTitle{font-family:'DotGothic16',sans-serif;font-size:22px;color:#ffd75e;margin-bottom:6px}
+#nameHint{font-weight:700;line-height:1.5;margin-bottom:14px}
+#nameInput{width:100%;box-sizing:border-box;font:inherit;font-size:22px;font-weight:800;text-align:center;
+  padding:12px;border:3px solid #fff;border-radius:12px;background:#101a36;color:#fff;outline:none}
+#nameInput:focus{border-color:#ffd75e}
+#nameBtns{display:flex;gap:10px;margin-top:14px}
+#nameBtns button{flex:1;min-height:52px;font-family:'DotGothic16',sans-serif;font-size:17px;font-weight:800;
+  border:3px solid #fff;border-radius:12px;cursor:pointer;color:#fff;background:#1b2a47}
+#nameOk{background:#e8452c;box-shadow:0 4px 0 #8f2413}
 /* Day 5: menu button + status panel. Controls live in the empty margins:
    portrait = below the stage, landscape = right margin above the A button. */
 #pad button.active{background:rgba(255,215,94,.75);color:#222}
@@ -771,6 +784,12 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
     <button id="startBtn">▶ ぼうけんをはじめる</button>
     <button id="newBtn">はじめから</button>
   </div>
+  <div id="namePanel">
+    <div id="nameTitle">主人公の なまえは？</div>
+    <div id="nameHint">最大6文字まで。空のままなら「もん」になります。</div>
+    <input id="nameInput" maxlength="6" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="もん">
+    <div id="nameBtns"><button id="nameCancel">やめる</button><button id="nameOk">これで決定</button></div>
+  </div>
   <div id="pad">
     <button class="u" data-dir="up">▲</button><button class="d" data-dir="down">▼</button>
     <button class="l" data-dir="left">◀</button><button class="r" data-dir="right">▶</button>
@@ -783,10 +802,10 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
 "use strict";
 const T={
  ja:{back:"‹ もんげーむず",name:"あゆもんくえすと",sub:"〜 サングラスの勇者 〜",start:"▶ ぼうけんをはじめる",cont:"▶ つづきから",newg:"はじめから",hero:"もん",
-  intro:["ここは もんのまち。平和な町に、ある日 黒い雲が かかった…","長老「もんよ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「北の門から 草原へ出て、洞窟を ぬけ、城へ むかってくれ。まずは 草原で 力ためしじゃ」"],
+  intro:["ここは もんのまち。平和な町に、ある日 黒い雲が かかった…","長老「{name}よ。北の城の 魔王が、町の宝『ひかりのサングラス』を うばったのじゃ」","長老「北の門から 草原へ出て、洞窟を ぬけ、城へ むかってくれ。まずは 草原で 力ためしじゃ」"],
   elder:["長老「北の門から 草原へ 出られる。背の高い草むらでは 魔物に 出会いやすいぞ」","長老「呪文『ひかり』と やくそうを 持たせた。無理は するでない」","長老「サングラスが 似合う勇者は、おぬしだけじゃ」"],
-  girl:["ミミ「もん！ 魔王って、ほんとに いるのかな…」","ミミ「草原の ぷるん、かわいいけど 強いよ。北へ行くほど 強い魔物が 出るって」"],
-  boy:["ポポ「ぼく、大きくなったら もんみたいに なる！」","ポポ「草原で たたかうと 強くなれるんだって！」"],
+  girl:["ミミ「{name}！ 魔王って、ほんとに いるのかな…」","ミミ「草原の ぷるん、かわいいけど 強いよ。北へ行くほど 強い魔物が 出るって」"],
+  boy:["ポポ「ぼく、大きくなったら {name}みたいに なる！」","ポポ「草原で たたかうと 強くなれるんだって！」"],
   sign:"『もんのまち』　北：草原・洞窟",
   fsign:"『はじまりの草原』　北：洞窟　南：もんのまち",
   door:"鍵が かかっている。",
@@ -819,21 +838,21 @@ const T={
   lunaDown:"ルナは たおれてしまった…",lunaLevel:l=>"ルナのレベルが "+l+"に あがった！",
   wakeStarry:["……気がつくと、ほしぞら町の宿屋に 運ばれていた。","宿屋「目を覚ましたね。無理は しないでおくれ」"],
   wake:["……気がつくと、もんのまちに 戻っていた。","長老「おお、目を覚ましたか。無理は するでないぞ」"],
-  appear:n=>n+"が あらわれた！",attack:"もんの こうげき！",spell:"もんは ひかりを となえた！",
+  appear:n=>n+"が あらわれた！",attack:"{name}の こうげき！",spell:"{name}は ひかりを となえた！",
   weak:"弱点に あたった！",crit:"会心の 一撃！",dmg:(n,d)=>n+"に "+d+"の ダメージ！",
-  hurt:(n,d)=>n+"の こうげき！ もんは "+d+"の ダメージを うけた！",
-  item:"もんは やくそうを つかった！",heal:d=>"HPが "+d+" かいふくした！",
+  hurt:(n,d)=>n+"の こうげき！ {name}は "+d+"の ダメージを うけた！",
+  item:"{name}は やくそうを つかった！",heal:d=>"HPが "+d+" かいふくした！",
   fleeOk:"うまく にげきれた！",fleeNg:"しかし まわりこまれてしまった！",
   win:(n,e,g)=>n+"を たおした！ 経験値"+e+"、"+g+"ゴールドを 手に入れた！",
   level:l=>"レベルが "+l+"に あがった！",nomp:"MPが たりない！",noitem:"やくそうが ない！",
-  down:"もんは たおれてしまった…",
+  down:"{name}は たおれてしまった…",
   cmd:{attack:"⚔ たたかう",spell:"✨ ひかり",item:"🌿 やくそう",flee:"💨 にげる"},
   enemies:{purun:"ぷるん",toge:"トゲネズミ",kino:"きのこぼうや",bat:"くらやみコウモリ",rock:"いわこぞう"}},
  en:{back:"‹ MON-GAMES",name:"AYUMON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",cont:"▶ CONTINUE",newg:"NEW GAME",hero:"MON",
-  intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: Mon. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Leave by the north gate, cross the field and the cave, and head for the castle. First, test your strength in the field."],
+  intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: {name}. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Leave by the north gate, cross the field and the cave, and head for the castle. First, test your strength in the field."],
   elder:["Elder: The north gate leads to the field. Monsters lurk in the tall grass.","Elder: I gave you the spell Hikari and some herbs. Do not push yourself.","Elder: No hero wears sunglasses like you do."],
-  girl:["Mimi: Mon! Is the Demon King really real...?","Mimi: The field Purun are cute, but strong. Stronger monsters live further north."],
-  boy:["Popo: When I grow up, I want to be just like you, Mon!","Popo: Fighting in the field makes you stronger!"],
+  girl:["Mimi: {name}! Is the Demon King really real...?","Mimi: The field Purun are cute, but strong. Stronger monsters live further north."],
+  boy:["Popo: When I grow up, I want to be just like you, {name}!","Popo: Fighting in the field makes you stronger!"],
   sign:"\"Mon Town\"  North: Field & Cave",
   fsign:"\"Starting Field\"  North: Cave  South: Mon Town",
   door:"It's locked.",
@@ -866,14 +885,14 @@ const T={
   lunaDown:"Luna has fallen...",lunaLevel:l=>"Luna reached level "+l+"!",
   wakeStarry:["...You wake up at the inn in Starry Town.","Innkeeper: You're awake. Please, do not push yourself."],
   wake:["...You wake up back in Mon Town.","Elder: Oh, you are awake. Do not push yourself."],
-  appear:n=>"A "+n+" appeared!",attack:"Mon attacks!",spell:"Mon casts Hikari!",
+  appear:n=>"A "+n+" appeared!",attack:"{name} attacks!",spell:"{name} casts Hikari!",
   weak:"It hit a weak point!",crit:"A critical hit!",dmg:(n,d)=>d+" damage to "+n+"!",
-  hurt:(n,d)=>n+" attacks! Mon takes "+d+" damage!",
-  item:"Mon uses a herb!",heal:d=>"Recovered "+d+" HP!",
+  hurt:(n,d)=>n+" attacks! {name} takes "+d+" damage!",
+  item:"{name} uses a herb!",heal:d=>"Recovered "+d+" HP!",
   fleeOk:"Got away safely!",fleeNg:"But it blocked the way!",
   win:(n,e,g)=>"Defeated "+n+"! Gained "+e+" EXP and "+g+" gold!",
   level:l=>"Level up! Now level "+l+"!",nomp:"Not enough MP!",noitem:"No herbs left!",
-  down:"Mon has fallen...",
+  down:"{name} has fallen...",
   cmd:{attack:"⚔ FIGHT",spell:"✨ HIKARI",item:"🌿 HERB",flee:"💨 RUN"},
   enemies:{purun:"Purun",toge:"Thornmouse",kino:"Mushroom Boy",bat:"Dark Bat",rock:"Rocky"}}
 };
@@ -882,7 +901,11 @@ if(lang!=='en')lang='ja';
 const $=id=>document.getElementById(id);
 
 // ---- hero / save ----
-const hero={lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,herbs:3};
+const hero={name:'',lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,herbs:3};
+/* Chosen at the start of a new adventure and kept in the save; empty
+   (including old saves) means the default name. */
+function heroName(){return hero.name||T[lang].hero;}
+function fillName(s){return String(s).split('{name}').join(heroName());}
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
 function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
@@ -914,6 +937,11 @@ function applyLang(){
   $('newBtn').style.display=saveData?'block':'none';
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
   $('btnMenu').textContent=lang==='ja'?'メニュー':'MENU';
+  $('nameTitle').textContent=lang==='ja'?'主人公の なまえは？':"What is the hero's name?";
+  $('nameHint').textContent=lang==='ja'?'最大6文字まで。空のままなら「もん」になります。':'Up to 6 characters. Leave it empty for MON.';
+  $('nameInput').placeholder=T[lang].hero;
+  $('nameOk').textContent=lang==='ja'?'これで決定':'Start with this name';
+  $('nameCancel').textContent=lang==='ja'?'やめる':'Cancel';
   if(menuOpen)renderMenu();
   document.title=T[lang].name;
   document.querySelectorAll('#bmenu button').forEach(b=>{
@@ -922,7 +950,7 @@ function applyLang(){
   updateHud();
 }
 function updateHud(){
-  $('hudName').textContent=T[lang].hero+'　Lv'+hero.lv;
+  $('hudName').textContent=heroName()+'　Lv'+hero.lv;
   $('hudHp').textContent='HP '+Math.max(0,hero.hp)+'/'+hero.maxhp;
   $('hudMp').textContent='MP '+hero.mp+'/'+hero.maxmp+'　💰'+hero.gold+(flags.lantern?'　🏮':'');
   $('hpFill').style.width=Math.max(0,hero.hp/hero.maxhp*100)+'%';
@@ -1230,7 +1258,7 @@ function moveAxis(mx,my,assist){
     }
   }
 }
-function showMsg(lines,cb){msgQueue=[...lines];msgCb=cb||null;$('msg').style.display='block';$('msgText').textContent=msgQueue[0];syncControls();}
+function showMsg(lines,cb){msgQueue=lines.map(fillName);msgCb=cb||null;$('msg').style.display='block';$('msgText').textContent=msgQueue[0];syncControls();}
 function advanceMsg(){
   if(!msgQueue)return false;
   msgQueue.shift();se.talk();
@@ -1346,7 +1374,7 @@ function objectiveText(){
 function renderMenu(msg){
   const ja=lang==='ja',L=flags.luna;
   $('menuTitle').textContent=ja?'📋 メニュー':'📋 MENU';
-  const lines=[(ja?'もん':'MON')+'　Lv'+hero.lv+'　HP '+Math.max(0,hero.hp)+'/'+hero.maxhp+
+  const lines=[heroName()+'　Lv'+hero.lv+'　HP '+Math.max(0,hero.hp)+'/'+hero.maxhp+
     '　MP '+hero.mp+'/'+hero.maxmp+'　'+(ja?'攻':'ATK')+hero.atk+'　'+(ja?'防':'DEF')+hero.def];
   if(L.joined)lines.push((ja?'ルナ':'LUNA')+'　Lv'+L.lv+'　HP '+Math.max(0,L.hp)+'/'+L.maxhp+'　MP '+L.mp+'/'+L.maxmp);
   lines.push('💰 '+hero.gold+'　🌿 '+(ja?'やくそう':'Herbs')+' ×'+hero.herbs);
@@ -1359,7 +1387,7 @@ function renderMenu(msg){
   $('menuGoal').textContent=(ja?'🎯 もくてき: ':'🎯 Goal: ')+objectiveText();
   $('menuMsg').textContent=msg||'';
   const hm=$('menuHerbMon'),hl=$('menuHerbLuna');
-  hm.textContent=ja?'🌿 もんに使う':'🌿 Use on MON';
+  hm.textContent=ja?'🌿 '+heroName()+'に使う':'🌿 Use on '+heroName();
   hl.textContent=ja?'🌿 ルナに使う':'🌿 Use on LUNA';
   hl.style.display=L.joined?'':'none'; // no Luna button before she joins
   hm.disabled=hero.herbs<1||hero.hp>=hero.maxhp;
@@ -1375,7 +1403,7 @@ function useHerb(who){
   const heal=Math.min(18,target.maxhp-target.hp); // same as in battle
   target.hp+=heal;se.heal();updateHud();save();
   renderMenu((lang==='ja'?'🌿 やくそうを 使った！ ':'🌿 Used a herb! ')+
-    (who==='luna'?(lang==='ja'?'ルナ':'LUNA'):(lang==='ja'?'もん':'MON'))+
+    (who==='luna'?(lang==='ja'?'ルナ':'LUNA'):heroName())+
     (lang==='ja'?'の HPが '+heal+' かいふくした！':' recovered '+heal+' HP!'));
   return true;
 }
@@ -1427,8 +1455,24 @@ function startGame(fresh){
   if(fresh||!saveData)showMsg(T[lang].intro);
   save();
 }
-$('startBtn').onclick=()=>startGame(false);
-$('newBtn').onclick=()=>{if(confirm(lang==='ja'?'はじめから やりなおしますか？':'Start over from the beginning?'))startGame(true);};
+let nameOpen=false,nameFresh=false;
+function openNamePanel(fresh){
+  nameFresh=fresh;nameOpen=true;
+  $('nameInput').value='';$('namePanel').style.display='block';applyLang();
+  setTimeout(()=>$('nameInput').focus(),60);
+}
+function closeNamePanel(){nameOpen=false;$('namePanel').style.display='none';}
+function confirmName(){
+  if(!nameOpen)return;
+  hero.name=Array.from($('nameInput').value.trim()).slice(0,6).join('');
+  closeNamePanel();
+  if(nameFresh)Object.assign(hero,{lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,herbs:3});
+  startGame(nameFresh);
+}
+$('nameOk').onclick=confirmName;
+$('nameCancel').onclick=closeNamePanel;
+$('startBtn').onclick=()=>{if(saveData)startGame(false);else openNamePanel(false);};
+$('newBtn').onclick=()=>{if(confirm(lang==='ja'?'はじめから やりなおしますか？':'Start over from the beginning?'))openNamePanel(true);};
 $('msg').onclick=()=>advanceMsg();
 // Direction input is tracked per source (keyboard / touch / gamepad) so
 // releasing one never cancels another that is still held.
@@ -1498,6 +1542,12 @@ $('menuHerbLuna').onclick=()=>useHerb('luna');
 $('menuClose').onclick=()=>toggleMenu();
 const KEYDIRS={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{
+  if(nameOpen){
+    if(e.isComposing)return;
+    if(e.code==='Enter')confirmName();
+    else if(e.code==='Escape')closeNamePanel();
+    return;
+  }
   if(menuOpen){
     if((e.code==='KeyX'||e.code==='Escape')&&!e.repeat)toggleMenu();
     return;
@@ -1515,9 +1565,11 @@ addEventListener('keydown',e=>{
     e.preventDefault();
   }
   if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();
-    if(!started)startGame(false);else if(battle)battleConfirm();else interact();}
+    if(!started){if(saveData)startGame(false);else openNamePanel(false);}
+    else if(battle)battleConfirm();else interact();}
 });
 addEventListener('keyup',e=>{
+  if(nameOpen)return;
   if(KEYDIRS[e.code]){kbDirs[KEYDIRS[e.code]]=false;syncKeys();}
 });
 // gamepad (Switch controller etc.): button 0 = A (confirm), 1 = B (menu)
@@ -1539,7 +1591,9 @@ function pollPad(){
   syncKeys();
   const a=b(0),bb=b(1);
   if(a&&!padPrev[0]&&!menuOpen&&!shopOpen){
-    if(!started)startGame(false);else if(battle)battleConfirm();else interact();
+    if(nameOpen)confirmName();
+    else if(!started){if(saveData)startGame(false);else openNamePanel(false);}
+    else if(battle)battleConfirm();else interact();
   }
   if(bb&&!padPrev[1]){
     if(shopOpen)closeShop();
@@ -1588,12 +1642,12 @@ function startBattle(kind){
   tone(57,.3,'sawtooth',.05);tone(60,.3,'sawtooth',.05,.12);
   setTimeout(()=>{if(battle&&battle.phase==='intro')showMenu();},950);
 }
-function bmsg(s){$('bmsg').textContent=s;}
+function bmsg(s){$('bmsg').textContent=fillName(s);}
 function showMenu(){
   if(!battle)return;
   battle.phase='menu';battle.sel=0;
   $('bmenu').style.display='grid';
-  bmsg(lang==='ja'?'もんは どうする？':'What will MON do?');
+  bmsg(lang==='ja'?'{name}は どうする？':'What will {name} do?');
   applyLang();paintMenu();
 }
 function paintMenu(){
