@@ -1311,10 +1311,18 @@ function interact(){
       showMsg(T[lang].elderLantern,()=>{se.level();save();});return;
     }
     if(n.key==='luna'&&!flags.luna.joined){
-      const lv=Math.max(2,hero.lv),st=lunaStats(lv);
-      flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp,maxmp:st.maxmp};
-      trail.length=0;updateHud();
-      showMsg(T[lang].lunaJoin,()=>{se.level();save();});return;
+      /* Luna stays standing where she is through the conversation;
+         she only becomes the follower when it ends, starting from
+         that spot — joining used to swap her below the hero at once. */
+      const lx=n.x,ly=n.y,ldir=n.dir;
+      showMsg(T[lang].lunaJoin,()=>{
+        const lv=Math.max(2,hero.lv),st=lunaStats(lv);
+        flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp,maxmp:st.maxmp};
+        trail.length=0;
+        trail.push({x:lx,y:ly,dir:ldir});
+        trail.push({x:player.x,y:player.y,dir:player.dir});
+        updateHud();se.level();save();
+      });return;
     }
     if(n.key==='inn'){openShop('inn');return;}
     if(n.key==='shop'){openShop('shop');return;}
