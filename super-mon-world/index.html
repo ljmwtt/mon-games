@@ -233,18 +233,18 @@
   #overlay:is(.stage-mode,.map-mode) h1{font-size:16px;margin:0 0 2px;line-height:1.3}
   #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
   #overlay:is(.stage-mode,.map-mode) #courseNav{
-    position:fixed;right:12px;bottom:76px;width:152px;display:flex;gap:8px;
+    box-sizing:border-box;position:fixed;right:12px;bottom:76px;width:152px;display:flex;gap:8px;
     margin:0!important;pointer-events:auto;z-index:7;
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) #courseNav button{
     flex:1;min-width:0!important;height:48px!important;padding:0;font-size:18px}
   #overlay:is(.stage-mode,.map-mode) #bigBtn{
-    position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:152px;
+    box-sizing:border-box;position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:152px;
     min-height:52px;margin:0;padding:10px 6px;transform:none;font-size:17px;
     line-height:1.25;white-space:nowrap;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
   #overlay.map-mode #stageBackBtn{
-    position:absolute;left:12px;bottom:12px;min-width:136px;height:44px;
+    box-sizing:border-box;position:absolute;left:12px;bottom:12px;min-width:136px;height:44px;
     padding:0 14px;font-size:15px;pointer-events:auto;z-index:7;
     transition:left .4s ease,top .4s ease}
   body:has(#overlay:is(.stage-mode,.map-mode)) #util{z-index:7}
@@ -3851,14 +3851,20 @@ function placeCourseButtons(view,zoom,tx,ty){
       !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph);
   });
   var backSpot=farthest(backCands,bw,bh);
+  cx=clamp(cx,margin,Math.max(margin,rect.width-margin-ctlW));
+  cy=clamp(cy,10,Math.max(10,rect.height-bottomGap-ctlH));
+  info.x=clamp(info.x,margin,Math.max(margin,rect.width-margin-pw));
+  info.y=clamp(info.y,10,Math.max(10,rect.height-bottomGap-ph));
+  backSpot.x=clamp(backSpot.x,margin,Math.max(margin,rect.width-margin-bw));
+  backSpot.y=clamp(backSpot.y,10,Math.max(10,rect.height-bottomGap-bh));
   [nav,big,panel,back].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
   big.style.right='auto'; big.style.bottom='auto';
   big.style.left=cx+'px'; big.style.top=(cy+56)+'px';
-  panel.style.left=Math.max(margin,info.x)+'px'; panel.style.top=info.y+'px';
+  panel.style.left=info.x+'px'; panel.style.top=info.y+'px';
   back.style.right='auto'; back.style.bottom='auto';
-  back.style.left=Math.max(margin,backSpot.x)+'px'; back.style.top=backSpot.y+'px';
+  back.style.left=backSpot.x+'px'; back.style.top=backSpot.y+'px';
   if(first) requestAnimationFrame(function(){
     [nav,big,panel,back].forEach(function(el){ el.style.transition=''; });
   });
@@ -4421,13 +4427,16 @@ function placeStageButtons(view,zoom,tx,ty){
     var db=Math.hypot(b.x+pw/2-sx,b.y+ph/2-sy);
     return db-da;
   });
-  var ix=infoSpots[0].x, iy=infoSpots[0].y;
+  var ix=clamp(infoSpots[0].x,margin,Math.max(margin,rect.width-margin-pw));
+  var iy=clamp(infoSpots[0].y,10,Math.max(10,rect.height-bottomGap-ph));
+  cx=clamp(cx,margin,Math.max(margin,rect.width-margin-ctlW));
+  cy=clamp(cy,10,Math.max(10,rect.height-bottomGap-ctlH));
   [nav,big,panel].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
   big.style.right='auto'; big.style.bottom='auto';
   big.style.left=cx+'px'; big.style.top=(cy+56)+'px';
-  panel.style.left=Math.max(margin,ix)+'px'; panel.style.top=iy+'px';
+  panel.style.left=ix+'px'; panel.style.top=iy+'px';
   if(first) requestAnimationFrame(function(){
     [nav,big,panel].forEach(function(el){ el.style.transition=''; });
   });
