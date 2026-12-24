@@ -16,14 +16,12 @@ body{font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;back
 #mon-header{position:fixed;top:0;left:0;right:0;height:46px;z-index:50;display:flex;align-items:center;gap:8px;padding:0 10px;background:rgba(11,18,32,.94);border-bottom:1px solid #2b3d57;font-family:system-ui,sans-serif}
 #mon-header a{color:#fff;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:15px;white-space:nowrap}
 #mon-title{font-family:'DotGothic16',sans-serif;color:#ffd75e;font-size:17px;text-shadow:1px 1px 0 rgba(0,0,0,.6);white-space:nowrap}
-#langBtn,#muteBtn{margin-left:auto;background:#1b2a47;color:#fff;border:1px solid #3a5480;border-radius:999px;padding:7px 14px;min-height:34px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
-#langBtn:active,#muteBtn:active{background:#ffd75e;color:#222}
+#langBtn,#muteBtn{margin-left:auto;background:#1b2a47;color:#fff;border:1px solid #3a5480;border-radius:999px;padding:5px 14px;font-weight:800;font-size:13px;cursor:pointer;white-space:nowrap;flex:none}
 #muteBtn{margin-left:0;padding:5px 10px}
 @media(max-width:480px){#mon-header{gap:5px;padding:0 6px}#mon-header a{font-size:13px}#mon-title{font-size:14px}#langBtn{padding:5px 10px}}
 #wrap{position:fixed;inset:46px 0 0 0;display:flex;align-items:center;justify-content:center}
-#stage{position:relative;width:min(100vw,calc((100dvh - 46px)*1.3333));aspect-ratio:4/3;max-height:calc(100dvh - 46px);
-border-radius:14px;overflow:hidden;box-shadow:0 10px 34px rgba(0,0,0,.55),0 0 0 2px rgba(255,255,255,.22)}
-canvas{width:100%;height:100%;display:block;background:#79c25f}
+#stage{position:relative;width:min(100vw,calc((100dvh - 46px)*1.3333));aspect-ratio:4/3;max-height:calc(100dvh - 46px)}
+canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background:#79c25f}
 #hud{display:none;position:absolute;transition:opacity .25s;top:8px;left:8px;background:rgba(10,16,32,.82);border:2px solid #fff;border-radius:10px;padding:5px 12px;font-family:'DotGothic16',sans-serif;font-size:15px;line-height:1.35;pointer-events:none;z-index:3}
 #hud .hpbar{width:110px;height:8px;background:#3a1020;border-radius:4px;overflow:hidden;margin-top:2px}
 #hud .hpfill{height:100%;background:linear-gradient(90deg,#57e389,#b6f09c);transition:width .3s}
@@ -34,29 +32,16 @@ canvas{width:100%;height:100%;display:block;background:#79c25f}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
 #title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(10,16,44,.25),rgba(10,16,44,.72) 78%);text-align:center;padding:16px}
 #title h1{font-family:'DotGothic16',sans-serif;font-size:clamp(36px,9vw,72px);margin:0;color:#ffd75e;text-shadow:3px 3px 0 #7a4a00,6px 6px 0 rgba(0,0,0,.45);letter-spacing:.04em}
-#title .sub{font-family:'DotGothic16',sans-serif;font-size:clamp(14px,3vw,19px);color:#dfe9ff;text-shadow:1px 1px 0 #000;
-background:rgba(8,12,28,.5);padding:3px 16px;border-radius:999px}
-#startBtn.sel,#newBtn.sel{outline:3px solid #ffd75e;outline-offset:3px}
+#title .sub{font-family:'DotGothic16',sans-serif;font-size:clamp(14px,3vw,19px);color:#dfe9ff;text-shadow:1px 1px 0 #000}
 #startBtn{font-family:'DotGothic16',sans-serif;font-size:clamp(19px,4vw,26px);background:#e8452c;color:#fff;border:3px solid #fff;border-radius:14px;padding:10px 34px;cursor:pointer;box-shadow:0 5px 0 #8f2413;animation:bob .8s infinite alternate}
 #startBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f2413}
-#newBtn{font-family:'DotGothic16',sans-serif;font-size:16px;background:rgba(10,16,32,.78);color:#dfe9ff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 24px;cursor:pointer;display:none}
-#newBtn:active{background:#ffd75e;color:#222}
-#pad{--pad:176px;--pbtn:58px;position:absolute;left:10px;bottom:10px;z-index:4;width:var(--pad);height:var(--pad);display:none;touch-action:none;transition:opacity .18s}
-#pad button{position:absolute;width:var(--pbtn);height:var(--pbtn);border-radius:16px;border:2px solid rgba(255,255,255,.75);
-background:rgba(10,16,32,.6);color:#fff;font-size:20px;font-weight:800;cursor:pointer;pointer-events:none;padding:0}
-#pad button.active{background:rgba(255,215,94,.9);color:#222;transform:scale(.94)}
-#pad .u{left:calc((var(--pad) - var(--pbtn))/2);top:0}
-#pad .d{left:calc((var(--pad) - var(--pbtn))/2);bottom:0}
-#pad .l{left:0;top:calc((var(--pad) - var(--pbtn))/2)}
-#pad .r{right:0;top:calc((var(--pad) - var(--pbtn))/2)}
-#btnA,#btnB{position:absolute;border-radius:50%;border:2px solid rgba(255,255,255,.8);background:rgba(10,16,32,.6);
-color:#fff;font-weight:800;cursor:pointer;display:none;z-index:4;padding:0;touch-action:none}
-#btnA{right:20px;bottom:58px;width:76px;height:76px;font-size:26px}
-#btnB{right:110px;bottom:22px;width:58px;height:58px;font-size:20px}
-#btnA.active,#btnB.active{background:rgba(255,215,94,.9);color:#222;transform:scale(.94)}
-@media(pointer:coarse){#pad.on,#btnA.on,#btnB.on{display:block}}
-body.msg-open #pad{opacity:.35}
-/* shop-open hides controls in portrait (panel covers them); see portrait block */
+#newBtn{font-family:'DotGothic16',sans-serif;font-size:15px;background:rgba(10,16,32,.7);color:#dfe9ff;border:2px solid #8aa3c7;border-radius:10px;padding:6px 18px;cursor:pointer;display:none}
+#pad{position:absolute;left:10px;bottom:10px;z-index:4;width:132px;height:132px;display:none}
+#pad button,#btnA{position:absolute;width:44px;height:44px;border-radius:12px;border:2px solid rgba(255,255,255,.75);background:rgba(10,16,32,.55);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
+#pad button:active,#btnA:active{background:rgba(255,215,94,.75);color:#222}
+#pad .u{left:44px;top:0}#pad .d{left:44px;bottom:0}#pad .l{left:0;top:44px}#pad .r{right:0;top:44px}
+#btnA{right:16px;bottom:34px;width:62px;height:62px;border-radius:50%;font-size:22px;display:none;z-index:4}
+@media(pointer:coarse){#pad.on,#btnA.on{display:block}}
 /* battle */
 #battleUI{position:absolute;left:3%;right:3%;bottom:3%;z-index:5;display:none;gap:10px}
 #bmsg{flex:1;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;min-height:64px}
@@ -70,38 +55,26 @@ body.msg-open #pad{opacity:.35}
 #shopMsg{font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
 #shopList{display:grid;gap:8px}
 #shopList button{font-family:inherit;font-weight:800;font-size:16px;text-align:left;background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 12px;cursor:pointer}
-#shopList button{min-height:48px}
 #shopList button:disabled{opacity:.45;cursor:default}
 #shopList button:active{background:#ffd75e;color:#222}
-#shopList button.sel{background:#ffd75e;color:#222;border-color:#fff}
-#shopList button.sel:disabled{background:#8a7a3a;color:#222}
-@media(max-aspect-ratio:1/1){#shop{position:fixed;bottom:12px;top:auto;max-height:calc(100dvh - 120px);overflow-y:auto}}
+@media(max-aspect-ratio:1/1){#shop{position:fixed;bottom:auto;top:calc(46px + 75vw + 12px)}}
 @media(min-aspect-ratio:1/1) and (max-height:500px){#shop{bottom:2%}#shopMsg{min-height:0}}
 #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s;z-index:7}
 
 @media(max-aspect-ratio:1/1){
-  body{--ptop:clamp(0px,calc((100dvh - 46px - 75vw - 250px)/2),84px)}
-  #wrap{align-items:flex-start;padding-top:var(--ptop)}
-  #battleUI{position:fixed;left:3%;right:3%;top:calc(46px + var(--ptop) + 75vw + 12px);bottom:auto;flex-direction:column}
-  #msg{position:fixed;left:3%;right:3%;top:calc(46px + var(--ptop) + 75vw + 12px);bottom:auto;
-    font-size:17px;min-height:88px;padding:14px 16px}
-  #pad{position:fixed;left:14px;bottom:20px}
-  #btnA{position:fixed;right:20px;bottom:58px}
-  #btnB{position:fixed;right:110px;bottom:22px}
-  #bmsg{min-width:0;width:100%;font-size:17px;min-height:64px}
-  #bmenu{width:100%;flex:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-  #bmenu button{font-size:17px;white-space:nowrap;overflow:hidden;padding:12px 8px;min-height:52px}
-  #hud{font-size:13px;padding:4px 9px;line-height:1.25}
-  #hud .hpbar,#hud .mpbar{width:84px}
-  #hudLuna{font-size:12px}
-  body.shop-open #pad,body.shop-open #btnA,body.shop-open #btnB{visibility:hidden!important}
-  #shopMsg{font-size:15px}
-  #shopList button{font-size:15px}
+  #wrap{align-items:flex-start}
+  #battleUI{position:fixed;left:3%;right:3%;top:calc(46px + 75vw + 12px);bottom:auto}
+  #msg{position:fixed;left:3%;right:3%;top:calc(46px + 75vw + 12px);bottom:auto}
+  #pad{position:fixed;left:14px;bottom:24px}
+  #btnA{position:fixed;right:20px;bottom:48px}
+  #bmsg{min-width:0}
+  #bmenu{width:54%;flex:none}
+  #bmenu{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #bmenu button{font-size:11px;white-space:nowrap;overflow:hidden;padding:6px 1px;letter-spacing:-.5px}
 }
 @media(min-aspect-ratio:1/1){
-  #pad{--pad:152px;--pbtn:50px;position:fixed;left:14px;bottom:18px}
-  #btnA{position:fixed;right:20px;bottom:66px;width:72px;height:72px}
-  #btnB{position:fixed;right:104px;bottom:24px;width:56px;height:56px}
+  #pad{position:fixed;left:12px;bottom:24px}
+  #btnA{position:fixed;right:16px;bottom:48px}
 }
 
 @media(min-aspect-ratio:1/1) and (max-height:500px){
@@ -113,30 +86,25 @@ body.msg-open #pad{opacity:.35}
 }
 
 @media(min-aspect-ratio:1/1) and (max-height:500px){
-  #battleUI{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(92vw,560px);bottom:2%}
+  #battleUI{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,520px);bottom:2%}
   #bmsg{min-height:56px;padding:8px 12px;font-size:15px}
   #bmenu{width:54%}
   #bmenu button{font-size:15px;padding:5px 8px;white-space:nowrap}
-  #msg{position:fixed;left:50%;right:auto;transform:translateX(-50%);width:min(92vw,500px);bottom:2%;min-height:56px;padding:8px 14px;font-size:15px}
+  #msg{left:50%;right:auto;transform:translateX(-50%);width:min(92vw,520px);bottom:2%;min-height:56px;padding:8px 14px;font-size:15px}
 }
 
 @media(max-aspect-ratio:1/1){
   #hud{position:absolute;top:8px;right:8px;left:auto;z-index:5}
+  #battleUI{top:calc(46px + 75vw + 100px)}
+  #msg{top:calc(46px + 75vw + 12px)}
 }
 @media(min-aspect-ratio:1/1){
   #hud{position:fixed;top:56px;left:10px;z-index:5}
 }
 
 body.in-battle #hud{position:absolute;top:8px;left:8px;right:auto}
-@media(max-aspect-ratio:1/1) and (max-height:700px){
-  #shop{padding:10px 12px}
-  #shopTitle{font-size:17px}
-  #shopMsg{font-size:15px;min-height:0;margin-bottom:6px}
-  #shopList{gap:6px}
-  #shopList button{min-height:44px;font-size:15px;padding:7px 10px}
-  #bmsg{font-size:16px;min-height:54px;padding:9px 12px}
-  #bmenu button{font-size:16px;padding:9px 6px;min-height:46px}
-  #msg{font-size:16px;min-height:72px}
+@media(max-aspect-ratio:1/1){
+  body.in-battle #battleUI{top:calc(46px + 75vw + 12px)}
 }
 
 /* 質上げ(2026-12-23): 縦画面の下半分の余白を星空にして寂しさを消し、
@@ -158,6 +126,50 @@ body{background:
   radial-gradient(120% 90% at 50% 0%,#1d2b52 0%,#101a36 55%,#0a1024 100%)}
 #stage{outline:2px solid rgba(138,163,199,.5);box-shadow:0 18px 50px rgba(0,0,0,.55)}
 #hud{box-shadow:0 4px 14px rgba(0,0,0,.45)}
+@media(max-aspect-ratio:1/1){
+  #msg{font-size:17px;padding:14px 18px;min-height:84px}
+  #bmsg{font-size:16px}
+  #bmenu button{font-size:14px;padding:10px 4px;letter-spacing:0}
+  #pad{width:174px;height:174px;left:18px;bottom:34px}
+  #pad button{width:58px;height:58px;font-size:22px;border-radius:16px}
+  #pad .u{left:58px}#pad .d{left:58px}#pad .l{top:58px}#pad .r{top:58px}
+  #btnA{width:80px;height:80px;font-size:27px;right:24px;bottom:62px}
+}
+/* Day 5: menu button + status panel. Controls live in the empty margins:
+   portrait = below the stage, landscape = right margin above the A button. */
+#pad button.active{background:rgba(255,215,94,.75);color:#222}
+#btnMenu{position:fixed;right:18px;bottom:118px;z-index:4;width:58px;height:52px;border-radius:14px;
+  border:2px solid rgba(255,255,255,.75);background:rgba(10,16,32,.55);color:#fff;
+  font-family:'DotGothic16',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:none}
+#btnMenu:active{background:rgba(255,215,94,.75);color:#222}
+@media(pointer:coarse){#btnMenu.on{display:block}}
+#menuPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
+  width:min(92%,440px);max-height:calc(100dvh - 60px);overflow:auto;display:none;
+  background:rgba(8,12,28,.95);border:3px solid #fff;border-radius:14px;padding:12px 16px;
+  font-size:15px;font-weight:700;line-height:1.5}
+#menuTitle{font-family:'DotGothic16',sans-serif;font-size:19px;color:#ffd75e;margin-bottom:4px}
+#menuStats{white-space:pre-line}
+#menuGoal{margin-top:6px;color:#c9d8ff}
+#menuMsg{min-height:22px;color:#9fe8b0}
+#menuBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+#menuBtns button{flex:1 1 auto;min-height:44px;font-family:inherit;font-weight:800;font-size:15px;
+  background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+#menuBtns button:disabled{opacity:.45;cursor:default}
+#menuBtns button:active{background:#ffd75e;color:#222}
+@media(max-aspect-ratio:1/1){
+  /* portrait: panel in the margin under the stage, above the pad;
+     menu button above the A button, clear of both pad and A */
+  #menuPanel{position:fixed;top:calc(46px + 75vw + 12px);bottom:auto;transform:translateX(-50%);
+    width:min(94vw,520px);max-height:calc(100dvh - 46px - 75vw - 24px)}
+  #btnMenu{right:20px;bottom:154px;width:64px;height:52px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:500px){
+  /* landscape phone: panel centred on the stage, narrower than the stage
+     so it never reaches the pad (left margin) or A/menu (right margin) */
+  #menuPanel{width:min(54vw,440px);font-size:14px;padding:10px 14px}
+  #menuTitle{font-size:17px}
+  #menuBtns button{min-height:42px;font-size:14px}
+}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -707,6 +719,8 @@ body{background:
     <button data-cmd="item">🌿 やくそう</button><button data-cmd="flee">💨 にげる</button>
   </div></div>
   <div id="shop"><div id="shopTitle"></div><div id="shopMsg"></div><div id="shopList"></div></div>
+  <div id="menuPanel"><div id="menuTitle"></div><div id="menuStats"></div><div id="menuGoal"></div><div id="menuMsg"></div>
+    <div id="menuBtns"><button id="menuHerbMon"></button><button id="menuHerbLuna"></button><button id="menuClose"></button></div></div>
   <div id="title">
     <h1 id="titleName">あゆもんくえすと</h1>
     <div class="sub" id="titleSub">〜 サングラスの勇者 〜</div>
@@ -717,8 +731,8 @@ body{background:
     <button class="u" data-dir="up">▲</button><button class="d" data-dir="down">▼</button>
     <button class="l" data-dir="left">◀</button><button class="r" data-dir="right">▶</button>
   </div>
-  <button id="btnA" aria-label="A">A</button>
-  <button id="btnB" aria-label="B">B</button>
+  <button id="btnA">A</button>
+  <button id="btnMenu">メニュー</button>
   <div id="fade"></div>
 </div></div>
 <script>
@@ -826,7 +840,7 @@ const $=id=>document.getElementById(id);
 // ---- hero / save ----
 const hero={lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,herbs:3};
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
-function freshFlags(){return{lantern:false,chests:{},starGate:false,equip:{},lastTown:'town',
+function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
 let flags=freshFlags();
 function normalizeFlags(f){
@@ -855,11 +869,13 @@ function applyLang(){
   $('newBtn').textContent=T[lang].newg;
   $('newBtn').style.display=saveData?'block':'none';
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
+  $('btnMenu').textContent=lang==='ja'?'メニュー':'MENU';
+  if(menuOpen)renderMenu();
   document.title=T[lang].name;
   document.querySelectorAll('#bmenu button').forEach(b=>{
     b.textContent=T[lang].cmd[b.dataset.cmd]+(b.dataset.cmd==='item'?' ×'+hero.herbs:b.dataset.cmd==='spell'?' MP3':'');
   });
-  updateHud();paintTitleSel();
+  updateHud();
 }
 function updateHud(){
   $('hudName').textContent=T[lang].hero+'　Lv'+hero.lv;
@@ -873,10 +889,7 @@ function updateHud(){
     hl.textContent=(lang==='ja'?'ルナ':'LUNA')+' Lv'+L.lv+'　HP '+Math.max(0,L.hp)+'/'+L.maxhp+'　MP '+L.mp+'/'+L.maxmp;}
   else hl.style.display='none';
 }
-$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';localStorage.setItem('mon-lang',lang);applyLang();
-  if(shopOpen)renderShop(shopMsgText);
-  if(battle){battle.name=T[lang].enemies[battle.kind];
-    if(battle.phase==='menu')bmsg(lang==='ja'?'もんは どうする？':'What will MON do?');}};
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';localStorage.setItem('mon-lang',lang);applyLang();};
 
 // ---- sound (tiny synth BGM / SE) ----
 let AC=null,muted=localStorage.getItem('mon-muted')==='1';
@@ -1048,6 +1061,25 @@ function curNpcs(){
   return[];
 }
 const player={x:10.5,y:13.5,dir:'up',moving:false,frame:0};
+// Map camera: 1.4x zoom (about 14.3x10.7 tiles visible instead of 20x15)
+// so Mon and the buildings read clearly on a phone. cam is the top-left
+// of the view in unzoomed world px; battle drawing is not zoomed.
+const ZOOM=1.4,VIEW_W=640/ZOOM,VIEW_H=480/ZOOM;
+const cam={x:0,y:0,map:null};
+function camTarget(){
+  const m=mapRows(),mw=m[0].length*TS,mh=m.length*TS;
+  const clampAxis=(centre,view,size)=>size<=view?(size-view)/2:
+    Math.max(0,Math.min(size-view,centre-view/2));
+  return{x:clampAxis(player.x*TS,VIEW_W,mw),y:clampAxis(player.y*TS,VIEW_H,mh)};
+}
+function snapCam(){const t=camTarget();cam.x=t.x;cam.y=t.y;cam.map=curMap;}
+function updateCam(dt){
+  if(cam.map!==curMap){snapCam();return;}
+  const t=camTarget();
+  if(Math.hypot(t.x-cam.x,t.y-cam.y)>VIEW_W){snapCam();return;} // teleport
+  const k=1-Math.exp(-dt*7); // smooth follow, frame-rate independent
+  cam.x+=(t.x-cam.x)*k;cam.y+=(t.y-cam.y)*k;
+}
 let started=false,msgQueue=null,msgCb=null,battle=null;
 let hudOnLeft=false;
 let stepAcc=0,grace=0,transitCd=0;
@@ -1061,30 +1093,30 @@ function blocked(x,y){
   for(const n of curNpcs())if(Math.abs(n.x-x)<.7&&Math.abs(n.y-y)<.7)return true;
   return false;
 }
-function showMsg(lines,cb){msgQueue=[...lines];msgCb=cb||null;msgShownAt=Date.now();$('msg').style.display='block';
-  document.body.classList.add('msg-open');$('msgText').textContent=msgQueue[0];}
+function showMsg(lines,cb){msgQueue=[...lines];msgCb=cb||null;$('msg').style.display='block';$('msgText').textContent=msgQueue[0];syncControls();}
 function advanceMsg(){
   if(!msgQueue)return false;
   msgQueue.shift();se.talk();
   if(msgQueue.length){$('msgText').textContent=msgQueue[0];}
-  else{$('msg').style.display='none';document.body.classList.remove('msg-open');msgQueue=null;
-    if(msgCb){const c=msgCb;msgCb=null;c();}}
+  else{$('msg').style.display='none';msgQueue=null;syncControls();if(msgCb){const c=msgCb;msgCb=null;c();}}
   return true;
 }
-let shopOpen=null,shopSel=0,shopMsgText=null,shopOpenedAt=0;
+// Touch controls live in the margins; hide whichever would overlap the
+// panel on screen or do nothing in the current state. The pad + A stay
+// visible in battle (menu selection / confirm), A stays for advancing
+// dialogue, and the menu button stays while the menu is open (to close it).
+function syncControls(){
+  $('pad').style.visibility=(shopOpen||menuOpen||msgQueue)?'hidden':'visible';
+  $('btnA').style.visibility=(shopOpen||menuOpen)?'hidden':'visible';
+  $('btnMenu').style.visibility=(!started||battle||shopOpen||msgQueue)?'hidden':'visible';
+}
+let shopOpen=null;
 function interact(){
-  if(!started||battle||shopOpen)return;
+  if(!started||battle||shopOpen||menuOpen)return;
   if(msgQueue){advanceMsg();return;}
   const d={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}[player.dir];
   const fx=player.x+d[0]*.9,fy=player.y+d[1]*.9;
-  // facing NPC first; if none, the nearest adjacent NPC (touch play often
-  // stops a step off-axis, and making the player re-face is pure friction)
-  let talkNpc=null;
-  for(const n of curNpcs())if(Math.abs(n.x-fx)<.8&&Math.abs(n.y-fy)<.8)talkNpc=n;
-  if(!talkNpc){let best=1.08;
-    for(const n of curNpcs()){const dist=Math.hypot(n.x-player.x,n.y-player.y);
-      if(dist<best){best=dist;talkNpc=n;}}}
-  for(const n of talkNpc?[talkNpc]:[]){
+  for(const n of curNpcs())if(Math.abs(n.x-fx)<.8&&Math.abs(n.y-fy)<.8){
     n.dir={up:'down',down:'up',left:'right',right:'left'}[player.dir];se.talk();
     if(n.key==='elder'&&!flags.lantern){
       flags.lantern=true;updateHud();
@@ -1129,43 +1161,20 @@ function applyStarGate(){
 }
 function fadeTo(fn){
   $('fade').style.opacity='1';
-  setTimeout(()=>{fn();trail.length=0;$('fade').style.opacity='0';},380);
+  setTimeout(()=>{fn();trail.length=0;snapCam();$('fade').style.opacity='0';},380);
 }
 // ---- inn / shop ----
 function openShop(type){
-  shopOpen=type;shopSel=0;shopMsgText=null;shopOpenedAt=Date.now();se.talk();renderShop();
-  $('shop').style.display='block';document.body.classList.add('shop-open');
-  for(const k in keys)keys[k]=false;
+  shopOpen=type;se.talk();renderShop();
+  $('shop').style.display='block';syncControls();
 }
-function closeShop(){shopOpen=null;shopMsgText=null;$('shop').style.display='none';
-  document.body.classList.remove('shop-open');}
-function paintShopSel(){
-  const bs=[...$('shopList').children];
-  if(bs.length){shopSel=Math.max(0,Math.min(bs.length-1,shopSel));
-    if(bs[shopSel].disabled){const en=bs.findIndex(b=>!b.disabled);if(en>=0)shopSel=en;}}
-  bs.forEach((b,i)=>b.classList.toggle('sel',i===shopSel));
-}
-function shopNav(dir){
-  const bs=[...$('shopList').children];if(!bs.length)return;
-  const step=(dir==='down'||dir==='right')?1:-1;
-  for(let i=0;i<bs.length;i++){shopSel=(shopSel+step+bs.length)%bs.length;
-    if(!bs[shopSel].disabled)break;}
-  se.talk();paintShopSel();
-}
-function shopConfirm(){const b=$('shopList').children[shopSel];
-  if(b&&!b.disabled)b.click();}
+function closeShop(){shopOpen=null;$('shop').style.display='none';syncControls();}
 function renderShop(msg){
-  if(msg)shopMsgText=msg;
   const t=T[lang],list=$('shopList');list.innerHTML='';
   $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:t.shopTitle;
   $('shopMsg').textContent=msg||(shopOpen==='inn'?t.innGreet:t.shopGreet);
   const add=(label,disabled,fn)=>{const b=document.createElement('button');
-    b.textContent=label;b.disabled=!!disabled;
-    // The tap that opened the shop releases over the panel: its click must
-    // not buy whatever item happens to be under the A button.
-    b.onclick=()=>{if(Date.now()-shopOpenedAt<400)return;
-      shopSel=[...list.children].indexOf(b);paintShopSel();fn();};
-    list.appendChild(b);};
+    b.textContent=label;b.disabled=!!disabled;b.onclick=fn;list.appendChild(b);};
   if(shopOpen==='inn'){
     add(t.innStay,hero.gold<10,()=>{
       if(hero.gold<10)return;hero.gold-=10;
@@ -1184,7 +1193,57 @@ function renderShop(msg){
       se.level();updateHud();save();renderShop(t.boughtCape);});
   }
   add(t.closeShop,false,closeShop);
-  paintShopSel();
+}
+// ---- menu (status + herbs outside battle) ----
+let menuOpen=false;
+function objectiveText(){
+  const ja=lang==='ja',L=flags.luna;
+  if(!flags.lantern)return ja?'長老に 話しかけよう':'Talk to the Elder';
+  if(L.joined)return ja?'ほしぞら町の 北、星見の塔の先へ 進もう':'Head north, past the Stargazing Tower';
+  if(flags.visitedStarry||flags.starGate||curMap==='starry')
+    return ja?'噴水の前にいる ルナに 話しかけよう':'Talk to Luna by the fountain';
+  return ja?'洞窟を ぬけて 北の ほしぞら町へ 向かおう':'Through the cave, north to Starry Town';
+}
+function renderMenu(msg){
+  const ja=lang==='ja',L=flags.luna;
+  $('menuTitle').textContent=ja?'📋 メニュー':'📋 MENU';
+  const lines=[(ja?'もん':'MON')+'　Lv'+hero.lv+'　HP '+Math.max(0,hero.hp)+'/'+hero.maxhp+
+    '　MP '+hero.mp+'/'+hero.maxmp+'　'+(ja?'こうげき':'ATK')+' '+hero.atk+'　'+(ja?'ぼうぎょ':'DEF')+' '+hero.def];
+  if(L.joined)lines.push((ja?'ルナ':'LUNA')+'　Lv'+L.lv+'　HP '+Math.max(0,L.hp)+'/'+L.maxhp+'　MP '+L.mp+'/'+L.maxmp);
+  lines.push('💰 '+hero.gold+'　🌿 '+(ja?'やくそう':'Herbs')+' ×'+hero.herbs);
+  const eq=[];
+  if(flags.chests['21,1'])eq.push(ja?'✨ひかりのうでわ':'✨ Bracelet of Light');
+  if(flags.equip.brace)eq.push(ja?'💪てつのうでわ':'💪 Iron Bracelet');
+  if(flags.equip.cape)eq.push(ja?'🧣まもりのマント':'🧣 Guardian Cape');
+  lines.push((ja?'そうび: ':'Gear: ')+(eq.length?eq.join('　'):(ja?'なし':'none')));
+  $('menuStats').textContent=lines.join('\n');
+  $('menuGoal').textContent=(ja?'🎯 もくてき: ':'🎯 Goal: ')+objectiveText();
+  $('menuMsg').textContent=msg||'';
+  const hm=$('menuHerbMon'),hl=$('menuHerbLuna');
+  hm.textContent=ja?'🌿 もんに使う':'🌿 Use on MON';
+  hl.textContent=ja?'🌿 ルナに使う':'🌿 Use on LUNA';
+  hm.disabled=hero.herbs<1||hero.hp>=hero.maxhp;
+  hl.disabled=hero.herbs<1||!L.joined||L.hp<=0||L.hp>=L.maxhp;
+  $('menuClose').textContent=ja?'とじる':'Close';
+}
+function useHerb(who){
+  if(!menuOpen||hero.herbs<1)return false;
+  const target=who==='luna'?flags.luna:hero;
+  if(who==='luna'&&(!flags.luna.joined||flags.luna.hp<=0))return false;
+  if(target.hp>=target.maxhp)return false;
+  hero.herbs--;
+  const heal=Math.min(18,target.maxhp-target.hp); // same as in battle
+  target.hp+=heal;se.heal();updateHud();save();
+  renderMenu((lang==='ja'?'🌿 やくそうを 使った！ ':'🌿 Used a herb! ')+
+    (who==='luna'?(lang==='ja'?'ルナ':'LUNA'):(lang==='ja'?'もん':'MON'))+
+    (lang==='ja'?'の HPが '+heal+' かいふくした！':' recovered '+heal+' HP!'));
+  return true;
+}
+function toggleMenu(){
+  if(menuOpen){menuOpen=false;$('menuPanel').style.display='none';clearDirSources();syncControls();return;}
+  if(!started||battle||msgQueue||shopOpen)return;
+  menuOpen=true;clearDirSources();se.talk();renderMenu();
+  $('menuPanel').style.display='block';syncControls();
 }
 function checkGate(){
   if(transitCd>0)return;
@@ -1193,7 +1252,7 @@ function checkGate(){
     transitCd=1.2;grace=Math.max(grace,2);
     if(curMap==='town')fadeTo(()=>{curMap='field';player.x=12.5;player.y=16.4;player.dir='up';save();});
     else if(curMap==='field')fadeTo(()=>{curMap='town';flags.lastTown='town';player.x=10.5;player.y=1.6;player.dir='down';save();});
-    else if(curMap==='highland')fadeTo(()=>{curMap='starry';flags.lastTown='starry';player.x=12.5;player.y=16.4;player.dir='up';save();});
+    else if(curMap==='highland')fadeTo(()=>{curMap='starry';flags.lastTown='starry';flags.visitedStarry=true;player.x=12.5;player.y=16.4;player.dir='up';save();});
     else if(curMap==='starry')fadeTo(()=>{curMap='highland';player.x=12.5;player.y=2.6;player.dir='down';save();});
   }else if(t==='C'){
     if(!flags.lantern){ // dark: step back out and explain
@@ -1220,147 +1279,133 @@ function startGame(fresh){
     player.x=saveData.x||10.5;player.y=saveData.y||13.5;
   }
   $('title').style.display='none';$('hud').style.display='block';
-  $('pad').classList.add('on');$('btnA').classList.add('on');$('btnB').classList.add('on');
+  $('pad').classList.add('on');$('btnA').classList.add('on');$('btnMenu').classList.add('on');
   applyLang();
   if(fresh){flags=freshFlags();}
-  applyStarGate();trail.length=0;updateHud();
+  if(curMap==='starry')flags.visitedStarry=true;
+  applyStarGate();trail.length=0;snapCam();updateHud();syncControls();
   if(fresh||!saveData)showMsg(T[lang].intro);
   save();
 }
-let titleSel=0;
-function paintTitleSel(){
-  const hasNew=$('newBtn').style.display!=='none';
-  if(!hasNew)titleSel=0;
-  $('startBtn').classList.toggle('sel',titleSel===0);
-  $('newBtn').classList.toggle('sel',titleSel===1);
-}
-function titleNav(dir){
-  if($('newBtn').style.display==='none')return;
-  titleSel=titleSel===0?1:0;se.talk();paintTitleSel();
-}
-function titleConfirm(){if(titleSel===1)$('newBtn').click();else startGame(false);}
 $('startBtn').onclick=()=>startGame(false);
 $('newBtn').onclick=()=>{if(confirm(lang==='ja'?'はじめから やりなおしますか？':'Start over from the beginning?'))startGame(true);};
-let msgShownAt=0;
-$('msg').onclick=()=>{if(Date.now()-msgShownAt>250)advanceMsg();};
-function confirmAction(){
-  if(shopOpen)shopConfirm();
-  else if(!started)titleConfirm();
-  else if(battle)battleConfirm();
-  else interact();
+$('msg').onclick=()=>advanceMsg();
+// Direction input is tracked per source (keyboard / touch / gamepad) so
+// releasing one never cancels another that is still held.
+const DIRS=['up','down','left','right'];
+const kbDirs={},padDirs={},touchPointers=new Map(); // pointerId -> dir|null
+function syncKeys(){
+  for(const d of DIRS)keys[d]=!!kbDirs[d]||!!padDirs[d]||
+    [...touchPointers.values()].includes(d);
 }
-function cancelAction(){if(shopOpen)closeShop();}
-function pressBtn(id,fn){
-  const el=$(id);
-  el.addEventListener('pointerdown',e=>{e.preventDefault();el.classList.add('active');fn();});
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>
-    el.addEventListener(ev,()=>el.classList.remove('active')));
+function clearDirSources(){
+  for(const d of DIRS){kbDirs[d]=false;padDirs[d]=false;}
+  touchPointers.clear();syncKeys();paintPad();
 }
-pressBtn('btnA',confirmAction);
-pressBtn('btnB',cancelAction);
-// Virtual D-pad: one touch surface. The direction follows the finger, so
-// sliding from up to right (or into a diagonal) turns without lifting,
-// and releasing anywhere clears it. Pointer capture keeps the release
-// even when the finger ends outside the pad.
-const padPointers=new Map();
-let padBattleDirs=new Set();
-function padDirsFromEvent(e){
-  const r=$('pad').getBoundingClientRect();
-  const dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
-  const dirs=new Set();
-  if(Math.hypot(dx,dy)<14)return dirs;
-  if(dx>Math.abs(dy)*.38)dirs.add('right');
-  if(dx<-Math.abs(dy)*.38)dirs.add('left');
-  if(dy>Math.abs(dx)*.38)dirs.add('down');
-  if(dy<-Math.abs(dx)*.38)dirs.add('up');
-  return dirs;
+const padBtns=[...document.querySelectorAll('#pad button')].filter(b=>DIRS.includes(b.dataset.dir));
+function paintPad(){
+  const active=new Set(touchPointers.values());
+  for(const b of padBtns)b.classList.toggle('active',active.has(b.dataset.dir));
 }
-function applyPadPointers(){
-  const all=new Set();
-  for(const ds of padPointers.values())for(const d of ds)all.add(d);
-  if(battle){
-    for(const d of all)if(!padBattleDirs.has(d))battleNav(d);
-    padBattleDirs=all;
-  }else{
-    for(const d of['up','down','left','right'])keys[d]=all.has(d);
+function setTouchDir(id,dir){
+  if(touchPointers.get(id)===dir)return;
+  touchPointers.set(id,dir);
+  // battle menu: exactly one selection move per direction change,
+  // holding or sliding within the same button never repeats
+  if(dir&&battle)battleNav(dir);
+  syncKeys();paintPad();
+}
+function dirAtPoint(x,y){
+  const el=document.elementFromPoint&&document.elementFromPoint(x,y);
+  if(el&&el.dataset&&DIRS.includes(el.dataset.dir))return el.dataset.dir;
+  const pad=$('pad');
+  if(pad.getBoundingClientRect){
+    const r=pad.getBoundingClientRect(),m=10;
+    if(x<r.left-m||x>r.right+m||y<r.top-m||y>r.bottom+m)return null;
+    const dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2);
+    if(Math.abs(dx)<r.width*.14&&Math.abs(dy)<r.height*.14)return null; // centre gap
+    return Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
   }
-  document.querySelectorAll('#pad button').forEach(b=>
-    b.classList.toggle('active',all.has(b.dataset.dir)));
+  return null;
 }
-const padEl=$('pad');
-padEl.addEventListener('pointerdown',e=>{
-  e.preventDefault();try{padEl.setPointerCapture(e.pointerId);}catch(_){}
-  padPointers.set(e.pointerId,padDirsFromEvent(e));applyPadPointers();
-});
-padEl.addEventListener('pointermove',e=>{
-  if(!padPointers.has(e.pointerId))return;
-  padPointers.set(e.pointerId,padDirsFromEvent(e));applyPadPointers();
-});
-const padRelease=e=>{
-  if(padPointers.delete(e.pointerId))applyPadPointers();
-};
-padEl.addEventListener('pointerup',padRelease);
-padEl.addEventListener('pointercancel',padRelease);
-padEl.addEventListener('contextmenu',e=>e.preventDefault());
-addEventListener('blur',()=>{
-  padPointers.clear();applyPadPointers();
-  for(const k in keys)keys[k]=false;
-});
+for(const b of padBtns){
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    setTouchDir(e.pointerId==null?'mouse':e.pointerId,b.dataset.dir);
+  });
+}
+// Sliding a held finger across the pad switches direction; lifting it
+// anywhere (even off the pad) reliably releases it. Each finger is
+// tracked separately, so direction + A can be held at the same time.
+addEventListener('pointermove',e=>{
+  const id=e.pointerId==null?'mouse':e.pointerId;
+  if(!touchPointers.has(id))return;
+  e.preventDefault();
+  setTouchDir(id,dirAtPoint(e.clientX,e.clientY));
+},{passive:false});
+for(const ev of ['pointerup','pointercancel']){
+  addEventListener(ev,e=>{
+    const id=e.pointerId==null?'mouse':e.pointerId;
+    if(touchPointers.delete(id)){syncKeys();paintPad();}
+  });
+}
+$('btnA').addEventListener('pointerdown',e=>{e.preventDefault();
+  if(menuOpen||shopOpen)return;
+  if(!started)startGame(false);else if(battle)battleConfirm();else interact();});
+$('btnMenu').addEventListener('pointerdown',e=>{e.preventDefault();toggleMenu();});
+$('menuHerbMon').onclick=()=>useHerb('mon');
+$('menuHerbLuna').onclick=()=>useHerb('luna');
+$('menuClose').onclick=()=>toggleMenu();
+const KEYDIRS={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{
-  const m={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+  if(menuOpen){
+    if((e.code==='KeyX'||e.code==='Escape')&&!e.repeat)toggleMenu();
+    return;
+  }
   if(shopOpen){
-    if(['Escape','KeyX'].includes(e.code)&&!e.repeat)closeShop();
-    else if(m[e.code]&&!e.repeat){shopNav(m[e.code]);e.preventDefault();}
-    else if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();shopConfirm();}
+    if(e.code==='Escape')closeShop();
     const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);
     if(n>=0){const b=$('shopList').children[n];if(b&&!b.disabled)b.click();}
     return;
   }
-  if(!started){
-    if(m[e.code]&&(m[e.code]==='up'||m[e.code]==='down')&&!e.repeat){titleNav(m[e.code]);e.preventDefault();}
-    if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();titleConfirm();}
-    return;
+  if((e.code==='KeyX'||e.code==='Escape')&&!e.repeat){toggleMenu();return;}
+  if(KEYDIRS[e.code]){
+    if(battle){if(!e.repeat)battleNav(KEYDIRS[e.code]);}
+    else{kbDirs[KEYDIRS[e.code]]=true;syncKeys();}
+    e.preventDefault();
   }
-  if(m[e.code]){if(battle){if(!e.repeat)battleNav(m[e.code]);}else keys[m[e.code]]=true;e.preventDefault();}
-  if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();confirmAction();}
-  if(['Escape','KeyX'].includes(e.code)&&!e.repeat)cancelAction();
+  if(['Enter','Space','KeyZ'].includes(e.code)&&!e.repeat){e.preventDefault();
+    if(!started)startGame(false);else if(battle)battleConfirm();else interact();}
 });
 addEventListener('keyup',e=>{
-  const m={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-  if(m[e.code])keys[m[e.code]]=false;
+  if(KEYDIRS[e.code]){kbDirs[KEYDIRS[e.code]]=false;syncKeys();}
 });
-// Gamepad (Switch controller etc.), standard mapping:
-// A (right button, index 1) = confirm, B (bottom button, index 0) = back.
-// D-pad and left stick move / move the selection in title, shop and battle.
-let padPrevA=false,padPrevB=false,padNavDir=null,padNavNext=0;
+// gamepad (Switch controller etc.): button 0 = A (confirm), 1 = B (menu)
+let padPrev=[],padDirPrev={};
 function pollPad(){
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
-  if(!gp)return;
-  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
-  const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
-  const dirs={up:b(12)||ay<-.5,down:b(13)||ay>.5,left:b(14)||ax<-.5,right:b(15)||ax>.5};
-  const menuMode=shopOpen||battle||!started;
-  if(menuMode){
-    for(const d in keys)keys[d]=false;
-    const dir=['up','down','left','right'].find(d=>dirs[d])||null;
-    const now=performance.now();
-    if(dir&&(dir!==padNavDir||now>=padNavNext)){
-      if(shopOpen)shopNav(dir);
-      else if(battle)battleNav(dir);
-      else if(dir==='up'||dir==='down')titleNav(dir);
-      padNavNext=now+(dir!==padNavDir?380:180);
-    }
-    padNavDir=dir;
-  }else{
-    padNavDir=null;
-    for(const d in dirs)keys[d]=dirs[d];
+  if(!gp){
+    if(DIRS.some(d=>padDirs[d])){for(const d of DIRS)padDirs[d]=false;syncKeys();}
+    padPrev=[];padDirPrev={};return;
   }
-  const a=b(1)||b(9); // A / + (start)
-  if(a&&!padPrevA)confirmAction();
-  padPrevA=a;
-  const bb=b(0); // B = back
-  if(bb&&!padPrevB)cancelAction();
-  padPrevB=bb;
+  const b=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
+  const dirs={up:b(12)||gp.axes[1]<-.5,down:b(13)||gp.axes[1]>.5,left:b(14)||gp.axes[0]<-.5,right:b(15)||gp.axes[0]>.5};
+  for(const d of DIRS){
+    if(menuOpen||shopOpen)padDirs[d]=false;
+    else if(battle){padDirs[d]=false;if(dirs[d]&&!padDirPrev[d])battleNav(d);}
+    else padDirs[d]=dirs[d];
+    padDirPrev[d]=dirs[d];
+  }
+  syncKeys();
+  const a=b(0),bb=b(1);
+  if(a&&!padPrev[0]&&!menuOpen&&!shopOpen){
+    if(!started)startGame(false);else if(battle)battleConfirm();else interact();
+  }
+  if(bb&&!padPrev[1]){
+    if(shopOpen)closeShop();
+    else if(started&&!battle&&!msgQueue)toggleMenu();
+  }
+  padPrev[0]=a;padPrev[1]=bb;
 }
 
 // ---- battle ----
@@ -1381,7 +1426,7 @@ function pickEnemy(){
   return'purun';
 }
 function maybeEncounter(moved){
-  if(!['field','cave','highland'].includes(curMap)||battle||msgQueue)return;
+  if(!['field','cave','highland'].includes(curMap)||battle||msgQueue||menuOpen||shopOpen)return;
   if(grace>0){grace-=moved;return;}
   stepAcc+=moved;
   if(stepAcc<.9)return;
@@ -1397,8 +1442,7 @@ function startBattle(kind){
     atk:base.atk+Math.floor((hero.lv-1)/2),def:base.def,exp:base.exp,gold:base.gold,weak:base.weak,
     phase:'intro',sel:0,t:0,shake:0,flash:0,lunge:0,heroLunge:0,heroFlash:0,lunaLunge:0,lunaFlash:0,dead:0,popups:[],fx:[]};
   hudOnLeft=false;$('hud').style.left='';$('hud').style.right='';
-  $('battleUI').style.display='flex';$('pad').style.visibility='hidden';$('btnA').style.visibility='hidden';$('btnB').style.visibility='hidden';document.body.classList.add('in-battle');
-  for(const k in keys)keys[k]=false;
+  $('battleUI').style.display='flex';document.body.classList.add('in-battle');syncControls();
   $('bmenu').style.display='none';
   bmsg(T[lang].appear(battle.name));
   tone(57,.3,'sawtooth',.05);tone(60,.3,'sawtooth',.05,.12);
@@ -1577,8 +1621,8 @@ async function defeat(){
   });
 }
 function endBattle(how){
-  battle=null;grace=3;stepAcc=0;$('pad').style.visibility='visible';$('btnA').style.visibility='visible';$('btnB').style.visibility='visible';document.body.classList.remove('in-battle');
-  $('battleUI').style.display='none';
+  battle=null;grace=3;stepAcc=0;document.body.classList.remove('in-battle');
+  $('battleUI').style.display='none';syncControls();
   updateHud();save();
 }
 
@@ -1591,7 +1635,7 @@ function drawTile(t,px,py,tx,ty,layer){
   if(curMap==='cave'){
     if(ground){
       // stone floor
-      ctx.fillStyle=(tx+ty)%2?'#6d6053':'#64584c';ctx.fillRect(px,py,TS,TS);
+      ctx.fillStyle=(tx+ty)%2?'#696053':'#655a4f';ctx.fillRect(px,py,TS,TS);
       ctx.strokeStyle='rgba(38,30,24,.35)';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.moveTo(px,py+TS-.6);ctx.lineTo(px+TS,py+TS-.6);ctx.stroke();
       for(let i=0;i<3;i++){ctx.fillStyle='rgba(190,180,220,'+(.10+rnd(tx+i,ty)*.12)+')';
@@ -1663,7 +1707,7 @@ function drawTile(t,px,py,tx,ty,layer){
     return;
   }
   if(ground){
-    ctx.fillStyle=curMap==='starry'?((tx+ty)%2?'#2f6058':'#2b574f'):curMap==='highland'?((tx+ty)%2?'#437a58':'#3f7352'):((tx+ty)%2?'#7cc663':'#72b957');ctx.fillRect(px,py,TS,TS);
+    ctx.fillStyle=curMap==='starry'?((tx+ty)%2?'#2d5a52':'#2b574f'):curMap==='highland'?((tx+ty)%2?'#427755':'#3f7352'):((tx+ty)%2?'#79c05e':'#74ba59');ctx.fillRect(px,py,TS,TS);
     ctx.strokeStyle='rgba(46,125,59,.35)';ctx.lineWidth=1.4;
     for(let i=0;i<3;i++){const gx=px+4+rnd(tx*7+i,ty*3)*24,gy=py+8+rnd(tx*3,ty*7+i)*20;
       ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx-2,gy-4);ctx.moveTo(gx+3,gy);ctx.lineTo(gx+5,gy-4);ctx.stroke();}
@@ -2118,6 +2162,27 @@ function drawBattle(now,dt){
   for(let i=0;i<16;i++){const fx=rnd(i,21)*640,fy=322+rnd(21,i)*140;
     ctx.fillStyle=['#fff','#ffd75e','#ff9ecb'][i%3];ctx.beginPath();ctx.arc(fx,fy,3,0,7);ctx.fill();}
   }
+  // ground detail so the lower half does not look empty above the UI
+  for(let i=0;i<34;i++){
+    const gx=rnd(i,53)*640,gy=306+rnd(53,i)*158;
+    if(B.map==='cave'){
+      ctx.fillStyle='rgba(190,180,220,'+(.10+rnd(i,59)*.12)+')';
+      ctx.beginPath();ctx.ellipse(gx,gy,7+rnd(59,i)*13,3+rnd(i,61)*4,0,0,7);ctx.fill();
+      if(i%5===0){ctx.fillStyle='rgba(125,211,252,.75)';
+        ctx.beginPath();ctx.moveTo(gx-3,gy);ctx.lineTo(gx,gy-9-rnd(i,67)*7);ctx.lineTo(gx+3,gy);ctx.closePath();ctx.fill();}
+    }else{
+      ctx.strokeStyle=B.map==='highland'?'rgba(140,220,170,.55)':'rgba(46,125,59,.55)';
+      ctx.lineWidth=2.2;ctx.lineCap='round';
+      const sw=Math.sin(now/560+i*1.3)*2;
+      ctx.beginPath();ctx.moveTo(gx,gy);ctx.quadraticCurveTo(gx+sw,gy-8,gx+sw*1.7,gy-14);
+      ctx.moveTo(gx+6,gy);ctx.quadraticCurveTo(gx+6-sw,gy-7,gx+6-sw*1.5,gy-11);ctx.stroke();
+      if(i%4===0){ctx.fillStyle=['#fff','#ffd75e','#ff9ecb'][i%3];
+        ctx.beginPath();ctx.arc(gx+13,gy-4,3,0,7);ctx.fill();
+        ctx.fillStyle='#ff9a3a';ctx.beginPath();ctx.arc(gx+13,gy-4,1.3,0,7);ctx.fill();}
+      if(i%6===0){ctx.fillStyle='rgba(120,130,150,.5)';
+        ctx.beginPath();ctx.ellipse(gx+22,gy+2,6+rnd(i,71)*6,3,0,0,7);ctx.fill();}
+    }
+  }
   // enemy
   B.t+=dt;B.flash=Math.max(0,B.flash-dt*3);B.shake=Math.max(0,B.shake-dt*2.6);
   B.lunge=Math.max(0,B.lunge-dt*2.2);B.heroLunge=Math.max(0,B.heroLunge-dt*2.2);
@@ -2137,6 +2202,8 @@ function drawBattle(now,dt){
   }
   // hero (big, left)
   const hx=150+Math.sin(Math.min(1,B.heroLunge)*Math.PI)*120;
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(hx,304,54,11,0,0,7);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(hx,304,36,7.5,0,0,7);ctx.fill();
   ctx.save();ctx.translate(hx,262);ctx.scale(2.5,2.5);ctx.translate(-hx,-262);
   if(B.heroFlash>.4){ctx.globalAlpha=.55;}
   drawBlob(hx,262,'#ffffff',true,'right',B.heroLunge?now/60:0);
@@ -2146,6 +2213,8 @@ function drawBattle(now,dt){
   B.lunaLunge=Math.max(0,(B.lunaLunge||0)-dt*2.2);B.lunaFlash=Math.max(0,(B.lunaFlash||0)-dt*3);
   if(L.joined){
     const lx=268+Math.sin(Math.min(1,B.lunaLunge)*Math.PI)*90;
+    ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();ctx.ellipse(lx,326,44,9,0,0,7);ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.beginPath();ctx.ellipse(lx,326,29,6,0,0,7);ctx.fill();
     ctx.save();ctx.translate(lx,292);ctx.scale(2.05,2.05);ctx.translate(-lx,-292);
     if(B.lunaFlash>.4||L.hp<=0)ctx.globalAlpha=.5;
     drawBlob(lx,292,'#7dd3fc',false,'right',B.lunaLunge?now/60:0,'luna');
@@ -2169,29 +2238,17 @@ function drawBattle(now,dt){
 let last=performance.now();
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(window.__monPaused){requestAnimationFrame(loop);return;}
   pollPad();playBgm(now);
   if(transitCd>0)transitCd-=dt;
-  if(started&&!msgQueue&&!battle&&!shopOpen){
+  if(started&&!msgQueue&&!battle&&!shopOpen&&!menuOpen){
     let dx=(keys.right?1:0)-(keys.left?1:0),dy=(keys.down?1:0)-(keys.up?1:0);
     player.moving=!!(dx||dy);
     if(player.moving){
       if(dx&&dy){dx*=.707;dy*=.707;}
       player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
       const sp=4.2*dt,ox=player.x,oy=player.y;
-      // Corner assist: clipping a wall corner by a few pixels should slide
-      // the hero around it, not stop movement dead (gates are 2 tiles wide
-      // and a slightly off-centre approach used to catch on the trees).
-      if(dx&&!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;
-      else if(dx&&!dy){
-        for(const n of[.09,.18,.27,-.09,-.18,-.27])
-          if(!blocked(player.x+dx*sp,player.y+n)){player.y+=Math.sign(n)*Math.min(Math.abs(n),sp*.9);break;}
-      }
-      if(dy&&!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
-      else if(dy&&!dx){
-        for(const n of[.09,.18,.27,-.09,-.18,-.27])
-          if(!blocked(player.x+n,player.y+dy*sp)){player.x+=Math.sign(n)*Math.min(Math.abs(n),sp*.9);break;}
-      }
+      if(!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;
+      if(!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
       player.frame+=dt*11;
       const moved=Math.hypot(player.x-ox,player.y-oy);
       if(moved>0){trail.push({x:player.x,y:player.y,dir:player.dir});
@@ -2201,8 +2258,8 @@ function loop(now){
       maybeEncounter(moved);
     }
   }else player.moving=false;
-  if(started&&!msgQueue&&!battle&&!shopOpen)checkGate(); // standing on an entrance tile also transitions
-  if(started&&!msgQueue&&!battle&&!shopOpen)for(const n of curNpcs()){if(n.stay)continue;
+  if(started&&!msgQueue&&!battle&&!shopOpen&&!menuOpen)checkGate(); // standing on an entrance tile also transitions
+  if(started&&!msgQueue&&!battle&&!shopOpen&&!menuOpen)for(const n of curNpcs()){if(n.stay)continue;
     const dx=n.tx-n.x,dy=n.ty-n.y,dist=Math.hypot(dx,dy);
     const retarget=()=>{n.wait=1.5+Math.random()*3;n.stuck=0;
       for(let i=0;i<12;i++){const tx=n.hx+(Math.random()*2.4-1.2),ty=n.hy+(Math.random()*2.4-1.2);
@@ -2219,9 +2276,10 @@ function loop(now){
   }
   if(battle){drawBattle(now,dt);requestAnimationFrame(loop);return;}
   const m=mapRows(),MW=m[0].length,MH=m.length;
-  const camX=Math.max(0,Math.min(MW*TS-640,player.x*TS-320));
-  const camY=Math.max(0,Math.min(MH*TS-480,player.y*TS-240));
-  const psx=player.x*TS-camX,psy=player.y*TS-camY;
+  updateCam(dt);
+  const camX=cam.x,camY=cam.y;
+  // player position in screen (canvas) units, after the zoom
+  const psx=(player.x*TS-camX)*ZOOM,psy=(player.y*TS-camY)*ZOOM;
   if(innerWidth<innerHeight){
     // HUD is sized in CSS px, canvas in 640x480 units: convert HUD's real
     // on-screen size into canvas units before judging overlap. A fixed
@@ -2232,7 +2290,7 @@ function loop(now){
     const hudW=hud.offsetWidth/sx,hudH=hud.offsetHeight/sy;
     const hudLeft=640-8/sx-hudW,hudBottom=8/sy+hudH;
     // player sprite box (canvas units), generous on top for ears/scarf
-    const pL=psx-18,pR=psx+18,pT=psy-40,pB=psy+18;
+    const pL=psx-18*ZOOM,pR=psx+18*ZOOM,pT=psy-40*ZOOM,pB=psy+18*ZOOM;
     if(!hudOnLeft){
       if(pR>hudLeft-24&&pT<hudBottom+16)hudOnLeft=true;
     }else{
@@ -2242,17 +2300,23 @@ function loop(now){
     hud.style.left=hudOnLeft?'8px':'auto';
     hud.style.right=hudOnLeft?'auto':'8px';
   }else{ hudOnLeft=false; $('hud').style.left=''; $('hud').style.right=''; }
-  // only draw visible tiles
-  const tx0=Math.max(0,Math.floor(camX/TS)-1),tx1=Math.min(MW-1,tx0+22);
-  const ty0=Math.max(0,Math.floor(camY/TS)-1),ty1=Math.min(MH-1,ty0+17);
+  // base fill so a map smaller than the view (centred) shows no gaps;
+  // then draw the world zoomed. Screen-space overlays below stay unzoomed.
+  ctx.fillStyle=curMap==='cave'?'#241f33':curMap==='starry'?'#2b574f':
+    curMap==='highland'?'#3f7352':'#74ba59';
+  ctx.fillRect(0,0,640,480);
+  ctx.save();ctx.scale(ZOOM,ZOOM);ctx.translate(-camX,-camY);
+  // only draw visible tiles (one tile of margin for tall objects)
+  const tx0=Math.max(0,Math.floor(camX/TS)-1),tx1=Math.min(MW-1,Math.ceil((camX+VIEW_W)/TS)+1);
+  const ty0=Math.max(0,Math.floor(camY/TS)-1),ty1=Math.min(MH-1,Math.ceil((camY+VIEW_H)/TS)+1);
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++)
-    drawTile(m[ty][tx],tx*TS-camX,ty*TS-camY,tx,ty,'ground');
+    drawTile(m[ty][tx],tx*TS,ty*TS,tx,ty,'ground');
   const items=[];
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
     const t=m[ty][tx];
-    if('#RHDFSGCobT*NLOP I'.replace(' ','').includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS-camX,ty*TS-camY,tx,ty,'object')});
+    if('#RHDFSGCobT*NLOP I'.replace(' ','').includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS,ty*TS,tx,ty,'object')});
   }
-  for(const n of curNpcs())items.push({y:n.y+.45,f:()=>drawBlob(n.x*TS-camX,n.y*TS-camY,n.c,false,n.dir,n.frame,n.key)});
+  for(const n of curNpcs())items.push({y:n.y+.45,f:()=>drawBlob(n.x*TS,n.y*TS,n.c,false,n.dir,n.frame,n.key)});
   if(flags.luna.joined){
     // follower: the point ~0.95 tiles behind Mon along the walked trail
     let fp={x:player.x,y:player.y+.95,dir:'up'},acc=0;
@@ -2262,10 +2326,10 @@ function loop(now){
       fp=trail[0];
     }
     const fdir=fp.dir||'up',fframe=player.moving?player.frame:0;
-    items.push({y:fp.y+.44,f:()=>drawBlob(fp.x*TS-camX,fp.y*TS-camY,'#7dd3fc',false,fdir,fframe,'luna')});
+    items.push({y:fp.y+.44,f:()=>drawBlob(fp.x*TS,fp.y*TS,'#7dd3fc',false,fdir,fframe,'luna')});
   }
   items.push({y:player.y+.45,f:()=>{
-    const sx=player.x*TS-camX,sy=player.y*TS-camY;
+    const sx=player.x*TS,sy=player.y*TS;
     drawBlob(sx,sy,'#ffffff',true,player.dir,player.moving?player.frame:0);
     if(flags.lantern&&(curMap==='cave')){ // lantern in hand, swinging
       const sw=Math.sin(now/300+(player.moving?player.frame:0))*2.4;
@@ -2278,21 +2342,22 @@ function loop(now){
     }
   }});
   items.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
+  ctx.restore();
   if(curMap==='cave'){
     // lantern darkness: warm pool of light around Mon, flickering
     const flick=1+Math.sin(now/140)*.018+Math.sin(now/47)*.012;
-    const dg=ctx.createRadialGradient(psx,psy,52*flick,psx,psy,302*flick);
+    const dg=ctx.createRadialGradient(psx,psy,52*ZOOM*flick,psx,psy,302*ZOOM*flick);
     dg.addColorStop(0,'rgba(6,4,20,0)');
     dg.addColorStop(.5,'rgba(6,4,20,.10)');
     dg.addColorStop(.8,'rgba(5,3,18,.60)');
     dg.addColorStop(1,'rgba(3,2,14,.87)');
     ctx.fillStyle=dg;ctx.fillRect(0,0,640,480);
-    const wg=ctx.createRadialGradient(psx,psy,6,psx,psy,150*flick);
+    const wg=ctx.createRadialGradient(psx,psy,6,psx,psy,150*ZOOM*flick);
     wg.addColorStop(0,'rgba(255,205,110,.20)');wg.addColorStop(1,'rgba(255,205,110,0)');
     ctx.fillStyle=wg;ctx.fillRect(0,0,640,480);
     // drifting dust motes in the light
     ctx.fillStyle='rgba(255,240,200,.75)';
-    for(let i=0;i<14;i++){const mx=psx+Math.sin(now/1600+i*2.4)*96,my=psy+Math.cos(now/1900+i*1.9)*72;
+    for(let i=0;i<14;i++){const mx=psx+Math.sin(now/1600+i*2.4)*96*ZOOM,my=psy+Math.cos(now/1900+i*1.9)*72*ZOOM;
       ctx.globalAlpha=.25+.55*Math.abs(Math.sin(now/800+i));ctx.beginPath();ctx.arc(mx,my,1.5,0,7);ctx.fill();}
     ctx.globalAlpha=1;
   }else if(curMap==='highland'){
@@ -2334,7 +2399,8 @@ function loop(now){
 applyLang();
 window.__mon={player,hero,npcs,get flags(){return flags;},get battle(){return battle;},get map(){return curMap;},
   startBattle,startGame,doCmd,interact,advanceMsg,tileAt,blocked,openShop,closeShop,curNpcs,get shopOpen(){return shopOpen;},
-  setMap(m,x,y){curMap=m;player.x=x;player.y=y;}};
+  toggleMenu,useHerb,objectiveText,syncControls,cam,ZOOM,get menuOpen(){return menuOpen;},
+  setMap(m,x,y){curMap=m;player.x=x;player.y=y;snapCam();}};
 requestAnimationFrame(loop);
 </script>
 
@@ -2358,8 +2424,8 @@ requestAnimationFrame(loop);
     +'</div></div>';
   document.body.appendChild(ov);
   var pausedByUs=false;
-  function pauseGame(){ window.__monPaused=true; }
-  function resumeGame(){ window.__monPaused=false; }
+  function pauseGame(){ try{  }catch(e){} }
+  function resumeGame(){ try{  }catch(e){} }
   function close(){ ov.style.display='none'; resumeGame(); }
   ov.querySelector('#monLeaveStay').addEventListener('click',close);
   ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
