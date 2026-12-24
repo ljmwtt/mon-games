@@ -1325,7 +1325,7 @@ var entranceFade=0;
 var CASTLE_GATE_X=176;
 function beginEntrance(){
   entrancePhase=(courseIdx===3)?1:0;
-  entranceT=entrancePhase?1.7:0; entranceFade=0;
+  entranceT=entrancePhase?2.8:0; entranceFade=0;
   if(entranceT>0&&player){ player.x=36; player.face=1; clearInput(); }
 }
 var frame=0;
@@ -1542,12 +1542,12 @@ function updatePlayer(dt){
   if(entranceT>0){ /* entrance scene: auto-walk only, no control */
     entranceT-=dt;
     if(entranceFade>0) entranceFade-=dt;
-    p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620); p.sy=p.vy/7.5;
-    moveCollide(p,dt,true); p.animT+=dt*9;
+    p.face=1; p.vx=65; p.sx=65/7.5; p.vy=Math.min(p.vy+1500*dt,620); p.sy=p.vy/7.5;
+    moveCollide(p,dt,true); p.animT+=dt*6;
     clearInput(); /* held buttons during the scene do not carry over */
     if(entranceT<=0&&entrancePhase===1){
       /* through the gate: scene changes to inside the castle only */
-      entrancePhase=2; entranceT=1.0; entranceFade=0.4;
+      entrancePhase=2; entranceT=1.6; entranceFade=0.4;
       p.x=240; p.y=GROUND_Y*TILE-p.h; p.vy=0;
       cam.x=40; cam.y=ROWS*TILE-VH;
     }else if(entranceT<=0){
@@ -3211,19 +3211,12 @@ function drawCastleGateFront(){
   ctx.quadraticCurveTo(x+57,gy-130,x+88,gy-96); ctx.stroke();
 }
 function drawCastleInteriorGate(){
-  /* inside view of the gate: stone wall and dark doorway, no hill */
+  /* inside view: stone wall only, no door, no hill */
   if(courseIdx!==3||cam.x>560) return;
   var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
   R(x-16,gy-196,160,196,'#3d4157');
   R(x-16,gy-196,160,12,'#565a70');
   for(var ry=0;ry<6;ry++) R(x-16,gy-160+ry*28,160,3,'#2e3247');
-  ctx.fillStyle='#10142a';
-  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
-  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='#767c96'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
-  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy); ctx.stroke();
   [x+8,x+106].forEach(function(tx){
     R(tx-2,gy-86,4,16,'#5a3a1a');
     var fl=Math.sin(frame*0.5+tx)*2;
