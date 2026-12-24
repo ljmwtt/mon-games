@@ -192,7 +192,7 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   #startBtn{font-size:22px;padding:13px 36px}
   #battleUI{position:absolute;left:3%;right:3%;top:auto;bottom:12px}
   body.in-battle #battleUI{top:auto;bottom:12px}
-  #shop{position:absolute;top:auto;bottom:12px}
+  #shop{position:fixed;top:auto;bottom:18px;width:min(94vw,520px)}
   #menuPanel{position:absolute;top:50%;bottom:auto;transform:translate(-50%,-50%);
     width:min(94vw,520px);max-height:calc(100dvh - 46px - 216px - 24px)}
   #pad{left:18px;bottom:21px}
@@ -2429,13 +2429,14 @@ function loop(now){
   if(curMap==='cave'){
     // lantern darkness: warm pool of light around Mon, flickering
     const flick=1+Math.sin(now/140)*.018+Math.sin(now/47)*.012;
-    const dg=ctx.createRadialGradient(psx,psy,52*ZOOM*flick,psx,psy,302*ZOOM*flick);
+    const LR=VH>600?.79:1; // keep the dark edge inside the taller portrait view
+    const dg=ctx.createRadialGradient(psx,psy,52*ZOOM*LR*flick,psx,psy,302*ZOOM*LR*flick);
     dg.addColorStop(0,'rgba(6,4,20,0)');
     dg.addColorStop(.5,'rgba(6,4,20,.10)');
     dg.addColorStop(.8,'rgba(5,3,18,.60)');
     dg.addColorStop(1,'rgba(3,2,14,.87)');
     ctx.fillStyle=dg;ctx.fillRect(0,0,VW,VH);
-    const wg=ctx.createRadialGradient(psx,psy,6,psx,psy,150*ZOOM*flick);
+    const wg=ctx.createRadialGradient(psx,psy,6,psx,psy,150*ZOOM*LR*flick);
     wg.addColorStop(0,'rgba(255,205,110,.20)');wg.addColorStop(1,'rgba(255,205,110,0)');
     ctx.fillStyle=wg;ctx.fillRect(0,0,VW,VH);
     // drifting dust motes in the light
