@@ -1509,9 +1509,10 @@ function gainPower(kind,fromReserve){
     if(player.form==='small'){ setForm(player,'big'); addScore(1000,player.x+12,player.y-10); }
     else if(!reserve&&!fromReserve){ reserve='berry'; addScore(1000,player.x+12,player.y-10); }
     else addScore(1000,player.x+12,player.y-10);
-  }else{ /* feather -> cape */
-    if(player.form==='small'){ setForm(player,'big'); if(!fromReserve)reserve='feather'; }
-    else if(player.form==='big'){ setForm(player,'cape'); }
+  }else{ /* feather -> cape (SMW: small goes straight to cape, no super step) */
+    if(player.form==='small'){ setForm(player,'cape'); }
+    else if(player.form==='big'){ setForm(player,'cape');
+      if(!reserve&&!fromReserve) reserve='berry'; /* mushroom into the stock */ }
     else if(!reserve&&!fromReserve) reserve='feather';
     addScore(1000,player.x+12,player.y-10);
   }
