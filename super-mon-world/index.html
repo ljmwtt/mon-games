@@ -54,7 +54,8 @@
   @media (min-aspect-ratio:1/1){
     #overlay.stage-mode #bigBtn{position:absolute;bottom:2px;left:50%;margin:0;transform:translateX(-50%) scale(.8)}
   }
-  #stageBackBtn{height:40px;padding:0 16px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:15px;font-weight:800;color:#7a4a16;cursor:pointer;font-family:inherit;white-space:nowrap}
+  #stageBackBtn{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:30;pointer-events:auto;flex:none;min-width:152px;height:44px;padding:0 18px;border:2px solid #7a4a16;border-radius:999px;background:#fff;box-shadow:0 4px 0 rgba(0,0,0,.25);font-size:16px;font-weight:800;color:#7a4a16;cursor:pointer;font-family:inherit;white-space:nowrap}
+  #overlay #stageBackBtn{font-size:16px!important}
   #saveBtn{display:block;pointer-events:auto;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
   #bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16}
   .hidden{display:none!important}
@@ -735,12 +736,12 @@
         <p id="ovText">ワールド 1-1「はじまりの丘」<br>ゴールテープを目指して進もう！</p>
         <div id="courseNav" style="display:flex;justify-content:center;gap:14px;margin-top:8px">
           <button id="prevCourse" type="button" aria-label="前のコース" style="min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">◀</button>
-          <button id="stageBackBtn" type="button">ステージ選択</button>
           <button id="nextCourse" type="button" aria-label="次のコース" style="min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">▶</button>
         </div>
       </div>
       <button id="saveBtn" type="button" style="display:none">セーブする</button>
       <button id="bigBtn" type="button">▶ スタート</button>
+      <button id="stageBackBtn" type="button" style="display:none">ステージ選択</button>
     </div>
   </div>
 </div>
@@ -2333,10 +2334,14 @@ function drawSunsetBackground(){
     ctx.moveTo(bx-7,by-flap); ctx.quadraticCurveTo(bx-2,by+2,bx,by);
     ctx.quadraticCurveTo(bx+2,by+2,bx+7,by-flap); ctx.stroke();
   }
-  /* purple far hills */
+  /* distant ground under the far hills, so they never float */
+  var hillBase=VH-64-cam.y*0.25;
+  R(0,hillBase,VW,VH-hillBase,'#5a2f5a');
+  R(0,hillBase,VW,6,'#7a4370');
+  /* purple far hills (previous look, sitting on the distant ground) */
   for(var j=0;j<6;j++){
     var hx=((j*260+60-cam.x*0.45)%(VW+340)+VW+340)%(VW+340)-170;
-    var base=GROUND_Y*TILE-cam.y+6;
+    var base=hillBase;
     ctx.fillStyle='#6e3b6e';
     ctx.beginPath(); ctx.moveTo(hx-95,base); ctx.quadraticCurveTo(hx,base-110,hx+95,base); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#8a4a7d';
@@ -2432,10 +2437,14 @@ function drawBackground(){
     circle(cx,cy,15,'#fff'); circle(cx+18,cy+3,12,'#fff'); circle(cx-18,cy+4,11,'#fff');
     R(cx-26,cy+2,54,10,'#fff');
   }
-  /* far hills */
+  /* distant ground under the far hills, so they never float */
+  var hillBase=VH-64-cam.y*0.25;
+  R(0,hillBase,VW,VH-hillBase,'#2f9e44');
+  R(0,hillBase,VW,6,'#4cbf57');
+  /* far hills (previous look, sitting on the distant ground) */
   for(var j=0;j<6;j++){
     var hx=((j*260+60-cam.x*0.45)%(VW+340)+VW+340)%(VW+340)-170;
-    var base=GROUND_Y*TILE-cam.y+6;
+    var base=hillBase;
     ctx.fillStyle='#3fae4a';
     ctx.beginPath(); ctx.moveTo(hx-95,base); ctx.quadraticCurveTo(hx,base-118,hx+95,base); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#57c75e';
@@ -3504,6 +3513,7 @@ function showOverlay(title,html,btn){ fit(); overlay.classList.remove('stage-mod
   ovTitle.textContent=title; ovText.innerHTML=html; bigBtn.textContent=btn;
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
+  document.getElementById('stageBackBtn').style.display='none';
   overlay.classList.remove('hidden');
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
