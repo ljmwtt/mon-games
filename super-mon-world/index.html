@@ -842,6 +842,9 @@ try{
 if(!save.unlocked||save.unlocked<1) save.unlocked=1;
 if(!Array.isArray(save.cleared)) save.cleared=[];
 if(!Array.isArray(save.secret)) save.secret=[]; /* old saves: no secret exits yet */
+if(!save.exits||typeof save.exits!=='object') save.exits={};
+if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
+function exitOpen(which){ return !!(save.exits&&save.exits[4]&&save.exits[4][which]); }
 if(!save.big||typeof save.big!=='object') save.big={};
 /* old saves have no form/reserve — default to small / empty stock */
 if(save.form!=='big'&&save.form!=='cape') save.form='small';
@@ -1459,7 +1462,7 @@ function setForm(p,form){
   p.y-= (p.h-oldH);
   p.w=24;
 }
-var newlyUnlocked=false;
+var newlyUnlocked=false, newlyRoad=null;
 function resetGame(full){
   courseIdx=selectedCourse;
   buildLevel();
@@ -1475,7 +1478,7 @@ function startCourse(idx,keepSession){
   var keepReserve=keepSession?reserve:null;
   if(!keepSession){ score=0; coinCount=0; lives=5; keepReserve=null; }
   buildLevel();
-  reserve=keepReserve; checkpointHit=false; newlyUnlocked=false;
+  reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
   timeLeft=300; timerAcc=0; elapsed=0;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
@@ -1983,6 +1986,11 @@ function clearCourse(secret){
   secretFound=!!secret;
   sfx('goal');
   save.cleared[courseIdx]=true;
+  if(courseIdx===4){
+    save.exits[4]=save.exits[4]||{};
+    var which=secret?'a':'b';
+    if(!save.exits[4][which]){ save.exits[4][which]=true; newlyRoad=which; }
+  }
   if(courseIdx+1<COURSES.length&&save.unlocked<courseIdx+2){
     save.unlocked=courseIdx+2; newlyUnlocked=true;
   }
@@ -2639,7 +2647,9 @@ function update(dt){
       state='cleared';
       showOverlay('コースクリア！',
         'スコア '+score+' ／ コイン '+coinCount+'枚<br>大きなコイン '+bigGot+' / 5　タイム '+Math.floor(elapsed)+'秒'+
-        (newlyUnlocked?'<br>新しいコースが開いた！':'')+
+        (newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
+         newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
+         newlyUnlocked?'<br>新しいコースが開いた！':'')+
         (courseIdx===3?'<br>ワールド2への道が開いた！':'')+'<br>セーブしますか？',
         '▶ マップへ');
     }
@@ -3742,19 +3752,35 @@ function drawSnowMap(){
   ctx.beginPath(); ctx.moveTo(-6,206);
   ctx.bezierCurveTo(40,200,64,182,MAP_NODES_2[0].x,MAP_NODES_2[0].y+18);
   ctx.stroke();
-  ctx.strokeStyle='rgba(200,215,230,0.9)';
-  ctx.beginPath(); ctx.moveTo(MAP_NODES_2[0].x+16,MAP_NODES_2[0].y+34);
-  ctx.bezierCurveTo(240,204,380,196,516,186);
-  ctx.stroke();
+  /* two branch roads out of 2-1: the alcove goal opens the lower
+     road, the far goal opens the upper road. Locked roads are faint;
+     opened roads are drawn like the road in. The courses at the far
+     end are not built yet, so both end in the fog with a ?. */
+  var branches=[
+    {open:exitOpen('b'),x2:452,y2:92,c1x:260,c1y:118,c2x:370,c2y:96},
+    {open:exitOpen('a'),x2:452,y2:224,c1x:260,c1y:196,c2x:370,c2y:222}
+  ];
+  branches.forEach(function(br){
+    ctx.strokeStyle=br.open?'#f3d9ae':'rgba(200,215,230,0.55)';
+    ctx.lineWidth=br.open?11:7; ctx.setLineDash([2,15]);
+    ctx.beginPath(); ctx.moveTo(MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+(br.y2<150?-8:16));
+    ctx.bezierCurveTo(br.c1x,br.c1y,br.c2x,br.c2y,br.x2,br.y2);
+    ctx.stroke();
+  });
   ctx.setLineDash([]);
   /* fog at the far side: later snow courses are not built yet */
   for(var fb=0;fb<6;fb++){
-    circle(430+fb*18,150+(fb%3)*22,30,'rgba(238,244,249,0.55)');
-    circle(452+fb*16,168+(fb%2)*20,24,'rgba(238,244,249,0.5)');
+    circle(430+fb*18,150+(fb%3)*22,30,'rgba(238,244,249,0.4)');
+    circle(452+fb*16,168+(fb%2)*20,24,'rgba(238,244,249,0.35)');
   }
-  ctx.fillStyle='rgba(120,135,155,0.6)';
-  ctx.font='bold 24px sans-serif'; ctx.textAlign='center';
-  ctx.fillText('？',478,132);
+  branches.forEach(function(br){
+    circle(br.x2,br.y2,16,br.open?'#ffffff':'rgba(200,212,224,0.75)');
+    ctx.strokeStyle=br.open?'#7a4a16':'rgba(120,135,155,0.7)'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(br.x2,br.y2,16,0,6.283); ctx.stroke();
+    ctx.fillStyle=br.open?'#7a4a16':'rgba(120,135,155,0.8)';
+    ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
+    ctx.fillText('？',br.x2,br.y2+6);
+  });
   /* node(s) */
   MAP_NODES_2.forEach(function(n,k){
     var i=stageCourses(1)[k];
@@ -4256,7 +4282,8 @@ function refreshMapOverlay(){
   ovTitle.textContent='スーパーモンワールド';
   ovText.innerHTML='ワールド '+c.id+'「'+c.name+'」<br>'+
     (locked?'🔒 前のコースをクリアしよう':(c.theme==='fort'?'ボスを倒してゴールを目指そう！':'ゴールテープを目指して進もう！'))+
-    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5';
+    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5'+
+    (selectedCourse===4?'<br>下の道：'+(exitOpen('a')?'開いた':'まだ')+'　上の道：'+(exitOpen('b')?'開いた':'まだ'):'');
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
