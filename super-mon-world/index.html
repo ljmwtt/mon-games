@@ -4585,10 +4585,8 @@ function refreshStageOverlay(){
   overlay.classList.remove('map-mode');
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
-  ovTitle.textContent='ステージ選択';
-  ovText.style.display='';
-  ovText.innerHTML='ステージ'+st.n+'「'+(st.open?st.name:'？')+'」<br>'+
-    (st.open?(selectedStage===1?'コース 2-1':'コース 1-1 〜 1-4'):'🔒 まだあそべない');
+  ovTitle.textContent=st.open?st.name:'？';
+  ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
