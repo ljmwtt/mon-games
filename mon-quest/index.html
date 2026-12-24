@@ -201,6 +201,18 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   #pad{left:18px;bottom:21px}
   #btnA{right:24px;bottom:24px}
   #btnMenu{right:20px;bottom:118px;width:76px}
+  /* Battle: commands are tapped directly, so the pad and A button are
+     hidden and the message + command menu fill the control zone below
+     the stage instead of covering the fighters. */
+  body.in-battle #battleUI{position:fixed;left:12px;right:12px;top:auto;bottom:12px;
+    height:192px;flex-direction:column;gap:10px}
+  body.in-battle #bmsg{flex:0 0 68px;display:flex;align-items:center;
+    font-size:17px;padding:10px 16px;min-height:0}
+  /* while the command menu is hidden (attack animations), the message
+     box stretches over the whole control zone */
+  body.in-battle #battleUI:has(>#bmenu[style*="none"]) #bmsg{flex:1}
+  body.in-battle #bmenu{width:100%;flex:1;grid-template-rows:1fr 1fr;gap:10px}
+  body.in-battle #bmenu button{font-size:18px;padding:10px 8px;text-align:center}
 }
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
@@ -1227,12 +1239,14 @@ function advanceMsg(){
   return true;
 }
 // Touch controls live in the margins; hide whichever would overlap the
-// panel on screen or do nothing in the current state. The pad + A stay
-// visible in battle (menu selection / confirm), A stays for advancing
-// dialogue, and the menu button stays while the menu is open (to close it).
+// panel on screen or do nothing in the current state. In battle the
+// command menu takes the control zone and is tapped directly, so the
+// pad and A button are hidden (keyboard/gamepad selection still works).
+// A stays for advancing dialogue, and the menu button stays while the
+// menu is open (to close it).
 function syncControls(){
-  $('pad').style.visibility=(shopOpen||menuOpen||msgQueue)?'hidden':'visible';
-  $('btnA').style.visibility=(shopOpen||menuOpen)?'hidden':'visible';
+  $('pad').style.visibility=(battle||shopOpen||menuOpen||msgQueue)?'hidden':'visible';
+  $('btnA').style.visibility=(battle||shopOpen||menuOpen)?'hidden':'visible';
   $('btnMenu').style.visibility=(!started||battle||shopOpen||msgQueue)?'hidden':'visible';
 }
 let shopOpen=null;
