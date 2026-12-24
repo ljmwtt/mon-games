@@ -1533,6 +1533,7 @@ function killPlayer(){
 /* ---------- update ---------- */
 function updatePlayer(dt){
   var p=player;
+  if(entranceFade>0) entranceFade-=dt;
   if(p.invuln>0) p.invuln-=dt;
   if(p.goalWalk){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
@@ -1546,9 +1547,10 @@ function updatePlayer(dt){
     moveCollide(p,dt,true); p.animT+=dt*6;
     clearInput(); /* held buttons during the scene do not carry over */
     if(entranceT<=0&&entrancePhase===1){
-      /* through the gate: scene changes to inside the castle only */
-      entrancePhase=2; entranceT=1.6; entranceFade=0.4;
-      p.x=240; p.y=GROUND_Y*TILE-p.h; p.vy=0;
+      /* through the gate: scene changes to inside the castle only,
+         and control starts at once (no auto-walk inside) */
+      entrancePhase=0; entranceT=0; entranceFade=0.4;
+      p.x=240; p.y=GROUND_Y*TILE-p.h; p.vx=0; p.sx=0; p.vy=0; clearInput();
       cam.x=40; cam.y=ROWS*TILE-VH;
     }else if(entranceT<=0){
       entrancePhase=0; p.vx=0; p.sx=0; clearInput(); /* control starts inside */
@@ -3210,22 +3212,6 @@ function drawCastleGateFront(){
   ctx.beginPath(); ctx.moveTo(x+26,gy-96);
   ctx.quadraticCurveTo(x+57,gy-130,x+88,gy-96); ctx.stroke();
 }
-function drawCastleInteriorGate(){
-  /* inside view: stone wall only, no door, no hill */
-  if(courseIdx!==3||cam.x>560) return;
-  var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
-  R(x-16,gy-196,160,196,'#3d4157');
-  R(x-16,gy-196,160,12,'#565a70');
-  for(var ry=0;ry<6;ry++) R(x-16,gy-160+ry*28,160,3,'#2e3247');
-  [x+8,x+106].forEach(function(tx){
-    R(tx-2,gy-86,4,16,'#5a3a1a');
-    var fl=Math.sin(frame*0.5+tx)*2;
-    ctx.globalAlpha=0.3; circle(tx,gy-92,14,'#ffb26b'); ctx.globalAlpha=1;
-    ctx.fillStyle='#ff8a3d';
-    ctx.beginPath(); ctx.moveTo(tx-6,gy-84); ctx.quadraticCurveTo(tx+fl,gy-104,tx+6,gy-84);
-    ctx.closePath(); ctx.fill();
-  });
-}
 function drawHUD(){
   ctx.textBaseline='alphabetic';
   function text(str,x,y,size,color,align){
@@ -3639,7 +3625,6 @@ function draw(){
     drawShadowMark(bHot?boss.shadowX:boss.x+boss.w/2,GROUND_Y*TILE-3,42,bHot,
       boss.mode==='aim'?Math.max(0.15,boss.t/0.85):0.15);
   }
-  drawCastleInteriorGate();
   drawBoss();
   enemies.forEach(function(e){
     var x=e.x-cam.x;
