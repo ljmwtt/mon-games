@@ -4348,7 +4348,8 @@ function drawStageSelect(){
     ctx.strokeStyle='#7a4a16'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(n.x,n.y,20,0,6.283); ctx.stroke();
     ctx.fillStyle='#7a4a16'; ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(String(st.n),n.x,n.y+6);else{
+    ctx.fillText(String(st.n),n.x,n.y+6);
+    if(!st.open){
       R(n.x+7,n.y+10,16,13,'#5a4632');
       ctx.strokeStyle='#5a4632'; ctx.lineWidth=3;
       ctx.beginPath(); ctx.arc(n.x+15,n.y+10,6,Math.PI,0); ctx.stroke();
