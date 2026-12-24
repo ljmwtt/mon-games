@@ -1012,7 +1012,7 @@ function addTreeInstanced(x,z,pink,fruit,s){
     instData.rocks.push({p:[x-1.2*s,gy+0.22,z+0.9*s],r:(0.4+rnd()*0.35)*s,ry:rnd()*3});
   }
 }
-const fadeInst=[]; // 手前で視界をふさぐ葉・茂み（縮めて見通す）
+const fadeInst=[]; // 主人公を隠す木・茂み（薄くして見通す。形は変えない）
 const occluders=[]; // 主人公が隠れているか判定する物
 function buildInstanced(scene){
   const dummy=new THREE.Object3D();
@@ -1030,7 +1030,20 @@ function buildInstanced(scene){
         r:[dummy.rotation.x,dummy.rotation.y,dummy.rotation.z],f:1});
     });
     im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im);
-    if(fade){occluders.push(im);}
+    if(fade){
+      // インスタンスごとに透明度を変える（隠す木だけ薄くする）
+      const alphaAttr=new THREE.InstancedBufferAttribute(new Float32Array(list.length).fill(1),1);
+      geo.setAttribute('aAlpha',alphaAttr);
+      material.transparent=true;
+      material.onBeforeCompile=sh=>{
+        sh.vertexShader='attribute float aAlpha;varying float vAlpha;\n'+sh.vertexShader
+          .replace('#include <begin_vertex>','#include <begin_vertex>\n vAlpha=aAlpha;');
+        sh.fragmentShader='varying float vAlpha;\n'+sh.fragmentShader
+          .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=vAlpha;');
+      };
+      fadeInst.push({im:im,base:base,mode:fade,alphaAttr:alphaAttr});
+      occluders.push(im);
+    }
   }
   make(new THREE.CylinderGeometry(0.34,0.55,2.6,9),mat(0x7a4a21,0.95),instData.trunks,true,
     (it,d)=>d.scale.set(it.s,it.s,it.s),'thin');
@@ -2493,10 +2506,34 @@ function segDist(px,py,pz,ax,ay,az,bx,by,bz){
 }
 function updateOcclusion(now){
   if(now-occAt<60)return;
+  const dtOcc=Math.min(0.5,(now-occAt)/1000);
   occAt=now;
   const py=groundH(player.x,player.z);
   const cam=camera.position;
-  // 隠れているときは、名前札と足元の輪で位置を示す（木自体は変えない）
+  // カメラと主人公の間に入って隠す木・茂みだけ、形はそのままで薄くする
+  const targets=[{x:player.x,y:py+1.5,z:player.z}];
+  [grandpa,umi].forEach(o=>{
+    if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17)
+      targets.push({x:o.position.x,y:1.6,z:o.position.z});
+  });
+  for(const entry of fadeInst){
+    let changed=false;
+    entry.base.forEach((b,i)=>{
+      let want=1;
+      for(const tg of targets){
+        const sd=segDist(b.p[0],b.p[1],b.p[2],cam.x,cam.y,cam.z,tg.x,tg.y,tg.z);
+        const r=Math.max(b.s[0],b.s[2]);
+        if(sd.t>0.04&&sd.t<0.97&&sd.d<r*0.95+0.4){want=entry.mode==='thin'?0.45:0.28;break;}
+      }
+      if(Math.abs(b.f-want)>0.02){
+        b.f+=(want-b.f)*Math.min(1,dtOcc*7);
+        if(Math.abs(b.f-want)<=0.02)b.f=want;
+        entry.alphaAttr.setX(i,b.f);changed=true;
+      }
+    });
+    if(changed)entry.alphaAttr.needsUpdate=true;
+  }
+  // それでも隠れているときは、名前札と足元の輪で位置を示す
   const head=new THREE.Vector3(player.x,py+1.9,player.z);
   const dir=head.clone().sub(cam);
   const dist=dir.length();
