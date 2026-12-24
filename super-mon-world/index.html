@@ -220,30 +220,34 @@
   @media (min-aspect-ratio:1/1) and (max-width:760px){
     #overlay:not(.stage-mode) #bigBtn{align-self:flex-end;margin-right:18px}
   }
-  /* Stage select: the map fills the whole screen under the top bar,
-     in both orientations. Stage info is a small chip and the arrows +
-     enter button sit in a corner; JS moves them to the corner away
-     from Shiro so they never cover him. */
-  #wrap:has(#overlay.stage-mode) canvas{image-rendering:auto}
-  #overlay.stage-mode{position:absolute;inset:0;padding:0;pointer-events:none}
-  #overlay.stage-mode .panel{
-    position:absolute;left:10px;top:10px;width:auto;max-width:min(62vw,240px);
+  /* Stage select and course map: the map fills the whole screen
+     under the top bar, in both orientations. Info is a small chip
+     and the arrows + main button sit in a corner; JS moves them to
+     the corner away from Shiro so they never cover him. */
+  #wrap:has(#overlay:is(.stage-mode,.map-mode)) canvas{image-rendering:auto}
+  #overlay:is(.stage-mode,.map-mode){position:absolute;inset:0;padding:0;pointer-events:none}
+  #overlay:is(.stage-mode,.map-mode) .panel{
+    position:absolute;left:10px;top:10px;width:auto;max-width:min(72vw,300px);
     margin:0;padding:10px 14px;transform:none;text-align:left;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
-  #overlay.stage-mode h1{font-size:16px;margin:0 0 2px;line-height:1.3}
-  #overlay.stage-mode p{font-size:14px;line-height:1.45}
-  #overlay.stage-mode #courseNav{
+  #overlay:is(.stage-mode,.map-mode) h1{font-size:16px;margin:0 0 2px;line-height:1.3}
+  #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
+  #overlay:is(.stage-mode,.map-mode) #courseNav{
     position:fixed;right:12px;bottom:76px;width:136px;display:flex;gap:8px;
     margin:0!important;pointer-events:auto;z-index:7;
     transition:left .4s ease,top .4s ease}
-  #overlay.stage-mode #courseNav button{
+  #overlay:is(.stage-mode,.map-mode) #courseNav button{
     flex:1;min-width:0!important;height:48px!important;padding:0;font-size:18px}
-  #overlay.stage-mode #bigBtn{
+  #overlay:is(.stage-mode,.map-mode) #bigBtn{
     position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:136px;
-    min-height:52px;margin:0;padding:10px 6px;transform:none;font-size:18px;
-    white-space:nowrap;pointer-events:auto;
+    min-height:52px;margin:0;padding:10px 6px;transform:none;font-size:17px;
+    line-height:1.25;white-space:normal;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
-  body:has(#overlay.stage-mode) #util{z-index:7}
+  #overlay.map-mode #stageBackBtn{
+    position:absolute;left:12px;bottom:12px;min-width:136px;height:44px;
+    padding:0 14px;font-size:15px;pointer-events:auto;z-index:7;
+    transition:left .4s ease,top .4s ease}
+  body:has(#overlay:is(.stage-mode,.map-mode)) #util{z-index:7}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -3726,14 +3730,112 @@ function drawHUD(){
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
 var MAP_NODES_2=[{x:150,y:150}]; /* stage 2: 2-1 so far, road runs into the fog */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
+var mapCam=null, mapView=null, mapCtlCorner='';
+/* Full-screen course map: the 512x288 scene is the world, the camera
+   window follows Shiro (portrait shows part of it, landscape most). */
+function beginCourseMap(){
+  var view=stageViewSize||{w:cv.clientWidth||512,h:cv.clientHeight||288,
+                           dpr:Math.min(window.devicePixelRatio||1,2)};
+  var zoom=clamp(Math.min(view.w,view.h)/250,1.3,2);
+  var viewW=view.w/zoom, viewH=view.h/zoom;
+  var sn=mapShiroPos();
+  function camTarget(fx,fy){
+    return {
+      x:clamp(fx-viewW/2,Math.min(0,(512-viewW)/2),Math.max(0,512-viewW)),
+      y:clamp(fy-viewH/2,Math.min(0,(288-viewH)/2),Math.max(0,288-viewH))
+    };
+  }
+  var t=camTarget(sn.x,sn.y+34);
+  if(!mapCam) mapCam={x:t.x,y:t.y};
+  mapCam.x+=(t.x-mapCam.x)*0.09;
+  mapCam.y+=(t.y-mapCam.y)*0.09;
+  if(Math.abs(t.x-mapCam.x)<0.5) mapCam.x=t.x;
+  if(Math.abs(t.y-mapCam.y)<0.5) mapCam.y=t.y;
+  mapView={w:view.w,h:view.h,dpr:view.dpr,zoom:zoom,camX:mapCam.x,camY:mapCam.y};
+  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+  var sky=ctx.createLinearGradient(0,0,0,view.h);
+  if(selectedStage===1){ sky.addColorStop(0,'#8fc7e8'); sky.addColorStop(1,'#eaf6ff'); }
+  else{ sky.addColorStop(0,'#2f9df6'); sky.addColorStop(0.7,'#79c7f7');
+        sky.addColorStop(1,'#bde8ff'); }
+  ctx.fillStyle=sky; ctx.fillRect(0,0,view.w,view.h);
+  ctx.setTransform(view.dpr*zoom,0,0,view.dpr*zoom,
+                   -mapCam.x*view.dpr*zoom,-mapCam.y*view.dpr*zoom);
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  [[-40,36],[90,20],[230,44],[370,24],[500,40],[610,26]].forEach(function(cl){
+    circle(cl[0],cl[1],15,'rgba(255,255,255,0.92)');
+    circle(cl[0]+18,cl[1]+3,12,'rgba(255,255,255,0.92)');
+    circle(cl[0]-18,cl[1]+4,11,'rgba(255,255,255,0.92)');
+    R(cl[0]-26,cl[1]+2,54,10,'rgba(255,255,255,0.92)');
+  });
+  var node=mapNodePos(selectedCourse);
+  var ft=camTarget(node.x,node.y+34);
+  return {view:view,zoom:zoom,tx:ft.x,ty:ft.y};
+}
+function endCourseMap(mc){
+  ctx.setTransform(1,0,0,1,0,0);
+  placeCourseButtons(mc.view,mc.zoom,mc.tx,mc.ty);
+}
+/* Arrows + start go to the corner away from Shiro; the info chip and
+   the stage-select button take the farthest remaining corners. */
+function placeCourseButtons(view,zoom,tx,ty){
+  var node=mapNodePos(selectedCourse);
+  var sx=(node.x-tx)*zoom, sy=(node.y+34-ty)*zoom;
+  var prev=mapCtlCorner.split('-');
+  var vSide=prev[0], hSide=prev[1];
+  if(sx<view.w*0.42) hSide='right'; else if(sx>view.w*0.58) hSide='left';
+  if(sy<view.h*0.42) vSide='bottom'; else if(sy>view.h*0.58) vSide='top';
+  if(!hSide) hSide=sx<=view.w/2?'right':'left';
+  if(!vSide) vSide=sy<=view.h/2?'bottom':'top';
+  var corner=vSide+'-'+hSide;
+  if(corner===mapCtlCorner) return;
+  var first=!mapCtlCorner;
+  mapCtlCorner=corner;
+  var nav=document.getElementById('courseNav'),
+      panel=document.getElementById('panel'),
+      big=document.getElementById('bigBtn'),
+      back=document.getElementById('stageBackBtn'),
+      ov=document.getElementById('overlay');
+  var rect=ov.getBoundingClientRect();
+  var margin=12, bottomGap=view.h>view.w?72:margin;
+  var ctlW=136, ctlH=108;
+  var cx=hSide==='left'?margin:view.w-margin-ctlW;
+  var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
+  function spots(w,h){
+    return [
+      {corner:'top-left',x:margin,y:10},
+      {corner:'top-right',x:view.w-margin-w-52,y:10},
+      {corner:'bottom-left',x:margin,y:view.h-bottomGap-h},
+      {corner:'bottom-right',x:view.w-margin-w,y:view.h-bottomGap-h}
+    ];
+  }
+  function farthest(list){
+    return list.slice().sort(function(a,b){
+      return Math.hypot(b.x-sx,b.y-sy)-Math.hypot(a.x-sx,a.y-sy);
+    })[0];
+  }
+  var pw=panel.offsetWidth||220, ph=panel.offsetHeight||100;
+  var info=farthest(spots(pw,ph).filter(function(sp){return sp.corner!==corner;}));
+  var bw=back.offsetWidth||152, bh=back.offsetHeight||44;
+  var backSpot=farthest(spots(bw,bh).filter(function(sp){
+    return sp.corner!==corner&&sp.corner!==info.corner;
+  }));
+  [nav,big,panel,back].forEach(function(el){ if(first) el.style.transition='none'; });
+  nav.style.right='auto'; nav.style.bottom='auto';
+  nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
+  big.style.right='auto'; big.style.bottom='auto';
+  big.style.left=cx+'px'; big.style.top=(cy+56)+'px';
+  panel.style.left=Math.max(margin,info.x)+'px'; panel.style.top=info.y+'px';
+  back.style.right='auto'; back.style.bottom='auto';
+  back.style.left=Math.max(margin,backSpot.x)+'px'; back.style.top=backSpot.y+'px';
+  if(first) requestAnimationFrame(function(){
+    [nav,big,panel,back].forEach(function(el){ el.style.transition=''; });
+  });
+}
 function drawSnowMap(){
-  var keepTheme=theme; theme='snow';
-  cam.x=0; cam.y=0;
-  drawBackground();
-  theme=keepTheme;
-  ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
+  var mc=beginCourseMap();
+  ctx.save(); ctx.translate(0,34);
   /* snowy plain */
-  R(0,196,512,220,'#dcefff'); R(0,196,512,8,'#ffffff');
+  R(-300,196,1112,280,'#dcefff'); R(-300,196,1112,8,'#ffffff');
   /* big snow mountain behind 2-1 */
   ctx.fillStyle='#a9cbe4';
   ctx.beginPath(); ctx.moveTo(6,196); ctx.lineTo(150,44); ctx.lineTo(294,196); ctx.closePath(); ctx.fill();
@@ -3847,13 +3949,12 @@ function drawSnowMap(){
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
   ctx.restore();
+  endCourseMap(mc);
 }
 function drawTitle(){
   if(selectedStage===1){ drawSnowMap(); return; }
-  var keepTheme=theme; theme='hill';
-  drawBackground();
-  theme=keepTheme;
-  ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
+  var mc=beginCourseMap();
+  ctx.save(); ctx.translate(0,34);
   /* daytime bird hill with a big tree (course 1-3) */
   ctx.fillStyle='#2f9e44';
   ctx.beginPath(); ctx.moveTo(222,196); ctx.quadraticCurveTo(300,84,378,196); ctx.closePath(); ctx.fill();
@@ -3919,7 +4020,7 @@ function drawTitle(){
   ctx.moveTo(398,44-bf); ctx.quadraticCurveTo(404,50,409,46);
   ctx.quadraticCurveTo(414,50,420,44-bf); ctx.stroke();
   /* ground band */
-  R(0,196,512,220,'#37b24d'); R(0,196,512,8,'#69db7c');
+  R(-300,196,1112,280,'#37b24d'); R(-300,196,1112,8,'#69db7c');
   /* winding path through the nodes in order */
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(MAP_NODES[0].x,MAP_NODES[0].y+14);
@@ -3981,6 +4082,7 @@ function drawTitle(){
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
   ctx.restore();
+  endCourseMap(mc);
 }
 
 /* stage select: a world map like the course map — stage spots joined
@@ -4013,6 +4115,7 @@ function mapShiroPos(){
     if(mapWalk.next){
       var nx=mapWalk.next;
       selectedStage=nx.stage; selectedCourse=nx.course;
+      mapCam=null; mapCtlCorner='';
       startMapWalk(nx.from);
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
@@ -4276,7 +4379,7 @@ function placeStageButtons(view,zoom,tx,ty){
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height);
-  if(state==='stage'){ drawStageSelect(); return; }
+  if(state==='stage'||state==='title'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   if(courseIdx===3&&entrancePhase===1){
     /* outside scene only: hill, path and the castle facade */
@@ -4374,14 +4477,15 @@ var overlay=document.getElementById('overlay'),
     ovText=document.getElementById('ovText'),
     bigBtn=document.getElementById('bigBtn');
 function clearStageChipPos(){
-  ['panel','courseNav','bigBtn'].forEach(function(id){
+  ['panel','courseNav','bigBtn','stageBackBtn'].forEach(function(id){
     var el=document.getElementById(id);
     el.style.left=''; el.style.top=''; el.style.right=''; el.style.bottom='';
   });
-  stageCtlCorner='';
+  stageCtlCorner=''; mapCtlCorner='';
 }
 function showOverlay(title,html,btn){
-  overlay.classList.remove('stage-mode'); clearStageChipPos();
+  overlay.classList.remove('stage-mode'); overlay.classList.remove('map-mode');
+  clearStageChipPos();
   var ctl=document.getElementById('controls');
   ctl.style.display=''; ctl.style.visibility='hidden'; fit();
   ovTitle.textContent=title; ovText.innerHTML=html; bigBtn.textContent=btn;
@@ -4392,13 +4496,12 @@ function showOverlay(title,html,btn){
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
 function refreshMapOverlay(){
-  overlay.classList.remove('stage-mode'); clearStageChipPos();
-  var ctl=document.getElementById('controls');
-  ctl.style.display=''; ctl.style.visibility='hidden'; fit();
+  overlay.classList.remove('stage-mode');
+  overlay.classList.add('map-mode');
   var c=COURSES[selectedCourse];
   var locked=selectedCourse>=save.unlocked;
-  ovTitle.textContent='スーパーモンワールド';
-  ovText.innerHTML='ワールド '+c.id+'「'+c.name+'」<br>'+
+  ovTitle.textContent='ワールド '+c.id+'「'+c.name+'」';
+  ovText.innerHTML=
     (locked?'🔒 前のコースをクリアしよう':(c.theme==='fort'?'ボスを倒してゴールを目指そう！':'ゴールテープを目指して進もう！'))+
     '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5'+
     (selectedCourse===4?'<br>下の道：'+(exitOpen('a')?'開いた':'まだ')+'　上の道：'+(exitOpen('b')?'開いた':'まだ'):'');
@@ -4407,10 +4510,14 @@ function refreshMapOverlay(){
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='';
   overlay.classList.remove('hidden');
-  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+  var ctl=document.getElementById('controls');
+  ctl.style.display='none'; ctl.style.visibility='hidden';
+  document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+  fit();
 }
 function refreshStageOverlay(){
   refreshStageOpen();
+  overlay.classList.remove('map-mode');
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
   ovTitle.textContent='ステージ選択';
@@ -4476,7 +4583,7 @@ function selectCourse(i){
   if(state==='title') refreshMapOverlay();
 }
 function showMap(idx,session){
-  mapWalk=null;
+  mapWalk=null; mapCam=null; mapCtlCorner='';
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
   selectedStage=COURSES[selectedCourse].stage-1;
@@ -4586,10 +4693,14 @@ cv.addEventListener('pointerdown',function(e){
     }
     return;
   }
+  if(mapView){
+    mx=mapView.camX+(e.clientX-r.left)/mapView.zoom;
+    my=mapView.camY+(e.clientY-r.top)/mapView.zoom-34;
+  }
   var nodes=mapNodes(), list3=stageCourses(selectedStage);
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
-    if(Math.abs(mx-n.x)<38&&Math.abs(my-n.y)<38){
+    if(Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
       if(ci===selectedCourse&&ci<save.unlocked&&!mapShiroPos().walking) startCourse(ci,true);
       else { var fp=mapShiroPos(); selectedCourse=ci; startMapWalk(fp); refreshMapOverlay(); }
       break;
@@ -4607,14 +4718,14 @@ function fit(){
     if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
     cv.style.width=w+'px'; cv.style.height=h+'px';
     if(!stageViewSize||Math.abs(stageViewSize.w-w)>2||Math.abs(stageViewSize.h-h)>2)
-      stageCtlCorner='';
+      stageCtlCorner=''; mapCtlCorner='';
     stageViewSize={w:w,h:h,dpr:dpr};
     return;
   }
   stageViewSize=null;
   var newVW=512;
   if(newVW!==VW) VW=newVW;
-  /* stage select uses a full-screen canvas; restore the game size */
+  /* the maps use a full-screen canvas; restore the game size */
   if(cv.width!==VW) cv.width=VW;
   if(cv.height!==VH) cv.height=VH;
   var scale=Math.min(w/VW,h/VH);
