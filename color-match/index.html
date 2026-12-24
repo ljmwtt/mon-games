@@ -641,7 +641,7 @@ $('newGoBtn').onclick=()=>{$('newConfirm').style.display='none';openNewGame();};
 $('againBtn').onclick=()=>{if(isGuest())return;if(matchOver){matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=false);
   $('over').style.display='none';$('rules').style.display='flex';}
-  else{matchLive=true;newGame(false);}};
+  else{matchLive=true;netShuffleSeats();newGame(false);}};
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(wins);
   if(navigator.share){try{await navigator.share({text});}catch(e){}}
@@ -711,7 +711,7 @@ $('startBtn').onclick=()=>{
   if(isGuest()&&!rulesReturn)return;
   $('rules').style.display='none';
   if(rulesReturn){rulesReturn=false;paused=false;render();}
-  else{paused=false;matchLive=true;if(NET.mode==='host'){NET.started=true;netBroadcastLobby();}newGame(true);}};
+  else{paused=false;matchLive=true;if(NET.mode==='host'){NET.started=true;netShuffleSeats();netBroadcastLobby();}newGame(true);}};
 $('rulesBtn').onclick=()=>{rulesReturn=true;paused=true;drawRules();
   document.querySelectorAll('[data-sw]').forEach(b=>b.disabled=true);
   $('startBtn').textContent=lang==='ja'?'試合にもどる':'BACK TO GAME';
@@ -1592,8 +1592,7 @@ function netCreateRoom(attempt,fixedCode){
     if(dead){try{peer.destroy();}catch(e){}return;}
     if(opened){netDrawUI();return;}
     opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
-    if(!fixedCode)NET.humans={0:true};
-    mySeat=0;NET.busy=false;netStatusKey='';
+    if(!fixedCode){NET.humans={0:true};mySeat=0;}NET.busy=false;netStatusKey='';
     paused=true;drawRules();
     const early=earlyConns.splice(0);
     early.forEach(conn=>netHostOnConn(conn));
@@ -1734,13 +1733,13 @@ function netHostOnConn(conn){
   if(!NET.connList[pid].includes(conn))NET.connList[pid].push(conn);
   conn.on('data',d=>{
     if(d&&d.t==='hello'){
-      NET.names[0]=monMyName();
+      NET.names[mySeat]=monMyName();
       const exist=NET.seatOf[conn.peer];
       if(exist!==undefined){NET.conns[conn.peer]=conn;NET.names[exist]=monSanitizeName(d.name);
         conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,rules:RULES,started:NET.started,
                    state:NET.started?netStateFor(exist):null});return;}
       if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
-      const free=[1,2,3].find(p=>!NET.humans[p]);
+      const free=[0,1,2,3].find(p=>p!==mySeat&&!NET.humans[p]);
       if(free===undefined){conn.send({t:'reject',reason:'full'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
       NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;NET.names[free]=monSanitizeName(d.name);
       conn.send({t:'welcome',seat:free,humans:NET.humans,names:NET.names,rules:RULES,started:NET.started,
@@ -1786,8 +1785,25 @@ function netBroadcastLobby(){
   for(const pid in NET.connList)for(const c of NET.connList[pid])
     if(c.open)c.send({t:'lobby',humans:NET.humans,names:NET.names,rules:RULES,started:NET.started});
 }
+function netShuffleSeats(){
+  /* Seat order is shuffled at every online round start: who sits
+     where (and therefore who starts, seat 0) is random, not join
+     order. Scores and names follow the person, not the seat. */
+  if(NET.mode!=='host')return;
+  const pidOf={};for(const pid in NET.seatOf)pidOf[NET.seatOf[pid]]=pid;
+  const occ=[0,1,2,3].map(seat=>({seat,human:!!NET.humans[seat],name:NET.names[seat]||'',score:scores[seat]||0,pid:pidOf[seat]||null,host:seat===mySeat}));
+  shuffle(occ);
+  NET.humans={};NET.names={};scores=[0,0,0,0];
+  occ.forEach((o,newSeat)=>{
+    if(o.human)NET.humans[newSeat]=true;
+    if(o.name)NET.names[newSeat]=o.name;
+    scores[newSeat]=o.score;
+    if(o.pid)NET.seatOf[o.pid]=newSeat;
+    if(o.host)mySeat=newSeat;
+  });
+}
 function netStateFor(seat){
-  return {hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
+  return {seat,hand:hands[seat],counts:hands.map(h=>h.length),top:topCard(),deckCount:deck.length,
     turn,dir,curColor,scores,over,matchOver,busy,rules:RULES,humans:NET.humans,names:NET.names,
     defendState,unoSeat,unoArmed,lastAction,msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),winner:lastWinner,gained:lastGained,roundId,roundNo};
 }
@@ -1804,6 +1820,7 @@ function netGuestOnData(d){
 }
 function netApplyState(st){
   if(!st)return;
+  if(Number.isInteger(st.seat))mySeat=st.seat;
   RULES=st.rules;NET.humans=st.humans;NET.names=st.names||NET.names;scores=st.scores;turn=st.turn;dir=st.dir;
   curColor=st.curColor;over=st.over;matchOver=st.matchOver;roundId=st.roundId;roundNo=st.roundNo||1;matchLive=true;
   lastWinner=st.winner;lastGained=st.gained;lastAction=st.lastAction||null;
@@ -1853,16 +1870,17 @@ function netHostAction(seat,d){
     if(new Set(order).size!==order.length)return;
     if(order.some(i=>!Number.isInteger(i)||!hands[seat][i]))return;
     const topIdx=order[order.length-1],card=hands[seat][topIdx];
-    if(order.some(i=>hands[seat][i].v!==card.v))return;
-    if(order.length>1&&!RULES.multiNum)return;
+    const firstCard=hands[seat][order[0]];
+    if(order.some(i=>hands[seat][i].v!==card.v)){render();return;}
+    if(order.length>1&&!RULES.multiNum){render();return;}
     const extra=order.slice(0,-1).map(i=>hands[seat][i]);
     const chosen=COLORS.includes(d.chosen)?d.chosen:null;
     if(d.a==='play'){
-      if(turn!==seat||defendState||busy||!playable(card))return;
+      if(turn!==seat||defendState||busy||!playable(firstCard)){render();return;}
       if(card.c==='wild'&&!chosen)return;
       playCard(seat,topIdx,chosen,extra.length?extra:false);
     }else{
-      if(!defendState||defendState.defender!==seat||!defendable(card))return;
+      if(!defendState||defendState.defender!==seat||!defendable(firstCard)){render();return;}
       if(card.c==='wild'&&!chosen)return;
       const total=defendState.total;defendState=null;
       doDefend(seat,card.v,total,chosen,topIdx,extra.length?extra:false);
