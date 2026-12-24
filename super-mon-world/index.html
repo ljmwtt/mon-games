@@ -227,7 +227,7 @@
   #wrap:has(#overlay:is(.stage-mode,.map-mode)) canvas{image-rendering:auto}
   #overlay:is(.stage-mode,.map-mode){position:absolute;inset:0;padding:0;pointer-events:none}
   #overlay:is(.stage-mode,.map-mode) .panel{
-    position:absolute;left:10px;top:10px;width:auto;max-width:min(72vw,300px);
+    position:absolute;left:10px;top:10px;width:auto;max-width:min(52vw,280px);
     margin:0;padding:10px 14px;transform:none;text-align:left;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) h1{font-size:16px;margin:0 0 2px;line-height:1.3}
@@ -3730,7 +3730,7 @@ function drawHUD(){
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
 var MAP_NODES_2=[{x:150,y:150}]; /* stage 2: 2-1 so far, road runs into the fog */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
-var mapCam=null, mapView=null, mapCtlCorner='';
+var mapCam=null, mapView=null, mapCtlCorner='', mapPlaceSig='';
 function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw+8&&ax+aw+8>bx&&ay<by+bh+8&&ay+ah+8>by;
 }
@@ -3789,15 +3789,19 @@ function placeCourseButtons(view,zoom,tx,ty){
   if(sy<view.h*0.42) vSide='bottom'; else if(sy>view.h*0.58) vSide='top';
   if(!hSide) hSide=sx<=view.w/2?'right':'left';
   if(!vSide) vSide=sy<=view.h/2?'bottom':'top';
-  var corner=vSide+'-'+hSide;
-  if(corner===mapCtlCorner) return;
-  var first=!mapCtlCorner;
-  mapCtlCorner=corner;
   var nav=document.getElementById('courseNav'),
       panel=document.getElementById('panel'),
       big=document.getElementById('bigBtn'),
       back=document.getElementById('stageBackBtn'),
       ov=document.getElementById('overlay');
+  var pw0=panel.offsetWidth||220, ph0=panel.offsetHeight||100;
+  var bw0=back.offsetWidth||152, bh0=back.offsetHeight||44;
+  var sig=vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+bw0+'x'+bh0+'|'+view.w+'x'+view.h;
+  if(sig===mapPlaceSig) return;
+  var first=!mapCtlCorner;
+  mapPlaceSig=sig;
+  var corner=vSide+'-'+hSide;
+  mapCtlCorner=corner;
   var rect=ov.getBoundingClientRect();
   var margin=12, bottomGap=view.h>view.w?72:margin;
   var ctlW=136, ctlH=108;
@@ -3811,22 +3815,42 @@ function placeCourseButtons(view,zoom,tx,ty){
       {corner:'bottom-right',x:view.w-margin-w,y:view.h-bottomGap-h}
     ];
   }
-  function farthest(list){
+  function farthest(list,w,h){
     return list.slice().sort(function(a,b){
-      return Math.hypot(b.x-sx,b.y-sy)-Math.hypot(a.x-sx,a.y-sy);
+      return Math.hypot(b.x+w/2-sx,b.y+h/2-sy)-
+             Math.hypot(a.x+w/2-sx,a.y+h/2-sy);
     })[0];
   }
-  var pw=panel.offsetWidth||220, ph=panel.offsetHeight||100;
-  var info=farthest(spots(pw,ph).filter(function(sp){
+  /* Shiro's body sits left of his node; chips must clear that box */
+  var shx=sx-56, shy=sy-52, shw=72, shh=72;
+  if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
+    vSide=vSide==='top'?'bottom':'top';
+    corner=vSide+'-'+hSide; mapCtlCorner=corner;
+    cy=vSide==='top'?64:view.h-bottomGap-ctlH;
+  }
+  var pw=pw0, ph=ph0, bw=bw0, bh=bh0;
+  var infoCands=spots(pw,ph).filter(function(sp){
+    return sp.corner!==corner&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH)&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,shx,shy,shw,shh);
+  });
+  if(!infoCands.length) infoCands=spots(pw,ph).filter(function(sp){
     return sp.corner!==corner&&
       !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH);
-  }));
-  var bw=back.offsetWidth||152, bh=back.offsetHeight||44;
-  var backSpot=farthest(spots(bw,bh).filter(function(sp){
+  });
+  var info=farthest(infoCands,pw,ph);
+  var backCands=spots(bw,bh).filter(function(sp){
+    return sp.corner!==corner&&sp.corner!==info.corner&&
+      !rectsOverlap(sp.x,sp.y,bw,bh,cx,cy,ctlW,ctlH)&&
+      !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph)&&
+      !rectsOverlap(sp.x,sp.y,bw,bh,shx,shy,shw,shh);
+  });
+  if(!backCands.length) backCands=spots(bw,bh).filter(function(sp){
     return sp.corner!==corner&&sp.corner!==info.corner&&
       !rectsOverlap(sp.x,sp.y,bw,bh,cx,cy,ctlW,ctlH)&&
       !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph);
-  }));
+  });
+  var backSpot=farthest(backCands,bw,bh);
   [nav,big,panel,back].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
@@ -4104,6 +4128,7 @@ var stageCam=null;      /* camera top-left in world coords, smoothed */
 var stageView=null;     /* {w,h,dpr,zoom,camX,camY} for tap conversion */
 var stageViewSize=null; /* canvas CSS size while stage select is up */
 var stageCtlCorner='';  /* corner the buttons currently sit in */
+var stagePlaceSig='';   /* corner+chip sizes+view, to re-place on change */
 function stageNodePos(i){ return STAGE_NODES[i]; }
 /* Shiro walks the road to the chosen spot; locked spots cannot be entered */
 var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
@@ -4123,7 +4148,7 @@ function mapShiroPos(){
     if(mapWalk.next){
       var nx=mapWalk.next;
       selectedStage=nx.stage; selectedCourse=nx.course;
-      mapCam=null; mapCtlCorner='';
+      mapCam=null; mapCtlCorner=''; mapPlaceSig='';
       startMapWalk(nx.from);
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
@@ -4342,14 +4367,17 @@ function placeStageButtons(view,zoom,tx,ty){
   if(sy<view.h*0.42) vSide='bottom'; else if(sy>view.h*0.58) vSide='top';
   if(!hSide) hSide=sx<=view.w/2?'right':'left';
   if(!vSide) vSide=sy<view.h/2?'bottom':'top';
-  var corner=vSide+'-'+hSide;
-  if(corner===stageCtlCorner) return;
-  var first=!stageCtlCorner;
-  stageCtlCorner=corner;
   var nav=document.getElementById('courseNav'),
       panel=document.getElementById('panel'),
       big=document.getElementById('bigBtn'),
       ov=document.getElementById('overlay');
+  var pw0=panel.offsetWidth||200, ph0=panel.offsetHeight||84;
+  var sig=vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+view.w+'x'+view.h;
+  if(sig===stagePlaceSig) return;
+  var first=!stageCtlCorner;
+  stagePlaceSig=sig;
+  var corner=vSide+'-'+hSide;
+  stageCtlCorner=corner;
   var rect=ov.getBoundingClientRect();
   var ctlW=136, ctlH=108, margin=12;
   var cx=hSide==='left'?margin:view.w-margin-ctlW;
@@ -4360,8 +4388,24 @@ function placeStageButtons(view,zoom,tx,ty){
      corner — top-opposite alone still covered him in landscape, where
      he stands mid-height on the left. Bottom corners keep the same
      browser-bar gap as the buttons. */
-  var pw=panel.offsetWidth||200, ph=panel.offsetHeight||84;
+  var pw=pw0, ph=ph0;
+  var shx=sx-56, shy=sy-52, shw=72, shh=72;
+  if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
+    vSide=vSide==='top'?'bottom':'top';
+    corner=vSide+'-'+hSide; stageCtlCorner=corner;
+    cy=vSide==='top'?64:view.h-bottomGap-ctlH;
+  }
   var infoSpots=[
+    {corner:'top-left',x:margin,y:10},
+    {corner:'top-right',x:view.w-margin-pw-52,y:10},
+    {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
+    {corner:'bottom-right',x:view.w-margin-pw,y:view.h-bottomGap-ph}
+  ].filter(function(sp){
+    return sp.corner!==corner&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH)&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,shx,shy,shw,shh);
+  });
+  if(!infoSpots.length) infoSpots=[
     {corner:'top-left',x:margin,y:10},
     {corner:'top-right',x:view.w-margin-pw-52,y:10},
     {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
@@ -4492,7 +4536,7 @@ function clearStageChipPos(){
     var el=document.getElementById(id);
     el.style.left=''; el.style.top=''; el.style.right=''; el.style.bottom='';
   });
-  stageCtlCorner=''; mapCtlCorner='';
+  stageCtlCorner=''; mapCtlCorner=''; stagePlaceSig=''; mapPlaceSig='';
 }
 function showOverlay(title,html,btn){
   overlay.classList.remove('stage-mode'); overlay.classList.remove('map-mode');
@@ -4558,7 +4602,7 @@ function selectStage(i){
 }
 function showStageSelect(){
   state='stage';
-  stageCam=null; stageCtlCorner='';
+  stageCam=null; stageCtlCorner=''; stagePlaceSig='';
   refreshStageOverlay();
 }
 function selectCourse(i){
@@ -4594,7 +4638,7 @@ function selectCourse(i){
   if(state==='title') refreshMapOverlay();
 }
 function showMap(idx,session){
-  mapWalk=null; mapCam=null; mapCtlCorner='';
+  mapWalk=null; mapCam=null; mapCtlCorner=''; mapPlaceSig='';
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
   selectedStage=COURSES[selectedCourse].stage-1;
@@ -4729,7 +4773,7 @@ function fit(){
     if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
     cv.style.width=w+'px'; cv.style.height=h+'px';
     if(!stageViewSize||Math.abs(stageViewSize.w-w)>2||Math.abs(stageViewSize.h-h)>2)
-      stageCtlCorner=''; mapCtlCorner='';
+      stagePlaceSig=''; mapPlaceSig='';
     stageViewSize={w:w,h:h,dpr:dpr};
     return;
   }
