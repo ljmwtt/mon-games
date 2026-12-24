@@ -220,6 +220,56 @@
   @media (min-aspect-ratio:1/1) and (max-width:760px){
     #overlay:not(.stage-mode) #bigBtn{align-self:flex-end;margin-right:18px}
   }
+  /* Stage select, wide landscape: the canvas is height-limited, so
+     stage info sits in the left margin and the arrows + enter button
+     in the right margin. Nothing covers the map. */
+  @media (min-aspect-ratio:19/10){
+    /* shrink the map a little so both margins are wide enough for
+       readable text and tappable buttons even on a phone */
+    #wrap:has(#overlay.stage-mode) canvas{transform:scale(.86)}
+    #overlay.stage-mode{
+      --canvas-w:calc(min(100vw,calc((100dvh - 46px)*1.7778))*.86);
+      --side:min(170px,calc((100vw - var(--canvas-w))/2 - 14px));
+      position:fixed;inset:46px 0 0 0;padding:0;pointer-events:none}
+    #overlay.stage-mode .panel{
+      position:absolute;left:7px;top:50%;transform:translateY(-50%);
+      width:var(--side);max-width:var(--side);margin:0;padding:14px 8px;
+      pointer-events:auto}
+    #overlay.stage-mode h1{font-size:15px;margin:0 0 8px;line-height:1.35;overflow-wrap:anywhere}
+    #overlay.stage-mode p{font-size:14.5px;line-height:1.55;overflow-wrap:anywhere}
+    #overlay.stage-mode #courseNav{
+      position:absolute;right:7px;top:calc(50% - 96px);width:var(--side);
+      display:flex;gap:6px;margin:0!important;pointer-events:auto}
+    #overlay.stage-mode #courseNav button{
+      flex:1;min-width:0!important;height:48px!important;padding:0;font-size:18px}
+    #overlay.stage-mode #bigBtn{
+      position:absolute;right:7px;top:calc(50% - 38px);left:auto;
+      width:var(--side);min-height:86px;margin:0;padding:10px 6px;
+      transform:none;font-size:19px;line-height:1.3;white-space:normal;
+      pointer-events:auto}
+  }
+  /* Stage select, landscape without margins (near 4:3): one slim bar
+     across the top instead of a panel and a huge button over the map. */
+  @media (min-aspect-ratio:1/1) and (max-aspect-ratio:189/100){
+    #overlay.stage-mode{
+      position:fixed;left:0;right:0;top:46px;height:58px;
+      flex-direction:row;align-items:center;gap:10px;
+      padding:6px 60px 6px 12px;pointer-events:auto;
+      background:rgba(255,252,235,.96);border-bottom:3px solid #7a4a16}
+    #overlay.stage-mode .panel{
+      display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;
+      gap:10px;flex:1;width:auto;max-width:none;margin:0;padding:0;
+      background:none;border:none;box-shadow:none;transform:none}
+    #overlay.stage-mode h1{font-size:16px;margin:0;white-space:nowrap}
+    #overlay.stage-mode p{font-size:13.5px;line-height:1.3;text-align:left}
+    #overlay.stage-mode #courseNav{display:contents!important}
+    #overlay.stage-mode #courseNav button{
+      min-width:44px!important;height:42px!important;padding:0;font-size:16px}
+    #overlay.stage-mode #bigBtn{
+      position:static;transform:none;margin:0;min-height:44px;
+      padding:8px 20px;font-size:16px;white-space:nowrap}
+    body:has(#overlay.stage-mode) #util{z-index:7}
+  }
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -4295,10 +4345,10 @@ function refreshStageOverlay(){
   refreshStageOpen();
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
-  ovTitle.textContent='スーパーモンワールド';
+  ovTitle.textContent='ステージ選択';
   ovText.innerHTML='ステージ'+st.n+'「'+(st.open?st.name:'？')+'」<br>'+
     (st.open?(selectedStage===1?'コース 2-1':'コース 1-1 〜 1-4'):'🔒 まだあそべない');
-  bigBtn.textContent=st.open?'▶ ステージ'+st.n+'へ':'🔒 まだあそべない';
+  bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='none';
@@ -4654,7 +4704,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
