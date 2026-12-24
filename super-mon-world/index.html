@@ -848,7 +848,7 @@ if(save.form!=='big'&&save.form!=='cape') save.form='small';
 if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
 var savedSnapshot=JSON.parse(JSON.stringify(save));
 /* stage 2 (snow) opens once 1-4 is cleared */
-function refreshStageOpen(){ STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
+function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=5; STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
 refreshStageOpen();
 function stageCourses(stageIdx){ var out=[]; COURSES.forEach(function(c,i){ if(c.stage===stageIdx+1) out.push(i); }); return out; }
 function persistSave(){
