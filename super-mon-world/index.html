@@ -1414,8 +1414,9 @@ function buildCourse5(){
   coinRow(160,1,5);
   /* --- finale --- */
   walker(174); spike(178); blocks(180,8,'B?B');
-  turtle(185); walker(189); blocks(192,8,'?');
-  stairs(194,3,1); coinRow(190,9,3);
+  turtle(185); walker(189);
+  /* stairs set back from the goal gate so they do not overlap it */
+  stairs(190,3,1); coinRow(194,9,3); blocks(195,8,'?');
   /* goal gate at x=198, clear ground around it */
   bigCoins=[
     {x:22*TILE+16,y:7*TILE+16,taken:false},
