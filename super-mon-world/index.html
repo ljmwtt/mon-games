@@ -1404,10 +1404,11 @@ function buildCourse5(){
   /* --- snow slope: the snowball smashes the ice wall --- */
   snowballSpawner(143,5,1,146);
   coinRow(144,6,5); coinRow(150,7,4);
-  /* ice wall (rows 5-10) + roof over the secret alcove: the only
-     way in is through the wall the snowball breaks */
+  /* left ice wall (rows 5-10) the snowball breaks, right wall of
+     hard snow blocks it cannot break, roof over the alcove: the
+     alcove gate is a dead-end goal, the far goal is over the top */
   for(var wy=5;wy<=10;wy++){ set(158,wy,'iceblock'); set(159,wy,'iceblock');
-    set(170,wy,'iceblock'); set(171,wy,'iceblock'); }
+    set(170,wy,'hard'); set(171,wy,'hard'); }
   for(var rx=158;rx<=171;rx++) set(rx,4,'hard');
   coinRow(161,9,4); blocks(163,8,'F');
   /* normal route: ice ledges over the wall */
