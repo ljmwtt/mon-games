@@ -4601,7 +4601,9 @@ function fit(){
   }
   stageViewSize=null;
   var newVW=512;
-  if(newVW!==VW){ VW=newVW; cv.width=VW; }
+  if(newVW!==VW) VW=newVW;
+  /* stage select uses a full-screen canvas; restore the game size */
+  if(cv.width!==VW) cv.width=VW;
   if(cv.height!==VH) cv.height=VH;
   var scale=Math.min(w/VW,h/VH);
   var cw=Math.floor(VW*scale), ch=Math.floor(VH*scale);
