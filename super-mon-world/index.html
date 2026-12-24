@@ -1283,8 +1283,9 @@ function buildCourse3(){
   coinArc(169,9);
   /* --- finale --- */
   blocks(175,8,'B?B?B'); turtle(180); flyer(184,6);
-  walker(187); walker(189); blocks(192,8,'?'); coinRow(194,9,2);
-  stairs(197,4,1);
+  walker(187); walker(189); blocks(192,8,'?');
+  /* stairs set back from the goal gate so they do not crowd it */
+  stairs(193,4,1); coinRow(198,9,3);
   /* goal gate at x=204, clear ground around it */
   bigCoins=[
     {x:36*TILE+16,y:4*TILE+16,taken:false},
