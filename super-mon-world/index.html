@@ -1963,7 +1963,7 @@ function updatePlayer(dt){
     if(p.form==='small') setForm(p,'big');
     addScore(1000);
   }
-  /* goal tape / secret exit */
+  /* two goals: the alcove gate and the goal tape at the far end */
   var cDef=COURSES[courseIdx];
   if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>GROUND_Y*TILE-40){
     clearCourse(true);
@@ -1978,8 +1978,6 @@ function clearCourse(secret){
   secretFound=!!secret;
   sfx('goal');
   save.cleared[courseIdx]=true;
-  if(secret){ save.secret[courseIdx]=true; addScore(3000,p.x+12,p.y-30);
-    floats.push({x:p.x+12,y:p.y-52,text:'秘密の出口！',t:0}); }
   if(courseIdx+1<COURSES.length&&save.unlocked<courseIdx+2){
     save.unlocked=courseIdx+2; newlyUnlocked=true;
   }
@@ -2637,7 +2635,7 @@ function update(dt){
       showOverlay('コースクリア！',
         'スコア '+score+' ／ コイン '+coinCount+'枚<br>大きなコイン '+bigGot+' / 5　タイム '+Math.floor(elapsed)+'秒'+
         (newlyUnlocked?'<br>新しいコースが開いた！':'')+
-        (courseIdx===3?'<br>ワールド2への道が開いた！':'')+(secretFound?'<br>秘密の出口を見つけた！':'')+'<br>セーブしますか？',
+        (courseIdx===3?'<br>ワールド2への道が開いた！':'')+'<br>セーブしますか？',
         '▶ マップへ');
     }
   }
@@ -3771,11 +3769,6 @@ function drawSnowMap(){
       ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
       ctx.fillText('★',n.x+14,n.y-10);
     }
-    if(save.secret[i]){
-      circle(n.x-14,n.y-14,8,'#42a5f5');
-      ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif';
-      ctx.fillText('鍵',n.x-14,n.y-10.5);
-    }
     if(locked){
       R(n.x-6,n.y+8,12,10,'#5a4632');
       ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.5;
@@ -4177,8 +4170,8 @@ function draw(){
   drawPlatforms();
   drawSigns();
   drawGate(CHECK_X,false,checkpointHit);
-  if(COURSES[courseIdx].secret&&get(158,10)!=='iceblock')
-    drawGate(COURSES[courseIdx].secret*TILE,false,secretFound);
+  if(COURSES[courseIdx].secret)
+    drawGate(COURSES[courseIdx].secret*TILE,false,false);
   drawSnowballs();
   drawGate(GOAL_X,true,false);
   coins.forEach(function(c){
@@ -4258,7 +4251,7 @@ function refreshMapOverlay(){
   ovTitle.textContent='スーパーモンワールド';
   ovText.innerHTML='ワールド '+c.id+'「'+c.name+'」<br>'+
     (locked?'🔒 前のコースをクリアしよう':(c.theme==='fort'?'ボスを倒してゴールを目指そう！':'ゴールテープを目指して進もう！'))+
-    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5'+(save.secret[selectedCourse]?'　秘密の出口 ★':'');
+    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5';
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
