@@ -51,6 +51,10 @@
     color:#fff;background:linear-gradient(#ffcf3f,#f39c12);border:3px solid #7a4a16;border-radius:999px;
     box-shadow:0 5px 0 #7a4a16;cursor:pointer;font-family:inherit;
   }
+  @media (min-aspect-ratio:1/1){
+    #overlay.stage-mode #bigBtn{position:absolute;bottom:2px;left:50%;margin:0;transform:translateX(-50%) scale(.8)}
+  }
+  #stageBackBtn{height:40px;padding:0 16px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:15px;font-weight:800;color:#7a4a16;cursor:pointer;font-family:inherit;white-space:nowrap}
   #saveBtn{display:block;pointer-events:auto;margin:10px auto 0;padding:10px 34px;border:3px solid #7a4a16;border-radius:999px;background:#fff;color:#7a4a16;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit}
   #bigBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #7a4a16}
   .hidden{display:none!important}
@@ -161,6 +165,14 @@
     radial-gradient(ellipse 400px 125px at 98% 106%,#3d9440 62%,transparent 63%),
     linear-gradient(#2f9df6,#7ecbf7)}
   #util button{box-shadow:0 3px 8px rgba(0,40,80,.35)}
+  /* button-area background matches the course theme (portrait lower half):
+     hill = sky and hills (body default above), fort = torch-lit stone wall */
+  body[data-theme="fort"]{background:
+    radial-gradient(circle 90px at 12% 68%,rgba(255,150,60,.34),transparent 70%),
+    radial-gradient(circle 90px at 88% 68%,rgba(255,150,60,.34),transparent 70%),
+    repeating-linear-gradient(0deg,transparent 0 44px,rgba(0,0,0,.38) 44px 48px),
+    repeating-linear-gradient(90deg,transparent 0 74px,rgba(0,0,0,.30) 74px 78px),
+    linear-gradient(#565a70,#33384e 55%,#262b3f)}
   @media (max-aspect-ratio:1/1){
     #overlay .panel{padding:14px 20px}
     #overlay h1{font-size:22px}
@@ -723,6 +735,7 @@
         <p id="ovText">ワールド 1-1「はじまりの丘」<br>ゴールテープを目指して進もう！</p>
         <div id="courseNav" style="display:flex;justify-content:center;gap:14px;margin-top:8px">
           <button id="prevCourse" type="button" aria-label="前のコース" style="min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">◀</button>
+          <button id="stageBackBtn" type="button">ステージ選択</button>
           <button id="nextCourse" type="button" aria-label="次のコース" style="min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">▶</button>
         </div>
       </div>
@@ -764,6 +777,22 @@ var COURSES=[
   {id:'1-3',name:'とりの丘',theme:'hill',w:218,check:112,goal:204},
   {id:'1-4',name:'丘の城',theme:'fort',w:196,check:126,goal:188}
 ];
+/* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
+   Later stages are listed locked until their courses are built;
+   add a stage by flipping open:true and adding its courses. */
+var STAGES=[
+  {n:1,name:'丘',open:true},
+  {n:2,name:'？',open:false},
+  {n:3,name:'？',open:false},
+  {n:4,name:'？',open:false},
+  {n:5,name:'？',open:false},
+  {n:6,name:'？',open:false},
+  {n:7,name:'？',open:false},
+  {n:8,name:'？',open:false},
+  {n:9,name:'？',open:false},
+  {n:10,name:'？',open:false}
+];
+var selectedStage=0;
 var courseIdx=0, selectedCourse=0, theme='hill';
 var platforms=[], platT=0, lavaPits=[];
 var boss=null, projectiles=[], shockwaves=[];
@@ -808,8 +837,13 @@ var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDo
 window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
   if(e.repeat) return;
-  if(state==='title'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectCourse(selectedCourse-1);
+  if(state==='stage'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectStage(selectedStage-1);
+  else if(state==='stage'&&(e.code==='ArrowRight'||e.code==='KeyD')) selectStage(selectedStage+1);
+  else if(state==='stage'&&(e.code==='ArrowUp'||e.code==='KeyW')) selectStage(selectedStage-5);
+  else if(state==='stage'&&(e.code==='ArrowDown'||e.code==='KeyS')) selectStage(selectedStage+5);
+  else if(state==='title'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectCourse(selectedCourse-1);
   else if(state==='title'&&(e.code==='ArrowRight'||e.code==='KeyD')) selectCourse(selectedCourse+1);
+  else if(state==='title'&&e.code==='Escape') showStageSelect();
   if(KEYMAP[e.code]==='run') pressRun();
   else if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=true;
   else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='KeyW') pressJump();
@@ -1237,7 +1271,7 @@ function buildCourse4(){
 }
 
 /* ---------- game state ---------- */
-var state='title';           // title | play | dead | clear | over | pause
+var state='stage';           // stage | title(map) | play | dead | clear | over | pause
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
@@ -1246,7 +1280,7 @@ function beginEntrance(){ entranceT=(courseIdx===3)?1.15:0; if(entranceT>0&&play
 var frame=0;
 
 function newPlayer(x,y){
-  return {x:x,y:y,w:24,h:28,vx:0,vy:0,face:1,onGround:false,coyote:0,jbuf:0,
+  return {x:x,y:y,w:24,h:28,vx:0,vy:0,sx:0,sy:0,pMeter:0,takeoffMeter:0,phase:0,phaseT:0,budget:0,prevDir:0,face:1,onGround:false,coyote:0,jbuf:0,
           form:'small', /* small | big | cape */
           spinning:false,invuln:0,skid:false,crouch:false,gliding:false,flying:0,
           animT:0,dead:false,goalWalk:false};
@@ -1456,7 +1490,7 @@ function updatePlayer(dt){
   if(entranceT>0&&p.x>7*TILE) entranceT=0; /* teleported away: no entrance */
   if(entranceT>0){ /* castle-gate entrance: brief auto-walk, then control */
     entranceT-=dt;
-    p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620);
+    p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620); p.sy=p.vy/7.5;
     moveCollide(p,dt,true); p.animT+=dt*9;
     jumpPressed=false; spinPressed=false; runPressed=false;
     if(entranceT<=0){ p.vx=0; p.sx=0; }
@@ -1473,7 +1507,7 @@ function updatePlayer(dt){
      disassembly addresses $00D345/$00D535/$00D7A5/$00D7D9),
      smwspeedruns Advanced Flying Techniques, TASVideos SMW resources. */
   var SUB=7.5;
-  if(p.sx===undefined){p.sx=p.vx/SUB;p.sy=p.vy/SUB;p.pMeter=0;p.takeoffMeter=0;p.phase=0;p.phaseT=0;p.budget=0;p.prevDir=0;}
+  if(p.sx===undefined||p.sy===undefined){p.sx=p.vx/SUB;p.sy=p.vy/SUB;p.pMeter=0;p.takeoffMeter=0;p.phase=0;p.phaseT=0;p.budget=0;p.prevDir=0;}
   /* resync if outside code (stomp bounce etc.) changed vx/vy */
   if(Math.abs(p.vx-p.sx*SUB)>0.01)p.sx=p.vx/SUB;
   if(Math.abs(p.vy-p.sy*SUB)>0.01)p.sy=p.vy/SUB;
@@ -2302,7 +2336,7 @@ function drawSunsetBackground(){
   /* purple far hills */
   for(var j=0;j<6;j++){
     var hx=((j*260+60-cam.x*0.45)%(VW+340)+VW+340)%(VW+340)-170;
-    var base=VH-64-cam.y*0.25;
+    var base=GROUND_Y*TILE-cam.y+6;
     ctx.fillStyle='#6e3b6e';
     ctx.beginPath(); ctx.moveTo(hx-95,base); ctx.quadraticCurveTo(hx,base-110,hx+95,base); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#8a4a7d';
@@ -2311,7 +2345,7 @@ function drawSunsetBackground(){
   /* dark bushes */
   for(var b2=0;b2<8;b2++){
     var bx2=((b2*190+30-cam.x*0.7)%(VW+220)+VW+220)%(VW+220)-110;
-    var by2=VH-58-cam.y*0.55;
+    var by2=GROUND_Y*TILE-cam.y-4;
     circle(bx2,by2,17,'#4a2c5a'); circle(bx2+20,by2+3,13,'#4a2c5a'); circle(bx2-20,by2+4,12,'#4a2c5a');
     circle(bx2-6,by2-6,3,'#e8833a'); circle(bx2+14,by2-2,3,'#ffb26b');
   }
@@ -2401,7 +2435,7 @@ function drawBackground(){
   /* far hills */
   for(var j=0;j<6;j++){
     var hx=((j*260+60-cam.x*0.45)%(VW+340)+VW+340)%(VW+340)-170;
-    var base=VH-64-cam.y*0.25;
+    var base=GROUND_Y*TILE-cam.y+6;
     ctx.fillStyle='#3fae4a';
     ctx.beginPath(); ctx.moveTo(hx-95,base); ctx.quadraticCurveTo(hx,base-118,hx+95,base); ctx.closePath(); ctx.fill();
     ctx.fillStyle='#57c75e';
@@ -2411,7 +2445,7 @@ function drawBackground(){
   /* bushes */
   for(var b=0;b<8;b++){
     var bx=((b*190+30-cam.x*0.7)%(VW+220)+VW+220)%(VW+220)-110;
-    var by=VH-58-cam.y*0.55;
+    var by=GROUND_Y*TILE-cam.y-4;
     circle(bx,by,17,'#35a047'); circle(bx+20,by+3,13,'#35a047'); circle(bx-20,by+4,12,'#35a047');
     circle(bx-6,by-6,3,'#7ed957'); circle(bx+14,by-2,3,'#7ed957');
   }
@@ -3277,8 +3311,117 @@ function drawTitle(){
   ctx.restore();
 }
 
+/* stage select: 5 cards per row; layout shared by drawing and tap hits */
+function stageCardRect(i){
+  var col=i%5, row=Math.floor(i/5);
+  return {x:20+col*96, y:84+row*70, w:88, h:62};
+}
+function drawStageSelect(){
+  var keepTheme=theme; theme='hill';
+  drawBackground();
+  theme=keepTheme;
+  /* rolling hills along the bottom */
+  ctx.fillStyle='#37b24d';
+  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,258);
+  ctx.quadraticCurveTo(128,222,256,252);
+  ctx.quadraticCurveTo(384,278,512,246);
+  ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#57c75e';
+  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,272);
+  ctx.quadraticCurveTo(170,240,340,266);
+  ctx.quadraticCurveTo(440,280,512,262);
+  ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
+  ctx.font='bold 19px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.textAlign='left';
+  ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillText('ステージ選択',17,33);
+  ctx.fillStyle='#ffffff'; ctx.fillText('ステージ選択',16,32);
+  STAGES.forEach(function(st,i){
+    var r=stageCardRect(i), sel=i===selectedStage;
+    var lift=sel?Math.round(Math.sin(frame*0.14)*2)-3:0;
+    var x=r.x, y=r.y+lift;
+    /* card shadow + body */
+    ctx.fillStyle='rgba(0,0,0,0.28)';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x+2,y+5,r.w,r.h,12); else ctx.rect(x+2,y+5,r.w,r.h);
+    ctx.fill();
+    var g=ctx.createLinearGradient(0,y,0,y+r.h);
+    if(st.open){ g.addColorStop(0,'#8fd8ff'); g.addColorStop(0.62,'#cdeffd'); g.addColorStop(0.63,'#57c75e'); g.addColorStop(1,'#37b24d'); }
+    else{ g.addColorStop(0,'#5a6478'); g.addColorStop(1,'#39415a'); }
+    ctx.fillStyle=g;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
+    ctx.fill();
+    ctx.save();
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
+    ctx.clip();
+    if(st.open){
+      /* mini hill scene: sun, hill, flowers, castle silhouette */
+      circle(x+13,y+13,7,'#ffd83d');
+      ctx.fillStyle='#2f9e44';
+      ctx.beginPath(); ctx.moveTo(x-6,y+r.h);
+      ctx.quadraticCurveTo(x+30,y+22,x+62,y+r.h); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#565a70';
+      R(x+64,y+34,16,28); R(x+60,y+27,8,35); R(x+80,y+27,8,35);
+      ctx.fillStyle='#a5273a';
+      ctx.beginPath(); ctx.moveTo(x+73,y+19); ctx.lineTo(x+85,y+23); ctx.lineTo(x+73,y+27);
+      ctx.closePath(); ctx.fill();
+      R(x+71,y+17,2,12,'#7a4a16');
+      [[x+16,y+52,'#ff8fab'],[x+30,y+57,'#fff3bf'],[x+44,y+53,'#ffffff']].forEach(function(fl){
+        circle(fl[0],fl[1],3,fl[2]); circle(fl[0],fl[1],1.2,'#f6a609');
+      });
+    }else{
+      /* locked: big ? and a padlock */
+      ctx.fillStyle='rgba(255,255,255,0.32)';
+      ctx.font='bold 34px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('？',x+r.w/2,y+38);
+      R(x+r.w/2-8,y+44,16,13,'#2c3247');
+      ctx.strokeStyle='#2c3247'; ctx.lineWidth=3.5;
+      ctx.beginPath(); ctx.arc(x+r.w/2,y+44,6.5,Math.PI,0); ctx.stroke();
+      circle(x+r.w/2,y+50,2.6,'#ffd83d');
+    }
+    ctx.restore();
+    ctx.strokeStyle=sel?'#ffd83d':'rgba(122,74,22,0.85)';
+    ctx.lineWidth=sel?4.5:2.5;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
+    ctx.stroke();
+    /* stage number + name */
+    ctx.textAlign='center';
+    ctx.font='bold 15px "Hiragino Maru Gothic ProN",sans-serif';
+    ctx.fillStyle='rgba(0,0,0,0.45)';
+    ctx.fillText('ステージ '+st.n,x+r.w/2+1,y+19);
+    ctx.fillStyle='#ffffff';
+    ctx.fillText('ステージ '+st.n,x+r.w/2,y+18);
+    if(st.open){
+      ctx.font='bold 16px "Hiragino Maru Gothic ProN",sans-serif';
+      ctx.fillStyle='rgba(0,0,0,0.45)';
+      ctx.fillText(st.name,x+r.w/2+15,y+r.h-7);
+      ctx.fillStyle='#fff7dd';
+      ctx.fillText(st.name,x+r.w/2+14,y+r.h-8);
+    }
+  });
+  /* Shiro stands on the selected open card */
+  var selSt=STAGES[selectedStage];
+  if(selSt&&selSt.open){
+    var sr=stageCardRect(selectedStage);
+    var saveCam={x:cam.x,y:cam.y};
+    cam.x=0; cam.y=0;
+    var tp=newPlayer(0,0);
+    tp.form='cape'; tp.h=44; tp.x=0; tp.y=-44; tp.face=1; tp.vx=0;
+    tp.onGround=true; tp.animT=frame*0.12;
+    ctx.save();
+    ctx.translate(sr.x+6,sr.y+sr.h-2);
+    ctx.scale(0.78,0.78);
+    drawShiro(tp);
+    ctx.restore();
+    cam.x=saveCam.x; cam.y=saveCam.y;
+  }
+}
+
 function draw(){
   ctx.clearRect(0,0,VW,VH);
+  if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   drawBackground();
   var shx=shake>0?(Math.random()*10-5):0, shy=shake>0?(Math.random()*8-4):0;
@@ -3357,7 +3500,7 @@ var overlay=document.getElementById('overlay'),
     ovTitle=document.getElementById('ovTitle'),
     ovText=document.getElementById('ovText'),
     bigBtn=document.getElementById('bigBtn');
-function showOverlay(title,html,btn){ fit();
+function showOverlay(title,html,btn){ fit(); overlay.classList.remove('stage-mode');
   ovTitle.textContent=title; ovText.innerHTML=html; bigBtn.textContent=btn;
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
@@ -3365,6 +3508,7 @@ function showOverlay(title,html,btn){ fit();
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
 function refreshMapOverlay(){
+  overlay.classList.remove('stage-mode');
   var c=COURSES[selectedCourse];
   var locked=selectedCourse>=save.unlocked;
   ovTitle.textContent='スーパーモンワールド';
@@ -3374,8 +3518,30 @@ function refreshMapOverlay(){
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
+  document.getElementById('stageBackBtn').style.display='';
   overlay.classList.remove('hidden');
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+}
+function refreshStageOverlay(){
+  overlay.classList.add('stage-mode');
+  var st=STAGES[selectedStage];
+  ovTitle.textContent='スーパーモンワールド';
+  ovText.innerHTML='ステージ'+st.n+'「'+st.name+'」<br>'+
+    (st.open?'コース 1-1 〜 1-4':'🔒 まだあそべない');
+  bigBtn.textContent=st.open?'▶ ステージ'+st.n+'へ':'🔒 まだあそべない';
+  document.getElementById('saveBtn').style.display='none';
+  document.getElementById('courseNav').style.display='flex';
+  document.getElementById('stageBackBtn').style.display='none';
+  overlay.classList.remove('hidden');
+  document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+}
+function selectStage(i){
+  selectedStage=clamp(i,0,STAGES.length-1);
+  if(state==='stage') refreshStageOverlay();
+}
+function showStageSelect(){
+  state='stage';
+  refreshStageOverlay();
 }
 function selectCourse(i){
   selectedCourse=clamp(i,0,COURSES.length-1);
@@ -3409,7 +3575,10 @@ function setChrome(play){
 function hideOverlay(){ fit(); overlay.classList.add('hidden'); document.getElementById('controls').style.visibility='visible'; document.getElementById('pauseBtn').style.display=''; setChrome(true); }
 function bigAction(){
   audio();
-  if(state==='title'){
+  if(state==='stage'){
+    if(STAGES[selectedStage].open) showMap(selectedCourse,'keep');
+    else sfx('bump');
+  }else if(state==='title'){
     if(selectedCourse<save.unlocked) startCourse(selectedCourse,true);
   }else if(state==='over'){
     score=0; coinCount=0; lives=5;
@@ -3448,16 +3617,32 @@ document.getElementById('mapBtn').addEventListener('click',function(){
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
 function restartGame(){
   audio();
+  if(state==='stage'){ if(STAGES[selectedStage].open) showMap(selectedCourse,'keep'); return; }
   if(state==='title'&&selectedCourse>=save.unlocked) return;
   startCourse(state==='title'?selectedCourse:courseIdx,false);
 }
-document.getElementById('prevCourse').addEventListener('click',function(){ audio(); selectCourse(selectedCourse-1); });
-document.getElementById('nextCourse').addEventListener('click',function(){ audio(); selectCourse(selectedCourse+1); });
+document.getElementById('prevCourse').addEventListener('click',function(){ audio();
+  if(state==='stage') selectStage(selectedStage-1); else selectCourse(selectedCourse-1); });
+document.getElementById('nextCourse').addEventListener('click',function(){ audio();
+  if(state==='stage') selectStage(selectedStage+1); else selectCourse(selectedCourse+1); });
+document.getElementById('stageBackBtn').addEventListener('click',function(){ audio();
+  if(state==='title') showStageSelect(); });
 cv.addEventListener('pointerdown',function(e){
   audio();
-  if(state!=='title') return;
+  if(state!=='title'&&state!=='stage') return;
   var r=cv.getBoundingClientRect();
   var mx=(e.clientX-r.left)/r.width*VW, my=(e.clientY-r.top)/r.height*VH;
+  if(state==='stage'){
+    for(var si=0;si<STAGES.length;si++){
+      var sr=stageCardRect(si);
+      if(mx>=sr.x-4&&mx<=sr.x+sr.w+4&&my>=sr.y-6&&my<=sr.y+sr.h+4){
+        if(si===selectedStage&&STAGES[si].open) showMap(selectedCourse,'keep');
+        else selectStage(si);
+        break;
+      }
+    }
+    return;
+  }
   for(var i=0;i<MAP_NODES.length;i++){
     var n=MAP_NODES[i];
     if(Math.abs(mx-n.x)<38&&Math.abs(my-n.y)<38){
@@ -3494,6 +3679,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 /* ---------- main loop (fixed timestep) ---------- */
 resetGame(true);
 showMap(Math.min(save.unlocked-1,COURSES.length-1),'saved');
+showStageSelect();
 fit();
 var last=performance.now(), acc=0, STEP=1/60;
 function loop(now){
@@ -3506,6 +3692,8 @@ function loop(now){
     if(n===5) acc=0;
   }
   draw();
+  var wantTheme=(state==='stage'||state==='title')?'hill':theme;
+  if(document.body.dataset.theme!==wantTheme) document.body.dataset.theme=wantTheme;
   syncReserveBtn();
 }
 requestAnimationFrame(loop);
@@ -3548,6 +3736,10 @@ window.SHIRO_GAME={
   get enemies(){return enemies.map(function(e){return {kind:e.kind,x:e.x,y:e.y,state:e.state,dead:e.dead,active:e.active,mode:e.mode,shadowX:e.shadowX};});},
   get save(){return JSON.parse(JSON.stringify(save));},
   selectCourse:selectCourse,
+  get stage(){return selectedStage;},
+  get stages(){return STAGES.map(function(st){return {n:st.n,name:st.name,open:st.open};});},
+  selectStage:selectStage,
+  showStageSelect:showStageSelect,
   showMap:showMap,
   startCourse:function(i){ if(i<save.unlocked) startCourse(i,true); },
   update:function(dt){ update(dt); },
@@ -3640,7 +3832,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →"};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
@@ -3721,7 +3913,7 @@ if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';doc
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');
   if(!link||window.__monLeaveConfirm)return; window.__monLeaveConfirm=true;
-  function playing(){ try{ return !!(typeof state!=='undefined'&&state!=='title'); }catch(e){ return false; } }
+  function playing(){ try{ return !!(typeof state!=='undefined'&&state!=='title'&&state!=='stage'); }catch(e){ return false; } }
   function en(){ try{ var q=new URLSearchParams(location.search).get('lang'); if(q)return q==='en';
     return (localStorage.getItem('mon-lang')==='en')||/MON-GAMES/.test(link.textContent); }catch(e){return false;} }
   var ov=document.createElement('div');
