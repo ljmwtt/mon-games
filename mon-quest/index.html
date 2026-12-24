@@ -138,9 +138,9 @@ body{background:
 /* Day 5: menu button + status panel. Controls live in the empty margins:
    portrait = below the stage, landscape = right margin above the A button. */
 #pad button.active{background:rgba(255,215,94,.75);color:#222}
-#btnMenu{position:fixed;right:18px;bottom:118px;z-index:4;width:58px;height:52px;border-radius:14px;
-  border:2px solid rgba(255,255,255,.75);background:rgba(10,16,32,.55);color:#fff;
-  font-family:'DotGothic16',sans-serif;font-size:13px;font-weight:800;cursor:pointer;display:none}
+#btnMenu{position:fixed;right:14px;bottom:118px;z-index:4;width:72px;height:52px;border-radius:14px;padding:0;
+  border:2px solid rgba(255,255,255,.75);background:rgba(10,16,32,.55);color:#fff;white-space:nowrap;
+  font-family:'DotGothic16',sans-serif;font-size:14px;font-weight:800;cursor:pointer;display:none}
 #btnMenu:active{background:rgba(255,215,94,.75);color:#222}
 @media(pointer:coarse){#btnMenu.on{display:block}}
 #menuPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
@@ -161,7 +161,7 @@ body{background:
      menu button above the A button, clear of both pad and A */
   #menuPanel{position:fixed;top:calc(46px + 75vw + 12px);bottom:auto;transform:translateX(-50%);
     width:min(94vw,520px);max-height:calc(100dvh - 46px - 75vw - 24px)}
-  #btnMenu{right:20px;bottom:154px;width:64px;height:52px}
+  #btnMenu{right:16px;bottom:154px;width:76px;height:52px;font-size:15px}
 }
 @media(min-aspect-ratio:1/1) and (max-height:500px){
   /* landscape phone: panel centred on the stage, narrower than the stage
@@ -169,6 +169,12 @@ body{background:
   #menuPanel{width:min(54vw,440px);font-size:14px;padding:10px 14px}
   #menuTitle{font-size:17px}
   #menuBtns button{min-height:42px;font-size:14px}
+}
+/* Day 5 phone check: battle HUD/menu must not cover the enemy or clip labels */
+body.in-battle #hud{font-size:13px;padding:4px 9px;line-height:1.3}
+body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
+@media(max-aspect-ratio:1/1){
+  #bmenu button{font-size:12px;padding:10px 2px;letter-spacing:-.5px}
 }
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
