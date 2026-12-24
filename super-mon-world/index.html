@@ -3739,7 +3739,7 @@ function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
 function beginCourseMap(){
   var view=stageViewSize||{w:cv.clientWidth||512,h:cv.clientHeight||288,
                            dpr:Math.min(window.devicePixelRatio||1,2)};
-  var zoom=clamp(Math.min(view.w,view.h)/250,1.3,2);
+  var zoom=clamp(Math.min(view.w,view.h)/340,0.95,1.45);
   var viewW=view.w/zoom, viewH=view.h/zoom;
   var sn=mapShiroPos();
   function camTarget(fx,fy){
