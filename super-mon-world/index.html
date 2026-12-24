@@ -227,9 +227,9 @@
   #wrap:has(#overlay:is(.stage-mode,.map-mode)) canvas{image-rendering:auto}
   #overlay:is(.stage-mode,.map-mode){position:absolute;inset:0;padding:0;pointer-events:none}
   #overlay:is(.stage-mode,.map-mode) .panel{
-    position:absolute;left:10px;top:10px;width:auto;max-width:min(72vw,320px);box-sizing:border-box;
-    margin:0;padding:8px 18px;transform:none;text-align:center;pointer-events:auto;
-    transition:left .4s ease,top .4s ease}
+    position:absolute;left:10px;top:10px;width:fit-content;max-width:min(72vw,320px);box-sizing:border-box;
+    margin:0;padding:6px 14px;transform:none;text-align:center;pointer-events:auto;
+    transition:left .4s ease,top .4s ease,width .25s ease}
   #overlay:is(.stage-mode,.map-mode) h1{font-family:'Mochiy Pop One','Hiragino Maru Gothic ProN',sans-serif;
     font-size:22px;font-weight:400;letter-spacing:.04em;margin:0;line-height:1.35;white-space:nowrap;
     text-shadow:2px 2px 0 #ffe3a3}
