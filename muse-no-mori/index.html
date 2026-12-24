@@ -1030,7 +1030,7 @@ function buildInstanced(scene){
         r:[dummy.rotation.x,dummy.rotation.y,dummy.rotation.z],f:1});
     });
     im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im);
-    if(fade){fadeInst.push({im:im,base:base,mode:fade});occluders.push(im);}
+    if(fade){occluders.push(im);}
   }
   make(new THREE.CylinderGeometry(0.34,0.55,2.6,9),mat(0x7a4a21,0.95),instData.trunks,true,
     (it,d)=>d.scale.set(it.s,it.s,it.s),'thin');
@@ -2493,40 +2493,10 @@ function segDist(px,py,pz,ax,ay,az,bx,by,bz){
 }
 function updateOcclusion(now){
   if(now-occAt<60)return;
-  const occDt=Math.min(0.5,(now-occAt)/1000);
   occAt=now;
   const py=groundH(player.x,player.z);
-  // カメラから主人公・近くの住民への線をふさぐ葉を縮める
-  const targets=[{x:player.x,y:py+1.5,z:player.z}];
-  [grandpa,umi].forEach(o=>{
-    if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17)
-      targets.push({x:o.position.x,y:1.6,z:o.position.z});
-  });
   const cam=camera.position;
-  for(const entry of fadeInst){
-    let changed=false;
-    entry.base.forEach((b,i)=>{
-      let want=1;
-      for(const tg of targets){
-        const sd=segDist(b.p[0],b.p[1],b.p[2],cam.x,cam.y,cam.z,tg.x,tg.y,tg.z);
-        const r=Math.max(b.s[0],b.s[2]);
-        if(sd.t>0.04&&sd.t<0.97&&sd.d<r*1.55+1.5){want=entry.mode==='thin'?0.3:0.22;break;}
-      }
-      if(Math.abs(b.f-want)>0.02){
-        b.f+=(want-b.f)*Math.min(1,occDt*7);
-        if(Math.abs(b.f-want)<=0.02)b.f=want;
-        occDummy.position.set(b.p[0],b.p[1],b.p[2]);
-        occDummy.rotation.set(b.r[0],b.r[1],b.r[2]);
-        if(entry.mode==='thin')occDummy.scale.set(b.s[0]*b.f,b.s[1],b.s[2]*b.f);
-        else occDummy.scale.set(b.s[0]*b.f,b.s[1]*b.f,b.s[2]*b.f);
-        occDummy.updateMatrix();
-        entry.im.setMatrixAt(i,occDummy.matrix);
-        changed=true;
-      }
-    });
-    if(changed)entry.im.instanceMatrix.needsUpdate=true;
-  }
-  // それでも隠れているなら、名前札と足元の輪で位置を示す
+  // 隠れているときは、名前札と足元の輪で位置を示す（木自体は変えない）
   const head=new THREE.Vector3(player.x,py+1.9,player.z);
   const dir=head.clone().sub(cam);
   const dist=dir.length();
