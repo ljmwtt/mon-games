@@ -270,7 +270,7 @@
     .panel { padding:10px 14px; }
     .langRow { margin-bottom:3px; flex-wrap:nowrap; gap:5px; }
     .langSeg button { min-height:32px; padding:3px 10px; font-size:13px; white-space:nowrap; }
-    #menuGyroBtn,#sensBtn { min-height:32px; padding:3px 7px; font-size:11.5px; white-space:nowrap; }
+    #menuGyroBtn,#sensBtn,#padGyroBtn { min-height:32px; padding:3px 6px; font-size:11.5px; white-space:nowrap; }
     h1.logo { font-size:36px; }
     .tagline { font-size:13.5px; margin-top:2px; }
     .howto { gap:6px; margin-top:8px; }
@@ -338,7 +338,7 @@
           "start start"; }
       #menuOverlay .langRow { grid-area:lang; flex-wrap:nowrap; margin:0; gap:6px; }
       #menuOverlay .langSeg button { min-height:28px; padding:2px 8px; font-size:12px; white-space:nowrap; }
-      #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn { min-height:28px; padding:2px 6px; font-size:10.5px; white-space:nowrap; }
+      #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn,#menuOverlay #padGyroBtn { min-height:28px; padding:2px 5px; font-size:10.5px; white-space:nowrap; }
       #menuOverlay h1.logo { grid-area:logo; font-size:36px; line-height:1.1; }
       #menuOverlay .tagline { grid-area:tagline; font-size:14px; margin:2px 0 0; }
       #menuOverlay .segLabel { margin:5px 0 2px; font-size:11px; }
@@ -383,14 +383,19 @@
   #sensNote { margin:2px 0 14px; font-size:12.5px; line-height:1.55; color:#cbd5e1; text-align:center; }
   .sensBtns { display:flex; gap:10px; }
   .sensBtns button { flex:1; min-height:46px; }
-  #sensBtn { white-space:nowrap; }
+  #sensBtn,#padGyroBtn { white-space:nowrap; }
+  #padGyroBtn.on { border-color:#4ade80; color:#bbf7d0; }
+  #padGyroBtn.unsupported { opacity:.72; }
+  #padGyroStatus { margin:-4px 0 12px; font-size:12.5px; line-height:1.55;
+    color:#cbd5e1; text-align:center; }
   @media (max-height:600px) {
     #sensOverlay .panel { padding:12px 18px 10px; }
     #sensOverlay h2 { font-size:21px; margin-bottom:9px; }
-    .sensRow { margin-bottom:9px; }
-    .sensHead { margin-bottom:2px; font-size:14px; }
-    .sensRow input[type="range"] { height:28px; }
-    #sensNote { margin-bottom:9px; font-size:11.5px; }
+    .sensRow { margin-bottom:6px; }
+    .sensHead { margin-bottom:1px; font-size:14px; }
+    .sensRow input[type="range"] { height:25px; }
+    #padGyroStatus { margin:-2px 0 7px; font-size:11.5px; }
+    #sensNote { margin-bottom:7px; font-size:11.5px; }
     .sensBtns button { min-height:40px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -458,6 +463,7 @@
         <button data-lang="en">English</button>
       </div>
       <button class="smallBtn" id="menuGyroBtn" hidden>ジャイロ許可</button>
+      <button class="smallBtn" id="padGyroBtn" type="button">🎮接続</button>
       <button class="smallBtn" id="sensBtn" type="button">感度</button>
     </div>
     <h1 class="logo"><span class="b">Ayumo</span><span class="o">doon</span></h1>
@@ -508,13 +514,18 @@
   <div class="panel">
     <h2 id="sensTitle">感度設定</h2>
     <div class="sensRow">
-      <div class="sensHead"><label id="stickSensLabel" for="stickSensRange">右スティック感度</label><span class="sensVal" id="stickSensVal">×1.0</span></div>
-      <input id="stickSensRange" type="range" min="0.2" max="2" step="0.1" value="1">
+      <div class="sensHead"><label id="stickSensLabel" for="stickSensRange">右スティック感度</label><span class="sensVal" id="stickSensVal">0.0</span></div>
+      <input id="stickSensRange" type="range" min="-5" max="5" step="0.5" value="0">
     </div>
     <div class="sensRow">
-      <div class="sensHead"><label id="gyroSensLabel" for="gyroSensRange">ジャイロ感度</label><span class="sensVal" id="gyroSensVal">×1.0</span></div>
-      <input id="gyroSensRange" type="range" min="0.2" max="2" step="0.1" value="1">
+      <div class="sensHead"><label id="gyroSensLabel" for="gyroSensRange">ジャイロ感度</label><span class="sensVal" id="gyroSensVal">0.0</span></div>
+      <input id="gyroSensRange" type="range" min="-5" max="5" step="0.5" value="0">
     </div>
+    <div class="sensRow">
+      <div class="sensHead"><label id="padGyroSensLabel" for="padGyroSensRange">コントローラージャイロ感度</label><span class="sensVal" id="padGyroSensVal">0.0</span></div>
+      <input id="padGyroSensRange" type="range" min="-5" max="5" step="0.5" value="0">
+    </div>
+    <p id="padGyroStatus" role="status"></p>
     <p id="sensNote">設定はこの端末に保存されます。コントローラーはYで開き、十字キー／左スティックで選び、左右で変えられます。</p>
     <div class="sensBtns">
       <button class="ghostBtn" id="sensReset" type="button">標準に戻す</button>
@@ -550,7 +561,7 @@ var LANG = "ja";
 var STR = {
   ja:{ tagline:"ナワバリバトル",
     howMoveT:"移動", howMove:"左スティック / WASD",
-    howAimT:"視点・照準", howAim:"右スティック / ジャイロ / 右ドラッグ",
+    howAimT:"視点・照準", howAim:"右スティック左右＋ジャイロ（Yで視点リセット）",
     howShootT:"撃つ", howShoot:"長押しで発射",
     howSwimT:"潜る・壁登り", howSwim:"高速移動＆回復。壁も登れる",
     howBombT:"ボム", howBomb:"ボムボタン / Fキー",
@@ -586,12 +597,19 @@ var STR = {
     stats:function(s,d,p){ return "たおした数 "+s+"　やられた数 "+d+"<br>あなたの塗り "+p+"%"; },
     soundOn:"音 オン", soundOff:"音 オフ", restart:"最初から",
     gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ",
-    sensBtn:"感度", sensTitle:"感度設定", stickSensLabel:"右スティック感度", gyroSensLabel:"ジャイロ感度",
-    sensNote:"設定はこの端末に保存されます。コントローラーはYで開き、十字キー／左スティックで選び、左右で変えられます。",
+    sensBtn:"感度", sensTitle:"感度設定", stickSensLabel:"右スティック感度", gyroSensLabel:"スマホジャイロ感度",
+    padGyroSensLabel:"コントローラージャイロ感度",
+    padGyroConnect:"🎮接続", padGyroOn:"🎮ジャイロON", padGyroOff:"🎮ジャイロOFF", padGyroUnsupported:"🎮不可",
+    padGyroTitle:"コントローラー自体のジャイロを接続",
+    padGyroReady:"コントローラージャイロ：接続済み。右スティック左右＋ジャイロで照準、Yで視点リセット。",
+    padGyroWaiting:"コントローラージャイロ：接続待ち。🎮接続を押して、対応コントローラーを選んでください（パソコンのChrome／Edge／Opera）。",
+    padGyroNoWebHid:"コントローラージャイロ：このブラウザでは使えません。パソコンのChrome／Edge／Operaで🎮接続を押してください。右スティック照準は使えます。",
+    padGyroError:"コントローラージャイロ：接続できませんでした。ほかのアプリが使用中でないか確かめて、もう一度🎮接続を押してください。",
+    sensNote:"感度は-5〜5（0.5刻み）で、この端末に保存されます。メニューではYで開き、十字キー／左スティックで選び、左右で変えられます。",
     sensReset:"標準に戻す", sensClose:"閉じる" },
   en:{ tagline:"Turf War",
     howMoveT:"Move", howMove:"Left stick / WASD",
-    howAimT:"Camera / Aim", howAim:"Right stick / tilt device (gyro) / drag right side",
+    howAimT:"Camera / Aim", howAim:"Right stick left/right + gyro (Y resets view)",
     howShootT:"Shoot", howShoot:"Fire button / hold click",
     howSwimT:"Swim / Climb", howSwim:"Dive in your ink to dash & refill. Swim up walls you painted (Shift)",
     howBombT:"Bomb", howBomb:"Bomb button / F key",
@@ -627,8 +645,15 @@ var STR = {
     stats:function(s,d,p){ return "Splats "+s+"　Splatted "+d+"<br>Your paint "+p+"%"; },
     soundOn:"SOUND ON", soundOff:"SOUND OFF", restart:"Restart",
     gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF",
-    sensBtn:"Sensitivity", sensTitle:"Sensitivity", stickSensLabel:"Right stick sensitivity", gyroSensLabel:"Gyro sensitivity",
-    sensNote:"Settings are saved on this device. With a controller, open with Y, choose with the D-pad / left stick and change with left / right.",
+    sensBtn:"Sensitivity", sensTitle:"Sensitivity", stickSensLabel:"Right stick sensitivity", gyroSensLabel:"Device gyro sensitivity",
+    padGyroSensLabel:"Controller gyro sensitivity",
+    padGyroConnect:"🎮 Connect", padGyroOn:"🎮 Gyro ON", padGyroOff:"🎮 Gyro OFF", padGyroUnsupported:"🎮 N/A",
+    padGyroTitle:"Connect the controller's own gyro",
+    padGyroReady:"Controller gyro: connected. Aim with right-stick left/right + gyro; Y resets the view.",
+    padGyroWaiting:"Controller gyro: not connected. Press 🎮 Connect and choose a supported controller (Chrome / Edge / Opera on a computer).",
+    padGyroNoWebHid:"Controller gyro: unavailable in this browser. Use Chrome / Edge / Opera on a computer and press 🎮 Connect. Right-stick aim still works.",
+    padGyroError:"Controller gyro: could not connect. Check no other app is holding the controller, then press 🎮 Connect again.",
+    sensNote:"Sensitivity is -5 to 5 in 0.5 steps, saved on this device. In the menu, open with Y, choose with the D-pad / left stick and change with left / right.",
     sensReset:"Reset", sensClose:"Close" }
 };
 function T(k){ return STR[LANG][k]; }
@@ -636,7 +661,7 @@ function applyLang(){
   document.documentElement.lang = LANG;
   ["tagline","howMoveT","howMove","howAimT","howAim","howShootT","howShoot","howSwimT","howSwim",
    "howBombT","howBomb","howSuperT","howSuper","weaponLabel","gearLabel","modeLabel","stageLabel",
-   "sensBtn","sensTitle","stickSensLabel","gyroSensLabel","sensNote","sensReset","sensClose"]
+   "sensBtn","sensTitle","stickSensLabel","gyroSensLabel","padGyroSensLabel","sensNote","sensReset","sensClose"]
    .forEach(function(id){ document.getElementById(id).textContent = T(id); });
   document.querySelectorAll("#weaponSeg button").forEach(function(b){
     b.textContent = T("weapons")[b.getAttribute("data-weapon")];
@@ -671,7 +696,7 @@ function applyLang(){
     b.classList.toggle("on",b.getAttribute("data-lang")===LANG);
   });
   document.getElementById("restartBtn").title = T("restart");
-  updateSoundBtn(); updateGyroBtn(); lastChargeShown = -1; updateSpecialBtn();
+  updateSoundBtn(); updateGyroBtn(); if(typeof updatePadGyroUI==="function") updatePadGyroUI(); lastChargeShown = -1; updateSpecialBtn();
 }
 
 /* ================= audio ================= */
@@ -2133,35 +2158,53 @@ function updateAI(f,dt){
    Pitch stops at +-60deg so the camera never points straight up/down.
    The camera only ever follows the *change* from a zero point taken at
    match start / gyro ON / respawn, never the device's absolute heading. */
-/* sensitivity settings (saved on this device) */
-function loadSens(key){
-  try{
-    var v=parseFloat(localStorage.getItem(key));
-    if(isFinite(v)) return Math.min(2,Math.max(0.2,Math.round(v*10)/10));
-  }catch(e){}
-  return 1;
+/* sensitivity settings (saved on this device): -5..5 in 0.5 steps,
+   like the reference game. 0 is the old x1.0; -5 is x0.2 and +5 is x2.0,
+   so settings saved by the old x0.2..x2.0 sliders migrate by feel. */
+function sensMult(v){ return v<0 ? 1+v*0.16 : 1+v*0.2; }
+function sensFromMult(m){
+  var v=m<1 ? (m-1)/0.16 : (m-1)/0.2;
+  return Math.min(5,Math.max(-5,Math.round(v*2)/2));
 }
-var stickSens=loadSens("ayumodoon-stick-sens");
-var gyroSens=loadSens("ayumodoon-gyro-sens");
+function loadSens(newKey,oldKey){
+  try{
+    var nv=parseFloat(localStorage.getItem(newKey));
+    if(isFinite(nv)) return Math.min(5,Math.max(-5,Math.round(nv*2)/2));
+    var ov=parseFloat(localStorage.getItem(oldKey));
+    if(isFinite(ov)) return sensFromMult(Math.min(2,Math.max(0.2,ov)));
+  }catch(e){}
+  return 0;
+}
+var stickSens=loadSens("ayumodoon-stick-sens-v2","ayumodoon-stick-sens");
+var gyroSens=loadSens("ayumodoon-gyro-sens-v2","ayumodoon-gyro-sens");
+var padGyroSens=loadSens("ayumodoon-padgyro-sens-v2","ayumodoon-gyro-sens");
 function saveSens(){
   try{
-    localStorage.setItem("ayumodoon-stick-sens",String(stickSens));
-    localStorage.setItem("ayumodoon-gyro-sens",String(gyroSens));
+    localStorage.setItem("ayumodoon-stick-sens-v2",String(stickSens));
+    localStorage.setItem("ayumodoon-gyro-sens-v2",String(gyroSens));
+    localStorage.setItem("ayumodoon-padgyro-sens-v2",String(padGyroSens));
+    /* keep the old multiplier keys in step so nothing is lost either way */
+    localStorage.setItem("ayumodoon-stick-sens",String(sensMult(stickSens)));
+    localStorage.setItem("ayumodoon-gyro-sens",String(sensMult(gyroSens)));
   }catch(e){}
 }
+function fmtSens(v){ return (v>0?"+":"")+v.toFixed(1); }
 function renderSens(){
-  var sr=document.getElementById("stickSensRange");
-  var gr=document.getElementById("gyroSensRange");
-  if(sr) sr.value=String(stickSens);
-  if(gr) gr.value=String(gyroSens);
-  var sv=document.getElementById("stickSensVal");
-  var gv=document.getElementById("gyroSensVal");
-  if(sv) sv.textContent="×"+stickSens.toFixed(1);
-  if(gv) gv.textContent="×"+gyroSens.toFixed(1);
+  var rows=[["stickSensRange","stickSensVal",stickSens],
+            ["gyroSensRange","gyroSensVal",gyroSens],
+            ["padGyroSensRange","padGyroSensVal",padGyroSens]];
+  rows.forEach(function(r){
+    var range=document.getElementById(r[0]);
+    var val=document.getElementById(r[1]);
+    if(range) range.value=String(r[2]);
+    if(val) val.textContent=fmtSens(r[2]);
+  });
 }
 function setSens(which,v){
-  v=Math.min(2,Math.max(0.2,Math.round(v*10)/10));
-  if(which==="stick") stickSens=v; else gyroSens=v;
+  v=Math.min(5,Math.max(-5,Math.round(v*2)/2));
+  if(which==="stick") stickSens=v;
+  else if(which==="padgyro") padGyroSens=v;
+  else gyroSens=v;
   saveSens(); renderSens();
   if(which==="gyro") recomputeGyroTarget();
 }
@@ -2186,8 +2229,8 @@ function requestGyroRecalibrate(){
 }
 function recomputeGyroTarget(){
   if(!gyroCalibrated||!gyroHasDev) return;
-  gyroTargetYaw=gyroBaseCamYaw+wrapAngle(lastDevYaw-gyroBaseDevYaw)*gyroSens;
-  gyroTargetPitch=clamp(gyroBaseCamPitch+(lastDevPitch-gyroBaseDevPitch)*gyroSens,
+  gyroTargetYaw=gyroBaseCamYaw+wrapAngle(lastDevYaw-gyroBaseDevYaw)*sensMult(gyroSens);
+  gyroTargetPitch=clamp(gyroBaseCamPitch+(lastDevPitch-gyroBaseDevPitch)*sensMult(gyroSens),
                         -GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
 function applyCamDelta(dYaw,dPitch){
@@ -2257,6 +2300,16 @@ function applyGyro(dt){
   camYaw=angLerp(camYaw,gyroTargetYaw,k);
   camPitch=clamp(lerp(camPitch,gyroTargetPitch,k),-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
+function gyroAimActive(){
+  return !!(gyroOn&&((gyroCalibrated&&gyroHasDev)||
+    (typeof padGyroActive!=="undefined"&&padGyroActive)));
+}
+function resetView(){
+  if(state!=="playing") return;
+  var targetYaw=(player&&isFinite(player.heading))?player.heading:camYaw;
+  applyCamDelta(wrapAngle(targetYaw-camYaw),-0.14-camPitch);
+  requestGyroRecalibrate();
+}
 function updateGyroBtn(){
   var b=document.getElementById("gyroBtn");
   var menuBtn=document.getElementById("menuGyroBtn");
@@ -2287,6 +2340,7 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   /* fresh zero point at the current pose whenever gyro is switched on */
   requestGyroRecalibrate();
   updateGyroBtn();
+  if(typeof updatePadGyroUI==="function") updatePadGyroUI();
 });
 
 /* sensitivity settings UI */
@@ -2297,6 +2351,7 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   var resetBtn=document.getElementById("sensReset");
   var stickRange=document.getElementById("stickSensRange");
   var gyroRange=document.getElementById("gyroSensRange");
+  var padGyroRange=document.getElementById("padGyroSensRange");
   if(!overlay||!openBtn) return;
   function open(){
     renderSens();
@@ -2312,16 +2367,242 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   openBtn.addEventListener("click",function(){ initAudio(); open(); });
   closeBtn.addEventListener("click",close);
   resetBtn.addEventListener("click",function(){
-    stickSens=1; gyroSens=1; saveSens(); renderSens(); recomputeGyroTarget();
+    stickSens=0; gyroSens=0; padGyroSens=0; saveSens(); renderSens(); recomputeGyroTarget();
   });
   stickRange.addEventListener("input",function(){ setSens("stick",parseFloat(stickRange.value)); });
   gyroRange.addEventListener("input",function(){ setSens("gyro",parseFloat(gyroRange.value)); });
+  if(padGyroRange) padGyroRange.addEventListener("input",function(){ setSens("padgyro",parseFloat(padGyroRange.value)); });
   overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
   document.addEventListener("keydown",function(e){
     if(!overlay.hidden&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
   },true);
   renderSens();
 })();
+
+/* ================= controller gyro (WebHID) =================
+   The Gamepad API only carries buttons and sticks, never motion sensors.
+   A controller's own gyro can only be read from its raw HID reports via
+   WebHID, which exists in desktop Chrome / Edge / Opera and nowhere else
+   (no Firefox, no Safari, no mobile browser). Where it is missing the
+   button says so and right-stick aim keeps working as before.
+   Supported pads: DualSense / DualSense Edge, DualShock 4,
+   Switch Pro Controller, Joy-Con (L/R). Aim adds up with the right stick
+   (left/right) and the device gyro: gyro handles fine pitch/yaw. */
+var padGyroSupported=!!(navigator.hid&&typeof navigator.hid.requestDevice==="function");
+var padGyroActive=false, padGyroName="", padGyroYawRate=0, padGyroPitchRate=0;
+var padGyroState=padGyroSupported?"waiting":"unsupported";
+var padGyroDevice=null, padGyroHandler=null, padGyroLastT=0, padGyroCounter=0;
+var padGyroBias={yaw:0,pitch:0};
+var PAD_GYRO_FILTERS=[
+  {vendorId:0x054c,productId:0x0ce6},  /* DualSense */
+  {vendorId:0x054c,productId:0x0df2},  /* DualSense Edge */
+  {vendorId:0x054c,productId:0x05c4},  /* DualShock 4 v1 */
+  {vendorId:0x054c,productId:0x09cc},  /* DualShock 4 v2 */
+  {vendorId:0x057e,productId:0x2006},  /* Joy-Con (L) */
+  {vendorId:0x057e,productId:0x2007},  /* Joy-Con (R) */
+  {vendorId:0x057e,productId:0x2009}   /* Switch Pro Controller */
+];
+function padGyroKind(device){
+  if(!device) return "";
+  if(device.vendorId===0x057e) return "nintendo";
+  if(device.productId===0x05c4||device.productId===0x09cc) return "ds4";
+  return "dualsense";
+}
+function updatePadGyroUI(){
+  var btn=document.getElementById("padGyroBtn");
+  var status=document.getElementById("padGyroStatus");
+  if(btn){
+    btn.textContent=padGyroState==="ready"?(gyroOn?T("padGyroOn"):T("padGyroOff"))
+      :padGyroState==="unsupported"?T("padGyroUnsupported"):T("padGyroConnect");
+    btn.title=T("padGyroTitle");
+    btn.classList.toggle("on",padGyroState==="ready");
+    btn.classList.toggle("unsupported",padGyroState==="unsupported");
+  }
+  if(status){
+    status.textContent=padGyroState==="ready"?T("padGyroReady")
+      :padGyroState==="unsupported"?T("padGyroNoWebHid")
+      :padGyroState==="error"?T("padGyroError"):T("padGyroWaiting");
+  }
+}
+function setPadGyroState(next){
+  padGyroState=next;
+  padGyroActive=(next==="ready");
+  updatePadGyroUI();
+}
+/* Raw gyro counts -> degrees/second. Sony pads: ~16.384 counts per deg/s.
+   Nintendo pads: three IMU samples per 0x30 report, ~14.2842 counts per
+   deg/s (SDL's scale); axes shuffled to the PlayStation frame SDL uses
+   (pitch = -rawY, yaw = rawZ). Values are nominal, not factory-calibrated. */
+function parseSonyGyro(reportId,data,kind){
+  var base=-1;
+  if(kind==="dualsense"){
+    if(reportId===0x01&&data.byteLength>=27) base=15;       /* USB */
+    else if(reportId===0x31&&data.byteLength>=28) base=16;  /* Bluetooth */
+  }else{ /* ds4 */
+    if(reportId===0x01&&data.byteLength>=25) base=12;       /* USB */
+    else if(reportId===0x11&&data.byteLength>=27) base=14;  /* Bluetooth */
+  }
+  if(base<0) return null;
+  return { pitch:data.getInt16(base,true)/16.384,
+           yaw:data.getInt16(base+2,true)/16.384 };
+}
+function parseNintendoGyro(reportId,data){
+  if(reportId!==0x30||data.byteLength<48) return null;
+  var pitch=0,yaw=0;
+  for(var i=0;i<3;i++){
+    var o=12+i*12; /* IMU sample: accel xyz then gyro xyz, int16 LE */
+    pitch+=-data.getInt16(o+8,true);
+    yaw+=data.getInt16(o+10,true);
+  }
+  return { pitch:pitch/3/14.2842, yaw:yaw/3/14.2842 };
+}
+function feedPadGyro(yawDps,pitchDps,dt){
+  padGyroYawRate=yawDps; padGyroPitchRate=pitchDps;
+  if(!isFinite(yawDps)||!isFinite(pitchDps)||!(dt>0)) return;
+  /* learn resting bias only while the pad is effectively still */
+  if(Math.abs(yawDps-padGyroBias.yaw)<1.5&&Math.abs(pitchDps-padGyroBias.pitch)<1.5){
+    padGyroBias.yaw+=(yawDps-padGyroBias.yaw)*0.01;
+    padGyroBias.pitch+=(pitchDps-padGyroBias.pitch)*0.01;
+  }
+  if(state!=="playing"||!gyroOn) return;
+  var yaw=yawDps-padGyroBias.yaw, pitch=pitchDps-padGyroBias.pitch;
+  if(Math.abs(yaw)<1.2) yaw=0;
+  if(Math.abs(pitch)<1.2) pitch=0;
+  if(!yaw&&!pitch) return;
+  var k=Math.PI/180*sensMult(padGyroSens)*Math.min(dt,0.05);
+  applyCamDelta(yaw*k,pitch*k);
+}
+function padGyroReportLength(device,reportId,fallback){
+  try{
+    var best=0;
+    (device.collections||[]).forEach(function(col){
+      (col.outputReports||[]).forEach(function(rep){
+        if(rep.reportId!==reportId) return;
+        var bytes=0;
+        (rep.items||[]).forEach(function(it){
+          bytes+=(it.reportSize||0)*(it.reportCount||0);
+        });
+        best=Math.max(best,Math.ceil(bytes/8));
+      });
+    });
+    if(best>0) return best;
+  }catch(e){}
+  return fallback;
+}
+function padGyroSend(device,reportId,bytes,fallbackLen){
+  var len=Math.max(bytes.length,padGyroReportLength(device,reportId,fallbackLen||bytes.length));
+  var out=new Uint8Array(len);
+  out.set(bytes.subarray?bytes.subarray(0,len):bytes.slice(0,len));
+  return device.sendReport(reportId,out);
+}
+function nintendoSubcommand(device,sub,arg){
+  var body=new Uint8Array(11);
+  body[0]=(padGyroCounter++)&0x0f;
+  body.set([0x00,0x01,0x40,0x40,0x00,0x01,0x40,0x40],1); /* neutral rumble */
+  body[9]=sub; body[10]=arg;
+  return padGyroSend(device,0x01,body,47);
+}
+function delayMs(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+async function initPadGyroDevice(device){
+  var kind=padGyroKind(device);
+  if(kind==="nintendo"){
+    if(device.productId===0x2009){
+      /* USB Pro Controller handshake; harmless failures over Bluetooth */
+      var steps=[0x01,0x02,0x03,0x02,0x04];
+      for(var i=0;i<steps.length;i++){
+        try{ await padGyroSend(device,0x80,new Uint8Array([steps[i]]),63); }catch(e){}
+        await delayMs(40);
+      }
+    }
+    try{ await nintendoSubcommand(device,0x03,0x30); }catch(e){} /* full report */
+    await delayMs(60);
+    try{ await nintendoSubcommand(device,0x40,0x01); }catch(e){} /* IMU on */
+  }else{
+    /* Reading the calibration feature report switches Bluetooth Sony pads
+       from the short report to the full report that carries the gyro. */
+    try{ await device.receiveFeatureReport(kind==="ds4"?0x02:0x05); }catch(e){}
+  }
+}
+async function attachPadGyro(device){
+  if(!device) return;
+  if(padGyroDevice&&padGyroDevice!==device) await detachPadGyro();
+  padGyroDevice=device;
+  padGyroName=device.productName||"";
+  padGyroBias={yaw:0,pitch:0};
+  padGyroLastT=0;
+  if(!device.opened) await device.open();
+  if(padGyroHandler) device.removeEventListener("inputreport",padGyroHandler);
+  padGyroHandler=function(event){
+    if(padGyroDevice!==device) return;
+    var kind=padGyroKind(device);
+    var g=kind==="nintendo"
+      ?parseNintendoGyro(event.reportId,event.data)
+      :parseSonyGyro(event.reportId,event.data,kind);
+    if(!g) return;
+    var now=performance.now();
+    var dt=padGyroLastT?Math.min(0.05,(now-padGyroLastT)/1000):0;
+    padGyroLastT=now;
+    if(padGyroState!=="ready") setPadGyroState("ready");
+    feedPadGyro(g.yaw,g.pitch,dt);
+  };
+  device.addEventListener("inputreport",padGyroHandler);
+  await initPadGyroDevice(device);
+  setTimeout(function(){
+    if(padGyroDevice===device&&padGyroState!=="ready") setPadGyroState("error");
+  },3000);
+}
+async function detachPadGyro(){
+  var device=padGyroDevice;
+  padGyroDevice=null; padGyroName="";
+  padGyroYawRate=0; padGyroPitchRate=0;
+  if(device&&padGyroHandler){
+    try{ device.removeEventListener("inputreport",padGyroHandler); }catch(e){}
+  }
+  padGyroHandler=null;
+  if(device&&device.opened){ try{ await device.close(); }catch(e){} }
+  setPadGyroState(padGyroSupported?"waiting":"unsupported");
+}
+(function(){
+  var btn=document.getElementById("padGyroBtn");
+  if(btn) btn.addEventListener("click",async function(){
+    initAudio();
+    if(!padGyroSupported){
+      if(typeof window.__openSens==="function") window.__openSens();
+      updatePadGyroUI();
+      return;
+    }
+    if(padGyroDevice){ await detachPadGyro(); return; }
+    try{
+      var devices=await navigator.hid.requestDevice({filters:PAD_GYRO_FILTERS});
+      if(!devices||!devices.length){ setPadGyroState("waiting"); return; }
+      await attachPadGyro(devices[0]);
+    }catch(e){
+      setPadGyroState("error");
+    }
+  });
+  if(padGyroSupported){
+    navigator.hid.addEventListener("disconnect",function(event){
+      if(padGyroDevice&&event.device===padGyroDevice) detachPadGyro();
+    });
+    /* reconnect a pad the user already granted on an earlier visit */
+    navigator.hid.getDevices().then(function(devices){
+      var found=(devices||[]).filter(function(d){
+        return PAD_GYRO_FILTERS.some(function(f){
+          return f.vendorId===d.vendorId&&f.productId===d.productId;
+        });
+      })[0];
+      if(found&&!padGyroDevice) return attachPadGyro(found);
+    }).catch(function(){});
+  }
+  updatePadGyroUI();
+})();
+/* staged-check hooks: synthetic reports through the real parse/aim path */
+window.__padGyroTest={
+  parseSonyGyro:parseSonyGyro,
+  parseNintendoGyro:parseNintendoGyro,
+  feed:feedPadGyro,
+  setState:setPadGyroState
+};
 
 /* ================= input ================= */
 var keys={};
@@ -2339,6 +2620,7 @@ window.addEventListener("keydown",function(e){
   if((e.key==="e"||e.key==="E"||e.key==="q"||e.key==="Q")&&state==="playing") useSpecial(player);
   if((e.key==="f"||e.key==="F")&&state==="playing") throwBomb(player);
   if((e.key==="t"||e.key==="T")&&state==="playing") openSuperJump();
+  if((e.key==="c"||e.key==="C"||e.key==="y"||e.key==="Y")&&state==="playing"&&!e.repeat) resetView();
   if(e.key==="Enter"&&(state==="menu"||state==="ended")) startMatch();
 });
 window.addEventListener("keyup",function(e){ keys[e.key.toLowerCase()]=false; });
@@ -3382,6 +3664,12 @@ window.AyumodoonDebug={
       team1:fighters.filter(function(f){return f.team===1;}).length,
       camYaw:camYaw, camPitch:camPitch,
       gyroOn:gyroOn, gyroCalibrated:gyroCalibrated, gyroNeedsPermit:gyroNeedsPermit,
+      padGyro:{supported:typeof padGyroSupported!=="undefined"?padGyroSupported:false,
+        connected:typeof padGyroActive!=="undefined"?padGyroActive:false,
+        name:typeof padGyroName!=="undefined"?padGyroName:"",
+        yawRate:typeof padGyroYawRate!=="undefined"?padGyroYawRate:0,
+        pitchRate:typeof padGyroPitchRate!=="undefined"?padGyroPitchRate:0},
+      sens:{stick:stickSens,gyro:gyroSens,padGyro:padGyroSens},
       gyroRecalibrate:gyroRecalibrate, gyroTargetYaw:gyroTargetYaw, gyroTargetPitch:gyroTargetPitch,
       weapon:player?player.weapon:null, bombs:bombs.length,
       mode:gameMode, matchSec:matchSec, timeLeft:timeLeft,
@@ -3461,7 +3749,7 @@ function sensNav(gp,t){
   var overlay=document.getElementById("sensOverlay");
   if(!overlay||overlay.hidden){ sensPrev={}; return false; }
   releaseButtons(); clearPadStick();
-  var items=["stickSensRange","gyroSensRange","sensReset","sensClose"]
+  var items=["stickSensRange","gyroSensRange","padGyroSensRange","sensReset","sensClose"]
     .map(function(id){ return document.getElementById(id); })
     .filter(function(e){ return !!e; });
   if(!items.length) return true;
@@ -3481,7 +3769,7 @@ function sensNav(gp,t){
     if(edge||t>=sensRepeatAt){
       var el=items[idx];
       if(el.type==="range"){
-        el.value=String(Math.min(2,Math.max(0.2,Math.round((parseFloat(el.value)+dir*0.1)*10)/10)));
+        el.value=String(Math.min(5,Math.max(-5,Math.round((parseFloat(el.value)+dir*0.5)*2)/2)));
         el.dispatchEvent(new Event("input",{bubbles:true}));
       }else{
         idx=Math.min(items.length-1,Math.max(0,idx+dir));
@@ -3547,8 +3835,10 @@ function poll(t){
   if(playing && dt>0 && typeof applyCamDelta==="function"){
     var rx=shaped(gp.axes[2]||0,0.18);
     var ry=shaped(gp.axes[3]||0,0.18);
-    var sens=(typeof stickSens!=="undefined"&&isFinite(stickSens))?stickSens:1;
-    if(rx||ry) applyCamDelta(-rx*dt*2.6*sens,-ry*dt*1.8*sens);
+    var sens=(typeof stickSens!=="undefined"&&isFinite(stickSens)&&typeof sensMult==="function")
+      ?sensMult(stickSens):1;
+    var gyroOnNow=(typeof gyroAimActive==="function")&&gyroAimActive();
+    if(rx||ry) applyCamDelta(-rx*dt*2.6*sens,gyroOnNow?0:-ry*dt*1.8*sens);
   }
 }
 function start(){ if(started) return; started=true; requestAnimationFrame(poll); }
