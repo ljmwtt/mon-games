@@ -1158,6 +1158,31 @@ function blocked(x,y){
   for(const n of curNpcs())if(Math.abs(n.x-x)<.7&&Math.abs(n.y-y)<.7)return true;
   return false;
 }
+// Move along one axis. When a corner only slightly catches (a fence end,
+// a house corner beside the road), slide sideways around it instead of
+// stopping dead: search for the smallest sideways shift (up to .56 tile,
+// e.g. the town road meets the gate half a tile off centre) that clears
+// the way, and ease toward it. Head-on walls and people need a bigger
+// shift (.7+) than the cap, so they still block and never auto-detour.
+// Diagonal input already slides via axis separation, so the assist is
+// for single-direction movement.
+function moveAxis(mx,my,assist){
+  if(!blocked(player.x+mx,player.y+my)){player.x+=mx;player.y+=my;return;}
+  if(!assist)return;
+  const px=my?1:0,py=mx?1:0,step=Math.hypot(mx,my);
+  for(let s=.02;s<=.561;s+=.02){
+    for(const sign of[1,-1]){
+      if(!blocked(player.x+mx+px*s*sign,player.y+my+py*s*sign)){
+        const slide=Math.min(s,step)*sign;
+        if(!blocked(player.x+px*slide,player.y+py*slide)){
+          player.x+=px*slide;player.y+=py*slide;
+          if(s<=step&&!blocked(player.x+mx,player.y+my)){player.x+=mx;player.y+=my;}
+        }
+        return;
+      }
+    }
+  }
+}
 function showMsg(lines,cb){msgQueue=[...lines];msgCb=cb||null;$('msg').style.display='block';$('msgText').textContent=msgQueue[0];syncControls();}
 function advanceMsg(){
   if(!msgQueue)return false;
@@ -2330,8 +2355,8 @@ function loop(now){
       if(dx&&dy){dx*=.707;dy*=.707;}
       player.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up');
       const sp=4.2*dt,ox=player.x,oy=player.y;
-      if(!blocked(player.x+dx*sp,player.y))player.x+=dx*sp;
-      if(!blocked(player.x,player.y+dy*sp))player.y+=dy*sp;
+      if(dx)moveAxis(dx*sp,0,!dy);
+      if(dy)moveAxis(0,dy*sp,!dx);
       player.frame+=dt*11;
       const moved=Math.hypot(player.x-ox,player.y-oy);
       if(moved>0){trail.push({x:player.x,y:player.y,dir:player.dir});
