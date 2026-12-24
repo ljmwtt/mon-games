@@ -4187,11 +4187,30 @@ function showStageSelect(){
   refreshStageOverlay();
 }
 function selectCourse(i){
-  /* stay within the current stage's courses */
   var list=stageCourses(selectedStage);
   var pos=list.indexOf(selectedCourse);
   if(pos<0) pos=0;
   var delta=i-selectedCourse;
+  /* crossing a stage boundary: right from 1-4 goes to 2-1 (when the
+     next stage is open), left from 2-1 goes back to 1-4 */
+  if(delta>0&&pos===list.length-1){
+    refreshStageOpen();
+    var next=stageCourses(selectedStage+1);
+    if(next.length&&STAGES[selectedStage+1]&&STAGES[selectedStage+1].open){
+      selectedStage++; selectedCourse=next[0];
+      if(state==='title') refreshMapOverlay();
+      return;
+    }
+    sfx('bump'); return;
+  }
+  if(delta<0&&pos===0&&selectedStage>0){
+    var prev=stageCourses(selectedStage-1);
+    if(prev.length){
+      selectedStage--; selectedCourse=prev[prev.length-1];
+      if(state==='title') refreshMapOverlay();
+      return;
+    }
+  }
   pos=clamp(pos+(delta>0?1:(delta<0?-1:0)),0,list.length-1);
   if(delta===0&&list.indexOf(i)>=0) pos=list.indexOf(i);
   selectedCourse=list[pos];
