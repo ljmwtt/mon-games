@@ -1505,23 +1505,25 @@ function dropReserve(){
 }
 function gainPower(kind,fromReserve){
   sfx('power');
+  /* SMW: an item taken from the stock gives no points, and never refills
+     the stock. Otherwise whatever goes into the stock replaces its
+     previous contents, even a feather replaced by a mushroom. */
+  if(!fromReserve) addScore(1000,player.x+12,player.y-10);
   if(kind==='berry'){
-    if(player.form==='small'){ setForm(player,'big'); addScore(1000,player.x+12,player.y-10); }
-    else if(!reserve&&!fromReserve){ reserve='berry'; addScore(1000,player.x+12,player.y-10); }
-    else addScore(1000,player.x+12,player.y-10);
+    if(player.form==='small') setForm(player,'big');
+    else if(!fromReserve) reserve='berry';
   }else{ /* feather -> cape (SMW: small goes straight to cape, no super step) */
-    if(player.form==='small'){ setForm(player,'cape'); }
+    if(player.form==='small') setForm(player,'cape');
     else if(player.form==='big'){ setForm(player,'cape');
-      if(!reserve&&!fromReserve) reserve='berry'; /* mushroom into the stock */ }
-    else if(!reserve&&!fromReserve) reserve='feather';
-    addScore(1000,player.x+12,player.y-10);
+      if(!fromReserve) reserve='berry'; /* mushroom into the stock */ }
+    else if(!fromReserve) reserve='feather';
   }
   burst(player.x+12,player.y+14,'#fff59d',14,150);
 }
 function hurtPlayer(){
   if(player.invuln>0||player.dead||state!=='play') return;
-  if(player.form==='cape'){ setForm(player,'big'); player.invuln=2; sfx('shrink'); }
-  else if(player.form==='big'){ setForm(player,'small'); player.invuln=2; sfx('shrink'); }
+  /* SMW: one hit sends big and cape straight back to small */
+  if(player.form!=='small'){ setForm(player,'small'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
   else { killPlayer(); return; }
   burst(player.x+12,player.y+14,'#ef9a9a',10,120);
   if(reserve) dropReserve();
@@ -2225,8 +2227,12 @@ function updateItems(dt){
          it must be caught, not instantly re-taken */
       it.vy=Math.min(it.vy+260*dt,86);
       it.y+=it.vy*dt;
-      var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
-      if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
+      /* SMW: a stock item passes through ground and platforms and is
+         lost if it falls off the bottom; it must be caught */
+      if(!it.fromReserve){
+        var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
+        if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
+      }
     }else{
       it.vy=Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
