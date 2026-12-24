@@ -1297,9 +1297,11 @@ function buildCourse4(){
   /* --- boss arena: roof, entry wall with a doorway (gate closes it),
      exit wall that collapses when the boss falls --- */
   for(var ax=148;ax<=185;ax++) set(ax,2,'hard');
-  for(var wy=3;wy<=7;wy++) set(148,wy,'hard');
-  set(148,8,'hard'); /* doorway rows 9-10 */
-  for(var ey=0;ey<=10;ey++) set(185,ey,'hard');
+  /* entry and exit walls rise far above the roof, so cape flight
+     cannot cross over the boss room; the doorway is the only way in */
+  for(var wy=-40;wy<=8;wy++) set(148,wy,'hard');
+  /* doorway rows 9-10 */
+  for(var ey=-40;ey<=10;ey++) set(185,ey,'hard');
   /* banners of coins high in the arena (reachable off the boss bounce) */
   coinRow(156,5,3); coinRow(174,5,3);
   boss={x:168*TILE,y:96,w:76,h:66,hp:3,phase:1,mode:'wait',t:0,dir:-1,
@@ -1522,11 +1524,13 @@ function gainPower(kind,fromReserve){
 }
 function hurtPlayer(){
   if(player.invuln>0||player.dead||state!=='play') return;
-  /* SMW: one hit sends big and cape straight back to small */
-  if(player.form!=='small'){ setForm(player,'small'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
+  /* damage steps down one form: cape -> big -> small */
+  if(player.form==='cape'){ setForm(player,'big'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
+  else if(player.form==='big'){ setForm(player,'small'); player.invuln=2; sfx('shrink'); }
   else { killPlayer(); return; }
   burst(player.x+12,player.y+14,'#ef9a9a',10,120);
-  if(reserve) dropReserve();
+  /* the stock item drops automatically only once Shiro is small */
+  if(player.form==='small'&&reserve) dropReserve();
 }
 function killPlayer(){
   if(player.dead) return;
@@ -2227,12 +2231,9 @@ function updateItems(dt){
          it must be caught, not instantly re-taken */
       it.vy=Math.min(it.vy+260*dt,86);
       it.y+=it.vy*dt;
-      /* SMW: a stock item passes through ground and platforms and is
-         lost if it falls off the bottom; it must be caught */
-      if(!it.fromReserve){
-        var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
-        if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
-      }
+      /* a stock item lands on the ground and stays there to be taken */
+      var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
+      if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
     }else{
       it.vy=Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
