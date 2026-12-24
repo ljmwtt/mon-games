@@ -1251,7 +1251,7 @@ function updateCam(dt){
   cam.x+=(t.x-cam.x)*k;cam.y+=(t.y-cam.y)*k;
 }
 let started=false,msgQueue=null,msgCb=null,battle=null;
-let hudOnLeft=false;
+let hudSpot='tr';
 let stepAcc=0,grace=0,transitCd=0;
 const keys={};
 function mapRows(){return MAPS[curMap];}
@@ -1673,7 +1673,7 @@ function startBattle(kind){
   battle={kind,map:curMap,name:T[lang].enemies[kind],hp:Math.round(base.hp*scale),maxhp:Math.round(base.hp*scale),
     atk:base.atk+Math.floor((hero.lv-1)/2),def:base.def,exp:base.exp,gold:base.gold,weak:base.weak,
     phase:'intro',sel:0,t:0,shake:0,flash:0,lunge:0,heroLunge:0,heroFlash:0,lunaLunge:0,lunaFlash:0,dead:0,popups:[],fx:[]};
-  hudOnLeft=false;$('hud').style.left='';$('hud').style.right='';
+  hudSpot='tr';$('hud').style.left='';$('hud').style.right='';$('hud').style.top='';
   $('battleUI').style.display='flex';document.body.classList.add('in-battle');syncControls();
   $('bmenu').style.display='none';
   bmsg(T[lang].appear(battle.name));
@@ -2531,25 +2531,28 @@ function loop(now){
   // player position in screen (canvas) units, after the zoom
   const psx=(player.x*TS-camX)*ZOOM,psy=(player.y*TS-camY)*ZOOM;
   if(innerWidth<innerHeight){
-    // HUD is sized in CSS px, canvas in VW x VH units: convert HUD's real
-    // on-screen size into canvas units before judging overlap. A fixed
-    // threshold (old psx>420) missed on phones, where the HUD covers a
-    // much wider slice of the scaled-down canvas.
+    // Portrait: status box lives top-right, but it is wider than half
+    // the stage, so flipping left/right still covered the hero near
+    // the top edge. Pick the first corner (top-right, top-left,
+    // bottom-right, bottom-left) that clears the hero's sprite box.
     const stage=$('stage'),hud=$('hud');
     const sx=stage.clientWidth/VW,sy=stage.clientHeight/VH;
-    const hudW=hud.offsetWidth/sx,hudH=hud.offsetHeight/sy;
-    const hudLeft=VW-8/sx-hudW,hudBottom=8/sy+hudH;
-    // player sprite box (canvas units), generous on top for ears/scarf
-    const pL=psx-18*ZOOM,pR=psx+18*ZOOM,pT=psy-40*ZOOM,pB=psy+18*ZOOM;
-    if(!hudOnLeft){
-      if(pR>hudLeft-24&&pT<hudBottom+16)hudOnLeft=true;
-    }else{
-      // hysteresis: only come back once clearly clear of the right corner
-      if(pR<hudLeft-90||pT>hudBottom+70)hudOnLeft=false;
-    }
-    hud.style.left=hudOnLeft?'8px':'auto';
-    hud.style.right=hudOnLeft?'auto':'8px';
-  }else{ hudOnLeft=false; $('hud').style.left=''; $('hud').style.right=''; }
+    const pL=(psx-18*ZOOM)*sx-12,pR=(psx+18*ZOOM)*sx+12;
+    const pT=(psy-40*ZOOM)*sy-12,pB=(psy+18*ZOOM)*sy+12;
+    const hw=hud.offsetWidth,hh=hud.offsetHeight;
+    const spots={
+      tr:[stage.clientWidth-hw-8,8],tl:[8,8],
+      br:[stage.clientWidth-hw-8,stage.clientHeight-hh-8],
+      bl:[8,stage.clientHeight-hh-8]};
+    const clear=k=>{const q=spots[k];
+      return q[0]>=pR||q[0]+hw<=pL||q[1]>=pB||q[1]+hh<=pT;};
+    if(!clear(hudSpot))hudSpot=['tr','tl','br','bl'].find(clear)||'tr';
+    else if(hudSpot!=='tr'&&clear('tr')&&
+            (spots.tr[0]>=pR+28||spots.tr[1]+hh<=pT-28))hudSpot='tr';
+    hud.style.left=spots[hudSpot][0]+'px';
+    hud.style.top=spots[hudSpot][1]+'px';
+    hud.style.right='auto';
+  }else{ hudSpot='tr'; $('hud').style.left=''; $('hud').style.right=''; $('hud').style.top=''; }
   // base fill so a map smaller than the view (centred) shows no gaps;
   // then draw the world zoomed. Screen-space overlays below stay unzoomed.
   ctx.fillStyle=curMap==='cave'?'#241f33':curMap==='starry'?'#2b574f':
