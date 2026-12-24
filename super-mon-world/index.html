@@ -4554,7 +4554,7 @@ function showOverlay(title,html,btn){
   clearStageChipPos();
   var ctl=document.getElementById('controls');
   ctl.style.display=''; ctl.style.visibility='hidden'; fit();
-  ovTitle.textContent=title; ovText.innerHTML=html; bigBtn.textContent=btn;
+  ovTitle.textContent=title; ovText.style.display=''; ovText.innerHTML=html; bigBtn.textContent=btn;
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
@@ -4566,11 +4566,8 @@ function refreshMapOverlay(){
   overlay.classList.add('map-mode');
   var c=COURSES[selectedCourse];
   var locked=selectedCourse>=save.unlocked;
-  ovTitle.textContent='ワールド '+c.id+'「'+c.name+'」';
-  ovText.innerHTML=
-    (locked?'🔒 前のコースをクリアしよう':(c.theme==='fort'?'ボスを倒してゴールを目指そう！':'ゴールテープを目指して進もう！'))+
-    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5'+
-    (selectedCourse===4?'<br>下の道：'+(exitOpen('a')?'開いた':'まだ')+'　上の道：'+(exitOpen('b')?'開いた':'まだ'):'');
+  ovTitle.textContent='「'+c.name+'」';
+  ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
@@ -4587,6 +4584,7 @@ function refreshStageOverlay(){
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
   ovTitle.textContent='ステージ選択';
+  ovText.style.display='';
   ovText.innerHTML='ステージ'+st.n+'「'+(st.open?st.name:'？')+'」<br>'+
     (st.open?(selectedStage===1?'コース 2-1':'コース 1-1 〜 1-4'):'🔒 まだあそべない');
   bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
