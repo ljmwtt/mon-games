@@ -1968,7 +1968,9 @@ function updatePlayer(dt){
   }
   /* two goals: the alcove gate and the goal tape at the far end */
   var cDef=COURSES[courseIdx];
-  if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>GROUND_Y*TILE-40){
+  /* alcove gate: judged all the way up to the roof (row 4), so
+     jumping over it inside still clears; flying over the roof does not */
+  if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>5*TILE){
     clearCourse(true);
   }else if(p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)){
     clearCourse(false);
