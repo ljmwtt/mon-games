@@ -188,6 +188,29 @@
     .pad.spin{width:72px;height:72px;font-size:14px}
     .pad.run{width:72px;height:72px;font-size:14px}
   }
+  /* map panel always fits the screen; start never sits under the
+     bottom-left stage-select button, even with browser bars showing */
+  #overlay .panel{width:fit-content;max-width:min(92vw,430px);margin-left:auto;margin-right:auto}
+  #overlay h1,#overlay p{overflow-wrap:break-word}
+  @media (max-aspect-ratio:1/1) and (max-height:720px){
+    #overlay{top:calc(46px + 56.25vw + 6px);gap:5px}
+    #overlay .panel{padding:10px 16px}
+    #overlay h1{font-size:20px}
+    #overlay p{font-size:12.5px;line-height:1.45}
+    #courseNav button{height:34px!important;min-width:52px!important}
+    #bigBtn{min-height:48px;padding:9px 34px;font-size:18px;margin-top:2px}
+  }
+  @media (max-aspect-ratio:1/1) and (max-height:620px){
+    #overlay .panel{padding:8px 14px}
+    #overlay h1{font-size:18px}
+    #overlay p{font-size:11.5px}
+    #courseNav button{height:30px!important}
+    #bigBtn{min-height:44px;padding:7px 28px;font-size:16px;align-self:flex-end;margin-right:10px}
+    #stageBackBtn{min-width:0;padding:0 16px}
+  }
+  @media (min-aspect-ratio:1/1) and (max-width:760px){
+    #overlay:not(.stage-mode) #bigBtn{align-self:flex-end;margin-right:18px}
+  }
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -1243,7 +1266,7 @@ function buildCourse4(){
   coinArc(26,9);
   /* --- wall-walk: stairs up, along the top of the wall --- */
   stairs(32,4,1); ground(36,46,7);
-  diver(40,5); blocks(42,4,'F'); /* cape feather above the wall */
+  diver(40,3); blocks(42,4,'F'); /* cape feather above the wall */
   coinRow(37,6,8);
   turtle(50); blocks(53,7,'?B?'); walker(56);
   coinArc(60,9);
@@ -1291,7 +1314,8 @@ var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
 var entranceT=0; /* 1-4 opening: Shiro walks in through the castle gate */
-function beginEntrance(){ entranceT=(courseIdx===3)?1.15:0; if(entranceT>0&&player){ player.x=18; player.face=1; } }
+var CASTLE_GATE_X=176; /* 1-4 facade: hill outside (left), fort inside (right) */
+function beginEntrance(){ entranceT=(courseIdx===3)?2.45:0; if(entranceT>0&&player){ player.x=36; player.face=1; } }
 var frame=0;
 
 function newPlayer(x,y){
@@ -1502,7 +1526,7 @@ function updatePlayer(dt){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
     moveCollide(p,dt,true); p.animT+=dt*9; return;
   }
-  if(entranceT>0&&p.x>7*TILE) entranceT=0; /* teleported away: no entrance */
+  if(entranceT>0&&p.x>11*TILE) entranceT=0; /* teleported away: no entrance */
   if(entranceT>0){ /* castle-gate entrance: brief auto-walk, then control */
     entranceT-=dt;
     p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620); p.sy=p.vy/7.5;
@@ -1808,6 +1832,12 @@ function updatePlayer(dt){
   }
 }
 
+function surfaceYAt(wx){ /* top of the ground under a world x (ledges count) */
+  var tx=Math.floor(wx/TILE);
+  for(var ty=0;ty<ROWS;ty++){ var t=get(tx,ty);
+    if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
+  return GROUND_Y*TILE;
+}
 function updateEnemies(dt){
   enemies.forEach(function(e){
     if(e.dead){ if(e.squash>0) e.squash-=dt; return; }
@@ -1847,22 +1877,24 @@ function updateEnemies(dt){
         e.y=e.homeY-6+Math.sin(e.t*22)*2; /* trembling before the dive */
         if(e.t>=0.8){
           e.mode='dive'; e.t=0;
-          var dx=e.shadowX-(e.x+12), dy=(GROUND_Y*TILE-14)-(e.y+13);
+          var dx=e.shadowX-(e.x+12), dy=(surfaceYAt(e.shadowX)-72)-(e.y+13); /* swoop bottom stays above that ground */
           var len=Math.max(1,Math.hypot(dx,dy));
           e.vx=dx/len*450; e.vy=dy/len*450;
         }
       }else if(e.mode==='dive'){
         e.x+=e.vx*dt; e.y+=e.vy*dt;
         e.dir=e.vx<0?-1:1;
-        if(e.y+26>=GROUND_Y*TILE-4||e.t>1.1){
-          e.mode='climb'; e.t=0;
-          burst(e.x+12,GROUND_Y*TILE-4,'#d7ccc8',8,110);
+        if(e.y+26>=surfaceYAt(e.x+12)-52||e.t>1.1){
+          e.mode='climb'; e.t=0; /* pull up before touching the ground */
         }
       }else{ /* climb back to the perch */
-        var cx=e.homeX-e.x, cy=e.homeY-e.y, cl=Math.max(1,Math.hypot(cx,cy));
-        e.x+=cx/cl*260*dt; e.y+=cy/cl*260*dt;
+        var cx=e.homeX-e.x, cy=e.homeY-e.y;
+        var dist=Math.hypot(cx,cy);
+        if(e.y>e.homeY+40) cy-=130; /* steep climb first, no ground-skimming */
+        var cl=Math.max(1,Math.hypot(cx,cy));
+        e.x+=cx/cl*290*dt; e.y+=cy/cl*290*dt;
         e.dir=cx<0?-1:1;
-        if(cl<14){ e.mode='perch'; e.t=0; e.cool=1.3; }
+        if(dist<14){ e.mode='perch'; e.t=0; e.cool=1.3; }
       }
     }else if(e.kind==='flyer'){
       /* sine patrol: drifts side to side, bobbing; no gravity */
@@ -2057,7 +2089,7 @@ function updateBoss(dt){
           var alive=enemies.filter(function(e){return !e.dead&&e.kind==='flyer'&&e.x>ARENA_L;}).length;
           for(var i=alive;i<2;i++){
             var fe=mkEnemy('flyer',0);
-            fe.x=cx+(i===0?-90:66); fe.y=b.y+86; fe.baseX=fe.x; fe.baseY=fe.y;
+            fe.x=cx+(i===0?-90:66); fe.y=Math.min(b.y+86,GROUND_Y*TILE-120); fe.baseX=fe.x; fe.baseY=fe.y;
             fe.t=i*1.7; fe.active=true; enemies.push(fe);
             burst(fe.x+12,fe.y+12,'#b2ebf2',8,100);
           }
@@ -2495,7 +2527,7 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx+4,sy+16,5,4,'#5e2f2c'); R(sx+20,sy+22,6,4,'#5e2f2c'); R(sx+12,sy+26,4,3,'#96503f');
     if((tx*7)%5===0){ R(sx+6,sy-4,3,5,'#b8502f'); R(sx+11,sy-6,3,7,'#d96c47'); }
     if((tx*11)%13===0){ R(sx+22,sy-6,2,6,'#8a4a2a'); circle(sx+23,sy-8,3.4,'#ffd166'); circle(sx+23,sy-8,1.4,'#fff3bf'); }
-  }else if(t==='ground'&&theme==='fort'){
+  }else if(t==='ground'&&theme==='fort'&&!(courseIdx===3&&tx<8)){
     R(sx,sy,32,32,'#565a70');
     R(sx,sy,32,11,'#767c96'); R(sx,sy,32,4,'#9aa1ba');
     R(sx,sy+11,32,2,'#3c4054');
@@ -2517,7 +2549,7 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx,sy,32,32,'#7a4038');
     R(sx+5,sy+7,6,4,'#5e2f2c'); R(sx+19,sy+17,7,4,'#5e2f2c'); R(sx+10,sy+25,5,3,'#96503f');
     R(sx,sy,2,32,'#63332e');
-  }else if(t==='dirt'&&theme==='fort'){
+  }else if(t==='dirt'&&theme==='fort'&&!(courseIdx===3&&tx<8)){
     R(sx,sy,32,32,'#454a61');
     R(sx+5,sy+7,6,4,'#565a70'); R(sx+19,sy+17,7,4,'#565a70'); R(sx+10,sy+25,5,3,'#343849');
     R(sx,sy,2,32,'#343849'); R(sx,sy+15,32,2,'#3c4054');
@@ -2972,7 +3004,7 @@ var SIGNS_3=[
   {tx:128,lines:['動く足場で大きな谷を渡ろう。','羽根で飛んで渡ってもいいよ！']}
 ];
 var SIGNS_4=[
-  {tx:5,lines:['影が来たら、とりが急降下！','影から離れてよけよう。']},
+  {tx:10,lines:['影が来たら、とりが急降下！','影から離れてよけよう。']},
   {tx:92,lines:['柱の上にも何かあるかも。']},
   {tx:132,lines:['とりおやぶんの弱点は頭だけ！','踏むかスピンで3回当てよう。']}
 ];
@@ -3094,9 +3126,16 @@ function drawGate(xWorld,isGoal,active){
 }
 
 function drawCastleEntrance(){
-  if(courseIdx!==3||cam.x>420) return;
-  var x=-cam.x, gy=GROUND_Y*TILE-cam.y;
-  var open=entranceT>0?Math.min(1,(1.15-entranceT)/0.45):1; /* doors swing open */
+  if(courseIdx!==3||cam.x>560) return;
+  var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
+  /* stone path across the hill to the gate */
+  for(var pi=0;pi<7;pi++){
+    var px=28+pi*26-cam.x;
+    ctx.fillStyle=pi%2?'#cfc4ae':'#e3dac6';
+    ctx.beginPath(); ctx.ellipse(px,gy-3,13,4.5,0,0,6.283); ctx.fill();
+  }
+  /* doors swing open as Shiro approaches the gate */
+  var open=player?clamp(1-Math.abs(player.x+12-(CASTLE_GATE_X+57))/140,0.12,1):1;
   /* stone facade at the course start */
   R(x-10,gy-196,128,196,'#565a70');
   R(x-10,gy-196,128,14,'#767c96');
@@ -3137,6 +3176,18 @@ function drawCastleEntrance(){
   R(x+18,gy-6,78,6,'#767c96'); R(x+10,gy-3,94,3,'#9aa1ba');
 }
 
+function drawCastleGateFront(){
+  /* gate pillars in front of Shiro, so he passes through the doorway */
+  if(courseIdx!==3||cam.x>560) return;
+  var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
+  [x+18,x+82].forEach(function(px){
+    R(px,gy-104,16,104,'#4a4e63'); R(px,gy-104,5,104,'#767c96');
+    R(px-2,gy-112,20,10,'#767c96'); R(px-2,gy-12,20,12,'#3c4054');
+  });
+  ctx.strokeStyle='#4a4e63'; ctx.lineWidth=10;
+  ctx.beginPath(); ctx.moveTo(x+26,gy-96);
+  ctx.quadraticCurveTo(x+57,gy-130,x+88,gy-96); ctx.stroke();
+}
 function drawHUD(){
   ctx.textBaseline='alphabetic';
   function text(str,x,y,size,color,align){
@@ -3359,22 +3410,52 @@ function stageShiroPos(){
   return {x:x,y:y,face:b.x>=a.x?1:-1,walking:true};
 }
 function drawStageSelect(){
-  var keepTheme=theme; theme='hill';
-  drawBackground();
-  theme=keepTheme;
-  /* rolling hills and ground the road sits on */
+  /* Only stage 1 is known land: a green hill island at the lower left.
+     Every later stage's theme is undecided, so the rest of the map is
+     a sea of fog and cloud — no hills, no guessed scenery. */
+  var sky=ctx.createLinearGradient(0,0,VW,VH);
+  sky.addColorStop(0,'#7fb6dd'); sky.addColorStop(0.55,'#a8c8e2');
+  sky.addColorStop(1,'#cfdde9');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,VW,VH);
+  /* clear sky and sun glow over the known hill only */
+  var glow=ctx.createRadialGradient(64,196,10,64,196,190);
+  glow.addColorStop(0,'rgba(120,205,250,0.85)');
+  glow.addColorStop(0.55,'rgba(140,210,248,0.35)');
+  glow.addColorStop(1,'rgba(140,210,248,0)');
+  ctx.fillStyle=glow; ctx.fillRect(0,0,VW,VH);
+  circle(38,52,17,'rgba(255,243,191,0.9)');
+  circle(38,52,26,'rgba(255,243,191,0.25)');
+  /* a few clouds, thicker toward the unknown side */
+  [[120,44,13],[196,30,11],[300,52,14],[410,34,12],[478,64,13],[250,96,10],[368,112,11]].forEach(function(cl){
+    circle(cl[0],cl[1],cl[2],'rgba(255,255,255,0.85)');
+    circle(cl[0]+cl[2],cl[1]+3,cl[2]*0.75,'rgba(255,255,255,0.85)');
+    circle(cl[0]-cl[2],cl[1]+4,cl[2]*0.65,'rgba(255,255,255,0.85)');
+  });
+  /* sea of fog the unknown stages sit in */
+  var fogSea=ctx.createLinearGradient(0,150,0,VH);
+  fogSea.addColorStop(0,'rgba(226,234,242,0)');
+  fogSea.addColorStop(0.45,'rgba(218,228,238,0.75)');
+  fogSea.addColorStop(1,'#c9d6e2');
+  ctx.fillStyle=fogSea; ctx.fillRect(0,150,VW,VH-150);
+  for(var fb=0;fb<16;fb++){
+    var fx=((fb*83+30+Math.sin(frame*0.01+fb)*6)%(VW+120)+VW+120)%(VW+120)-60;
+    var fy=196+(fb%4)*24;
+    circle(fx,fy,30,'rgba(238,244,249,0.55)');
+    circle(fx+34,fy+5,22,'rgba(238,244,249,0.45)');
+  }
+  /* the one known island: stage 1's green hill, lower left only */
   ctx.fillStyle='#37b24d';
-  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,244);
-  ctx.quadraticCurveTo(128,214,256,240);
-  ctx.quadraticCurveTo(384,262,512,234);
-  ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-30,VH); ctx.lineTo(-30,252);
+  ctx.quadraticCurveTo(40,222,104,240);
+  ctx.quadraticCurveTo(146,252,168,272);
+  ctx.lineTo(168,VH); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#57c75e';
-  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,262);
-  ctx.quadraticCurveTo(170,234,340,258);
-  ctx.quadraticCurveTo(440,272,512,254);
-  ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(-30,VH); ctx.lineTo(-30,266);
+  ctx.quadraticCurveTo(52,240,116,256);
+  ctx.quadraticCurveTo(150,264,168,280);
+  ctx.lineTo(168,VH); ctx.closePath(); ctx.fill();
   /* scenery at each spot: stage 1 is the green hill with its castle,
-     locked stages are grey silhouettes waiting beyond the road */
+     locked stages are faint shapes hidden in the fog */
   STAGES.forEach(function(st,i){
     var n=STAGE_NODES[i];
     if(st.open){
@@ -3396,18 +3477,20 @@ function drawStageSelect(){
         circle(fl[0],fl[1],3.4,fl[2]); circle(fl[0],fl[1],1.3,'#f6a609');
       });
     }else{
-      /* grey mountain / island silhouette, different heights per stage */
-      var h=34+(i%3)*12, w=40+(i%2)*10;
-      ctx.fillStyle='rgba(90,100,120,0.75)';
+      /* unknown land: only a faint shape under drifting fog, no theme */
+      var h=30+(i%3)*10, w=38+(i%2)*10;
+      ctx.fillStyle='rgba(110,124,142,0.35)';
       ctx.beginPath(); ctx.moveTo(n.x-w,n.y+22);
       ctx.quadraticCurveTo(n.x,n.y-h,n.x+w,n.y+22); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,0.5)';
-      ctx.beginPath(); ctx.moveTo(n.x-9,n.y-h+13);
-      ctx.quadraticCurveTo(n.x,n.y-h,n.x+9,n.y-h+13);
-      ctx.quadraticCurveTo(n.x,n.y-h+8,n.x-9,n.y-h+13); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='rgba(255,255,255,0.4)';
+      var drift=Math.sin(frame*0.02+i*1.7)*5;
+      circle(n.x-22+drift,n.y+8,17,'rgba(240,246,250,0.8)');
+      circle(n.x+4-drift,n.y+14,21,'rgba(240,246,250,0.85)');
+      circle(n.x+26+drift,n.y+6,15,'rgba(240,246,250,0.75)');
+      circle(n.x-6-drift,n.y-16,13,'rgba(240,246,250,0.55)');
+      circle(n.x+16+drift,n.y-24,11,'rgba(240,246,250,0.45)');
+      ctx.fillStyle='rgba(120,135,155,0.55)';
       ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('？',n.x,n.y-h+34);
+      ctx.fillText('？',n.x,n.y-h-2);
     }
   });
   /* winding dotted road through the spots in order */
@@ -3466,6 +3549,17 @@ function draw(){
   if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   drawBackground();
+  if(courseIdx===3&&cam.x<560){
+    /* outside the castle gate is the hill: sky and green hills up to the
+       facade, fort interior beyond it. The split is fixed in the world,
+       so walking in never jumps the screen. */
+    var splitX=CASTLE_GATE_X+64-cam.x;
+    if(splitX>0){
+      ctx.save(); ctx.beginPath(); ctx.rect(0,0,Math.min(splitX,VW),VH); ctx.clip();
+      var keepT=theme; theme='hill'; drawBackground(); theme=keepT;
+      ctx.restore();
+    }
+  }
   var shx=shake>0?(Math.random()*10-5):0, shy=shake>0?(Math.random()*8-4):0;
   ctx.save(); ctx.translate(shx,shy);
   /* tiles */
@@ -3499,8 +3593,8 @@ function draw(){
   /* telegraph shadows first, under everything that flies */
   enemies.forEach(function(e){
     if(e.dead||e.kind!=='diver') return;
-    if(e.mode==='aim') drawShadowMark(e.shadowX,GROUND_Y*TILE-3,26,true,Math.max(0.15,1-e.t/0.8));
-    else if(e.mode==='dive') drawShadowMark(e.shadowX,GROUND_Y*TILE-3,26,true,0.15);
+    if(e.mode==='aim') drawShadowMark(e.shadowX,surfaceYAt(e.shadowX)-3,26,true,Math.max(0.15,1-e.t/0.8));
+    else if(e.mode==='dive') drawShadowMark(e.shadowX,surfaceYAt(e.shadowX)-3,26,true,0.15);
   });
   if(boss&&boss.mode!=='wait'&&!boss.defeated){
     var bHot=(boss.mode==='aim'||boss.mode==='rise'||boss.mode==='slam'||boss.mode==='dive');
@@ -3515,6 +3609,7 @@ function draw(){
   });
   drawProjectiles();
   drawShiro(player);
+  drawCastleGateFront();
   particles.forEach(function(pt){
     if(pt.coin){ drawCoinShape(pt.x-cam.x,pt.y-cam.y,8,pt.t*6); return; }
     ctx.globalAlpha=1-pt.t/pt.life;
