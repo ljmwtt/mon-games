@@ -3987,6 +3987,29 @@ function placeCourseButtons(view,zoom,tx,ty){
              Math.hypot(a.x+w/2-sx,a.y+h/2-sy);
     })[0];
   }
+  function overlapArea(x,y,w,h,ox,oy,ow,oh){
+    var iw=Math.min(x+w,ox+ow)-Math.max(x,ox);
+    var ih=Math.min(y+h,oy+oh)-Math.max(y,oy);
+    return iw>0&&ih>0?iw*ih:0;
+  }
+  /* No corner is fully clear (narrow portrait, wide back button):
+     take the spot with the least overlap instead of none at all. */
+  function leastOverlap(w,h,avoid){
+    return spots(w,h).filter(function(sp){return sp.corner!==corner;})
+      .sort(function(a,b){
+        function score(sp){
+          var total=overlapArea(sp.x,sp.y,w,h,cx,cy,ctlW,ctlH);
+          avoid.forEach(function(r){
+            total+=overlapArea(sp.x,sp.y,w,h,r[0],r[1],r[2],r[3]);
+          });
+          return total;
+        }
+        var d=score(a)-score(b);
+        if(d) return d;
+        return Math.hypot(b.x+w/2-sx,b.y+h/2-sy)-
+               Math.hypot(a.x+w/2-sx,a.y+h/2-sy);
+      })[0];
+  }
   /* Shiro's body sits left of his node; chips must clear that box */
   var shx=sx-64, shy=sy-60, shw=88, shh=88;
   if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
@@ -4004,19 +4027,29 @@ function placeCourseButtons(view,zoom,tx,ty){
     return sp.corner!==corner&&
       !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH);
   });
-  var info=farthest(infoCands,pw,ph);
-  var backCands=spots(bw,bh).filter(function(sp){
+  var info=farthest(infoCands,pw,ph)||leastOverlap(pw,ph,[[shx,shy,shw,shh]]);
+  /* Portrait: the wide back button and the control cluster cannot
+     share the bottom row, so also offer a row stacked above it. */
+  var backSpots=spots(bw,bh);
+  if(view.h>view.w){
+    backSpots=backSpots.concat([
+      {corner:'stacked-ctl',x:clamp(cx+ctlW-bw,margin,Math.max(margin,view.w-margin-bw)),y:cy-bh-8},
+      {corner:'stacked-left',x:margin,y:view.h-bottomGap-bh-52},
+      {corner:'stacked-right',x:view.w-margin-bw,y:view.h-bottomGap-bh-52}
+    ]);
+  }
+  var backCands=backSpots.filter(function(sp){
     return sp.corner!==corner&&sp.corner!==info.corner&&
       !rectsOverlap(sp.x,sp.y,bw,bh,cx,cy,ctlW,ctlH)&&
       !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph)&&
       !rectsOverlap(sp.x,sp.y,bw,bh,shx,shy,shw,shh);
   });
-  if(!backCands.length) backCands=spots(bw,bh).filter(function(sp){
+  if(!backCands.length) backCands=backSpots.filter(function(sp){
     return sp.corner!==corner&&sp.corner!==info.corner&&
       !rectsOverlap(sp.x,sp.y,bw,bh,cx,cy,ctlW,ctlH)&&
       !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph);
   });
-  var backSpot=farthest(backCands,bw,bh);
+  var backSpot=farthest(backCands,bw,bh)||leastOverlap(bw,bh,[[info.x,info.y,pw,ph],[shx,shy,shw,shh]]);
   cx=clamp(cx,margin,Math.max(margin,rect.width-margin-ctlW));
   cy=clamp(cy,10,Math.max(10,rect.height-bottomGap-ctlH));
   info.x=clamp(info.x,margin,Math.max(margin,rect.width-margin-pw));
