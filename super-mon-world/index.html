@@ -853,14 +853,18 @@ var keys={left:false,right:false,down:false,run:false,jump:false,spin:false};
    dash press. Keyboard behaviour is unchanged. */
 var slideRunLatch=false;
 var jumpPressed=false, spinPressed=false, runPressed=false;
-function pressRun(){ if(!keys.run) runPressed=true; keys.run=true; }
-function pressJump(){ if(!keys.jump) jumpPressed=true; keys.jump=true; }
-function pressSpin(){ if(!keys.spin) spinPressed=true; keys.spin=true; }
+function entranceLocked(){ return typeof entranceT!=='undefined'&&entranceT>0&&state==='play'; }
+function clearInput(){ keys.left=keys.right=keys.down=keys.run=keys.jump=keys.spin=false;
+  jumpPressed=spinPressed=runPressed=false; slideRunLatch=false; }
+function pressRun(){ if(entranceLocked())return; if(!keys.run) runPressed=true; keys.run=true; }
+function pressJump(){ if(entranceLocked())return; if(!keys.jump) jumpPressed=true; keys.jump=true; }
+function pressSpin(){ if(entranceLocked())return; if(!keys.spin) spinPressed=true; keys.spin=true; }
 var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',
   ShiftLeft:'run',ShiftRight:'run',KeyX:'run',KeyK:'run'};
 window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
   if(e.repeat) return;
+  if(entranceLocked()&&e.code!=='KeyM') return; /* entrance scene: no control */
   if(state==='stage'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectStage(selectedStage-1);
   else if(state==='stage'&&(e.code==='ArrowRight'||e.code==='KeyD')) selectStage(selectedStage+1);
   else if(state==='stage'&&(e.code==='ArrowUp'||e.code==='KeyW')) selectStage(selectedStage-5);
@@ -886,7 +890,7 @@ var lastTouch=0;
 document.addEventListener('touchend',function(){lastTouch=Date.now();},true);
 function bindPad(id,on,off){
   var el=document.getElementById(id);
-  function start(e){ if(e.pointerType==='touch')return; if(e.pointerType&&Date.now()-lastTouch<800)return; e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
+  function start(e){ if(entranceLocked())return; if(e.pointerType==='touch')return; if(e.pointerType&&Date.now()-lastTouch<800)return; e.preventDefault(); el.classList.add('on'); try{el.setPointerCapture(e.pointerId);}catch(_){} on(); }
   function end(e){ if(e.pointerType==='touch')return; e.preventDefault(); el.classList.remove('on'); off(); }
   el.addEventListener('pointerdown',start);
   el.addEventListener('pointerup',end);
@@ -896,9 +900,9 @@ function bindPad(id,on,off){
   el.addEventListener('touchcancel',end,{passive:false});
   el.addEventListener('contextmenu',function(e){e.preventDefault();});
 }
-bindPad('btnL',function(){keys.left=true;},function(){keys.left=false;});
-bindPad('btnR',function(){keys.right=true;},function(){keys.right=false;});
-bindPad('btnD',function(){keys.down=true;},function(){keys.down=false;});
+bindPad('btnL',function(){if(!entranceLocked())keys.left=true;},function(){keys.left=false;});
+bindPad('btnR',function(){if(!entranceLocked())keys.right=true;},function(){keys.right=false;});
+bindPad('btnD',function(){if(!entranceLocked())keys.down=true;},function(){keys.down=false;});
 bindPad('btnRun',pressRun,function(){if(!slideRunLatch)keys.run=false;});
 bindPad('btnJump',pressJump,function(){keys.jump=false;});
 bindPad('btnSpin',pressSpin,function(){keys.spin=false;});
@@ -1044,7 +1048,9 @@ function flyer(tx,ty){ /* bird enemy: sine patrol around its home tile */
 }
 function diver(tx,ty){ /* diving bird: shadow telegraph, then a swoop at the mark */
   var e=mkEnemy('diver',tx);
-  e.y=ty*TILE+3; e.homeX=e.x; e.homeY=e.y; e.mode='perch'; e.t=0; e.cool=0.6; e.shadowX=e.x+12;
+  /* home perch: 6 tiles above the surface below
+     (wall top counts as that surface) */
+  e.y=surfaceYAt(e.x+12)-6*TILE+3; e.homeX=e.x; e.homeY=e.y; e.mode='perch'; e.t=0; e.cool=0.6; e.shadowX=e.x+12;
   enemies.push(e);
 }
 function mkEnemy(kind,tx){
@@ -1313,9 +1319,15 @@ var state='stage';           // stage | title(map) | play | dead | clear | over 
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
-var entranceT=0; /* 1-4 opening: Shiro walks in through the castle gate */
-var CASTLE_GATE_X=176; /* 1-4 facade: hill outside (left), fort inside (right) */
-function beginEntrance(){ entranceT=(courseIdx===3)?2.45:0; if(entranceT>0&&player){ player.x=36; player.face=1; } }
+var entranceT=0; /* 1-4 opening: hill outside -> gate -> castle inside */
+var entrancePhase=0; /* 1=outside on the hill, 2=inside the castle */
+var entranceFade=0;
+var CASTLE_GATE_X=176;
+function beginEntrance(){
+  entrancePhase=(courseIdx===3)?1:0;
+  entranceT=entrancePhase?1.7:0; entranceFade=0;
+  if(entranceT>0&&player){ player.x=36; player.face=1; clearInput(); }
+}
 var frame=0;
 
 function newPlayer(x,y){
@@ -1363,7 +1375,7 @@ function respawn(){
   timeLeft=300; timerAcc=0;
   var sx=checkpointHit?CHECK_X+10:2.5*TILE;
   player=newPlayer(sx,GROUND_Y*TILE-28);
-  if(!checkpointHit) beginEntrance(); else entranceT=0;
+  if(!checkpointHit) beginEntrance(); else { entranceT=0; entrancePhase=0; }
   cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
   cam.y=ROWS*TILE-VH;
   state='play';
@@ -1526,13 +1538,21 @@ function updatePlayer(dt){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
     moveCollide(p,dt,true); p.animT+=dt*9; return;
   }
-  if(entranceT>0&&p.x>11*TILE) entranceT=0; /* teleported away: no entrance */
-  if(entranceT>0){ /* castle-gate entrance: brief auto-walk, then control */
+  if(entranceT>0&&entrancePhase===2&&p.x>12*TILE){ entranceT=0; entrancePhase=0; }
+  if(entranceT>0){ /* entrance scene: auto-walk only, no control */
     entranceT-=dt;
+    if(entranceFade>0) entranceFade-=dt;
     p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620); p.sy=p.vy/7.5;
     moveCollide(p,dt,true); p.animT+=dt*9;
-    jumpPressed=false; spinPressed=false; runPressed=false;
-    if(entranceT<=0){ p.vx=0; p.sx=0; }
+    clearInput(); /* held buttons during the scene do not carry over */
+    if(entranceT<=0&&entrancePhase===1){
+      /* through the gate: scene changes to inside the castle only */
+      entrancePhase=2; entranceT=1.0; entranceFade=0.4;
+      p.x=240; p.y=GROUND_Y*TILE-p.h; p.vy=0;
+      cam.x=40; cam.y=ROWS*TILE-VH;
+    }else if(entranceT<=0){
+      entrancePhase=0; p.vx=0; p.sx=0; clearInput(); /* control starts inside */
+    }
     return;
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
@@ -1877,15 +1897,17 @@ function updateEnemies(dt){
         e.y=e.homeY-6+Math.sin(e.t*22)*2; /* trembling before the dive */
         if(e.t>=0.8){
           e.mode='dive'; e.t=0;
-          var dx=e.shadowX-(e.x+12), dy=(surfaceYAt(e.shadowX)-72)-(e.y+13); /* swoop bottom stays above that ground */
+          var dx=e.shadowX-(e.x+12), dy=(surfaceYAt(e.shadowX)-13)-(e.y+13); /* dive to that ground surface */
           var len=Math.max(1,Math.hypot(dx,dy));
           e.vx=dx/len*450; e.vy=dy/len*450;
         }
       }else if(e.mode==='dive'){
         e.x+=e.vx*dt; e.y+=e.vy*dt;
         e.dir=e.vx<0?-1:1;
-        if(e.y+26>=surfaceYAt(e.x+12)-52||e.t>1.1){
-          e.mode='climb'; e.t=0; /* pull up before touching the ground */
+        var surf=surfaceYAt(e.x+12);
+        if(e.y+26>=surf||e.t>1.4){
+          if(e.y+26>surf) e.y=surf-26; /* bottom rests on the surface, never below it */
+          e.mode='climb'; e.t=0; /* pull up from the ground surface */
         }
       }else{ /* climb back to the perch */
         var cx=e.homeX-e.x, cy=e.homeY-e.y;
@@ -2266,16 +2288,15 @@ function update(dt){
   floats=floats.filter(function(f){ f.t+=dt; f.y-=34*dt; return f.t<1.1; });
 
   if(state==='play'){
-    elapsed+=dt;
-    timerAcc+=dt;
-    if(timerAcc>=0.55){ timerAcc=0; timeLeft--; if(timeLeft===60) sfx('bump');
-      if(timeLeft<=0){ timeLeft=0; killPlayer(); } }
+    if(entranceT<=0){
+      elapsed+=dt;
+      timerAcc+=dt;
+      if(timerAcc>=0.55){ timerAcc=0; timeLeft--; if(timeLeft===60) sfx('bump');
+        if(timeLeft<=0){ timeLeft=0; killPlayer(); } }
+    }
     updatePlatforms(dt);
     updatePlayer(dt);
-    updateEnemies(dt);
-    updateBoss(dt);
-    updateItems(dt);
-    updatePickups();
+    if(entranceT<=0){ updateEnemies(dt); updateBoss(dt); updateItems(dt); updatePickups(); }
     musicTick();
   }else if(state==='dead'){
     deadT+=dt;
@@ -2301,11 +2322,12 @@ function update(dt){
     }
   }
   /* camera */
+  if(entrancePhase===1){ cam.x=0; cam.y=ROWS*TILE-VH; }
   var tx=clamp(player.x+player.w/2-VW*0.42,0,LEVEL_W*TILE-VW);
-  cam.x+=(tx-cam.x)*Math.min(1,dt*7);
+  if(entrancePhase!==1) cam.x+=(tx-cam.x)*Math.min(1,dt*7);
   var ty=clamp(player.y+player.h/2-VH*0.58,-700,ROWS*TILE-VH);
-  cam.y+=(ty-cam.y)*Math.min(1,dt*(player&&player.flying?9:5)); /* keep up with cape dives/climbs */
-  if(player){ /* never let a cape dive/climb leave the screen */
+  if(entrancePhase!==1) cam.y+=(ty-cam.y)*Math.min(1,dt*(player&&player.flying?9:5)); /* keep up with cape dives/climbs */
+  if(player&&entrancePhase!==1){ /* never let a cape dive/climb leave the screen */
     if(player.y-cam.y>VH-76)cam.y=player.y-(VH-76);
     if(player.y-cam.y<36)cam.y=player.y-36;
     cam.y=clamp(cam.y,-700,ROWS*TILE-VH);
@@ -2527,7 +2549,7 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx+4,sy+16,5,4,'#5e2f2c'); R(sx+20,sy+22,6,4,'#5e2f2c'); R(sx+12,sy+26,4,3,'#96503f');
     if((tx*7)%5===0){ R(sx+6,sy-4,3,5,'#b8502f'); R(sx+11,sy-6,3,7,'#d96c47'); }
     if((tx*11)%13===0){ R(sx+22,sy-6,2,6,'#8a4a2a'); circle(sx+23,sy-8,3.4,'#ffd166'); circle(sx+23,sy-8,1.4,'#fff3bf'); }
-  }else if(t==='ground'&&theme==='fort'&&!(courseIdx===3&&tx<8)){
+  }else if(t==='ground'&&theme==='fort'){
     R(sx,sy,32,32,'#565a70');
     R(sx,sy,32,11,'#767c96'); R(sx,sy,32,4,'#9aa1ba');
     R(sx,sy+11,32,2,'#3c4054');
@@ -2549,7 +2571,7 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx,sy,32,32,'#7a4038');
     R(sx+5,sy+7,6,4,'#5e2f2c'); R(sx+19,sy+17,7,4,'#5e2f2c'); R(sx+10,sy+25,5,3,'#96503f');
     R(sx,sy,2,32,'#63332e');
-  }else if(t==='dirt'&&theme==='fort'&&!(courseIdx===3&&tx<8)){
+  }else if(t==='dirt'&&theme==='fort'){
     R(sx,sy,32,32,'#454a61');
     R(sx+5,sy+7,6,4,'#565a70'); R(sx+19,sy+17,7,4,'#565a70'); R(sx+10,sy+25,5,3,'#343849');
     R(sx,sy,2,32,'#343849'); R(sx,sy+15,32,2,'#3c4054');
@@ -3038,7 +3060,7 @@ function drawSigns(){
   });
 }
 function drawSignMessage(){
-  if(state!=='play') return;
+  if(state!=='play'||entranceT>0) return; /* no sign talk during entrance */
   var s=activeSign();
   if(!s) return;
   var bw=Math.min(VW-24,452), bh=s.lines.length*21+20;
@@ -3187,6 +3209,29 @@ function drawCastleGateFront(){
   ctx.strokeStyle='#4a4e63'; ctx.lineWidth=10;
   ctx.beginPath(); ctx.moveTo(x+26,gy-96);
   ctx.quadraticCurveTo(x+57,gy-130,x+88,gy-96); ctx.stroke();
+}
+function drawCastleInteriorGate(){
+  /* inside view of the gate: stone wall and dark doorway, no hill */
+  if(courseIdx!==3||cam.x>560) return;
+  var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
+  R(x-16,gy-196,160,196,'#3d4157');
+  R(x-16,gy-196,160,12,'#565a70');
+  for(var ry=0;ry<6;ry++) R(x-16,gy-160+ry*28,160,3,'#2e3247');
+  ctx.fillStyle='#10142a';
+  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
+  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#767c96'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
+  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy); ctx.stroke();
+  [x+8,x+106].forEach(function(tx){
+    R(tx-2,gy-86,4,16,'#5a3a1a');
+    var fl=Math.sin(frame*0.5+tx)*2;
+    ctx.globalAlpha=0.3; circle(tx,gy-92,14,'#ffb26b'); ctx.globalAlpha=1;
+    ctx.fillStyle='#ff8a3d';
+    ctx.beginPath(); ctx.moveTo(tx-6,gy-84); ctx.quadraticCurveTo(tx+fl,gy-104,tx+6,gy-84);
+    ctx.closePath(); ctx.fill();
+  });
 }
 function drawHUD(){
   ctx.textBaseline='alphabetic';
@@ -3548,18 +3593,18 @@ function draw(){
   ctx.clearRect(0,0,VW,VH);
   if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
-  drawBackground();
-  if(courseIdx===3&&cam.x<560){
-    /* outside the castle gate is the hill: sky and green hills up to the
-       facade, fort interior beyond it. The split is fixed in the world,
-       so walking in never jumps the screen. */
-    var splitX=CASTLE_GATE_X+64-cam.x;
-    if(splitX>0){
-      ctx.save(); ctx.beginPath(); ctx.rect(0,0,Math.min(splitX,VW),VH); ctx.clip();
-      var keepT=theme; theme='hill'; drawBackground(); theme=keepT;
-      ctx.restore();
-    }
+  if(courseIdx===3&&entrancePhase===1){
+    /* outside scene only: hill, path and the castle facade */
+    var keepT=theme; theme='hill'; drawBackground(); theme=keepT;
+    var gy0=GROUND_Y*TILE-cam.y;
+    R(0,gy0,VW,VH-gy0,'#8a5a33'); R(0,gy0,VW,10,'#57b84e'); R(0,gy0+10,VW,4,'#3f9c3a');
+    drawCastleEntrance();
+    drawShiro(player);
+    drawCastleGateFront();
+    drawHUD();
+    return;
   }
+  drawBackground(); /* inside the castle only */
   var shx=shake>0?(Math.random()*10-5):0, shy=shake>0?(Math.random()*8-4):0;
   ctx.save(); ctx.translate(shx,shy);
   /* tiles */
@@ -3601,7 +3646,7 @@ function draw(){
     drawShadowMark(bHot?boss.shadowX:boss.x+boss.w/2,GROUND_Y*TILE-3,42,bHot,
       boss.mode==='aim'?Math.max(0.15,boss.t/0.85):0.15);
   }
-  drawCastleEntrance();
+  drawCastleInteriorGate();
   drawBoss();
   enemies.forEach(function(e){
     var x=e.x-cam.x;
@@ -3609,7 +3654,6 @@ function draw(){
   });
   drawProjectiles();
   drawShiro(player);
-  drawCastleGateFront();
   particles.forEach(function(pt){
     if(pt.coin){ drawCoinShape(pt.x-cam.x,pt.y-cam.y,8,pt.t*6); return; }
     ctx.globalAlpha=1-pt.t/pt.life;
@@ -3624,6 +3668,7 @@ function draw(){
   ctx.restore();
   drawHUD();
   drawSignMessage();
+  if(entranceFade>0){ ctx.fillStyle='rgba(0,0,0,'+(0.9*entranceFade/0.4)+')'; ctx.fillRect(0,0,VW,VH); }
   if(state==='pause'){
     ctx.fillStyle='rgba(10,20,50,0.55)'; ctx.fillRect(0,0,VW,VH);
     ctx.fillStyle='#fff'; ctx.font='bold 30px "Hiragino Maru Gothic ProN",sans-serif'; ctx.textAlign='center';
@@ -3742,7 +3787,7 @@ document.getElementById('saveBtn').addEventListener('click',function(){
 });
 document.getElementById('muteBtn').addEventListener('click',function(){audio();toggleMute();});
 var reserveBtn=document.getElementById('reserveBtn');
-reserveBtn.addEventListener('click',function(){audio();dropReserve();});
+reserveBtn.addEventListener('click',function(){if(entranceLocked())return;audio();dropReserve();});
 /* the reserve frame is tappable during play only — no stock UI on the title screen */
 var reserveBtnShown=null;
 function syncReserveBtn(){
@@ -3752,6 +3797,7 @@ function syncReserveBtn(){
   reserveBtn.classList.toggle('show',show);
 }
 function togglePause(){
+  if(entranceLocked()) return;
   if(state==='play'){ state='pause'; }
   else if(state==='pause'){ state='play'; nextNoteAt=0; }
   document.getElementById('mapBtn').style.display=state==='pause'?'block':'none';
@@ -3905,7 +3951,7 @@ window.SHIRO_GAME={
     lives=sn.lives; score=sn.score; coinCount=sn.coins; bigGot=sn.big;
     reserve=sn.reserve; checkpointHit=sn.checkpoint; timeLeft=sn.time;
     if(sn.form&&sn.form!=='small') setForm(player,sn.form);
-    player.x=sn.x; player.y=sn.y; player.vx=0; player.vy=0;
+    player.x=sn.x; player.y=sn.y; player.vx=0; player.vy=0; entranceT=0; entrancePhase=0;
     cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
   }
 };
@@ -3917,6 +3963,7 @@ window.SHIRO_GAME={
   function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
     var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
   document.addEventListener('touchmove',function(e){
+    if(entranceLocked())return;
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
       if(!(t.identifier in active))continue;
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
@@ -3948,6 +3995,7 @@ window.SHIRO_GAME={
     }
   },{passive:false});
   document.addEventListener('touchstart',function(e){
+    if(entranceLocked())return;
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin')){active[t.identifier]=el.id; if(el.id==='btnJump'||el.id==='btnSpin')jumped[t.identifier]=1;
