@@ -233,15 +233,15 @@
   #overlay:is(.stage-mode,.map-mode) h1{font-size:16px;margin:0 0 2px;line-height:1.3}
   #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
   #overlay:is(.stage-mode,.map-mode) #courseNav{
-    position:fixed;right:12px;bottom:76px;width:136px;display:flex;gap:8px;
+    position:fixed;right:12px;bottom:76px;width:152px;display:flex;gap:8px;
     margin:0!important;pointer-events:auto;z-index:7;
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) #courseNav button{
     flex:1;min-width:0!important;height:48px!important;padding:0;font-size:18px}
   #overlay:is(.stage-mode,.map-mode) #bigBtn{
-    position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:136px;
+    position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:152px;
     min-height:52px;margin:0;padding:10px 6px;transform:none;font-size:17px;
-    line-height:1.25;white-space:normal;pointer-events:auto;
+    line-height:1.25;white-space:nowrap;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
   #overlay.map-mode #stageBackBtn{
     position:absolute;left:12px;bottom:12px;min-width:136px;height:44px;
@@ -3803,8 +3803,8 @@ function placeCourseButtons(view,zoom,tx,ty){
   var corner=vSide+'-'+hSide;
   mapCtlCorner=corner;
   var rect=ov.getBoundingClientRect();
-  var margin=12, bottomGap=view.h>view.w?72:margin;
-  var ctlW=136, ctlH=108;
+  var margin=12, bottomGap=view.h>view.w?72:20;
+  var ctlW=152, ctlH=108;
   var cx=hSide==='left'?margin:view.w-margin-ctlW-(vSide==='top'?52:0);
   var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
   function spots(w,h){
@@ -3867,7 +3867,7 @@ function drawSnowMap(){
   var mc=beginCourseMap();
   ctx.save(); ctx.translate(0,34);
   /* snowy plain */
-  R(-300,196,1112,280,'#dcefff'); R(-300,196,1112,8,'#ffffff');
+  R(-800,196,2600,500,'#dcefff'); R(-800,196,2600,8,'#ffffff');
   /* big snow mountain behind 2-1 */
   ctx.fillStyle='#a9cbe4';
   ctx.beginPath(); ctx.moveTo(6,196); ctx.lineTo(150,44); ctx.lineTo(294,196); ctx.closePath(); ctx.fill();
@@ -4052,7 +4052,7 @@ function drawTitle(){
   ctx.moveTo(398,44-bf); ctx.quadraticCurveTo(404,50,409,46);
   ctx.quadraticCurveTo(414,50,420,44-bf); ctx.stroke();
   /* ground band */
-  R(-300,196,1112,280,'#37b24d'); R(-300,196,1112,8,'#69db7c');
+  R(-800,196,2600,500,'#37b24d'); R(-800,196,2600,8,'#69db7c');
   /* winding path through the nodes in order */
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(MAP_NODES[0].x,MAP_NODES[0].y+14);
@@ -4213,7 +4213,7 @@ function drawStageSelect(){
   glow.addColorStop(0,'rgba(120,205,250,0.85)');
   glow.addColorStop(0.55,'rgba(140,210,248,0.35)');
   glow.addColorStop(1,'rgba(140,210,248,0)');
-  ctx.fillStyle=glow; ctx.fillRect(-200,-200,STAGE_WORLD.w+400,STAGE_WORLD.h+400);
+  ctx.fillStyle=glow; ctx.fillRect(-700,-300,STAGE_WORLD.w+1400,STAGE_WORLD.h+700);
   circle(84,84,24,'rgba(255,243,191,0.9)');
   circle(84,84,37,'rgba(255,243,191,0.25)');
   [[230,70,18],[430,54,15],[650,76,19],[850,58,16],[330,150,14],[760,150,15],
@@ -4228,7 +4228,7 @@ function drawStageSelect(){
   fogSea.addColorStop(0.45,'rgba(218,228,238,0.75)');
   fogSea.addColorStop(1,'#c9d6e2');
   ctx.fillStyle=fogSea;
-  ctx.fillRect(-200,260,STAGE_WORLD.w+400,STAGE_WORLD.h-260+200);
+  ctx.fillRect(-700,260,STAGE_WORLD.w+1400,STAGE_WORLD.h-260+500);
   for(var fb=0;fb<22;fb++){
     var fx=((fb*97+40+Math.sin(frame*0.01+fb)*8)%1080+1080)%1080-50;
     var fy=350+(fb%4)*46;
@@ -4237,15 +4237,17 @@ function drawStageSelect(){
   }
   /* the one known island: stage 1's green hill, lower left only */
   ctx.fillStyle='#37b24d';
-  ctx.beginPath(); ctx.moveTo(-80,STAGE_WORLD.h+80); ctx.lineTo(-80,478);
+  ctx.beginPath(); ctx.moveTo(-700,STAGE_WORLD.h+400); ctx.lineTo(-700,478);
   ctx.quadraticCurveTo(60,428,190,456);
-  ctx.quadraticCurveTo(268,472,336,512);
-  ctx.lineTo(336,STAGE_WORLD.h+80); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(300,478,420,560);
+  ctx.quadraticCurveTo(520,640,560,STAGE_WORLD.h+400);
+  ctx.closePath(); ctx.fill();
   ctx.fillStyle='#57c75e';
-  ctx.beginPath(); ctx.moveTo(-80,STAGE_WORLD.h+80); ctx.lineTo(-80,498);
+  ctx.beginPath(); ctx.moveTo(-700,STAGE_WORLD.h+400); ctx.lineTo(-700,498);
   ctx.quadraticCurveTo(76,452,206,474);
-  ctx.quadraticCurveTo(276,486,336,526);
-  ctx.lineTo(336,STAGE_WORLD.h+80); ctx.closePath(); ctx.fill();
+  ctx.quadraticCurveTo(310,492,430,575);
+  ctx.quadraticCurveTo(530,655,570,STAGE_WORLD.h+400);
+  ctx.closePath(); ctx.fill();
   /* scenery at each spot: stage 1 is the green hill with its castle,
      stage 2 the snow mountain, locked stages faint shapes in fog */
   STAGES.forEach(function(st,i){
@@ -4379,10 +4381,10 @@ function placeStageButtons(view,zoom,tx,ty){
   var corner=vSide+'-'+hSide;
   stageCtlCorner=corner;
   var rect=ov.getBoundingClientRect();
-  var ctlW=136, ctlH=108, margin=12;
+  var ctlW=152, ctlH=108, margin=12;
   var cx=hSide==='left'?margin:view.w-margin-ctlW-(vSide==='top'?52:0);
   /* portrait: keep the buttons clear of the browser's bottom bar */
-  var bottomGap=view.h>view.w?72:margin;
+  var bottomGap=view.h>view.w?72:20;
   var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
   /* info chip: the corner farthest from Shiro, other than the buttons'
      corner — top-opposite alone still covered him in landscape, where
