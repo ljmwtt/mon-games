@@ -2170,7 +2170,11 @@ function updateSnowballs(dt){
       b.r=4+8*fp; b.w=b.h=b.r*2;
       b.x=b.mx-b.r; b.y=b.gy-66-b.r*2;
       if(Math.random()<0.35) burst(b.mx,b.gy-66,'#ffffff',2,50);
-      if(b.forming<=0){ b.r=12; b.w=b.h=24; b.descend=0.75; }
+      if(b.forming<=0){
+        b.r=12; b.w=b.h=24; b.descend=0.75;
+        /* roll toward whichever side the player is on now */
+        if(player) b.dir=(player.x+player.w/2>=b.mx)?1:-1;
+      }
       return true;
     }
     if(b.descend>0){
