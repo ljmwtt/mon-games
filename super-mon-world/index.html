@@ -227,11 +227,11 @@
   #wrap:has(#overlay:is(.stage-mode,.map-mode)) canvas{image-rendering:auto}
   #overlay:is(.stage-mode,.map-mode){position:absolute;inset:0;padding:0;pointer-events:none}
   #overlay:is(.stage-mode,.map-mode) .panel{
-    position:absolute;left:10px;top:10px;width:min(52vw,280px);box-sizing:border-box;
-    margin:0;padding:10px 14px;transform:none;text-align:left;pointer-events:auto;
+    position:absolute;left:10px;top:10px;width:auto;max-width:min(72vw,320px);box-sizing:border-box;
+    margin:0;padding:8px 18px;transform:none;text-align:center;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) h1{font-family:'Mochiy Pop One','Hiragino Maru Gothic ProN',sans-serif;
-    font-size:22px;font-weight:400;letter-spacing:.04em;margin:0;line-height:1.35;
+    font-size:22px;font-weight:400;letter-spacing:.04em;margin:0;line-height:1.35;white-space:nowrap;
     text-shadow:2px 2px 0 #ffe3a3}
   /* name lettering follows each stage/course theme */
   #overlay:is(.stage-mode,.map-mode) h1.theme-hill{color:#2b8a3e;
