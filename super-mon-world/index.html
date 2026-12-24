@@ -759,9 +759,9 @@ ctx.imageSmoothingEnabled=false;
 var VW=512, VH=288, TILE=32, ROWS=14;
 var LEVEL_W=228;               // tiles (per course)
 var COURSES=[
-  {id:'1-1',name:'はじまりの丘',theme:'hill',w:228,check:104,goal:214},
-  {id:'1-2',name:'ひかるどうくつ',theme:'cave',w:218,check:104,goal:204},
-  {id:'1-3',name:'ゆうやけの丘',theme:'sunset',w:224,check:110,goal:208},
+  {id:'1-1',name:'はじまりの丘',theme:'hill',w:196,check:100,goal:182},
+  {id:'1-2',name:'ひかるどうくつ',theme:'cave',w:210,check:102,goal:196},
+  {id:'1-3',name:'ゆうやけの丘',theme:'sunset',w:218,check:112,goal:204},
   {id:'1-4',name:'とりおやぶんのとりで',theme:'fort',w:196,check:126,goal:188}
 ];
 var courseIdx=0, selectedCourse=0, theme='hill';
@@ -965,6 +965,8 @@ function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, R rotating, H 
   for(var i=0;i<str.length;i++){ var t=map[str[i]]; if(t) set(x+i,y,t); }
 }
 function stairs(x,n,dir){ for(var i=0;i<n;i++) for(var j=0;j<=i;j++) set(x+dir*i,GROUND_Y-1-j,'hard'); }
+function ceilRow(x1,x2,y){ for(var x=x1;x<=x2;x++) set(x,y,'hard'); } /* cave/fort ceiling */
+function pillar(x,y1,y2){ for(var y=y1;y<=y2;y++) set(x,y,'hard'); } /* hanging or standing column */
 function coinRow(x,y,n){ for(var i=0;i<n;i++) coins.push({x:(x+i)*TILE+16,y:y*TILE+16,taken:false,ph:i*0.4}); }
 function coinArc(cx,cy){ /* arc of 5 coins centred tile cx, base row cy */
   var offs=[[-2,0],[-1,-1],[0,-1.4],[1,-1],[2,0]];
@@ -1003,224 +1005,214 @@ function buildLevel(){
   bigCoins.forEach(function(bc,i){ bc.taken=taken.indexOf(i)>=0; if(bc.taken) bigGot++; });
 }
 function buildCourse1(){
+  /* 1-1 hill: rolling terraces, a pipe garden, one big summit hill.
+     No lava, no moving platforms — the shape is all ups and downs. */
   SIGNS=SIGNS_1;
-  /* ground segments with pits */
-  ground(0,27); ground(31,52); ground(57,85); /* pit 86-88: pipe jump at 82 lands before it with SMW jump arc */ ground(89,118);
-  ground(123,150); ground(156,185); ground(190,227);
-  /* raised plateaus */
-  ground(40,45,9); ground(70,76,9); ground(132,138,9); ground(168,174,9);
-  /* --- opening --- */
-  blocks(8,8,'?'); blocks(11,8,'B?B'); blocks(12,5,'P');
-  pipe(17,2); pipe(21,3);
-  coinRow(17,7,2); coinRow(21,6,2);
-  walker(14); walker(25);
-  blocks(33,8,'?B?'); coinArc(29,9);
-  turtle(37);
-  blocks(41,6,'R R'.replace(' ',''));
-  coinRow(40,7,6);
-  pipe(48,3); walker(50);
-  /* --- after first big pit --- */
-  coinArc(55,9);
-  blocks(59,8,'B?B'); blocks(60,5,'?');
-  walker(63); walker(65);
-  stairs(67,3,1); blocks(70,5,'F'); /* cape feather */
-  coinRow(71,7,5);
-  turtle(78); blocks(80,8,'?'); pipe(82,2);
-  coinArc(86,9);
-  /* --- checkpoint stretch --- */
-  blocks(91,8,'?B?B?'); walker(95); turtle(98);
-  coinRow(100,7,4);
-  /* checkpoint gate at x=104 */
-  walker(108); blocks(110,8,'R'); blocks(112,8,'?');
-  pipe(115,3); coinRow(115,6,2);
-  coinArc(120,9);
-  /* --- second half --- */
-  blocks(125,8,'B?B'); blocks(126,5,'P');
-  turtle(129); walker(140); walker(142);
-  blocks(144,8,'?'); pipe(147,2);
-  /* pit with floating platforms */
-  blocks(151,9,'=='); blocks(154,7,'=='); coinRow(151,7,2); coinRow(154,5,2);
-  blocks(158,8,'?B?'); turtle(162); turtle(165);
-  blocks(169,6,'R R'.replace(' ','')); coinRow(168,7,7);
-  blocks(176,8,'F'); walker(179); walker(181);
-  pipe(183,3);
-  coinArc(188,9);
+  ground(0,22); ground(23,30,10); ground(31,40,9); /* terrace up to a hilltop */
+  /* pit 41-43 */ ground(44,63);                   /* pipe garden meadow */
+  /* pit 64-66 */ ground(67,88);
+  /* pit 89-92 */ ground(93,112);                  /* checkpoint meadow */
+  ground(113,118,10); ground(119,126,9); ground(127,135,8); /* summit climb */
+  ground(136,143,9); ground(144,151,10);          /* downhill terraces */
+  /* pit 152-154 */ ground(155,195);
+  /* --- opening meadow --- */
+  blocks(8,8,'?'); blocks(13,8,'B?B'); blocks(14,5,'P');
+  walker(17); coinRow(24,9,5);
+  /* --- hilltop --- */
+  blocks(33,6,'RR'); coinRow(32,7,7); turtle(37); walker(39);
+  coinArc(42,9);
+  /* --- pipe garden: pipes climb 2-3-4 --- */
+  blocks(45,8,'?');
+  pipe(47,2); coinRow(47,8,2); walker(50);
+  pipe(52,3); coinRow(52,7,2);
+  pipe(57,4); coinRow(57,6,2); walker(61); turtle(62);
+  coinArc(65,9);
+  /* --- feather field --- */
+  blocks(69,8,'B?B'); walker(73); walker(75);
+  blocks(78,5,'F'); /* cape feather */
+  coinArc(82,9); pipe(84,2); coinRow(84,8,2);
+  coinArc(90,9);
+  /* --- checkpoint meadow (gate at x=100) --- */
+  blocks(95,8,'?B?'); walker(104); turtle(107);
+  coinRow(108,9,2); pipe(110,3); coinRow(110,7,2);
+  /* --- summit --- */
+  coinRow(114,8,4); blocks(121,6,'?'); coinRow(120,7,5);
+  blocks(129,5,'P'); coinRow(128,6,6); walker(132);
+  /* --- downhill --- */
+  turtle(140); blocks(146,7,'?'); walker(149);
+  coinArc(153,9);
   /* --- finale --- */
-  blocks(192,8,'B?B?B'); turtle(197); walker(200); walker(202);
-  blocks(204,8,'?'); coinRow(205,6,4);
-  stairs(207,4,1);
-  /* 5 large collectible coins */
+  blocks(158,8,'B?B?B'); walker(163);
+  stairs(166,4,1); coinRow(172,7,3); turtle(176);
+  /* goal gate at x=182, clear ground around it */
   bigCoins=[
-    {x:23*TILE+16,y:4*TILE+16,taken:false},
-    {x:55*TILE+16,y:6*TILE+16,taken:false},
-    {x:73*TILE+16,y:4*TILE+16,taken:false},
-    {x:137*TILE+16,y:5*TILE+16,taken:false},
-    {x:188*TILE+16,y:6*TILE+16,taken:false}
+    {x:42*TILE+16,y:7*TILE+16,taken:false},
+    {x:57*TILE+16,y:4*TILE+16,taken:false},
+    {x:90*TILE+16,y:6*TILE+16,taken:false},
+    {x:132*TILE+16,y:4*TILE+16,taken:false},
+    {x:153*TILE+16,y:7*TILE+16,taken:false}
   ];
 }
 
 function buildCourse2(){
+  /* 1-2 cave: ceilings, low tunnels, hanging rock, three lava pools,
+     a vertical-platform shaft. Almost no open sky, no pipe garden. */
   SIGNS=SIGNS_2;
-  /* ground segments with pits; 113-124 is a lava pit crossed by moving platforms */
-  ground(0,24); ground(28,50); ground(55,82); ground(87,112);
-  ground(125,150); ground(155,180); ground(185,217);
-  lavaPits=[{x1:113,x2:124}];
-  /* raised rock plateaus */
-  ground(38,43,9); ground(68,74,9); ground(132,138,9); ground(164,170,9);
-  /* --- opening: meet the spiky critter --- */
+  ground(0,20);
+  /* pit 21-23 */ ground(24,44);
+  /* lava 45-50 */ ground(51,58,9); ground(59,66,10); ground(67,88);
+  /* lava shaft 89-96 */ ground(97,118);
+  /* lava 119-127 */ ground(128,135); ground(136,142,10); ground(143,150,9);
+  /* pit 151-154 */ ground(155,176);
+  /* pit 177-180 */ ground(181,209);
+  lavaPits=[{x1:45,x2:50},{x1:89,x2:96},{x1:119,x2:127}];
+  /* --- entrance cavern under a rock ceiling --- */
+  ceilRow(6,20,3); pillar(10,4,5); pillar(16,4,5);
   blocks(8,8,'?'); spike(12);
-  blocks(15,8,'B?B'); blocks(16,5,'P');
-  pipe(19,2); coinRow(19,7,2);
-  walker(22); coinArc(26,9);
-  /* --- shell vs spikes --- */
-  blocks(30,8,'?');
-  turtle(31); spike(34);
-  blocks(39,6,'R R'.replace(' ',''));
-  coinRow(38,7,6);
-  walker(46); pipe(48,3); coinRow(48,6,2);
-  coinArc(52,9);
-  /* --- feather on the plateau --- */
-  blocks(57,8,'B?B'); blocks(58,5,'?');
-  spike(61); walker(64);
-  stairs(66,3,1); blocks(70,5,'F');
-  coinRow(69,7,6);
-  turtle(77); spike(80);
-  coinArc(84,9);
-  /* --- checkpoint stretch --- */
-  blocks(89,8,'?B?B?'); walker(94); turtle(97);
-  coinRow(106,7,4);
-  spike(108); blocks(110,8,'R');
-  /* --- lava pit: two moving platforms --- */
-  movingPlat(115,9,'x',2,4.2,0);
-  movingPlat(120,8,'y',1.6,3.6,1.2);
-  coinRow(115,6,3); coinRow(120,5,2);
-  /* --- second half --- */
-  blocks(127,8,'B?B'); blocks(128,5,'P');
-  turtle(131);
-  blocks(133,6,'R R'.replace(' ',''));
-  coinRow(132,7,7);
-  spike(141); walker(144); walker(146);
-  blocks(148,8,'?');
+  blocks(14,8,'B?B'); blocks(15,5,'P'); walker(18);
+  blocks(21,9,'='); coinArc(22,9);
+  /* --- low tunnel: ceiling at row 5 --- */
+  ceilRow(28,44,5);
+  spike(30); turtle(34); blocks(37,8,'?B?'); coinRow(40,9,4); walker(43);
+  /* --- first lava pool: stepping-stone ledges --- */
+  blocks(46,9,'=='); blocks(49,8,'=='); coinRow(46,7,5);
+  /* --- descending rock shelves --- */
+  spike(54); coinRow(52,7,6);
+  blocks(60,7,'F'); /* cape feather */
+  walker(63);
+  /* --- crystal gallery --- */
+  ceilRow(67,88,4); pillar(76,5,5); pillar(84,5,5);
+  walker(70); walker(72); blocks(74,8,'R');
+  turtle(80); spike(82); blocks(86,8,'?');
+  /* --- lava shaft: ride the vertical platform up and over --- */
+  blocks(90,9,'='); movingPlat(92,9,'y',1.8,3.6,0);
+  coinRow(90,6,5);
+  /* --- checkpoint gallery (gate at x=102) --- */
+  coinRow(98,9,3);
+  ceilRow(104,118,3); pillar(109,4,5);
+  blocks(106,8,'?B?'); spike(112); walker(115); blocks(117,8,'?');
+  /* --- wide lava lake: horizontal platform + ledge --- */
+  movingPlat(121,9,'x',2,4.2,0); blocks(126,8,'=');
+  coinRow(120,6,6);
+  /* --- ascending rock stairs --- */
+  blocks(130,8,'F'); walker(133);
+  coinRow(137,8,4); blocks(145,6,'P'); coinRow(144,7,6); spike(148);
   coinArc(152,9);
-  blocks(157,8,'?B?'); spike(160); turtle(163);
-  blocks(165,6,'R R'.replace(' ',''));
-  coinRow(164,7,7);
-  blocks(173,8,'F'); walker(176); spike(178);
-  coinArc(182,9);
-  /* --- finale --- */
-  blocks(187,8,'B?B?B'); turtle(193); spike(196);
-  walker(199); walker(201); coinRow(200,6,3);
-  blocks(202,8,'?');
-  /* 5 large collectible coins */
+  /* --- final low tunnel --- */
+  ceilRow(158,176,5);
+  spike(160); turtle(164); blocks(167,8,'B?B'); walker(171); walker(173);
+  coinArc(178,9);
+  /* --- exit cavern --- */
+  blocks(184,8,'?'); spike(188); coinRow(190,9,2);
+  /* goal gate at x=196, clear ground around it */
   bigCoins=[
-    {x:52*TILE+16,y:6*TILE+16,taken:false},
-    {x:72*TILE+16,y:4*TILE+16,taken:false},
-    {x:118*TILE+16,y:5*TILE+16,taken:false},
-    {x:137*TILE+16,y:5*TILE+16,taken:false},
-    {x:182*TILE+16,y:6*TILE+16,taken:false}
+    {x:32*TILE+16,y:7*TILE+16,taken:false},
+    {x:48*TILE+16,y:6*TILE+16,taken:false},
+    {x:93*TILE+16,y:5*TILE+16,taken:false},
+    {x:123*TILE+16,y:5*TILE+16,taken:false},
+    {x:174*TILE+16,y:7*TILE+16,taken:false}
   ];
 }
 
 function buildCourse3(){
+  /* 1-3 sunset: sky bridges over wide valleys, a tower, a high route
+     above the ground, birds everywhere. Built for the cape. */
   SIGNS=SIGNS_3;
-  /* ground segments with pits; 141-151 is a wide valley crossed by
-     moving platforms (cape flight also works) */
-  ground(0,26); ground(30,54); ground(59,84); ground(89,112);
-  ground(117,140); ground(152,176); ground(181,223);
-  /* raised plateaus */
-  ground(40,46,9); ground(70,76,9); ground(124,130,9); ground(162,168,9);
-  /* --- opening: meet the bird --- */
+  ground(0,18);
+  /* valley 19-24, bridge ledges */ ground(25,46);
+  /* valley 47-53, high bridge */ ground(54,61,9); ground(62,78);
+  /* pit 79-82 */ ground(83,104);
+  /* pit 105-107 */ ground(108,130);
+  /* big valley 131-142, moving platforms */ ground(143,156);
+  ground(157,164,9); ground(165,166);
+  /* pit 167-171 */ ground(172,217);
+  /* --- opening ledge --- */
   blocks(8,8,'?'); blocks(11,8,'B?B'); blocks(12,5,'P');
-  walker(15); flyer(20,7);
-  pipe(23,2); coinRow(23,7,2);
-  coinArc(28,9); flyer(28,8);
-  /* --- feather on the plateau --- */
-  blocks(33,8,'?B?'); turtle(37);
-  blocks(42,5,'F'); /* cape feather */
-  coinRow(40,7,6);
-  flyer(50,6); pipe(51,3); coinRow(51,6,2);
-  coinArc(56,9);
-  /* --- spikes under the sunset --- */
-  blocks(61,8,'B?B'); blocks(62,5,'?');
-  spike(66); walker(68);
-  blocks(72,6,'R R'.replace(' ',''));
-  coinRow(70,7,6);
-  flyer(79,7); turtle(81);
-  coinArc(86,9);
-  /* --- checkpoint stretch --- */
-  blocks(91,8,'?B?B?'); walker(96); flyer(100,6);
-  coinRow(102,7,4);
-  /* checkpoint gate at x=110 */
-  spike(111);
-  coinArc(114,9);
-  /* --- second half --- */
-  blocks(119,8,'B?B'); blocks(120,5,'P');
-  turtle(123);
-  coinRow(124,7,7);
-  flyer(133,6); spike(136); blocks(138,8,'?');
-  /* --- wide valley: two moving platforms, bird on guard --- */
-  movingPlat(143,9,'y',1.6,3.6,0);
-  movingPlat(148,8,'x',1.8,4.2,1.0);
-  coinRow(143,6,3); coinRow(148,5,2);
-  flyer(146,5);
+  flyer(14,7); walker(16);
+  /* --- first sky bridge --- */
+  blocks(20,9,'=='); blocks(23,8,'=='); coinRow(19,7,6);
+  /* --- the tower --- */
+  stairs(30,3,1); ground(33,38,8);
+  blocks(35,5,'F'); /* cape feather on the tower top */
+  coinRow(33,6,6); flyer(41,6); walker(43); blocks(44,8,'?');
+  /* --- high bridge over the second valley --- */
+  blocks(48,8,'=='); blocks(51,7,'=='); coinRow(48,6,6); flyer(50,5);
+  /* --- sunset plateau, then open ground --- */
+  spike(57); blocks(59,6,'RR'); coinRow(55,7,6);
+  turtle(66); walker(70); flyer(73,7); blocks(75,8,'B?B');
+  coinArc(80,9);
+  /* --- bird meadow --- */
+  blocks(86,8,'?B?'); spike(90); flyer(94,6);
+  coinRow(97,9,4); turtle(101);
+  coinArc(106,9);
+  /* --- checkpoint + high route (gate at x=112) --- */
+  coinRow(109,9,2);
+  blocks(114,8,'==='); blocks(119,6,'==='); blocks(124,8,'===');
+  coinRow(114,7,3); coinRow(119,5,3); coinRow(124,7,3);
+  walker(117); spike(123); blocks(128,8,'F');
+  /* --- big valley: two moving platforms, bird on guard --- */
+  movingPlat(133,9,'y',1.6,3.6,0);
+  movingPlat(138,8,'x',1.8,4.2,1.0);
+  coinRow(133,6,3); coinRow(138,5,2); flyer(136,5);
   /* --- after the valley --- */
-  blocks(155,8,'?B?'); walker(159);
-  blocks(164,6,'R R'.replace(' ',''));
-  coinRow(162,7,7);
-  blocks(171,8,'F'); flyer(174,7);
-  coinArc(178,9);
+  blocks(146,8,'?B?'); blocks(147,5,'P');
+  walker(150); flyer(154,7);
+  blocks(159,6,'RR'); coinRow(158,7,6); turtle(162);
+  blocks(165,8,'?');
+  coinArc(169,9);
   /* --- finale --- */
-  blocks(184,8,'B?B?B'); turtle(190); flyer(194,6);
-  walker(197); walker(199);
-  blocks(201,8,'?'); coinRow(202,6,4);
-  stairs(204,4,1);
-  /* 5 large collectible coins */
+  blocks(175,8,'B?B?B'); turtle(180); flyer(184,6);
+  walker(187); walker(189); blocks(192,8,'?'); coinRow(194,9,2);
+  stairs(197,4,1);
+  /* goal gate at x=204, clear ground around it */
   bigCoins=[
-    {x:28*TILE+16,y:5*TILE+16,taken:false},
-    {x:73*TILE+16,y:4*TILE+16,taken:false},
-    {x:86*TILE+16,y:5*TILE+16,taken:false},
-    {x:146*TILE+16,y:3*TILE+16,taken:false},
-    {x:178*TILE+16,y:5*TILE+16,taken:false}
+    {x:36*TILE+16,y:4*TILE+16,taken:false},
+    {x:80*TILE+16,y:6*TILE+16,taken:false},
+    {x:120*TILE+16,y:4*TILE+16,taken:false},
+    {x:136*TILE+16,y:4*TILE+16,taken:false},
+    {x:169*TILE+16,y:6*TILE+16,taken:false}
   ];
 }
 
 function buildCourse4(){
+  /* 1-4 fort: portcullis, a wall-walk, a wide lava moat, a pillar hall,
+     then the boss arena. */
   SIGNS=SIGNS_4;
-  /* short fortress, then the boss arena. Pits at 31-34 / 63-66 / 121-124,
-     lava moat 78-89 crossed by moving platforms. */
-  ground(0,30); ground(35,62); ground(67,77); ground(90,120); ground(125,195);
-  lavaPits=[{x1:78,x2:89}];
-  ground(53,58,9); /* raised stone shelf */
+  ground(0,24);
+  /* pit 25-28 */ ground(29,46);
+  ground(47,58,10); /* ledge below the wall-walk */
+  /* pit 59-62 */ ground(63,74);
+  /* lava moat 75-88 */ ground(89,118);
+  /* pit 119-122 */ ground(123,195);
+  lavaPits=[{x1:75,x2:88}];
   /* --- entrance hall: learn the diving bird's shadow --- */
   blocks(8,8,'?'); blocks(11,8,'B?B'); blocks(12,5,'P');
-  walker(15); diver(20,6);
-  pipe(24,2); coinRow(24,7,2); walker(27);
-  coinArc(32,9);
-  /* --- second hall --- */
-  diver(40,6); turtle(44);
-  blocks(46,8,'?B?'); spike(50);
-  blocks(55,5,'F'); /* cape feather above the shelf */
-  coinRow(53,7,6);
-  flyer(60,7);
-  coinArc(64,9);
-  /* --- lava moat --- */
-  blocks(69,8,'B?B'); spike(72); walker(75);
-  movingPlat(79,9,'y',1.6,3.6,0);
-  movingPlat(85,8,'x',1.8,4.2,1.0);
-  coinRow(79,6,3); coinRow(85,5,2);
-  flyer(84,5);
-  /* --- pillar hall --- */
-  turtle(93); blocks(95,8,'?');
-  diver(99,6);
-  [8,9,10].forEach(function(y){ set(103,y,'hard'); });
-  [7,8,9,10].forEach(function(y){ set(108,y,'hard'); });
-  blocks(105,9,'=='); coinRow(103,6,2);
-  spike(111); turtle(114);
-  blocks(116,8,'RR'); coinRow(115,6,4); walker(119);
-  coinArc(122,9);
-  /* --- checkpoint + reserve items before the boss --- */
-  /* checkpoint gate at x=126 */
-  coinRow(129,7,3);
+  walker(15); diver(19,6);
+  pillar(23,6,8); /* portcullis: walk under it */
+  coinRow(20,9,2);
+  coinArc(26,9);
+  /* --- wall-walk: stairs up, along the top of the wall --- */
+  stairs(32,4,1); ground(36,46,7);
+  diver(40,5); blocks(42,4,'F'); /* cape feather above the wall */
+  coinRow(37,6,8);
+  turtle(50); blocks(53,7,'?B?'); walker(56);
+  coinArc(60,9);
+  /* --- guard post before the moat --- */
+  spike(66); blocks(69,8,'B?B'); diver(72,6);
+  /* --- lava moat: platform, stone ledge, platform --- */
+  movingPlat(77,9,'x',2.2,4.4,0);
+  blocks(82,8,'==');
+  movingPlat(85,9,'y',1.4,3.4,1.0);
+  coinRow(77,6,3); coinRow(85,6,2); flyer(82,5);
+  /* --- pillar hall: columns of three heights, ledges between --- */
+  blocks(91,8,'?');
+  pillar(94,8,10); blocks(96,8,'=='); coinRow(95,6,4);
+  pillar(100,7,10); blocks(102,7,'=='); coinRow(101,5,4);
+  pillar(106,9,10);
+  diver(110,6); spike(113); turtle(116);
+  coinArc(120,9);
+  /* --- checkpoint + reserve items before the boss (gate at x=126) --- */
+  coinRow(129,9,3);
   blocks(134,8,'P'); blocks(138,8,'F'); blocks(142,8,'?');
   coinRow(136,6,2); coinRow(140,6,2);
   /* --- boss arena: roof, entry wall with a doorway (gate closes it),
@@ -1234,12 +1226,11 @@ function buildCourse4(){
   boss={x:168*TILE,y:96,w:76,h:66,hp:3,phase:1,mode:'wait',t:0,dir:-1,
         invuln:0,flash:0,shadowX:0,attackCount:0,throwCount:0,defeated:false,
         vx:0,vy:0,homeX:166*TILE};
-  /* 5 large collectible coins */
   bigCoins=[
-    {x:32*TILE+16,y:5*TILE+16,taken:false},
-    {x:56*TILE+16,y:4*TILE+16,taken:false},
-    {x:84*TILE+16,y:3*TILE+16,taken:false},
-    {x:108*TILE+16,y:4*TILE+16,taken:false},
+    {x:26*TILE+16,y:6*TILE+16,taken:false},
+    {x:44*TILE+16,y:3*TILE+16,taken:false},
+    {x:82*TILE+16,y:4*TILE+16,taken:false},
+    {x:101*TILE+16,y:4*TILE+16,taken:false},
     {x:140*TILE+16,y:5*TILE+16,taken:false}
   ];
 }
@@ -2895,22 +2886,22 @@ function drawShiro(p){
 /* ---------- signboards ---------- */
 var SIGNS_1=[
   {tx:5,lines:['ダッシュボタンで速く走れるよ。','ジャンプは長押しで高く跳ぶ！','敵は踏んでやっつけよう。']},
-  {tx:35,lines:['カメの甲羅は蹴って飛ばせるよ。','甲羅で敵を倒すと高得点！']},
-  {tx:62,lines:['スピンジャンプは敵の上で高く跳ね返るよ。','羽根を取るとマントで滑空！']}
+  {tx:44,lines:['カメの甲羅は蹴って飛ばせるよ。','甲羅で敵を倒すと高得点！']},
+  {tx:76,lines:['スピンジャンプは敵の上で高く跳ね返るよ。','羽根を取るとマントで滑空！']}
 ];
 var SIGNS_2=[
   {tx:4,lines:['トゲトゲは踏むとケガするよ！','スピンジャンプなら跳ね返れる。']},
-  {tx:29,lines:['甲羅を蹴ればトゲトゲも倒せるよ。']},
-  {tx:100,lines:['動く足場に乗って溶岩を渡ろう。','落ちたら大変！']}
+  {tx:26,lines:['甲羅を蹴ればトゲトゲも倒せるよ。']},
+  {tx:86,lines:['動く足場に乗って溶岩を渡ろう。','落ちたら大変！']}
 ];
 var SIGNS_3=[
   {tx:5,lines:['とりは踏んでやっつけよう。','横から当たるとケガするよ！']},
-  {tx:60,lines:['羽根で飛んだら、空中で左右のリズム！','←で頭を上げ、→で頭を下げて高度を保とう。']},
-  {tx:139,lines:['動く足場で大きな谷を渡ろう。','羽根で飛んで渡ってもいいよ！']}
+  {tx:28,lines:['羽根で飛んだら、空中で左右のリズム！','←で頭を上げ、→で頭を下げて高度を保とう。']},
+  {tx:128,lines:['動く足場で大きな谷を渡ろう。','羽根で飛んで渡ってもいいよ！']}
 ];
 var SIGNS_4=[
   {tx:5,lines:['影が来たら、とりが急降下！','影から離れてよけよう。']},
-  {tx:96,lines:['柱の上にも何かあるかも。']},
+  {tx:92,lines:['柱の上にも何かあるかも。']},
   {tx:132,lines:['とりおやぶんの弱点は頭だけ！','踏むかスピンで3回当てよう。']}
 ];
 var SIGNS=SIGNS_1;
