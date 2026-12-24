@@ -436,7 +436,7 @@
     <p class="tagline" id="tagline">ナワバリバトル</p>
     <div class="howto">
       <div><b id="howMoveT">移動</b><span id="howMove">左スティック / WASD</span></div>
-      <div><b id="howAimT">視点・照準</b><span id="howAim">ジャイロ / 右ドラッグ</span></div>
+      <div><b id="howAimT">視点・照準</b><span id="howAim">右スティック / ジャイロ / 右ドラッグ</span></div>
       <div><b id="howShootT">撃つ</b><span id="howShoot">長押しで発射</span></div>
       <div><b id="howSwimT">潜る</b><span id="howSwim">高速移動＆回復。壁も登れる</span></div>
       <div><b id="howBombT">ボム</b><span id="howBomb">ボムボタン / Fキー</span></div>
@@ -502,7 +502,7 @@ var LANG = "ja";
 var STR = {
   ja:{ tagline:"ナワバリバトル",
     howMoveT:"移動", howMove:"左スティック / WASD",
-    howAimT:"視点・照準", howAim:"ジャイロ / 右ドラッグ",
+    howAimT:"視点・照準", howAim:"右スティック / ジャイロ / 右ドラッグ",
     howShootT:"撃つ", howShoot:"長押しで発射",
     howSwimT:"潜る・壁登り", howSwim:"高速移動＆回復。壁も登れる",
     howBombT:"ボム", howBomb:"ボムボタン / Fキー",
@@ -540,7 +540,7 @@ var STR = {
     gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ" },
   en:{ tagline:"Turf War",
     howMoveT:"Move", howMove:"Left stick / WASD",
-    howAimT:"Camera / Aim", howAim:"Tilt device (gyro) / drag right side",
+    howAimT:"Camera / Aim", howAim:"Right stick / tilt device (gyro) / drag right side",
     howShootT:"Shoot", howShoot:"Fire button / hold click",
     howSwimT:"Swim / Climb", howSwim:"Dive in your ink to dash & refill. Swim up walls you painted (Shift)",
     howBombT:"Bomb", howBomb:"Bomb button / F key",
@@ -3305,35 +3305,80 @@ requestAnimationFrame(animate);
 </script>
 
 <script>
-/* MON-GAMES gamepad: Switch Pro / Joy-Con etc. -> keyboard events */
+/* MON-GAMES gamepad: left stick moves, right stick aims.
+   Right-stick aim goes through applyCamDelta(), which also shifts the
+   gyro zero point, so gyro and right stick add up instead of fighting. */
 (function(){
 var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
 8:['Escape','Escape'],9:['Enter','Enter'],12:['ArrowUp','ArrowUp'],
 13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
-var prev={};
+var prev={}, started=false, lastT=0, padStickOwned=false;
 function send(code,key,down){
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
   document.dispatchEvent(e); window.dispatchEvent(e);
 }
-function poll(){
+function releaseButtons(){
+  Object.keys(prev).forEach(function(c){ send(c,prev[c],false); });
+  prev={};
+}
+function clearPadStick(){
+  if(padStickOwned && typeof stickVec!=="undefined"){
+    stickVec.x=0; stickVec.y=0; stickVec.mag=0;
+  }
+  padStickOwned=false;
+}
+function shaped(v,dead){
+  var a=Math.abs(v);
+  if(a<=dead) return 0;
+  var n=(a-dead)/(1-dead);
+  return (v<0?-1:1)*n*n*(3-2*n);
+}
+function poll(t){
   requestAnimationFrame(poll);
+  var dt=lastT?Math.min(0.05,(t-lastT)/1000):0;
+  lastT=t||0;
   var gps=navigator.getGamepads?navigator.getGamepads():[];
   var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
-  if(!gp)return;
+  if(!gp){ releaseButtons(); clearPadStick(); return; }
   var state={};
   gp.buttons.forEach(function(b,i){ if(b.pressed&&MAP[i])state[MAP[i][0]]=MAP[i][1]; });
-  var ax=gp.axes[0]||0, ay=gp.axes[1]||0;
-  if(ax<-0.4)state['ArrowLeft']='ArrowLeft';
-  if(ax>0.4)state['ArrowRight']='ArrowRight';
-  if(ay<-0.4)state['ArrowUp']='ArrowUp';
-  if(ay>0.4)state['ArrowDown']='ArrowDown';
   Object.keys(state).forEach(function(c){ if(!prev[c])send(c,state[c],true); });
   Object.keys(prev).forEach(function(c){ if(!state[c])send(c,prev[c],false); });
   prev=state;
+
+  var playing=(typeof state!=="undefined" && window.state==="playing");
+  /* left stick: analog movement (touch stick wins while it is held) */
+  var touchStick=false;
+  if(typeof pointers!=="undefined"){
+    for(var id in pointers){ if(pointers[id]&&pointers[id].kind==="stick"){ touchStick=true; break; } }
+  }
+  if(playing && !touchStick && typeof stickVec!=="undefined"){
+    var lx=gp.axes[0]||0, ly=gp.axes[1]||0;
+    var mag=Math.hypot(lx,ly);
+    if(mag>0.18){
+      var scale=Math.min(1,mag)/mag;
+      stickVec.x=lx*scale; stickVec.y=ly*scale;
+      stickVec.mag=Math.min(1,(mag-0.18)/0.82);
+      padStickOwned=true;
+    }else{
+      clearPadStick();
+    }
+  }else if(padStickOwned){
+    clearPadStick();
+  }
+
+  /* right stick: camera / aim, same direction sense as arrow keys */
+  if(playing && dt>0 && typeof applyCamDelta==="function"){
+    var rx=shaped(gp.axes[2]||0,0.18);
+    var ry=shaped(gp.axes[3]||0,0.18);
+    if(rx||ry) applyCamDelta(-rx*dt*2.6,-ry*dt*1.8);
+  }
 }
-window.addEventListener('gamepadconnected',function(){ poll(); });
-if(navigator.getGamepads)poll();
+function start(){ if(started) return; started=true; requestAnimationFrame(poll); }
+window.addEventListener('gamepadconnected',start);
+window.addEventListener('gamepaddisconnected',function(){ releaseButtons(); clearPadStick(); });
+if(navigator.getGamepads)start();
 })();
 </script>
 
