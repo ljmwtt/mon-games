@@ -928,6 +928,7 @@ let AC=null,muted=localStorage.getItem('mon-muted')==='1';
 $('muteBtn').textContent=muted?'🔇':'🔊';
 $('muteBtn').onclick=()=>{muted=!muted;localStorage.setItem('mon-muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)audio();};
 function audio(){
+  if(AC&&AC.state==='closed')AC=null;
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
     // iOS: returning from another app can leave the context 'interrupted'
     // (not 'suspended'). When it runs again, restart the BGM clock from
@@ -991,15 +992,46 @@ function playBgm(now){
 // allows resuming from a user gesture. Mute is respected, and nothing
 // happens while audio is already running, so normal taps never disturb
 // the BGM rhythm and playback never doubles up.
-function wakeAudio(){
-  if(!started||muted||!AC||AC.state==='running')return;
-  songNext=performance.now()+80;audio();
+let audioRecreateAt=-10000;
+function unlockAudio(){
+  // iOS sometimes needs a sound actually started inside the tap handler
+  // before it lets the context run again. A 1-sample silent buffer is
+  // inaudible and counts as that start.
+  if(!AC||muted)return;
+  try{const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();
+    s.buffer=b;s.connect(AC.destination);s.start(0);}catch(e){}
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudio();});
-addEventListener('pageshow',wakeAudio);
-addEventListener('focus',wakeAudio);
-['pointerdown','touchstart','click','keydown'].forEach(ev=>
-  addEventListener(ev,wakeAudio,{passive:true,capture:true}));
+function wakeAudio(fromGesture){
+  if(!started||muted||(AC&&AC.state==='running'))return;
+  const before=AC;
+  songNext=performance.now()+80;audio();
+  if(fromGesture)unlockAudio();
+  // If a tap still could not revive an interrupted context, iOS can be
+  // holding it dead: close it and build a fresh one (once per few
+  // seconds at most). The fresh context is created inside the wake
+  // flow after a real tap, so it is allowed to run.
+  if(fromGesture&&before&&before.state!=='running'){
+    setTimeout(()=>{
+      if(muted||!started||AC!==before||AC.state==='running')return;
+      if(performance.now()-audioRecreateAt<3000)return;
+      audioRecreateAt=performance.now();
+      const old=AC;AC=null;
+      try{if(old.close)old.close();}catch(e){}
+      audio();unlockAudio();songNext=performance.now()+80;
+    },350);
+  }
+}
+function wakeAudioSoon(){
+  // Right after returning, iOS may refuse resume() for a moment and
+  // accept it slightly later, so retry a few times without a tap too.
+  wakeAudio(false);
+  [120,400,900,1800].forEach(ms=>setTimeout(()=>wakeAudio(false),ms));
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeAudioSoon();});
+addEventListener('pageshow',wakeAudioSoon);
+addEventListener('focus',wakeAudioSoon);
+['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>
+  addEventListener(ev,()=>wakeAudio(true),{passive:true,capture:true}));
 
 // ---- maps ----
 // # tree  R roof  H wall  D door  ~ water  = path  F fence  S sign  G gate  C cave
