@@ -857,15 +857,15 @@ var COURSES=[
   {id:'1-1',name:'はじまりの丘',theme:'hill',stage:1,w:196,check:100,goal:182},
   {id:'1-2',name:'とげの丘',theme:'hill',stage:1,w:204,check:98,goal:190},
   {id:'1-3',name:'とりの丘',theme:'hill',stage:1,w:218,check:112,goal:204},
-  {id:'1-4',name:'丘のてっぺん',theme:'summit',stage:1,w:196,check:126,goal:188},
+  {id:'1-4',name:'丘のてっぺん',theme:'summit',stage:1,w:196,check:126,goal:188,bossCourse:true},
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:214,check:104,goal:198,secret:165}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
    add a stage by flipping open:true and adding its courses. */
 var STAGES=[
-  {n:1,name:'丘',open:true},
-  {n:2,name:'雪山',open:false},
+  {n:1,name:'丘',open:true,star:'#43c465'},
+  {n:2,name:'雪山',open:false,star:'#7fd4f7'},
   {n:3,name:'？',open:false},
   {n:4,name:'？',open:false},
   {n:5,name:'？',open:false},
@@ -882,7 +882,7 @@ var boss=null, projectiles=[], shockwaves=[];
 /* save: unlocked count, cleared flags, big-coin indices per course,
    plus power-up form and reserve item at the save point (SMW-style) */
 var SAVE_KEY='super-mon-world-save-v1';
-var save={unlocked:1,cleared:[],big:{},secret:[],form:'small',reserve:null};
+var save={unlocked:1,cleared:[],big:{},secret:[],stars:[],form:'small',reserve:null};
 try{
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
@@ -891,6 +891,8 @@ try{
 if(!save.unlocked||save.unlocked<1) save.unlocked=1;
 if(!Array.isArray(save.cleared)) save.cleared=[];
 if(!Array.isArray(save.secret)) save.secret=[]; /* old saves: no secret exits yet */
+if(!Array.isArray(save.stars)) save.stars=[]; /* season stars, one per stage */
+if(save.cleared[3]) save.stars[0]=true; /* 1-4 boss already beaten: hill star held */
 if(!save.exits||typeof save.exits!=='object') save.exits={};
 if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
 function exitOpen(which){ return !!(save.exits&&save.exits[4]&&save.exits[4][which]); }
@@ -902,6 +904,8 @@ var savedSnapshot=JSON.parse(JSON.stringify(save));
 /* stage 2 (snow) opens once 1-4 is cleared */
 function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=5; STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
 refreshStageOpen();
+function starCount(){ return save.stars.filter(Boolean).length; }
+function stageStarColor(i){ return (STAGES[i]&&STAGES[i].star)||'#ffd83d'; }
 function stageCourses(stageIdx){ var out=[]; COURSES.forEach(function(c,i){ if(c.stage===stageIdx+1) out.push(i); }); return out; }
 function persistSave(){
   if(player) save.form=player.form;
@@ -1511,7 +1515,7 @@ function setForm(p,form){
   p.y-= (p.h-oldH);
   p.w=24;
 }
-var newlyUnlocked=false, newlyRoad=null;
+var newlyUnlocked=false, newlyRoad=null, newlyStar=false, seasonStarFly=null;
 function resetGame(full){
   courseIdx=selectedCourse;
   buildLevel();
@@ -1528,6 +1532,7 @@ function startCourse(idx,keepSession){
   if(!keepSession){ score=0; coinCount=0; lives=5; keepReserve=null; }
   buildLevel();
   reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
+  newlyStar=false; seasonStarFly=null;
   timeLeft=300; timerAcc=0; elapsed=0;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
@@ -2380,6 +2385,10 @@ function bossCollapse(){
   floats.push({x:player.x+12,y:player.y-24,text:'1UP!',t:0});
   items.push({kind:'berry',x:b.x+b.w/2-12,y:b.y,w:24,h:24,vx:0,vy:-160,state:'fall',t:0,dir:1,onGround:false});
   addScore(5000,b.x+b.w/2,b.y-10);
+  var stIdx=COURSES[courseIdx].stage-1;
+  newlyStar=!save.stars[stIdx]; save.stars[stIdx]=true;
+  seasonStarFly={sx:b.x+b.w/2,sy:b.y+8,x:b.x+b.w/2,y:b.y+8,t:0,
+                 color:stageStarColor(stIdx)};
 }
 function updateBoss(dt){
   /* feather projectiles + ground shockwaves */
@@ -2666,6 +2675,15 @@ function update(dt){
     pt.t+=dt; pt.x+=pt.vx*dt; pt.y+=pt.vy*dt; pt.vy+=520*dt; return pt.t<pt.life;
   });
   floats=floats.filter(function(f){ f.t+=dt; f.y-=34*dt; return f.t<1.1; });
+  if(seasonStarFly&&player){
+    var sf=seasonStarFly; sf.t+=dt;
+    var sk=Math.min(1,sf.t/1.25), se=1-Math.pow(1-sk,3);
+    sf.x=sf.sx+(player.x+12-sf.sx)*se;
+    sf.y=sf.sy+(player.y-8-sf.sy)*se-Math.sin(sk*Math.PI)*44;
+    if(sk>=1){ burst(player.x+12,player.y-8,sf.color,22,180);
+      burst(player.x+12,player.y-8,'#ffd83d',14,140);
+      sfx('bigcoin'); seasonStarFly=null; }
+  }
 
   if(state==='play'){
     if(entranceT<=0){
@@ -2696,6 +2714,8 @@ function update(dt){
       state='cleared';
       showOverlay('コースクリア！',
         'スコア '+score+' ／ コイン '+coinCount+'枚<br>大きなコイン '+bigGot+' / 5　タイム '+Math.floor(elapsed)+'秒'+
+        (COURSES[courseIdx].bossCourse?'<br>'+STAGES[COURSES[courseIdx].stage-1].name+
+          'の季節の星'+(newlyStar?'を手に入れた！':'')+'　★'+starCount()+'/10':'')+
         (newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
          newlyUnlocked?'<br>新しいコースが開いた！':'')+
@@ -3164,6 +3184,18 @@ function drawTile(t,tx,ty,sx,sy){
   }
 }
 
+function drawSeasonStar(x,y,r,color,filled){
+  ctx.beginPath();
+  for(var i=0;i<10;i++){
+    var a=-Math.PI/2+i*Math.PI/5, rr=(i%2===0)?r:r*0.45;
+    var px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr;
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.closePath();
+  if(filled){ ctx.fillStyle=color; ctx.fill();
+    ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.8; ctx.stroke(); }
+  else{ ctx.strokeStyle='rgba(120,135,155,0.75)'; ctx.lineWidth=2; ctx.stroke(); }
+}
 function drawCoinShape(x,y,r,ph){
   var sq=Math.abs(Math.cos(frame*0.07+(ph||0)));
   var w=Math.max(2.5,r*2*sq);
@@ -4223,7 +4255,10 @@ function drawTitle(){
     ctx.beginPath(); ctx.arc(n.x,n.y,17,0,6.283); ctx.stroke();
     ctx.fillStyle='#7a4a16'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
     ctx.fillText(COURSES[i].id,n.x,n.y+4);
-    if(cleared){
+    if(COURSES[i].bossCourse){
+      drawSeasonStar(n.x+15,n.y-15,12,stageStarColor(COURSES[i].stage-1),
+                     !!save.stars[COURSES[i].stage-1]);
+    }else if(cleared){
       circle(n.x+14,n.y-14,8,'#43c465');
       ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
       ctx.fillText('★',n.x+14,n.y-10);
@@ -4476,6 +4511,7 @@ function drawStageSelect(){
       ctx.beginPath(); ctx.arc(n.x+15,n.y+10,6,Math.PI,0); ctx.stroke();
       circle(n.x+15,n.y+16,2.6,'#ffd83d');
     }
+    drawSeasonStar(n.x,n.y-38,11,stageStarColor(i),!!save.stars[i]);
   });
   /* Shiro stands at, or walks the road to, the selected spot */
   var saveCam={x:cam.x,y:cam.y};
@@ -4627,6 +4663,11 @@ function draw(){
     ctx.fillText('★',x,y+4.5);
   });
   items.forEach(drawItem);
+  if(seasonStarFly){
+    var sfx2=seasonStarFly.x-cam.x, sfy2=seasonStarFly.y-cam.y;
+    ctx.globalAlpha=0.35; circle(sfx2,sfy2,24,'#fff59d'); ctx.globalAlpha=1;
+    drawSeasonStar(sfx2,sfy2,16+Math.sin(frame*0.25)*2,seasonStarFly.color,true);
+  }
   /* telegraph shadows first, under everything that flies */
   enemies.forEach(function(e){
     if(e.dead||e.kind!=='diver') return;
@@ -4990,6 +5031,8 @@ window.SHIRO_GAME={
   get selected(){return selectedCourse;},
   get unlocked(){return save.unlocked;},
   get cleared(){return save.cleared.slice();},
+  get stars(){return save.stars.slice();},
+  get starCount(){return starCount();},
   get theme(){return theme;},
   get platformCount(){return platforms.length;},
   get platforms(){return platforms.map(function(pl){return {x:pl.x,y:pl.y,axis:pl.axis};});},
@@ -5100,7 +5143,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
