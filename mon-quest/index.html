@@ -143,24 +143,25 @@ body{background:
   font-family:'DotGothic16',sans-serif;font-size:14px;font-weight:800;cursor:pointer;display:none}
 #btnMenu:active{background:rgba(255,215,94,.75);color:#222}
 @media(pointer:coarse){#btnMenu.on{display:block}}
-#menuPanel{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:6;
-  width:min(92%,440px);max-height:calc(100dvh - 60px);overflow:auto;display:none;
-  background:rgba(8,12,28,.95);border:3px solid #fff;border-radius:14px;padding:12px 16px;
+#menuPanel{position:fixed;left:50%;top:calc(46px + (100dvh - 46px)/2);transform:translate(-50%,-50%);z-index:40;
+  width:min(94vw,440px);max-height:calc(100dvh - 62px);overflow:auto;display:none;
+  background:#08101f;border:3px solid #fff;border-radius:14px;padding:12px 16px;
   font-size:15px;font-weight:700;line-height:1.5}
 #menuTitle{font-family:'DotGothic16',sans-serif;font-size:19px;color:#ffd75e;margin-bottom:4px}
 #menuStats{white-space:pre-line}
 #menuGoal{margin-top:6px;color:#c9d8ff}
 #menuMsg{min-height:22px;color:#9fe8b0}
-#menuBtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
-#menuBtns button{flex:1 1 auto;min-height:44px;font-family:inherit;font-weight:800;font-size:15px;
-  background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:8px 10px;cursor:pointer;white-space:nowrap}
+#menuMsg:empty{display:none}
+#menuBtns{display:flex;gap:8px;flex-wrap:nowrap;margin-top:8px}
+#menuBtns button{flex:1 1 0;min-width:0;min-height:44px;font-family:inherit;font-weight:800;font-size:14.5px;
+  background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:8px 4px;cursor:pointer;white-space:nowrap}
 #menuBtns button:disabled{opacity:.45;cursor:default}
 #menuBtns button:active{background:#ffd75e;color:#222}
 @media(max-aspect-ratio:1/1){
   /* portrait: panel in the margin under the stage, above the pad;
      menu button above the A button, clear of both pad and A */
-  #menuPanel{position:fixed;top:calc(46px + 75vw + 12px);bottom:auto;transform:translateX(-50%);
-    width:min(94vw,520px);max-height:calc(100dvh - 46px - 75vw - 24px)}
+  #menuPanel{position:fixed;top:calc(46px + (100dvh - 46px)/2);bottom:auto;transform:translate(-50%,-50%);
+    width:min(94vw,520px);max-height:calc(100dvh - 62px);font-size:14.5px;padding:12px 14px}
   #btnMenu{right:16px;bottom:154px;width:76px;height:52px;font-size:15px}
 }
 @media(min-aspect-ratio:1/1) and (max-height:500px){
@@ -193,8 +194,10 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   #battleUI{position:absolute;left:3%;right:3%;top:auto;bottom:12px}
   body.in-battle #battleUI{top:auto;bottom:12px}
   #shop{position:fixed;top:auto;bottom:18px;width:min(94vw,520px)}
-  #menuPanel{position:absolute;top:50%;bottom:auto;transform:translate(-50%,-50%);
-    width:min(94vw,520px);max-height:calc(100dvh - 46px - 216px - 24px)}
+  /* menu panel is centred on the whole viewport (not the stage) so its
+     top is never cut off on shorter phone browsers */
+  #menuPanel{position:fixed;top:calc(46px + (100dvh - 46px)/2);bottom:auto;transform:translate(-50%,-50%);
+    width:min(94vw,520px);max-height:calc(100dvh - 62px)}
   #pad{left:18px;bottom:21px}
   #btnA{right:24px;bottom:24px}
   #btnMenu{right:20px;bottom:118px;width:76px}
@@ -1298,7 +1301,7 @@ function renderMenu(msg){
   const ja=lang==='ja',L=flags.luna;
   $('menuTitle').textContent=ja?'📋 メニュー':'📋 MENU';
   const lines=[(ja?'もん':'MON')+'　Lv'+hero.lv+'　HP '+Math.max(0,hero.hp)+'/'+hero.maxhp+
-    '　MP '+hero.mp+'/'+hero.maxmp+'　'+(ja?'こうげき':'ATK')+' '+hero.atk+'　'+(ja?'ぼうぎょ':'DEF')+' '+hero.def];
+    '　MP '+hero.mp+'/'+hero.maxmp+'　'+(ja?'攻':'ATK')+hero.atk+'　'+(ja?'防':'DEF')+hero.def];
   if(L.joined)lines.push((ja?'ルナ':'LUNA')+'　Lv'+L.lv+'　HP '+Math.max(0,L.hp)+'/'+L.maxhp+'　MP '+L.mp+'/'+L.maxmp);
   lines.push('💰 '+hero.gold+'　🌿 '+(ja?'やくそう':'Herbs')+' ×'+hero.herbs);
   const eq=[];
@@ -1312,6 +1315,7 @@ function renderMenu(msg){
   const hm=$('menuHerbMon'),hl=$('menuHerbLuna');
   hm.textContent=ja?'🌿 もんに使う':'🌿 Use on MON';
   hl.textContent=ja?'🌿 ルナに使う':'🌿 Use on LUNA';
+  hl.style.display=L.joined?'':'none'; // no Luna button before she joins
   hm.disabled=hero.herbs<1||hero.hp>=hero.maxhp;
   hl.disabled=hero.herbs<1||!L.joined||L.hp<=0||L.hp>=L.maxhp;
   $('menuClose').textContent=ja?'とじる':'Close';
@@ -1333,7 +1337,7 @@ function toggleMenu(){
   if(menuOpen){menuOpen=false;$('menuPanel').style.display='none';clearDirSources();syncControls();return;}
   if(!started||battle||msgQueue||shopOpen)return;
   menuOpen=true;clearDirSources();se.talk();renderMenu();
-  $('menuPanel').style.display='block';syncControls();
+  $('menuPanel').style.display='block';$('menuPanel').scrollTop=0;syncControls();
 }
 function checkGate(){
   if(transitCd>0)return;
