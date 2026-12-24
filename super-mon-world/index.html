@@ -3926,20 +3926,30 @@ function mapShiroPos(){
   var n=mapNodePos(selectedCourse);
   if(!mapWalk||mapWalk.to!==selectedCourse) return {x:n.x,y:n.y,face:1,walking:false};
   var t=(performance.now()-mapWalk.t0)/mapWalk.dur;
-  if(t>=1){ mapWalk=null; return {x:n.x,y:n.y,face:1,walking:false}; }
+  if(t>=1){
+    /* stage crossing, phase 2: switch maps and walk in from the edge */
+    if(mapWalk.next){
+      var nx=mapWalk.next;
+      selectedStage=nx.stage; selectedCourse=nx.course;
+      startMapWalk(nx.from);
+      if(state==='title') refreshMapOverlay();
+      return mapShiroPos();
+    }
+    mapWalk=null; return {x:n.x,y:n.y,face:1,walking:false};
+  }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  var a=mapWalk.from, b=n;
+  var a=mapWalk.from, b=mapWalk.dest||n;
   var cx=(a.x+b.x)/2, cy=Math.min(196,Math.max(a.y,b.y)+56);
   var x=(1-e)*(1-e)*a.x+2*(1-e)*e*cx+e*e*b.x;
   var y=(1-e)*(1-e)*a.y+2*(1-e)*e*cy+e*e*b.y;
   return {x:x,y:y,face:b.x>=a.x?1:-1,walking:true};
 }
-function startMapWalk(from){
-  var n=mapNodePos(selectedCourse);
+function startMapWalk(from,dest,next){
+  var n=dest||mapNodePos(selectedCourse);
   var dist=Math.hypot(n.x-from.x,n.y-from.y);
-  if(dist<4){ mapWalk=null; return; }
-  mapWalk={from:{x:from.x,y:from.y},to:selectedCourse,t0:performance.now(),
-           dur:Math.max(350,Math.min(950,dist*3.2))};
+  if(dist<4&&!next){ mapWalk=null; return; }
+  mapWalk={from:{x:from.x,y:from.y},to:selectedCourse,dest:dest||null,next:next||null,
+           t0:performance.now(),dur:Math.max(350,Math.min(950,dist*3.2))};
 }
 function stageShiroPos(){
   var n=STAGE_NODES[selectedStage];
@@ -4268,9 +4278,8 @@ function selectCourse(i){
     refreshStageOpen();
     var next=stageCourses(selectedStage+1);
     if(next.length&&STAGES[selectedStage+1]&&STAGES[selectedStage+1].open){
-      selectedStage++; selectedCourse=next[0];
-      startMapWalk({x:-24,y:190});
-      if(state==='title') refreshMapOverlay();
+      startMapWalk(fromPos,{x:536,y:186},
+        {stage:selectedStage+1,course:next[0],from:{x:-24,y:190}});
       return;
     }
     sfx('bump'); return;
@@ -4278,9 +4287,8 @@ function selectCourse(i){
   if(delta<0&&pos===0&&selectedStage>0){
     var prev=stageCourses(selectedStage-1);
     if(prev.length){
-      selectedStage--; selectedCourse=prev[prev.length-1];
-      startMapWalk({x:536,y:186});
-      if(state==='title') refreshMapOverlay();
+      startMapWalk(fromPos,{x:-24,y:190},
+        {stage:selectedStage-1,course:prev[prev.length-1],from:{x:536,y:186}});
       return;
     }
   }
