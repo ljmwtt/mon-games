@@ -248,6 +248,15 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   body.in-battle #bmenu button{font-size:clamp(14px,2vw,17px);padding:8px 6px;
     text-align:center;white-space:normal;line-height:1.3}
 }
+/* Short landscape (phone browser bars visible): the status box with
+   Luna's line used to reach down over the pad's up button. Compact
+   the box and drop the pad a little so they never meet. */
+@media(min-aspect-ratio:1/1) and (max-height:500px){
+  #hud{top:52px;font-size:13px;line-height:1.25;padding:4px 10px}
+  #hud .hpbar{height:5px;margin-top:1px}
+  #hud .mpbar{height:4px;margin-top:1px}
+  #pad{bottom:14px}
+}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
