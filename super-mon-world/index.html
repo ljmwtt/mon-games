@@ -4402,8 +4402,8 @@ function togglePause(){
 }
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
-  score=0; coinCount=0; lives=5;
-  /* returning to the map mid-course keeps form and reserve stock */
+  score=0; coinCount=0;
+  /* returning to the map mid-course keeps form, reserve stock and lives */
   showMap(courseIdx,'keep');
 });
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
