@@ -3716,13 +3716,13 @@ function drawSnowMap(){
       ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
     }
   });
-  /* Shiro at the selected node */
-  var sn=MAP_NODES_2[0];
+  /* Shiro at, or walking to, the selected node */
+  var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=1; tp.vx=0;
-  tp.onGround=true; tp.animT=frame*0.12;
+  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
   ctx.restore();
@@ -3850,13 +3850,13 @@ function drawTitle(){
       ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
     }
   });
-  /* Shiro stands at the selected node */
-  var sn=MAP_NODES[selectedCourse];
+  /* Shiro stands at, or walks the road to, the selected node */
+  var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=1; tp.vx=0;
-  tp.onGround=true; tp.animT=frame*0.12;
+  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
   ctx.restore();
@@ -3871,6 +3871,32 @@ var STAGE_NODES=[
 function stageNodePos(i){ return STAGE_NODES[i]; }
 /* Shiro walks the road to the chosen spot; locked spots cannot be entered */
 var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
+/* course map: Shiro walks the road between course nodes */
+var mapWalk=null; /* {from:{x,y},to:courseIdx,t0:ms,dur:ms} */
+function mapNodePos(ci){
+  var list=stageCourses(COURSES[ci].stage-1);
+  var nodes=COURSES[ci].stage===2?MAP_NODES_2:MAP_NODES;
+  return nodes[list.indexOf(ci)]||nodes[0];
+}
+function mapShiroPos(){
+  var n=mapNodePos(selectedCourse);
+  if(!mapWalk||mapWalk.to!==selectedCourse) return {x:n.x,y:n.y,face:1,walking:false};
+  var t=(performance.now()-mapWalk.t0)/mapWalk.dur;
+  if(t>=1){ mapWalk=null; return {x:n.x,y:n.y,face:1,walking:false}; }
+  var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  var a=mapWalk.from, b=n;
+  var cx=(a.x+b.x)/2, cy=Math.min(196,Math.max(a.y,b.y)+56);
+  var x=(1-e)*(1-e)*a.x+2*(1-e)*e*cx+e*e*b.x;
+  var y=(1-e)*(1-e)*a.y+2*(1-e)*e*cy+e*e*b.y;
+  return {x:x,y:y,face:b.x>=a.x?1:-1,walking:true};
+}
+function startMapWalk(from){
+  var n=mapNodePos(selectedCourse);
+  var dist=Math.hypot(n.x-from.x,n.y-from.y);
+  if(dist<4){ mapWalk=null; return; }
+  mapWalk={from:{x:from.x,y:from.y},to:selectedCourse,t0:performance.now(),
+           dur:Math.max(350,Math.min(950,dist*3.2))};
+}
 function stageShiroPos(){
   var n=STAGE_NODES[selectedStage];
   if(!stageWalk) return {x:n.x,y:n.y,face:1,walking:false};
@@ -4187,6 +4213,7 @@ function showStageSelect(){
   refreshStageOverlay();
 }
 function selectCourse(i){
+  var fromPos=mapShiroPos();
   var list=stageCourses(selectedStage);
   var pos=list.indexOf(selectedCourse);
   if(pos<0) pos=0;
@@ -4198,6 +4225,7 @@ function selectCourse(i){
     var next=stageCourses(selectedStage+1);
     if(next.length&&STAGES[selectedStage+1]&&STAGES[selectedStage+1].open){
       selectedStage++; selectedCourse=next[0];
+      startMapWalk({x:-24,y:190});
       if(state==='title') refreshMapOverlay();
       return;
     }
@@ -4207,6 +4235,7 @@ function selectCourse(i){
     var prev=stageCourses(selectedStage-1);
     if(prev.length){
       selectedStage--; selectedCourse=prev[prev.length-1];
+      startMapWalk({x:536,y:186});
       if(state==='title') refreshMapOverlay();
       return;
     }
@@ -4214,9 +4243,11 @@ function selectCourse(i){
   pos=clamp(pos+(delta>0?1:(delta<0?-1:0)),0,list.length-1);
   if(delta===0&&list.indexOf(i)>=0) pos=list.indexOf(i);
   selectedCourse=list[pos];
+  startMapWalk(fromPos);
   if(state==='title') refreshMapOverlay();
 }
 function showMap(idx,session){
+  mapWalk=null;
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
   selectedStage=COURSES[selectedCourse].stage-1;
@@ -4255,6 +4286,7 @@ function bigAction(){
     }
     else sfx('bump');
   }else if(state==='title'){
+    if(mapShiroPos().walking) return;
     if(selectedCourse<save.unlocked) startCourse(selectedCourse,true);
   }else if(state==='over'){
     score=0; coinCount=0; lives=5;
@@ -4324,8 +4356,8 @@ cv.addEventListener('pointerdown',function(e){
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
     if(Math.abs(mx-n.x)<38&&Math.abs(my-n.y)<38){
-      if(ci===selectedCourse&&ci<save.unlocked) startCourse(ci,true);
-      else { selectedCourse=ci; refreshMapOverlay(); }
+      if(ci===selectedCourse&&ci<save.unlocked&&!mapShiroPos().walking) startCourse(ci,true);
+      else { var fp=mapShiroPos(); selectedCourse=ci; startMapWalk(fp); refreshMapOverlay(); }
       break;
     }
   }
