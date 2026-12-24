@@ -1093,7 +1093,7 @@ function diver(tx,ty){ /* diving bird: shadow telegraph, then a swoop at the mar
   e.y=surfaceYAt(e.x+12)-6*TILE+3; e.homeX=e.x; e.homeY=e.y; e.mode='perch'; e.t=0; e.cool=0.6; e.shadowX=e.x+12;
   enemies.push(e);
 }
-function snowballSpawner(tx,ty,dir){ snowSpawners.push({x:tx*TILE,y:ty*TILE,dir:dir,t:0.4}); }
+function snowballSpawner(tx,ty,dir,triggerTx){ snowSpawners.push({x:tx*TILE,y:ty*TILE,dir:dir,t:0.4,triggerX:triggerTx?triggerTx*TILE:null}); }
 function mkEnemy(kind,tx){
   return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-26,w:24,h:26,vx:0,vy:0,dir:-1,
           state:'walk',dead:false,squash:0,active:false,spin:0};
@@ -1401,7 +1401,7 @@ function buildCourse5(){
   coinRow(129,7,3); coinRow(133,5,3); coinRow(137,3,3);
   flyer(135,5); walker(139);
   /* --- snow slope: the snowball smashes the ice wall --- */
-  snowballSpawner(143,5,1);
+  snowballSpawner(143,5,1,146);
   coinRow(144,6,5); coinRow(150,7,4);
   /* ice wall (rows 5-10) + roof over the secret alcove: the only
      way in is through the wall the snowball breaks */
@@ -2150,7 +2150,10 @@ function updateSnowballs(dt){
   snowSpawners.forEach(function(sp){
     sp.t-=dt;
     var alive=snowballs.some(function(b){ return b.spawner===sp; });
-    if(sp.t<=0&&!alive&&player&&Math.abs(player.x-sp.x)<VW*1.6){
+    var inRange=sp.triggerX!==null
+      ? (player&&player.x>sp.triggerX&&player.x<157*TILE)
+      : (player&&Math.abs(player.x-sp.x)<VW*1.1);
+    if(sp.t<=0&&!alive&&inRange){
       snowballs.push({x:sp.x,y:sp.y,w:24,h:24,r:12,dir:sp.dir,vx:sp.dir*90,vy:0,rot:0,spawner:sp,dead:false});
       sp.t=7;
     }else if(sp.t<=0) sp.t=0.5;
