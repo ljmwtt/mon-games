@@ -2216,7 +2216,34 @@ function updateBoss(dt){
 function updateItems(dt){
   items=items.filter(function(it){
     it.t+=dt;
-    if(it.state==='rise'){
+    /* a reserve item that has landed stays where it landed (the feather
+       does not drift on along the ground, through hills or pipes, or off
+       a ledge); on a moving platform it rides along. If its support is
+       removed (broken brick, flipping block) it falls again. */
+    var settled=false;
+    if(it.fromReserve&&it.landed){
+      if(it.standingPlat){
+        var spl=it.standingPlat;
+        it.x+=spl.dx; it.y=spl.y-it.h; it.vy=0; settled=true;
+        if(it.kind!=='feather'){ /* berry walks across the platform */
+          it.x+=it.vx*dt;
+          if(it.x+it.w<spl.x+2||it.x>spl.x+spl.w-2){
+            it.landed=false; it.standingPlat=null; it.state='fall'; settled=false;
+          }
+        }
+      }else{
+        var sty=Math.floor((it.y+it.h)/TILE);
+        var sup=[it.x+2,it.x+it.w/2,it.x+it.w-3].some(function(px){
+          var stx=Math.floor(px/TILE);
+          return tileSolidAt(stx,sty)||get(stx,sty)==='plat';
+        });
+        if(sup){ it.vy=0; settled=(it.kind==='feather'); }
+        else{ it.landed=false; it.state='fall'; }
+      }
+    }
+    if(settled){
+      /* stays put until taken */
+    }else if(it.state==='rise'){
       it.y-=34*dt;
       if(it.t>0.75){ it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
     }else if(it.kind==='feather'&&it.state==='walk'){
@@ -2229,11 +2256,32 @@ function updateItems(dt){
     }else if(it.state==='fall'){
       /* reserve item drops slowly from the top of the screen (SMW-style);
          it must be caught, not instantly re-taken */
+      var prevBottom=it.y+it.h;
       it.vy=Math.min(it.vy+260*dt,86);
       it.y+=it.vy*dt;
-      /* a stock item lands on the ground and stays there to be taken */
-      var fty=Math.floor((it.y+it.h)/TILE), ftx=Math.floor((it.x+12)/TILE);
-      if(tileSolidAt(ftx,fty)||get(ftx,fty)==='plat'){ it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
+      /* a stock item lands on the ground and stays there to be taken.
+         Check both bottom corners (not just the centre, so it cannot
+         sink past a ledge edge) and moving platforms. */
+      var fty=Math.floor((it.y+it.h)/TILE);
+      var landedTile=[it.x+2,it.x+it.w-3].some(function(px){
+        var ftx=Math.floor(px/TILE);
+        return tileSolidAt(ftx,fty)||get(ftx,fty)==='plat';
+      });
+      if(landedTile){
+        it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.landed=true;
+        it.vx=(it.kind==='feather'?0:55)*it.dir;
+      }else{
+        for(var pi=0;pi<platforms.length;pi++){
+          var pl=platforms[pi];
+          if(it.x+it.w>pl.x+2&&it.x<pl.x+pl.w-2&&
+             prevBottom<=pl.y+14&&it.y+it.h>=pl.y&&it.y+it.h<=pl.y+28){
+            it.y=pl.y-it.h; it.vy=0; it.state='walk'; it.landed=true;
+            it.standingPlat=pl;
+            it.vx=(it.kind==='feather'?0:55)*it.dir;
+            break;
+          }
+        }
+      }
     }else{
       it.vy=Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
