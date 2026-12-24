@@ -4514,74 +4514,54 @@ function drawStageSelect(){
 /* Buttons and the info chip move to the corner away from Shiro, so
    they never sit on top of him wherever he stands on the map. */
 function placeStageButtons(view,zoom,tx,ty){
-  /* decide from where Shiro ends up (selected spot + target camera),
-     not his transient position while walking — the camera lags behind
-     him, which used to flip the buttons to the wrong side mid-walk */
+  /* Mostly fixed layout, same as the course map: stage name top-left,
+     arrows+enter bottom-right. A chip only moves when it would cover
+     Shiro, and returns to its fixed spot once he is clear of it. */
   var node=STAGE_NODES[selectedStage];
   var sx=(node.x-tx)*zoom, sy=(node.y-ty)*zoom;
-  var prev=stageCtlCorner.split('-');
-  var vSide=prev[0], hSide=prev[1];
-  if(sx<view.w*0.42) hSide='right'; else if(sx>view.w*0.58) hSide='left';
-  if(sy<view.h*0.42) vSide='bottom'; else if(sy>view.h*0.58) vSide='top';
-  if(!hSide) hSide=sx<=view.w/2?'right':'left';
-  if(!vSide) vSide=sy<view.h/2?'bottom':'top';
   var nav=document.getElementById('courseNav'),
       panel=document.getElementById('panel'),
       big=document.getElementById('bigBtn'),
       ov=document.getElementById('overlay');
-  var pw0=panel.offsetWidth||200, ph0=panel.offsetHeight||84;
+  var pw=panel.offsetWidth||200, ph=panel.offsetHeight||50;
   var rect=ov.getBoundingClientRect();
-  var sig=selectedStage+'|'+vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+view.w+'x'+view.h+
-          '|'+Math.round(rect.width)+'x'+Math.round(rect.height);
+  var margin=12, bottomGap=view.h>view.w?72:20;
+  var ctlW=168, ctlH=108;
+  var ctlY=view.h-bottomGap-ctlH;
+  var shx=sx-64, shy=sy-60, shw=88, shh=88;
+  function hitsShiro(x,y,w,h){return rectsOverlap(x,y,w,h,shx,shy,shw,shh);}
+  var placed=[];
+  function choose(fixed,alts,w,h){
+    var spots=[fixed];
+    if(hitsShiro(fixed.x,fixed.y,w,h)) spots=alts.concat([fixed]);
+    for(var i=0;i<spots.length;i++){
+      var sp=spots[i];
+      if(hitsShiro(sp.x,sp.y,w,h)) continue;
+      var clash=false;
+      for(var j=0;j<placed.length;j++){
+        var r=placed[j];
+        if(rectsOverlap(sp.x,sp.y,w,h,r.x,r.y,r.w,r.h)){clash=true;break;}
+      }
+      if(!clash){placed.push({x:sp.x,y:sp.y,w:w,h:h});return sp;}
+    }
+    placed.push({x:fixed.x,y:fixed.y,w:w,h:h});
+    return fixed;
+  }
+  var info=choose({x:margin,y:10},
+    [{x:view.w-64-pw,y:10},{x:margin,y:view.h-bottomGap-ph}],pw,ph);
+  var ctl=choose({x:view.w-margin-ctlW,y:ctlY},
+    [{x:margin,y:ctlY},{x:view.w-64-ctlW,y:64}],ctlW,ctlH);
+  var sig=selectedStage+'|'+pw+'x'+ph+'|'+view.w+'x'+view.h+
+          '|'+Math.round(rect.width)+'x'+Math.round(rect.height)+
+          '|'+info.x+','+info.y+'|'+ctl.x+','+ctl.y;
   if(sig===stagePlaceSig) return;
   var first=!stageCtlCorner;
   stagePlaceSig=sig;
-  var corner=vSide+'-'+hSide;
-  stageCtlCorner=corner;
-  var ctlW=168, ctlH=108, margin=12;
-  var cx=hSide==='left'?margin:view.w-margin-ctlW-(vSide==='top'?52:0);
-  /* portrait: keep the buttons clear of the browser's bottom bar */
-  var bottomGap=view.h>view.w?72:20;
-  var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
-  /* info chip: the corner farthest from Shiro, other than the buttons'
-     corner — top-opposite alone still covered him in landscape, where
-     he stands mid-height on the left. Bottom corners keep the same
-     browser-bar gap as the buttons. */
-  var pw=pw0, ph=ph0;
-  var shx=sx-64, shy=sy-60, shw=88, shh=88;
-  if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
-    vSide=vSide==='top'?'bottom':'top';
-    corner=vSide+'-'+hSide; stageCtlCorner=corner;
-    cy=vSide==='top'?64:view.h-bottomGap-ctlH;
-  }
-  var infoSpots=[
-    {corner:'top-left',x:margin,y:10},
-    {corner:'top-right',x:view.w-margin-pw-52,y:10},
-    {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
-    {corner:'bottom-right',x:view.w-margin-pw,y:view.h-bottomGap-ph}
-  ].filter(function(sp){
-    return sp.corner!==corner&&
-      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH)&&
-      !rectsOverlap(sp.x,sp.y,pw,ph,shx,shy,shw,shh);
-  });
-  if(!infoSpots.length) infoSpots=[
-    {corner:'top-left',x:margin,y:10},
-    {corner:'top-right',x:view.w-margin-pw-52,y:10},
-    {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
-    {corner:'bottom-right',x:view.w-margin-pw,y:view.h-bottomGap-ph}
-  ].filter(function(sp){
-    return sp.corner!==corner&&
-      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH);
-  });
-  infoSpots.sort(function(a,b){
-    var da=Math.hypot(a.x+pw/2-sx,a.y+ph/2-sy);
-    var db=Math.hypot(b.x+pw/2-sx,b.y+ph/2-sy);
-    return db-da;
-  });
-  var ix=clamp(infoSpots[0].x,margin,Math.max(margin,rect.width-margin-pw));
-  var iy=clamp(infoSpots[0].y,10,Math.max(10,rect.height-bottomGap-ph));
-  cx=clamp(cx,margin,Math.max(margin,rect.width-margin-ctlW));
-  cy=clamp(cy,10,Math.max(10,rect.height-bottomGap-ctlH));
+  stageCtlCorner='fixed';
+  var ix=clamp(info.x,margin,Math.max(margin,rect.width-margin-pw));
+  var iy=clamp(info.y,10,Math.max(10,rect.height-bottomGap-ph));
+  var cx=clamp(ctl.x,margin,Math.max(margin,rect.width-margin-ctlW));
+  var cy=clamp(ctl.y,10,Math.max(10,rect.height-bottomGap-ctlH));
   [nav,big,panel].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
