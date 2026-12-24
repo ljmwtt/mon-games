@@ -3437,8 +3437,7 @@ var SIGNS_4=[
 ];
 var SIGNS_5=[
   {tx:5,lines:['雪の上はすべるよ！','止まりたいときは早めに逆を押そう。']},
-  {tx:58,lines:['雪玉が転がってくる！','踏むか、よけて進もう。']},
-  {tx:141,lines:['雪玉は氷の壁を壊せるよ。','坂の下に何かあるかも…']}
+  {tx:58,lines:['雪玉が転がってくる！','踏むか、よけて進もう。']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -4178,7 +4177,8 @@ function draw(){
   drawPlatforms();
   drawSigns();
   drawGate(CHECK_X,false,checkpointHit);
-  if(COURSES[courseIdx].secret) drawGate(COURSES[courseIdx].secret*TILE,false,secretFound);
+  if(COURSES[courseIdx].secret&&get(158,10)!=='iceblock')
+    drawGate(COURSES[courseIdx].secret*TILE,false,secretFound);
   drawSnowballs();
   drawGate(GOAL_X,true,false);
   coins.forEach(function(c){
