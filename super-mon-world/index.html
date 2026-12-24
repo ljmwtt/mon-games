@@ -3201,7 +3201,8 @@ function drawCastleEntrance(){
 }
 
 function drawCastleGateFront(){
-  /* gate pillars in front of Shiro, so he passes through the doorway */
+  /* gate pillars are part of the facade, behind Shiro as he approaches
+     from outside; he fades into the dark doorway instead */
   if(courseIdx!==3||cam.x>560) return;
   var x=CASTLE_GATE_X-cam.x, gy=GROUND_Y*TILE-cam.y;
   [x+18,x+82].forEach(function(px){
@@ -3578,8 +3579,12 @@ function draw(){
     var gy0=GROUND_Y*TILE-cam.y;
     R(0,gy0,VW,VH-gy0,'#8a5a33'); R(0,gy0,VW,10,'#57b84e'); R(0,gy0+10,VW,4,'#3f9c3a');
     drawCastleEntrance();
+    drawCastleGateFront(); /* pillars behind Shiro */
+    /* fade into the darkness as he steps through the doorway */
+    var doorL=CASTLE_GATE_X+26, doorC=CASTLE_GATE_X+57;
+    ctx.globalAlpha=player?clamp(1-(player.x+12-doorL)/(doorC-doorL),0.12,1):1;
     drawShiro(player);
-    drawCastleGateFront();
+    ctx.globalAlpha=1;
     drawHUD();
     return;
   }
