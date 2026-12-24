@@ -4568,7 +4568,7 @@ function refreshMapOverlay(){
   overlay.classList.add('map-mode');
   var c=COURSES[selectedCourse];
   var locked=selectedCourse>=save.unlocked;
-  ovTitle.textContent='「'+c.name+'」';
+  ovTitle.textContent=c.name;
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
