@@ -4245,11 +4245,23 @@ function placeStageButtons(view,zoom,tx,ty){
   /* portrait: keep the buttons clear of the browser's bottom bar */
   var bottomGap=view.h>view.w?72:margin;
   var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
-  /* info chip: always at the top, opposite side from the buttons —
-     the bottom of the screen is where the browser bar sits */
-  var pw=panel.offsetWidth||200;
-  var ix=hSide==='left'?view.w-margin-pw-52:margin;
-  var iy=10;
+  /* info chip: the corner farthest from Shiro, other than the buttons'
+     corner — top-opposite alone still covered him in landscape, where
+     he stands mid-height on the left. Bottom corners keep the same
+     browser-bar gap as the buttons. */
+  var pw=panel.offsetWidth||200, ph=panel.offsetHeight||84;
+  var infoSpots=[
+    {corner:'top-left',x:margin,y:10},
+    {corner:'top-right',x:view.w-margin-pw-52,y:10},
+    {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
+    {corner:'bottom-right',x:view.w-margin-pw,y:view.h-bottomGap-ph}
+  ].filter(function(sp){ return sp.corner!==corner; });
+  infoSpots.sort(function(a,b){
+    var da=Math.hypot(a.x+pw/2-sx,a.y+ph/2-sy);
+    var db=Math.hypot(b.x+pw/2-sx,b.y+ph/2-sy);
+    return db-da;
+  });
+  var ix=infoSpots[0].x, iy=infoSpots[0].y;
   [nav,big,panel].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
