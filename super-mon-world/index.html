@@ -3814,7 +3814,7 @@ function placeCourseButtons(view,zoom,tx,ty){
   var pw0=panel.offsetWidth||220, ph0=panel.offsetHeight||100;
   var bw0=back.offsetWidth||152, bh0=back.offsetHeight||44;
   var rect=ov.getBoundingClientRect();
-  var sig=vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+bw0+'x'+bh0+'|'+view.w+'x'+view.h+
+  var sig=selectedCourse+'|'+vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+bw0+'x'+bh0+'|'+view.w+'x'+view.h+
           '|'+Math.round(rect.width)+'x'+Math.round(rect.height);
   if(sig===mapPlaceSig) return;
   var first=!mapCtlCorner;
@@ -3840,7 +3840,7 @@ function placeCourseButtons(view,zoom,tx,ty){
     })[0];
   }
   /* Shiro's body sits left of his node; chips must clear that box */
-  var shx=sx-56, shy=sy-52, shw=72, shh=72;
+  var shx=sx-64, shy=sy-60, shw=88, shh=88;
   if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
     vSide=vSide==='top'?'bottom':'top';
     corner=vSide+'-'+hSide; mapCtlCorner=corner;
@@ -4090,10 +4090,6 @@ function drawTitle(){
     ctx.bezierCurveTo(478,196,496,190,516,182);
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.font='bold 13px "Hiragino Maru Gothic ProN",sans-serif';
-    ctx.textAlign='right';
-    ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText('ワールド2へ →',509,217);
-    ctx.fillStyle='#ffffff'; ctx.fillText('ワールド2へ →',508,216);
   }
   ctx.setLineDash([]);
   /* nodes */
@@ -4352,13 +4348,7 @@ function drawStageSelect(){
     ctx.strokeStyle='#7a4a16'; ctx.lineWidth=3;
     ctx.beginPath(); ctx.arc(n.x,n.y,20,0,6.283); ctx.stroke();
     ctx.fillStyle='#7a4a16'; ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
-    ctx.fillText(String(st.n),n.x,n.y+6);
-    if(st.open){
-      ctx.font='bold 18px "Hiragino Maru Gothic ProN",sans-serif';
-      var ly=i===1?n.y-70:n.y+46;
-      ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText(st.name,n.x+1,ly+1);
-      ctx.fillStyle='#fff7dd'; ctx.fillText(st.name,n.x,ly);
-    }else{
+    ctx.fillText(String(st.n),n.x,n.y+6);else{
       R(n.x+7,n.y+10,16,13,'#5a4632');
       ctx.strokeStyle='#5a4632'; ctx.lineWidth=3;
       ctx.beginPath(); ctx.arc(n.x+15,n.y+10,6,Math.PI,0); ctx.stroke();
@@ -4399,7 +4389,7 @@ function placeStageButtons(view,zoom,tx,ty){
       ov=document.getElementById('overlay');
   var pw0=panel.offsetWidth||200, ph0=panel.offsetHeight||84;
   var rect=ov.getBoundingClientRect();
-  var sig=vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+view.w+'x'+view.h+
+  var sig=selectedStage+'|'+vSide+'-'+hSide+'|'+pw0+'x'+ph0+'|'+view.w+'x'+view.h+
           '|'+Math.round(rect.width)+'x'+Math.round(rect.height);
   if(sig===stagePlaceSig) return;
   var first=!stageCtlCorner;
@@ -4416,7 +4406,7 @@ function placeStageButtons(view,zoom,tx,ty){
      he stands mid-height on the left. Bottom corners keep the same
      browser-bar gap as the buttons. */
   var pw=pw0, ph=ph0;
-  var shx=sx-56, shy=sy-52, shw=72, shh=72;
+  var shx=sx-64, shy=sy-60, shw=88, shh=88;
   if(rectsOverlap(cx,cy,ctlW,ctlH,shx,shy,shw,shh)){
     vSide=vSide==='top'?'bottom':'top';
     corner=vSide+'-'+hSide; stageCtlCorner=corner;
