@@ -760,8 +760,8 @@ var VW=512, VH=288, TILE=32, ROWS=14;
 var LEVEL_W=228;               // tiles (per course)
 var COURSES=[
   {id:'1-1',name:'はじまりの丘',theme:'hill',w:196,check:100,goal:182},
-  {id:'1-2',name:'ひかるどうくつ',theme:'cave',w:210,check:102,goal:196},
-  {id:'1-3',name:'ゆうやけの丘',theme:'sunset',w:218,check:112,goal:204},
+  {id:'1-2',name:'はなの丘',theme:'hill',w:204,check:98,goal:190},
+  {id:'1-3',name:'とりの丘',theme:'hill',w:218,check:112,goal:204},
   {id:'1-4',name:'とりおやぶんのとりで',theme:'fort',w:196,check:126,goal:188}
 ];
 var courseIdx=0, selectedCourse=0, theme='hill';
@@ -1055,67 +1055,68 @@ function buildCourse1(){
 }
 
 function buildCourse2(){
-  /* 1-2 cave: ceilings, low tunnels, hanging rock, three lava pools,
-     a vertical-platform shaft. Almost no open sky, no pipe garden. */
+  /* 1-2 flower hill (World 1 theme: hills): a flower meadow, a raised
+     flower field, a river valley crossed by a moving platform, a
+     windmill hilltop, then a long downhill. No cave, no lava, no
+     ceilings. Different shape from 1-1 (terraces + pipe garden +
+     summit) and 1-3 (sky bridges + tower + birds). */
   SIGNS=SIGNS_2;
-  ground(0,20);
-  /* pit 21-23 */ ground(24,44);
-  /* lava 45-50 */ ground(51,58,9); ground(59,66,10); ground(67,88);
-  /* lava shaft 89-96 */ ground(97,118);
-  /* lava 119-127 */ ground(128,135); ground(136,142,10); ground(143,150,9);
-  /* pit 151-154 */ ground(155,176);
-  /* pit 177-180 */ ground(181,209);
-  lavaPits=[{x1:45,x2:50},{x1:89,x2:96},{x1:119,x2:127}];
-  /* --- entrance cavern under a rock ceiling --- */
-  ceilRow(6,20,3); pillar(10,4,5); pillar(16,4,5);
-  blocks(8,8,'?'); spike(12);
-  blocks(14,8,'B?B'); blocks(15,5,'P'); walker(18);
-  blocks(21,9,'='); coinArc(22,9);
-  /* --- low tunnel: ceiling at row 5 --- */
-  ceilRow(28,44,5);
-  spike(30); turtle(34); blocks(37,8,'?B?'); coinRow(40,9,4); walker(43);
-  /* --- first lava pool: stepping-stone ledges --- */
-  blocks(46,9,'=='); blocks(49,8,'=='); coinRow(46,7,5);
-  /* --- descending rock shelves --- */
-  spike(54); coinRow(52,7,6);
-  blocks(60,7,'F'); /* cape feather */
-  walker(63);
-  /* --- crystal gallery --- */
-  ceilRow(67,88,4); pillar(76,5,5); pillar(84,5,5);
-  walker(70); walker(72); blocks(74,8,'R');
-  turtle(80); spike(82); blocks(86,8,'?');
-  /* --- lava shaft: ride the vertical platform up and over --- */
-  blocks(90,9,'='); movingPlat(92,9,'y',1.8,3.6,0);
-  coinRow(90,6,5);
-  /* --- checkpoint gallery (gate at x=102) --- */
-  coinRow(98,9,3);
-  ceilRow(104,118,3); pillar(109,4,5);
-  blocks(106,8,'?B?'); spike(112); walker(115); blocks(117,8,'?');
-  /* --- wide lava lake: horizontal platform + ledge --- */
-  movingPlat(121,9,'x',2,4.2,0); blocks(126,8,'=');
-  coinRow(120,6,6);
-  /* --- ascending rock stairs --- */
-  blocks(130,8,'F'); walker(133);
-  coinRow(137,8,4); blocks(145,6,'P'); coinRow(144,7,6); spike(148);
-  coinArc(152,9);
-  /* --- final low tunnel --- */
-  ceilRow(158,176,5);
-  spike(160); turtle(164); blocks(167,8,'B?B'); walker(171); walker(173);
-  coinArc(178,9);
-  /* --- exit cavern --- */
-  blocks(184,8,'?'); spike(188); coinRow(190,9,2);
-  /* goal gate at x=196, clear ground around it */
+  ground(0,18);
+  /* pit 19-21 */ ground(22,34,10);   /* raised flower field */
+  ground(35,44);                     /* down to the meadow */
+  /* river valley 45-55 */ ground(56,72);
+  ground(73,80,10); ground(81,88,9); /* flower hilltop */
+  /* pit 89-92 */ ground(93,110);     /* checkpoint meadow (gate x=98) */
+  ground(111,118,10); ground(119,126,9); /* windmill hilltop */
+  /* pit 127-130 */ ground(131,148);
+  /* valley 149-160 */ ground(161,176,10);
+  ground(177,203);                   /* long downhill to the goal */
+  /* --- opening flower meadow --- */
+  blocks(7,8,'?'); spike(11);
+  blocks(14,8,'B?B'); blocks(15,5,'P');
+  coinArc(20,9);
+  /* --- raised flower field --- */
+  coinRow(23,8,6); turtle(28); spike(31); blocks(33,7,'R');
+  /* --- meadow before the river --- */
+  walker(37); turtle(40); blocks(42,8,'?');
+  /* --- river valley: moving platform, then a grass ledge --- */
+  movingPlat(46,9,'x',3,4.2,0); blocks(52,8,'===');
+  coinRow(46,6,6);
+  /* --- far bank --- */
+  spike(59); blocks(62,8,'F'); /* cape feather */
+  walker(66); walker(69); coinRow(64,9,3);
+  /* --- flower hilltop --- */
+  coinRow(74,8,5); spike(78);
+  blocks(83,6,'?B?'); coinRow(82,7,5); turtle(86);
+  coinArc(90,9);
+  /* --- checkpoint meadow --- */
+  blocks(95,8,'?'); walker(102); spike(105);
+  blocks(108,8,'B?B');
+  /* --- windmill hilltop --- */
+  coinRow(112,8,4); blocks(121,6,'F'); /* second feather */
+  coinRow(120,7,5); spike(124);
+  coinArc(128,9);
+  /* --- thorn meadow --- */
+  turtle(134); spike(137); blocks(140,8,'?B?');
+  walker(144); spike(146);
+  /* --- second valley: vertical platform up to a high ledge --- */
+  blocks(150,9,'='); movingPlat(153,9,'y',1.8,3.6,0);
+  blocks(157,8,'=='); coinRow(150,6,7);
+  /* --- downhill finale --- */
+  coinRow(163,8,6); walker(168); blocks(171,7,'P'); spike(174);
+  turtle(180); blocks(183,8,'B?B'); walker(186);
+  /* goal gate at x=190, clear ground around it */
   bigCoins=[
-    {x:32*TILE+16,y:7*TILE+16,taken:false},
-    {x:48*TILE+16,y:6*TILE+16,taken:false},
-    {x:93*TILE+16,y:5*TILE+16,taken:false},
-    {x:123*TILE+16,y:5*TILE+16,taken:false},
-    {x:174*TILE+16,y:7*TILE+16,taken:false}
+    {x:20*TILE+16,y:6*TILE+16,taken:false},
+    {x:50*TILE+16,y:5*TILE+16,taken:false},
+    {x:90*TILE+16,y:6*TILE+16,taken:false},
+    {x:128*TILE+16,y:6*TILE+16,taken:false},
+    {x:154*TILE+16,y:5*TILE+16,taken:false}
   ];
 }
 
 function buildCourse3(){
-  /* 1-3 sunset: sky bridges over wide valleys, a tower, a high route
+  /* 1-3 bird hill (daytime): sky bridges over wide valleys, a tower, a high route
      above the ground, birds everywhere. Built for the cape. */
   SIGNS=SIGNS_3;
   ground(0,18);
@@ -2892,7 +2893,7 @@ var SIGNS_1=[
 var SIGNS_2=[
   {tx:4,lines:['トゲトゲは踏むとケガするよ！','スピンジャンプなら跳ね返れる。']},
   {tx:26,lines:['甲羅を蹴ればトゲトゲも倒せるよ。']},
-  {tx:86,lines:['動く足場に乗って溶岩を渡ろう。','落ちたら大変！']}
+  {tx:43,lines:['動く足場に乗って谷を渡ろう。','落ちたら大変！']}
 ];
 var SIGNS_3=[
   {tx:5,lines:['とりは踏んでやっつけよう。','横から当たるとケガするよ！']},
@@ -3089,28 +3090,44 @@ function drawTitle(){
   drawBackground();
   theme=keepTheme;
   ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
-  /* sunset mesa with low sun (course 1-3) */
-  ctx.globalAlpha=0.3; circle(300,52,40,'#ffd9a0'); ctx.globalAlpha=1;
-  circle(300,52,27,'#ffe3ae'); circle(300,52,22,'#fff3d6');
-  ctx.fillStyle='#b8502f';
-  ctx.beginPath(); ctx.moveTo(228,196); ctx.lineTo(262,124); ctx.lineTo(338,124); ctx.lineTo(372,196); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#d96c47';
-  ctx.beginPath(); ctx.moveTo(262,124); ctx.lineTo(338,124); ctx.lineTo(372,196); ctx.lineTo(300,196); ctx.closePath(); ctx.fill();
-  R(262,120,76,7,'#ffb26b');
-  circle(282,154,4,'#8a3a24'); circle(322,170,4,'#8a3a24'); circle(302,142,3,'#ffd166');
-  /* distant mountain with cave mouth (course 1-2) */
-  ctx.fillStyle='#6d7fa8';
-  ctx.beginPath(); ctx.moveTo(88,196); ctx.lineTo(178,36); ctx.lineTo(268,196); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#8798bd';
-  ctx.beginPath(); ctx.moveTo(178,36); ctx.lineTo(268,196); ctx.lineTo(178,196); ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.moveTo(178,36); ctx.lineTo(200,72); ctx.lineTo(188,64); ctx.lineTo(178,76);
-  ctx.lineTo(168,62); ctx.lineTo(158,70); ctx.closePath(); ctx.fill();
-  /* cave mouth */
-  ctx.fillStyle='#141a33';
-  ctx.beginPath(); ctx.moveTo(152,196); ctx.lineTo(152,150);
-  ctx.quadraticCurveTo(178,104,204,150); ctx.lineTo(204,196); ctx.closePath(); ctx.fill();
-  circle(166,162,3,'#7ef0d4'); circle(192,170,2.4,'#ffd9f2'); circle(178,144,2,'#a8c8ff');
+  /* daytime bird hill with a big tree (course 1-3) */
+  ctx.fillStyle='#2f9e44';
+  ctx.beginPath(); ctx.moveTo(222,196); ctx.quadraticCurveTo(300,84,378,196); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#46b957';
+  ctx.beginPath(); ctx.moveTo(252,196); ctx.quadraticCurveTo(300,110,348,196); ctx.closePath(); ctx.fill();
+  R(338,118,8,44,'#7a4a16');
+  circle(342,104,30,'#2c7a35'); circle(318,118,20,'#35a047'); circle(366,118,20,'#35a047');
+  circle(330,96,4,'#ff8fab'); circle(354,110,4,'#fff3bf'); circle(342,124,4,'#ff8fab');
+  ctx.strokeStyle='rgba(20,24,44,0.8)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  [[258,66],[338,54],[306,38]].forEach(function(bp){
+    var bf2=Math.sin(frame*0.3+bp[0])*3;
+    ctx.beginPath();
+    ctx.moveTo(bp[0]-11,bp[1]-bf2); ctx.quadraticCurveTo(bp[0]-4,bp[1]+4,bp[0],bp[1]);
+    ctx.quadraticCurveTo(bp[0]+4,bp[1]+4,bp[0]+11,bp[1]-bf2); ctx.stroke();
+  });
+  /* flower hill with a windmill (course 1-2) */
+  ctx.fillStyle='#37b24d';
+  ctx.beginPath(); ctx.moveTo(84,196); ctx.quadraticCurveTo(178,66,272,196); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#57c75e';
+  ctx.beginPath(); ctx.moveTo(116,196); ctx.quadraticCurveTo(178,96,240,196); ctx.closePath(); ctx.fill();
+  [[128,168,'#ff8fab'],[152,150,'#fff3bf'],[206,152,'#ff8fab'],[228,172,'#ffffff'],
+   [168,176,'#ffd166'],[196,182,'#ff8fab'],[140,186,'#ffffff']].forEach(function(fl){
+    circle(fl[0],fl[1],4,fl[2]); circle(fl[0],fl[1],1.6,'#f6a609');
+  });
+  /* windmill */
+  ctx.fillStyle='#f3e5cf';
+  ctx.beginPath(); ctx.moveTo(126,140); ctx.lineTo(132,96); ctx.lineTo(144,96); ctx.lineTo(150,140);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#c96a2e';
+  ctx.beginPath(); ctx.moveTo(128,98); ctx.lineTo(138,82); ctx.lineTo(148,98); ctx.closePath(); ctx.fill();
+  R(134,122,8,18,'#7a4a16'); circle(138,108,4,'#79c7f7');
+  ctx.save(); ctx.translate(138,92); ctx.rotate(frame*0.02);
+  ctx.fillStyle='rgba(255,255,255,0.92)';
+  for(var wi=0;wi<4;wi++){ ctx.rotate(Math.PI/2);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(7,-34); ctx.lineTo(14,-30); ctx.lineTo(4,0);
+    ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+  circle(138,92,4,'#7a4a16');
   /* green hill (course 1-1) */
   ctx.fillStyle='#3fae4a';
   ctx.beginPath(); ctx.moveTo(-36,196); ctx.quadraticCurveTo(58,92,152,196); ctx.closePath(); ctx.fill();
@@ -3563,7 +3580,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "ひかるどうくつ": "Glittering Cave", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って溶岩を渡ろう。": "Ride the moving platforms over the lava.", "落ちたら大変！": "Do not fall in!", "ゆうやけの丘": "Sunset Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "とりおやぶんのとりで": "Fortress of the Bird Boss", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →"};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "はなの丘": "Flower Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "とりおやぶんのとりで": "Fortress of the Bird Boss", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →"};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
