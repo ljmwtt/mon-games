@@ -1013,6 +1013,33 @@ function addTreeInstanced(x,z,pink,fruit,s){
   }
 }
 const fadeInst=[]; // 主人公を隠す木・茂み（薄くして見通す。形は変えない）
+const buildingFades=[]; // 主人公を隠す建物（建物ごと薄くする）
+function registerBuildingFade(group,x,z,hw,hd,h){
+  const mats=[],seen=new Set();
+  group.traverse(o=>{
+    if(!o.isMesh)return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+      if(!m||seen.has(m))return;seen.add(m);
+      m.transparent=true;
+      mats.push({m:m,base:m.opacity==null?1:m.opacity});
+    });
+  });
+  buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,f:1});
+  occluders.push(group);
+}
+function segHitsBox(ax,ay,az,bx,by,bz,box){
+  // 線分a-bが建物の箱（x±hw, 0..h, z±hd）と交わるか。交わる位置t(0..1)を返す
+  let t0=0,t1=1;
+  const axes=[[ax,bx-ax,box.x-box.hw,box.x+box.hw],[ay,by-ay,0,box.h],[az,bz-az,box.z-box.hd,box.z+box.hd]];
+  for(const [o,d,lo,hi] of axes){
+    if(Math.abs(d)<1e-6){if(o<lo||o>hi)return -1;continue;}
+    let ta=(lo-o)/d,tb=(hi-o)/d;
+    if(ta>tb){const tmp=ta;ta=tb;tb=tmp;}
+    t0=Math.max(t0,ta);t1=Math.min(t1,tb);
+    if(t0>t1)return -1;
+  }
+  return t0;
+}
 const occluders=[]; // 主人公が隠れているか判定する物
 function buildInstanced(scene){
   const dummy=new THREE.Object3D();
@@ -1528,17 +1555,17 @@ function buildScene(){
   }
 
   // 建物
-  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);occluders.push(hall);
+  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,8.5);
   solidBox(-39,-35,8.1,5.9);
-  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);occluders.push(shop);
+  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8);
   solidBox(39,-35,7.4,5.5);
-  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);
+  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);registerBuildingFade(houseN,0,-44,5.9,4.9,7);
   solidBox(0,-44,5.9,4.9);
-  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);
+  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);registerBuildingFade(houseSW,-49,30,5.9,4.9,7);
   solidBox(-49,30,5.9,4.9);
-  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);
+  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);registerBuildingFade(houseSE,49,30,5.9,4.9,7);
   solidBox(49,30,5.9,4.9);
-  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);occluders.push(stage);
+  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,7.6,3.4,7);
   solidBox(0,-16,7.6,3.4);
 
   // 広場の噴水とベンチ
@@ -2538,6 +2565,19 @@ function updateOcclusion(now){
       }
     });
     if(changed)entry.alphaAttr.needsUpdate=true;
+  }
+  // カメラと主人公の間に入って隠す建物も、形はそのままで薄くする
+  for(const b of buildingFades){
+    let want=1;
+    for(const tg of targets){
+      const t=segHitsBox(cam.x,cam.y,cam.z,tg.x,tg.y,tg.z,b);
+      if(t>0.02&&t<0.97){want=0.3;break;}
+    }
+    if(Math.abs(b.f-want)>0.02){
+      b.f+=(want-b.f)*Math.min(1,dtOcc*7);
+      if(Math.abs(b.f-want)<=0.02)b.f=want;
+      for(const e of b.mats)e.m.opacity=e.base*b.f;
+    }
   }
   // それでも隠れているときは、名前札と足元の輪で位置を示す
   const head=new THREE.Vector3(player.x,py+1.9,player.z);
