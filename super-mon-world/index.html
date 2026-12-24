@@ -2151,12 +2151,25 @@ function updateSnowballs(dt){
     sp.t-=dt;
     var alive=snowballs.some(function(b){ return b.spawner===sp; });
     var inRange=sp.triggerX!==null
-      ? (player&&player.x>sp.triggerX&&player.x<157*TILE)
+      ? (player&&player.x>sp.triggerX&&player.x>sp.x+4*TILE&&player.x<157*TILE)
       : (player&&Math.abs(player.x-sp.x)<VW*1.1);
     if(sp.t<=0&&!alive&&inRange){
-      snowballs.push({x:sp.x,y:sp.y,w:24,h:24,r:12,dir:sp.dir,vx:sp.dir*90,vy:0,rot:0,spawner:sp,dead:false});
-      sp.t=7;
-    }else if(sp.t<=0) sp.t=0.5;
+      /* telegraph first: snow puffs at the spawn point for 0.7s, so a
+         ball never pops in without warning when you come back */
+      if(sp.warn===undefined||sp.warn===null){ sp.warn=0.7; burst(sp.x+12,sp.y+20,'#ffffff',10,90); }
+      else{
+        sp.warn-=dt;
+        if(Math.random()<0.5) burst(sp.x+12,sp.y+20,'#ffffff',3,70);
+        if(sp.warn<=0){
+          sp.warn=null;
+          snowballs.push({x:sp.x,y:sp.y,w:24,h:24,r:12,dir:sp.dir,vx:sp.dir*90,vy:0,rot:0,spawner:sp,dead:false});
+          sp.t=7;
+        }
+      }
+    }else{
+      if(!inRange) sp.warn=null;
+      if(sp.t<=0) sp.t=0.5;
+    }
   });
   snowballs=snowballs.filter(function(b){
     if(b.dead) return false;
