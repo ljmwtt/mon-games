@@ -78,7 +78,8 @@
   #restartBtn,#soundBtn { width:42px; height:42px; min-width:42px; min-height:42px;
     padding:0; border-radius:50%; font-size:19px; line-height:1;
     display:inline-flex; align-items:center; justify-content:center; }
-  #gyroBtn { min-height:42px; }
+  #gyroBtn { min-height:42px; white-space:nowrap; }
+  #gyroBtn.stickOnly { border-color:#4ade80; color:#bbf7d0; }
 
   /* ---------- crosshair ---------- */
   #crosshair { position:absolute; z-index:6; left:50%; top:50%; width:34px; height:34px;
@@ -268,9 +269,9 @@
   @media (max-width:560px) {
     .pct { min-width:64px; }
     .panel { padding:10px 14px; }
-    .langRow { margin-bottom:3px; flex-wrap:nowrap; gap:5px; }
-    .langSeg button { min-height:32px; padding:3px 10px; font-size:13px; white-space:nowrap; }
-    #menuGyroBtn,#sensBtn,#padGyroBtn { min-height:32px; padding:3px 6px; font-size:11.5px; white-space:nowrap; }
+    .langRow { margin-bottom:3px; flex-wrap:nowrap; gap:4px; }
+    .langSeg button { min-height:32px; padding:3px 7px; font-size:12.5px; white-space:nowrap; }
+    #menuGyroBtn,#sensBtn,#padGyroBtn { min-height:32px; padding:3px 4px; font-size:11px; white-space:nowrap; }
     h1.logo { font-size:36px; }
     .tagline { font-size:13.5px; margin-top:2px; }
     .howto { gap:6px; margin-top:8px; }
@@ -389,14 +390,14 @@
   #padGyroStatus { margin:-4px 0 12px; font-size:12.5px; line-height:1.55;
     color:#cbd5e1; text-align:center; }
   @media (max-height:600px) {
-    #sensOverlay .panel { padding:12px 18px 10px; }
-    #sensOverlay h2 { font-size:21px; margin-bottom:9px; }
-    .sensRow { margin-bottom:6px; }
-    .sensHead { margin-bottom:1px; font-size:14px; }
-    .sensRow input[type="range"] { height:25px; }
-    #padGyroStatus { margin:-2px 0 7px; font-size:11.5px; }
-    #sensNote { margin-bottom:7px; font-size:11.5px; }
-    .sensBtns button { min-height:40px; }
+    #sensOverlay .panel { padding:8px 18px 8px; overflow-y:auto; }
+    #sensOverlay h2 { font-size:20px; margin-bottom:5px; }
+    .sensRow { margin-bottom:3px; }
+    .sensHead { margin-bottom:0; font-size:13.5px; line-height:1.25; }
+    .sensRow input[type="range"] { height:20px; }
+    #padGyroStatus { margin:-1px 0 4px; font-size:11px; line-height:1.35; }
+    #sensNote { margin-bottom:4px; font-size:11px; line-height:1.35; }
+    .sensBtns button { min-height:36px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #timer.urgent,#specialBtn.ready { animation:none; }
@@ -597,10 +598,17 @@ var STR = {
     stats:function(s,d,p){ return "たおした数 "+s+"　やられた数 "+d+"<br>あなたの塗り "+p+"%"; },
     soundOn:"音 オン", soundOff:"音 オフ", restart:"最初から",
     gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ",
+    stickAim:"右スティック照準", stickAimTitle:"スマホ＋コントローラーでは、照準は右スティック上下左右だけです。スマホ本体ジャイロは使いません。",
+    howAimPhone:"スマホジャイロ／右ドラッグ（パッド時は右スティックだけ）",
+    howAimPhonePad:"右スティック上下左右だけ（Yで視点リセット）",
+    howAimStick:"右スティック上下左右 / 右ドラッグ（Yで視点リセット）",
     sensBtn:"感度", sensTitle:"感度設定", stickSensLabel:"右スティック感度", gyroSensLabel:"スマホジャイロ感度",
     padGyroSensLabel:"コントローラージャイロ感度",
     padGyroConnect:"🎮接続", padGyroOn:"🎮ジャイロON", padGyroOff:"🎮ジャイロOFF", padGyroUnsupported:"🎮不可",
+    padStickOnly:"🎮右スティック",
     padGyroTitle:"コントローラー自体のジャイロを接続",
+    padGyroPhone:"スマホではコントローラージャイロは使えません。コントローラーをつなぐと、照準は右スティック上下左右だけになります。",
+    padGyroPhonePad:"スマホ＋コントローラー：照準は右スティック上下左右だけです。スマホ本体ジャイロは使いません。Yで視点リセット。",
     padGyroReady:"コントローラージャイロ：接続済み。右スティック左右＋ジャイロで照準、Yで視点リセット。",
     padGyroWaiting:"コントローラージャイロ：接続待ち。🎮接続を押して、対応コントローラーを選んでください（パソコンのChrome／Edge／Opera）。",
     padGyroNoWebHid:"コントローラージャイロ：このブラウザでは使えません。パソコンのChrome／Edge／Operaで🎮接続を押してください。右スティック照準は使えます。",
@@ -645,10 +653,17 @@ var STR = {
     stats:function(s,d,p){ return "Splats "+s+"　Splatted "+d+"<br>Your paint "+p+"%"; },
     soundOn:"SOUND ON", soundOff:"SOUND OFF", restart:"Restart",
     gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF",
+    stickAim:"RIGHT-STICK AIM", stickAimTitle:"On a phone with a controller, aim uses only the right stick in all directions. The phone gyro is not used.",
+    howAimPhone:"Phone gyro / drag (right stick only with a controller)",
+    howAimPhonePad:"Right stick only, all directions (Y resets view)",
+    howAimStick:"Right stick in all directions / drag (Y resets view)",
     sensBtn:"Sensitivity", sensTitle:"Sensitivity", stickSensLabel:"Right stick sensitivity", gyroSensLabel:"Device gyro sensitivity",
     padGyroSensLabel:"Controller gyro sensitivity",
     padGyroConnect:"🎮 Connect", padGyroOn:"🎮 Gyro ON", padGyroOff:"🎮 Gyro OFF", padGyroUnsupported:"🎮 N/A",
+    padStickOnly:"🎮 Right stick",
     padGyroTitle:"Connect the controller's own gyro",
+    padGyroPhone:"Controller gyro is unavailable on a phone. Connect a controller and aim uses only the right stick in all directions.",
+    padGyroPhonePad:"Phone + controller: aim uses only the right stick in all directions. The phone gyro is not used. Y resets the view.",
     padGyroReady:"Controller gyro: connected. Aim with right-stick left/right + gyro; Y resets the view.",
     padGyroWaiting:"Controller gyro: not connected. Press 🎮 Connect and choose a supported controller (Chrome / Edge / Opera on a computer).",
     padGyroNoWebHid:"Controller gyro: unavailable in this browser. Use Chrome / Edge / Opera on a computer and press 🎮 Connect. Right-stick aim still works.",
@@ -2215,6 +2230,49 @@ var gyroTargetYaw=0, gyroTargetPitch=0, lastDevYaw=0, lastDevPitch=0, gyroHasDev
 var gyroNeedsPermit=(typeof DeviceOrientationEvent!=="undefined" &&
   typeof DeviceOrientationEvent.requestPermission==="function");
 if(!gyroNeedsPermit) gyroPermitted=true;
+/* Phone + controller: controller gyro cannot reach a phone browser, so
+   aim is the right stick alone (all directions). The phone's own gyro
+   must not pull the camera in that mode. Without a controller the phone
+   gyro / drag controls stay as they were; on a computer with controller
+   gyro connected, the reference-style gyro aim stays as it was. */
+var phoneDevice=(function(){
+  var ua=navigator.userAgent||"";
+  var uaMobile=!!((navigator.userAgentData&&navigator.userAgentData.mobile)||
+    /Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua));
+  var iPadOS=/Macintosh/i.test(ua)&&(navigator.maxTouchPoints||0)>1;
+  var coarse=!!(window.matchMedia&&window.matchMedia("(pointer: coarse)").matches);
+  var smallScreen=Math.min(window.screen&&screen.width||9999,
+                           window.screen&&screen.height||9999)<=600;
+  return uaMobile||iPadOS||(coarse&&(navigator.maxTouchPoints||0)>0&&smallScreen);
+})();
+function connectedGamepad(){
+  try{
+    var gps=navigator.getGamepads?navigator.getGamepads():[];
+    for(var i=0;i<gps.length;i++) if(gps[i]&&gps[i].connected) return gps[i];
+  }catch(e){}
+  return null;
+}
+function phonePadStickOnly(){
+  return !!(phoneDevice&&connectedGamepad()&&
+    !(typeof padGyroActive!=="undefined"&&padGyroActive));
+}
+var lastPhonePadStickOnly=false;
+function syncAimMode(){
+  var now=phonePadStickOnly();
+  if(now===lastPhonePadStickOnly) return now;
+  lastPhonePadStickOnly=now;
+  /* Entering stick-only drops any phone-gyro zero point; leaving it
+     takes a fresh one, so a stale target can never pull the view. */
+  requestGyroRecalibrate();
+  if(typeof updatePadGyroUI==="function") updatePadGyroUI();
+  else updateGyroBtn();
+  return now;
+}
+window.addEventListener("gamepadconnected",function(){ syncAimMode(); });
+window.addEventListener("gamepaddisconnected",function(){
+  /* getGamepads() can lag the event by a frame in some browsers */
+  setTimeout(syncAimMode,0);
+});
 function wrapAngle(a){
   while(a>Math.PI)a-=Math.PI*2;
   while(a<-Math.PI)a+=Math.PI*2;
@@ -2239,7 +2297,7 @@ function applyCamDelta(dYaw,dPitch){
   var np=clamp(camPitch+dPitch,-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
   var applied=np-camPitch;
   camPitch=np;
-  if(gyroCalibrated){
+  if(gyroCalibrated&&!phonePadStickOnly()){
     gyroBaseCamYaw+=dYaw;
     gyroBaseCamPitch=clamp(gyroBaseCamPitch+applied,-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
     recomputeGyroTarget();
@@ -2268,6 +2326,7 @@ window.addEventListener("deviceorientation",function(e){
   lastDevYaw=devYaw;
   lastDevPitch=devPitch;
   gyroHasDev=true;
+  if(phonePadStickOnly()) return; /* right stick only: phone gyro never aims */
   if(gyroRecalibrate&&gyroOn&&state==="playing"){
     /* zero point: the device's current pose = the camera's current direction */
     gyroBaseDevYaw=lastDevYaw; gyroBaseDevPitch=lastDevPitch;
@@ -2281,14 +2340,15 @@ window.addEventListener("deviceorientation",function(e){
 /* rotating the phone portrait<->landscape changes the sensor frame;
    take a fresh zero point instead of letting the view jump */
 window.addEventListener("orientationchange",function(){
-  if(gyroOn) requestGyroRecalibrate();
+  if(gyroOn&&!phonePadStickOnly()) requestGyroRecalibrate();
 });
 if(window.screen&&screen.orientation&&screen.orientation.addEventListener){
   screen.orientation.addEventListener("change",function(){
-    if(gyroOn) requestGyroRecalibrate();
+    if(gyroOn&&!phonePadStickOnly()) requestGyroRecalibrate();
   });
 }
 function applyGyro(dt){
+  if(phonePadStickOnly()) return;
   if(!gyroOn||!gyroCalibrated||state!=="playing") return;
   if(!isFinite(gyroTargetYaw)||!isFinite(gyroTargetPitch)){
     requestGyroRecalibrate(); return;
@@ -2301,6 +2361,10 @@ function applyGyro(dt){
   camPitch=clamp(lerp(camPitch,gyroTargetPitch,k),-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
 function gyroAimActive(){
+  /* True only when a gyro is really aiming, so the right stick's
+     vertical axis is handed to that gyro. On a phone with a controller
+     this is false: the right stick keeps up/down as well as left/right. */
+  if(phonePadStickOnly()) return false;
   return !!(gyroOn&&((gyroCalibrated&&gyroHasDev)||
     (typeof padGyroActive!=="undefined"&&padGyroActive)));
 }
@@ -2313,15 +2377,27 @@ function resetView(){
 function updateGyroBtn(){
   var b=document.getElementById("gyroBtn");
   var menuBtn=document.getElementById("menuGyroBtn");
+  var howAim=document.getElementById("howAim");
+  var stickOnly=phonePadStickOnly();
   var needsPermit=gyroNeedsPermit&&!gyroPermitted;
-  /* the permit button lives on the first screen only; never during a battle */
+  /* the permit button lives on the first screen only; never during a battle.
+     With a controller on a phone it is not needed: aim is stick-only. */
   if(menuBtn){
     menuBtn.textContent=T("gyroPermit");
-    menuBtn.hidden=!needsPermit;
+    menuBtn.hidden=!needsPermit||stickOnly;
+  }
+  if(howAim){
+    howAim.textContent=stickOnly?T("howAimPhonePad")
+      :(typeof padGyroActive!=="undefined"&&padGyroActive&&gyroOn)?T("howAim")
+      :phoneDevice?T("howAimPhone")
+      :T("howAimStick");
   }
   if(!b) return;
-  b.style.display=needsPermit?"none":"";
-  b.textContent=gyroOn?T("gyroOn"):T("gyroOff");
+  b.style.display=(needsPermit&&!stickOnly)?"none":"";
+  b.textContent=stickOnly?T("stickAim"):(gyroOn?T("gyroOn"):T("gyroOff"));
+  b.title=stickOnly?T("stickAimTitle"):"";
+  b.setAttribute("aria-label",b.textContent);
+  b.classList.toggle("stickOnly",stickOnly);
   b.classList.remove("needsPermit");
 }
 function requestGyroPermit(){
@@ -2335,6 +2411,7 @@ function requestGyroPermit(){
 document.getElementById("menuGyroBtn").addEventListener("click",requestGyroPermit);
 document.getElementById("gyroBtn").addEventListener("click",function(){
   initAudio();
+  if(phonePadStickOnly()){ updateGyroBtn(); return; }
   if(gyroNeedsPermit&&!gyroPermitted) return;
   gyroOn=!gyroOn;
   /* fresh zero point at the current pose whenever gyro is switched on */
@@ -2386,8 +2463,10 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
    (no Firefox, no Safari, no mobile browser). Where it is missing the
    button says so and right-stick aim keeps working as before.
    Supported pads: DualSense / DualSense Edge, DualShock 4,
-   Switch Pro Controller, Joy-Con (L/R). Aim adds up with the right stick
-   (left/right) and the device gyro: gyro handles fine pitch/yaw. */
+   Switch Pro Controller, Joy-Con (L/R). On a computer, aim adds up with
+   the right stick (left/right) and the controller gyro. On a phone with
+   a controller, aim is the right stick alone in all directions and the
+   phone gyro is not used (see phonePadStickOnly). */
 var padGyroSupported=!!(navigator.hid&&typeof navigator.hid.requestDevice==="function");
 var padGyroActive=false, padGyroName="", padGyroYawRate=0, padGyroPitchRate=0;
 var padGyroState=padGyroSupported?"waiting":"unsupported";
@@ -2411,18 +2490,23 @@ function padGyroKind(device){
 function updatePadGyroUI(){
   var btn=document.getElementById("padGyroBtn");
   var status=document.getElementById("padGyroStatus");
+  var stickOnly=phonePadStickOnly();
   if(btn){
-    btn.textContent=padGyroState==="ready"?(gyroOn?T("padGyroOn"):T("padGyroOff"))
-      :padGyroState==="unsupported"?T("padGyroUnsupported"):T("padGyroConnect");
-    btn.title=T("padGyroTitle");
-    btn.classList.toggle("on",padGyroState==="ready");
-    btn.classList.toggle("unsupported",padGyroState==="unsupported");
+    btn.textContent=stickOnly?T("padStickOnly")
+      :padGyroState==="ready"?(gyroOn?T("padGyroOn"):T("padGyroOff"))
+      :(phoneDevice||padGyroState==="unsupported")?T("padGyroUnsupported"):T("padGyroConnect");
+    btn.title=stickOnly?T("stickAimTitle"):T("padGyroTitle");
+    btn.classList.toggle("on",padGyroState==="ready"||stickOnly);
+    btn.classList.toggle("unsupported",(phoneDevice||padGyroState==="unsupported")&&!stickOnly);
   }
   if(status){
-    status.textContent=padGyroState==="ready"?T("padGyroReady")
+    status.textContent=stickOnly?T("padGyroPhonePad")
+      :padGyroState==="ready"?T("padGyroReady")
+      :phoneDevice?T("padGyroPhone")
       :padGyroState==="unsupported"?T("padGyroNoWebHid")
       :padGyroState==="error"?T("padGyroError"):T("padGyroWaiting");
   }
+  updateGyroBtn();
 }
 function setPadGyroState(next){
   padGyroState=next;
@@ -3630,6 +3714,7 @@ function animate(now){
   try{
     var dt=Math.min(0.033,(now-lastT)/1000||0.016);
     lastT=now;
+    syncAimMode();
     update(dt);
     syncVisuals(dt);
     updateCamera(dt);
@@ -3664,6 +3749,8 @@ window.AyumodoonDebug={
       team1:fighters.filter(function(f){return f.team===1;}).length,
       camYaw:camYaw, camPitch:camPitch,
       gyroOn:gyroOn, gyroCalibrated:gyroCalibrated, gyroNeedsPermit:gyroNeedsPermit,
+      aim:{phoneDevice:phoneDevice,controllerConnected:!!connectedGamepad(),
+        phonePadStickOnly:phonePadStickOnly(),gyroAimActive:gyroAimActive()},
       padGyro:{supported:typeof padGyroSupported!=="undefined"?padGyroSupported:false,
         connected:typeof padGyroActive!=="undefined"?padGyroActive:false,
         name:typeof padGyroName!=="undefined"?padGyroName:"",
@@ -3715,8 +3802,11 @@ requestAnimationFrame(animate);
 
 <script>
 /* MON-GAMES gamepad: left stick moves, right stick aims.
-   Right-stick aim goes through applyCamDelta(), which also shifts the
-   gyro zero point, so gyro and right stick add up instead of fighting. */
+   When a gyro is really aiming (computer controller gyro, or phone gyro
+   with no controller), right-stick up/down is handed to that gyro and
+   left/right makes the large turns. On a phone with a controller,
+   gyroAimActive() is false, so the right stick aims in all directions
+   and the phone gyro never pulls the view. */
 (function(){
 var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
