@@ -268,8 +268,9 @@
   @media (max-width:560px) {
     .pct { min-width:64px; }
     .panel { padding:10px 14px; }
-    .langRow { margin-bottom:3px; }
-    .langSeg button { min-height:32px; padding:3px 20px; font-size:15px; }
+    .langRow { margin-bottom:3px; flex-wrap:nowrap; gap:5px; }
+    .langSeg button { min-height:32px; padding:3px 10px; font-size:13px; white-space:nowrap; }
+    #menuGyroBtn,#sensBtn { min-height:32px; padding:3px 7px; font-size:11.5px; white-space:nowrap; }
     h1.logo { font-size:36px; }
     .tagline { font-size:13.5px; margin-top:2px; }
     .howto { gap:6px; margin-top:8px; }
@@ -336,8 +337,8 @@
           "modeDesc stage"
           "start start"; }
       #menuOverlay .langRow { grid-area:lang; flex-wrap:nowrap; margin:0; gap:6px; }
-      #menuOverlay .langSeg button { min-height:28px; padding:2px 14px; font-size:13px; }
-      #menuOverlay #menuGyroBtn { min-height:28px; padding:2px 10px; font-size:11.5px; white-space:nowrap; }
+      #menuOverlay .langSeg button { min-height:28px; padding:2px 8px; font-size:12px; white-space:nowrap; }
+      #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn { min-height:28px; padding:2px 6px; font-size:10.5px; white-space:nowrap; }
       #menuOverlay h1.logo { grid-area:logo; font-size:36px; line-height:1.1; }
       #menuOverlay .tagline { grid-area:tagline; font-size:14px; margin:2px 0 0; }
       #menuOverlay .segLabel { margin:5px 0 2px; font-size:11px; }
@@ -365,6 +366,32 @@
   }
   @media (max-height:680px) and (max-width:639px) {
     .howto { display:none; }
+  }
+
+  /* sensitivity settings */
+  #sensOverlay { z-index:30; align-items:center; justify-content:center;
+    background:rgba(6,8,24,.72); }
+  #sensOverlay .panel { width:min(430px,100%); padding:18px 20px 16px; overflow:hidden; }
+  #sensOverlay h2 { margin:0 0 14px; font-size:24px; text-align:center; }
+  .sensRow { margin:0 0 16px; }
+  .sensHead { display:flex; justify-content:space-between; align-items:baseline;
+    gap:12px; margin-bottom:7px; font-weight:800; font-size:15px; }
+  .sensVal { min-width:52px; text-align:right; color:#fde047; font-variant-numeric:tabular-nums; }
+  .sensRow input[type="range"] { width:100%; height:34px; margin:0; accent-color:#38bdf8; cursor:pointer; }
+  .sensRow input[type="range"]:focus-visible,
+  #sensOverlay button:focus-visible { outline:3px solid #fde047; outline-offset:2px; }
+  #sensNote { margin:2px 0 14px; font-size:12.5px; line-height:1.55; color:#cbd5e1; text-align:center; }
+  .sensBtns { display:flex; gap:10px; }
+  .sensBtns button { flex:1; min-height:46px; }
+  #sensBtn { white-space:nowrap; }
+  @media (max-height:600px) {
+    #sensOverlay .panel { padding:12px 18px 10px; }
+    #sensOverlay h2 { font-size:21px; margin-bottom:9px; }
+    .sensRow { margin-bottom:9px; }
+    .sensHead { margin-bottom:2px; font-size:14px; }
+    .sensRow input[type="range"] { height:28px; }
+    #sensNote { margin-bottom:9px; font-size:11.5px; }
+    .sensBtns button { min-height:40px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #timer.urgent,#specialBtn.ready { animation:none; }
@@ -431,6 +458,7 @@
         <button data-lang="en">English</button>
       </div>
       <button class="smallBtn" id="menuGyroBtn" hidden>ジャイロ許可</button>
+      <button class="smallBtn" id="sensBtn" type="button">感度</button>
     </div>
     <h1 class="logo"><span class="b">Ayumo</span><span class="o">doon</span></h1>
     <p class="tagline" id="tagline">ナワバリバトル</p>
@@ -472,6 +500,26 @@
       </div>
     </div>
     <button class="bigBtn" id="startBtn">バトル開始！</button>
+  </div>
+</div>
+
+
+<div class="overlay" id="sensOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="sensTitle">
+  <div class="panel">
+    <h2 id="sensTitle">感度設定</h2>
+    <div class="sensRow">
+      <div class="sensHead"><label id="stickSensLabel" for="stickSensRange">右スティック感度</label><span class="sensVal" id="stickSensVal">×1.0</span></div>
+      <input id="stickSensRange" type="range" min="0.2" max="2" step="0.1" value="1">
+    </div>
+    <div class="sensRow">
+      <div class="sensHead"><label id="gyroSensLabel" for="gyroSensRange">ジャイロ感度</label><span class="sensVal" id="gyroSensVal">×1.0</span></div>
+      <input id="gyroSensRange" type="range" min="0.2" max="2" step="0.1" value="1">
+    </div>
+    <p id="sensNote">設定はこの端末に保存されます。コントローラーはYで開き、十字キー／左スティックで選び、左右で変えられます。</p>
+    <div class="sensBtns">
+      <button class="ghostBtn" id="sensReset" type="button">標準に戻す</button>
+      <button class="bigBtn" id="sensClose" type="button">閉じる</button>
+    </div>
   </div>
 </div>
 
@@ -537,7 +585,10 @@ var STR = {
     lastSpurt:"ラストスパート！", finish:"そこまで！",
     stats:function(s,d,p){ return "たおした数 "+s+"　やられた数 "+d+"<br>あなたの塗り "+p+"%"; },
     soundOn:"音 オン", soundOff:"音 オフ", restart:"最初から",
-    gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ" },
+    gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ",
+    sensBtn:"感度", sensTitle:"感度設定", stickSensLabel:"右スティック感度", gyroSensLabel:"ジャイロ感度",
+    sensNote:"設定はこの端末に保存されます。コントローラーはYで開き、十字キー／左スティックで選び、左右で変えられます。",
+    sensReset:"標準に戻す", sensClose:"閉じる" },
   en:{ tagline:"Turf War",
     howMoveT:"Move", howMove:"Left stick / WASD",
     howAimT:"Camera / Aim", howAim:"Right stick / tilt device (gyro) / drag right side",
@@ -575,13 +626,17 @@ var STR = {
     lastSpurt:"LAST SPURT!", finish:"TIME UP!",
     stats:function(s,d,p){ return "Splats "+s+"　Splatted "+d+"<br>Your paint "+p+"%"; },
     soundOn:"SOUND ON", soundOff:"SOUND OFF", restart:"Restart",
-    gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF" }
+    gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF",
+    sensBtn:"Sensitivity", sensTitle:"Sensitivity", stickSensLabel:"Right stick sensitivity", gyroSensLabel:"Gyro sensitivity",
+    sensNote:"Settings are saved on this device. With a controller, open with Y, choose with the D-pad / left stick and change with left / right.",
+    sensReset:"Reset", sensClose:"Close" }
 };
 function T(k){ return STR[LANG][k]; }
 function applyLang(){
   document.documentElement.lang = LANG;
   ["tagline","howMoveT","howMove","howAimT","howAim","howShootT","howShoot","howSwimT","howSwim",
-   "howBombT","howBomb","howSuperT","howSuper","weaponLabel","gearLabel","modeLabel","stageLabel"]
+   "howBombT","howBomb","howSuperT","howSuper","weaponLabel","gearLabel","modeLabel","stageLabel",
+   "sensBtn","sensTitle","stickSensLabel","gyroSensLabel","sensNote","sensReset","sensClose"]
    .forEach(function(id){ document.getElementById(id).textContent = T(id); });
   document.querySelectorAll("#weaponSeg button").forEach(function(b){
     b.textContent = T("weapons")[b.getAttribute("data-weapon")];
@@ -2078,6 +2133,38 @@ function updateAI(f,dt){
    Pitch stops at +-60deg so the camera never points straight up/down.
    The camera only ever follows the *change* from a zero point taken at
    match start / gyro ON / respawn, never the device's absolute heading. */
+/* sensitivity settings (saved on this device) */
+function loadSens(key){
+  try{
+    var v=parseFloat(localStorage.getItem(key));
+    if(isFinite(v)) return Math.min(2,Math.max(0.2,Math.round(v*10)/10));
+  }catch(e){}
+  return 1;
+}
+var stickSens=loadSens("ayumodoon-stick-sens");
+var gyroSens=loadSens("ayumodoon-gyro-sens");
+function saveSens(){
+  try{
+    localStorage.setItem("ayumodoon-stick-sens",String(stickSens));
+    localStorage.setItem("ayumodoon-gyro-sens",String(gyroSens));
+  }catch(e){}
+}
+function renderSens(){
+  var sr=document.getElementById("stickSensRange");
+  var gr=document.getElementById("gyroSensRange");
+  if(sr) sr.value=String(stickSens);
+  if(gr) gr.value=String(gyroSens);
+  var sv=document.getElementById("stickSensVal");
+  var gv=document.getElementById("gyroSensVal");
+  if(sv) sv.textContent="×"+stickSens.toFixed(1);
+  if(gv) gv.textContent="×"+gyroSens.toFixed(1);
+}
+function setSens(which,v){
+  v=Math.min(2,Math.max(0.2,Math.round(v*10)/10));
+  if(which==="stick") stickSens=v; else gyroSens=v;
+  saveSens(); renderSens();
+  if(which==="gyro") recomputeGyroTarget();
+}
 var GYRO_PITCH_LIMIT=Math.PI/3;   /* 60deg */
 var gyroOn=true, gyroPermitted=false, gyroCalibrated=false, gyroRecalibrate=false;
 var gyroBaseDevYaw=0, gyroBaseDevPitch=0, gyroBaseCamYaw=0, gyroBaseCamPitch=0;
@@ -2099,8 +2186,8 @@ function requestGyroRecalibrate(){
 }
 function recomputeGyroTarget(){
   if(!gyroCalibrated||!gyroHasDev) return;
-  gyroTargetYaw=gyroBaseCamYaw+wrapAngle(lastDevYaw-gyroBaseDevYaw);
-  gyroTargetPitch=clamp(gyroBaseCamPitch+(lastDevPitch-gyroBaseDevPitch),
+  gyroTargetYaw=gyroBaseCamYaw+wrapAngle(lastDevYaw-gyroBaseDevYaw)*gyroSens;
+  gyroTargetPitch=clamp(gyroBaseCamPitch+(lastDevPitch-gyroBaseDevPitch)*gyroSens,
                         -GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
 function applyCamDelta(dYaw,dPitch){
@@ -2201,6 +2288,40 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   requestGyroRecalibrate();
   updateGyroBtn();
 });
+
+/* sensitivity settings UI */
+(function(){
+  var overlay=document.getElementById("sensOverlay");
+  var openBtn=document.getElementById("sensBtn");
+  var closeBtn=document.getElementById("sensClose");
+  var resetBtn=document.getElementById("sensReset");
+  var stickRange=document.getElementById("stickSensRange");
+  var gyroRange=document.getElementById("gyroSensRange");
+  if(!overlay||!openBtn) return;
+  function open(){
+    renderSens();
+    overlay.hidden=false;
+    setTimeout(function(){ stickRange.focus(); },30);
+  }
+  function close(){
+    overlay.hidden=true;
+    openBtn.focus();
+  }
+  window.__openSens=open;
+  window.__closeSens=close;
+  openBtn.addEventListener("click",function(){ initAudio(); open(); });
+  closeBtn.addEventListener("click",close);
+  resetBtn.addEventListener("click",function(){
+    stickSens=1; gyroSens=1; saveSens(); renderSens(); recomputeGyroTarget();
+  });
+  stickRange.addEventListener("input",function(){ setSens("stick",parseFloat(stickRange.value)); });
+  gyroRange.addEventListener("input",function(){ setSens("gyro",parseFloat(gyroRange.value)); });
+  overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
+  document.addEventListener("keydown",function(e){
+    if(!overlay.hidden&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+  },true);
+  renderSens();
+})();
 
 /* ================= input ================= */
 var keys={};
@@ -3314,6 +3435,7 @@ var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 8:['Escape','Escape'],9:['Enter','Enter'],12:['ArrowUp','ArrowUp'],
 13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
 var prev={}, started=false, lastT=0, padStickOwned=false;
+var sensPrev={}, sensRepeatAt=0, sensOpenPrev=false;
 function send(code,key,down){
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
   document.dispatchEvent(e); window.dispatchEvent(e);
@@ -3334,13 +3456,66 @@ function shaped(v,dead){
   var n=(a-dead)/(1-dead);
   return (v<0?-1:1)*n*n*(3-2*n);
 }
+
+function sensNav(gp,t){
+  var overlay=document.getElementById("sensOverlay");
+  if(!overlay||overlay.hidden){ sensPrev={}; return false; }
+  releaseButtons(); clearPadStick();
+  var items=["stickSensRange","gyroSensRange","sensReset","sensClose"]
+    .map(function(id){ return document.getElementById(id); })
+    .filter(function(e){ return !!e; });
+  if(!items.length) return true;
+  var idx=items.indexOf(document.activeElement);
+  if(idx<0){ idx=0; items[0].focus(); }
+  function pressed(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
+  var up=pressed(12)||(gp.axes[1]||0)<-0.5;
+  var down=pressed(13)||(gp.axes[1]||0)>0.5;
+  var left=pressed(14)||(gp.axes[0]||0)<-0.5;
+  var right=pressed(15)||(gp.axes[0]||0)>0.5;
+  var a=pressed(0), b=pressed(1);
+  if(up&&!sensPrev.up) idx=Math.max(0,idx-1);
+  if(down&&!sensPrev.down) idx=Math.min(items.length-1,idx+1);
+  var dir=(right?1:0)-(left?1:0);
+  if(dir){
+    var edge=(left&&!sensPrev.left)||(right&&!sensPrev.right);
+    if(edge||t>=sensRepeatAt){
+      var el=items[idx];
+      if(el.type==="range"){
+        el.value=String(Math.min(2,Math.max(0.2,Math.round((parseFloat(el.value)+dir*0.1)*10)/10)));
+        el.dispatchEvent(new Event("input",{bubbles:true}));
+      }else{
+        idx=Math.min(items.length-1,Math.max(0,idx+dir));
+      }
+      sensRepeatAt=t+(edge?320:130);
+    }
+  }
+  if(a&&!sensPrev.a){
+    var el2=items[idx];
+    if(el2.tagName==="BUTTON") el2.click();
+    else idx=Math.min(items.length-1,idx+1);
+  }
+  if(b&&!sensPrev.b){
+    if(typeof window.__closeSens==="function") window.__closeSens();
+    else overlay.hidden=true;
+  }
+  sensPrev={up:up,down:down,left:left,right:right,a:a,b:b};
+  if(!overlay.hidden&&document.activeElement!==items[idx]) items[idx].focus();
+  return true;
+}
 function poll(t){
   requestAnimationFrame(poll);
   var dt=lastT?Math.min(0.05,(t-lastT)/1000):0;
   lastT=t||0;
   var gps=navigator.getGamepads?navigator.getGamepads():[];
   var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
-  if(!gp){ releaseButtons(); clearPadStick(); return; }
+  if(!gp){ releaseButtons(); clearPadStick(); sensPrev={}; sensOpenPrev=false; return; }
+  if(sensNav(gp,t)){ sensOpenPrev=!!(gp.buttons[3]&&gp.buttons[3].pressed); return; }
+  var yBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
+  if(yBtn&&!sensOpenPrev&&window.state==="menu"&&typeof window.__openSens==="function"){
+    releaseButtons(); clearPadStick(); window.__openSens();
+    sensOpenPrev=yBtn; return;
+  }
+  sensOpenPrev=yBtn;
   var state={};
   gp.buttons.forEach(function(b,i){ if(b.pressed&&MAP[i])state[MAP[i][0]]=MAP[i][1]; });
   Object.keys(state).forEach(function(c){ if(!prev[c])send(c,state[c],true); });
@@ -3372,7 +3547,8 @@ function poll(t){
   if(playing && dt>0 && typeof applyCamDelta==="function"){
     var rx=shaped(gp.axes[2]||0,0.18);
     var ry=shaped(gp.axes[3]||0,0.18);
-    if(rx||ry) applyCamDelta(-rx*dt*2.6,-ry*dt*1.8);
+    var sens=(typeof stickSens!=="undefined"&&isFinite(stickSens))?stickSens:1;
+    if(rx||ry) applyCamDelta(-rx*dt*2.6*sens,-ry*dt*1.8*sens);
   }
 }
 function start(){ if(started) return; started=true; requestAnimationFrame(poll); }
