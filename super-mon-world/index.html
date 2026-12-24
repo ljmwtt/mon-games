@@ -3731,6 +3731,9 @@ var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
 var MAP_NODES_2=[{x:150,y:150}]; /* stage 2: 2-1 so far, road runs into the fog */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
 var mapCam=null, mapView=null, mapCtlCorner='';
+function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
+  return ax<bx+bw+8&&ax+aw+8>bx&&ay<by+bh+8&&ay+ah+8>by;
+}
 /* Full-screen course map: the 512x288 scene is the world, the camera
    window follows Shiro (portrait shows part of it, landscape most). */
 function beginCourseMap(){
@@ -3814,10 +3817,15 @@ function placeCourseButtons(view,zoom,tx,ty){
     })[0];
   }
   var pw=panel.offsetWidth||220, ph=panel.offsetHeight||100;
-  var info=farthest(spots(pw,ph).filter(function(sp){return sp.corner!==corner;}));
+  var info=farthest(spots(pw,ph).filter(function(sp){
+    return sp.corner!==corner&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH);
+  }));
   var bw=back.offsetWidth||152, bh=back.offsetHeight||44;
   var backSpot=farthest(spots(bw,bh).filter(function(sp){
-    return sp.corner!==corner&&sp.corner!==info.corner;
+    return sp.corner!==corner&&sp.corner!==info.corner&&
+      !rectsOverlap(sp.x,sp.y,bw,bh,cx,cy,ctlW,ctlH)&&
+      !rectsOverlap(sp.x,sp.y,bw,bh,info.x,info.y,pw,ph);
   }));
   [nav,big,panel,back].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
@@ -4358,7 +4366,10 @@ function placeStageButtons(view,zoom,tx,ty){
     {corner:'top-right',x:view.w-margin-pw-52,y:10},
     {corner:'bottom-left',x:margin,y:view.h-bottomGap-ph},
     {corner:'bottom-right',x:view.w-margin-pw,y:view.h-bottomGap-ph}
-  ].filter(function(sp){ return sp.corner!==corner; });
+  ].filter(function(sp){
+    return sp.corner!==corner&&
+      !rectsOverlap(sp.x,sp.y,pw,ph,cx,cy,ctlW,ctlH);
+  });
   infoSpots.sort(function(a,b){
     var da=Math.hypot(a.x+pw/2-sx,a.y+ph/2-sy);
     var db=Math.hypot(b.x+pw/2-sx,b.y+ph/2-sy);
