@@ -4298,6 +4298,10 @@ function drawStageSelect(){
       ctx.fillStyle='#46b957';
       ctx.beginPath(); ctx.moveTo(n.x-35,n.y+26);
       ctx.quadraticCurveTo(n.x-5,n.y-33,n.x+25,n.y+26); ctx.closePath(); ctx.fill();
+      /* small castle marker: the destination is 1-4, the stage is the hill */
+      ctx.save();
+      ctx.translate(n.x+34,n.y+27); ctx.scale(0.55,0.55);
+      ctx.translate(-(n.x+34),-(n.y+27));
       ctx.fillStyle='#565a70';
       R(n.x+20,n.y-20,28,47); R(n.x+15,n.y-30,11,57); R(n.x+41,n.y-30,11,57);
       ctx.fillStyle='#767c96'; R(n.x+20,n.y-20,28,6);
@@ -4305,6 +4309,7 @@ function drawStageSelect(){
       ctx.fillStyle='#a5273a';
       ctx.beginPath(); ctx.moveTo(n.x+34,n.y-47); ctx.lineTo(n.x+50,n.y-42.5);
       ctx.lineTo(n.x+34,n.y-38); ctx.closePath(); ctx.fill();
+      ctx.restore();
       [[n.x-43,n.y+15,'#ff8fab'],[n.x-23,n.y+21,'#fff3bf'],[n.x-3,n.y+16,'#ffffff']]
       .forEach(function(fl){
         circle(fl[0],fl[1],4.2,fl[2]); circle(fl[0],fl[1],1.6,'#f6a609');
