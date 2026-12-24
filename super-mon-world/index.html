@@ -4214,18 +4214,22 @@ function drawStageSelect(){
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
   ctx.setTransform(1,0,0,1,0,0);
-  placeStageButtons(sn,view,zoom);
+  placeStageButtons(view,zoom,tx,ty);
 }
 
 /* Buttons and the info chip move to the corner away from Shiro, so
    they never sit on top of him wherever he stands on the map. */
-function placeStageButtons(sn,view,zoom){
-  var sx=(sn.x-stageCam.x)*zoom, sy=(sn.y-stageCam.y)*zoom;
+function placeStageButtons(view,zoom,tx,ty){
+  /* decide from where Shiro ends up (selected spot + target camera),
+     not his transient position while walking — the camera lags behind
+     him, which used to flip the buttons to the wrong side mid-walk */
+  var node=STAGE_NODES[selectedStage];
+  var sx=(node.x-tx)*zoom, sy=(node.y-ty)*zoom;
   var prev=stageCtlCorner.split('-');
   var vSide=prev[0], hSide=prev[1];
   if(sx<view.w*0.42) hSide='right'; else if(sx>view.w*0.58) hSide='left';
   if(sy<view.h*0.42) vSide='bottom'; else if(sy>view.h*0.58) vSide='top';
-  if(!hSide) hSide=sx<view.w/2?'right':'left';
+  if(!hSide) hSide=sx<=view.w/2?'right':'left';
   if(!vSide) vSide=sy<view.h/2?'bottom':'top';
   var corner=vSide+'-'+hSide;
   if(corner===stageCtlCorner) return;
@@ -4238,11 +4242,14 @@ function placeStageButtons(sn,view,zoom){
   var rect=ov.getBoundingClientRect();
   var ctlW=136, ctlH=108, margin=12;
   var cx=hSide==='left'?margin:view.w-margin-ctlW;
-  var cy=vSide==='top'?64:view.h-margin-ctlH;
-  /* info chip: opposite side from the buttons, other end of the screen */
-  var pw=panel.offsetWidth||200, ph=panel.offsetHeight||84;
+  /* portrait: keep the buttons clear of the browser's bottom bar */
+  var bottomGap=view.h>view.w?72:margin;
+  var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
+  /* info chip: always at the top, opposite side from the buttons —
+     the bottom of the screen is where the browser bar sits */
+  var pw=panel.offsetWidth||200;
   var ix=hSide==='left'?view.w-margin-pw-52:margin;
-  var iy=vSide==='top'?view.h-margin-ph:10;
+  var iy=10;
   [nav,big,panel].forEach(function(el){ if(first) el.style.transition='none'; });
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
