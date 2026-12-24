@@ -2154,25 +2154,25 @@ function updateSnowballs(dt){
       ? (player&&player.x>sp.triggerX&&player.x>sp.x+4*TILE&&player.x<157*TILE)
       : (player&&Math.abs(player.x-sp.x)<VW*1.1);
     if(sp.t<=0&&!alive&&inRange){
-      /* telegraph first: snow puffs at the spawn point for 0.7s, so a
-         ball never pops in without warning when you come back */
-      if(sp.warn===undefined||sp.warn===null){ sp.warn=0.7; burst(sp.x+12,sp.y+20,'#ffffff',10,90); }
-      else{
-        sp.warn-=dt;
-        if(Math.random()<0.5) burst(sp.x+12,sp.y+20,'#ffffff',3,70);
-        if(sp.warn<=0){
-          sp.warn=null;
-          snowballs.push({x:sp.x,y:sp.y,w:24,h:24,r:12,dir:sp.dir,vx:sp.dir*90,vy:0,rot:0,spawner:sp,dead:false});
-          sp.t=7;
-        }
-      }
-    }else{
-      if(!inRange) sp.warn=null;
-      if(sp.t<=0) sp.t=0.5;
-    }
+      /* the ball forms gradually out of the snow mound at the spawn
+         point (see drawSnowballs), then starts rolling */
+      var cx=sp.x+12, gy=surfaceYAt(cx);
+      snowballs.push({x:cx-4,y:gy-8,w:8,h:8,r:4,dir:sp.dir,vx:0,vy:0,rot:0,
+                      spawner:sp,dead:false,forming:0.9,cx:cx});
+      sp.t=7;
+    }else if(sp.t<=0) sp.t=0.5;
   });
   snowballs=snowballs.filter(function(b){
     if(b.dead) return false;
+    if(b.forming>0){
+      b.forming-=dt;
+      var fp=Math.max(0,Math.min(1,1-b.forming/0.9));
+      b.r=4+8*fp; b.w=b.h=b.r*2;
+      b.x=b.cx-b.r; b.y=surfaceYAt(b.cx)-b.r*2;
+      if(Math.random()<0.4) burst(b.cx,surfaceYAt(b.cx)-4,'#ffffff',2,55);
+      if(b.forming<=0){ b.r=12; b.w=b.h=24; b.x=b.cx-12; b.y=surfaceYAt(b.cx)-24; }
+      return true;
+    }
     /* grow while rolling on the ground */
     if(b.onGround&&b.r<27){ var nr=Math.min(27,b.r+dt*2.2);
       b.x-=(nr-b.r); b.y-=(nr-b.r)*2; b.r=nr; b.w=b.h=b.r*2; }
@@ -2218,6 +2218,19 @@ function updateSnowballs(dt){
   });
 }
 function drawSnowballs(){
+  /* snow mounds the balls form out of */
+  snowSpawners.forEach(function(sp){
+    var mx=sp.x+12-cam.x, gy=surfaceYAt(sp.x+12)-cam.y;
+    if(mx<-70||mx>VW+70) return;
+    var forming=snowballs.filter(function(b){return b.spawner===sp&&b.forming>0;})[0];
+    var shrink=forming?1-(1-forming.forming/0.9)*0.55:1;
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(mx,gy,34,15*shrink,0,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(mx-14,gy,20,10*shrink,0,Math.PI,0); ctx.fill();
+    ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.ellipse(mx,gy,34,15*shrink,0,Math.PI,0); ctx.stroke();
+    circle(mx-10,gy-8*shrink,2.4,'#cfe9f7'); circle(mx+13,gy-6*shrink,2,'#cfe9f7');
+  });
   snowballs.forEach(function(b){
     var x=b.x+b.w/2-cam.x, y=b.y+b.h/2-cam.y;
     if(x<-60||x>VW+60) return;
