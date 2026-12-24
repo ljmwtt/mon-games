@@ -760,9 +760,9 @@ var VW=512, VH=288, TILE=32, ROWS=14;
 var LEVEL_W=228;               // tiles (per course)
 var COURSES=[
   {id:'1-1',name:'はじまりの丘',theme:'hill',w:196,check:100,goal:182},
-  {id:'1-2',name:'はなの丘',theme:'hill',w:204,check:98,goal:190},
+  {id:'1-2',name:'とげの丘',theme:'hill',w:204,check:98,goal:190},
   {id:'1-3',name:'とりの丘',theme:'hill',w:218,check:112,goal:204},
-  {id:'1-4',name:'とりおやぶんのとりで',theme:'fort',w:196,check:126,goal:188}
+  {id:'1-4',name:'丘の城',theme:'fort',w:196,check:126,goal:188}
 ];
 var courseIdx=0, selectedCourse=0, theme='hill';
 var platforms=[], platT=0, lavaPits=[];
@@ -1055,7 +1055,7 @@ function buildCourse1(){
 }
 
 function buildCourse2(){
-  /* 1-2 flower hill (World 1 theme: hills): a flower meadow, a raised
+  /* 1-2 thorn hill (World 1 theme: hills): a flower meadow, a raised
      flower field, a river valley crossed by a moving platform, a
      windmill hilltop, then a long downhill. No cave, no lava, no
      ceilings. Different shape from 1-1 (terraces + pipe garden +
@@ -1241,6 +1241,8 @@ var state='title';           // title | play | dead | clear | over | pause
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
+var entranceT=0; /* 1-4 opening: Shiro walks in through the castle gate */
+function beginEntrance(){ entranceT=(courseIdx===3)?1.15:0; if(entranceT>0&&player){ player.x=18; player.face=1; } }
 var frame=0;
 
 function newPlayer(x,y){
@@ -1263,6 +1265,7 @@ function resetGame(full){
   score=0; coinCount=0; lives=5; reserve=null; checkpointHit=false;
   timeLeft=300; timerAcc=0; elapsed=0;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
+  beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
 }
 function startCourse(idx,keepSession){
@@ -1275,6 +1278,7 @@ function startCourse(idx,keepSession){
   timeLeft=300; timerAcc=0; elapsed=0;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
+  beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
   state='play'; hideOverlay(); musicStep=0; nextNoteAt=0;
   sfx('power');
@@ -1286,6 +1290,7 @@ function respawn(){
   timeLeft=300; timerAcc=0;
   var sx=checkpointHit?CHECK_X+10:2.5*TILE;
   player=newPlayer(sx,GROUND_Y*TILE-28);
+  if(!checkpointHit) beginEntrance(); else entranceT=0;
   cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
   cam.y=ROWS*TILE-VH;
   state='play';
@@ -1447,6 +1452,15 @@ function updatePlayer(dt){
   if(p.goalWalk){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
     moveCollide(p,dt,true); p.animT+=dt*9; return;
+  }
+  if(entranceT>0&&p.x>7*TILE) entranceT=0; /* teleported away: no entrance */
+  if(entranceT>0){ /* castle-gate entrance: brief auto-walk, then control */
+    entranceT-=dt;
+    p.face=1; p.vx=95; p.sx=95/7.5; p.vy=Math.min(p.vy+1500*dt,620);
+    moveCollide(p,dt,true); p.animT+=dt*9;
+    jumpPressed=false; spinPressed=false; runPressed=false;
+    if(entranceT<=0){ p.vx=0; p.sx=0; }
+    return;
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
   var dir=(keys.right?1:0)-(keys.left?1:0);
@@ -3019,6 +3033,50 @@ function drawGate(xWorld,isGoal,active){
   }
 }
 
+function drawCastleEntrance(){
+  if(courseIdx!==3||cam.x>420) return;
+  var x=-cam.x, gy=GROUND_Y*TILE-cam.y;
+  var open=entranceT>0?Math.min(1,(1.15-entranceT)/0.45):1; /* doors swing open */
+  /* stone facade at the course start */
+  R(x-10,gy-196,128,196,'#565a70');
+  R(x-10,gy-196,128,14,'#767c96');
+  for(var ci=0;ci<4;ci++) R(x-4+ci*32,gy-216,20,22,'#565a70');
+  R(x-10,gy-150,128,4,'#454a61'); R(x-10,gy-96,128,4,'#454a61');
+  /* banner */
+  R(x+44,gy-196,26,52,'#a5273a');
+  ctx.fillStyle='#c53a4e';
+  ctx.beginPath(); ctx.moveTo(x+44,gy-144); ctx.lineTo(x+70,gy-144); ctx.lineTo(x+57,gy-132);
+  ctx.closePath(); ctx.fill();
+  circle(x+57,gy-172,8,'#ffd83d');
+  /* arched doorway (dark inside) */
+  ctx.fillStyle='#141a33';
+  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
+  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#9aa1ba'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(x+26,gy); ctx.lineTo(x+26,gy-92);
+  ctx.quadraticCurveTo(x+57,gy-128,x+88,gy-92); ctx.lineTo(x+88,gy); ctx.stroke();
+  /* wooden doors, swung open against the walls */
+  var dw=30*(1-open)+5;
+  R(x+26,gy-92,dw,92,'#7a4a16'); R(x+88-dw,gy-92,dw,92,'#7a4a16');
+  R(x+26,gy-92,4,92,'#a9743a'); R(x+84,gy-92,4,92,'#a9743a');
+  circle(x+26+dw-5,gy-46,3,'#ffd83d'); circle(x+88-dw+5,gy-46,3,'#ffd83d');
+  /* torches beside the gate */
+  [x+12,x+102].forEach(function(tx){
+    R(tx-2,gy-86,4,16,'#5a3a1a');
+    var fl=Math.sin(frame*0.5+tx)*2;
+    ctx.globalAlpha=0.3; circle(tx,gy-92,14,'#ffb26b'); ctx.globalAlpha=1;
+    ctx.fillStyle='#ff8a3d';
+    ctx.beginPath(); ctx.moveTo(tx-6,gy-84); ctx.quadraticCurveTo(tx+fl,gy-104,tx+6,gy-84);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffd83d';
+    ctx.beginPath(); ctx.moveTo(tx-3,gy-85); ctx.quadraticCurveTo(tx+fl*0.6,gy-96,tx+3,gy-85);
+    ctx.closePath(); ctx.fill();
+  });
+  /* stone steps out of the gate */
+  R(x+18,gy-6,78,6,'#767c96'); R(x+10,gy-3,94,3,'#9aa1ba');
+}
+
 function drawHUD(){
   ctx.textBaseline='alphabetic';
   function text(str,x,y,size,color,align){
@@ -3264,6 +3322,7 @@ function draw(){
     drawShadowMark(bHot?boss.shadowX:boss.x+boss.w/2,GROUND_Y*TILE-3,42,bHot,
       boss.mode==='aim'?Math.max(0.15,boss.t/0.85):0.15);
   }
+  drawCastleEntrance();
   drawBoss();
   enemies.forEach(function(e){
     var x=e.x-cam.x;
@@ -3337,6 +3396,7 @@ function showMap(idx,session){
   checkpointHit=false;
   player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
+  beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
   state='title';
   refreshMapOverlay();
@@ -3580,7 +3640,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "はなの丘": "Flower Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "とりおやぶんのとりで": "Fortress of the Bird Boss", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →"};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →"};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
