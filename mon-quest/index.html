@@ -266,6 +266,10 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   #hud .hpbar{width:84px;height:5px;margin-top:1px}
   #hud .mpbar{width:84px;height:4px;margin-top:1px}
 }
+/* Luna's status line is not shown in the map status box (it made the
+   box wide and tall); her HP is on her battle sprite and her full
+   stats are in the menu. The line still shows in battle. */
+body:not(.in-battle) #hudLuna{display:none!important}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
