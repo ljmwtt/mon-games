@@ -127,12 +127,12 @@ const T={
    name:"なまえ",namePh:"なまえを 入れてね",hair:"かみがた",hairColor:"かみの色",clothes:"ふくの色",skin:"はだの色",eyes:"目の形",
    hairStyles:["ショート","ロング","おだんご","ツンツン"],eyeStyles:["まる","にっこり","ねむい","ほし"],
    hall:"やくば",shop:"おみせ",stage:"ステージ",mayor:"村長",umi:"うみ・店長",shiro:"シロ",cant:"そこへは 行けないよ",
-   leaveT:"むらを 出て 戻る？",stay:"つづける",go:"出て戻る",loadErr:"読み込めませんでした。通信を確認して開き直してください。",nameErr:"なまえを 入れてね",hint:"行きたい 方向を 押し続けてね。離すと 止まるよ"},
+   leaveT:"むらを 出て 戻る？",stay:"つづける",go:"出て戻る",loadErr:"読み込めませんでした。通信を確認して開き直してください。",nameErr:"なまえを 入れてね",hint:"行きたい 方向を 押し続けてね。遠くを押すと 走るよ。離すと 止まるよ"},
  en:{back:"‹ MON-GAMES",title:"MUSE NO MORI",sub:"Create yourself",start:"Go to the village",
    name:"Name",namePh:"Enter your name",hair:"Hair style",hairColor:"Hair color",clothes:"Clothes color",skin:"Skin color",eyes:"Eyes",
    hairStyles:["Short","Long","Bun","Spiky"],eyeStyles:["Round","Smile","Sleepy","Star"],
    hall:"Town Hall",shop:"Shop",stage:"Stage",mayor:"Mayor",umi:"Umi · Shop",shiro:"Shiro",cant:"Can't reach there",
-   leaveT:"Leave the village?",stay:"Keep walking",go:"Leave",loadErr:"Could not load. Check your connection and reopen.",nameErr:"Please enter your name",hint:"Hold in the direction to walk. Release to stop"}
+   leaveT:"Leave the village?",stay:"Keep walking",go:"Leave",loadErr:"Could not load. Check your connection and reopen.",nameErr:"Please enter your name",hint:"Hold in the direction to walk. Hold farther to run. Release to stop"}
 };
 let lang='ja';
 try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ja')lang=q;else if(localStorage.getItem('mon-lang')==='en')lang='en';}catch(e){}
@@ -1264,7 +1264,9 @@ function buildScene(){
     const py=rect.top+(-v.y*0.5+0.5)*rect.height;
     const dx=clientX-px,dy=clientY-py,dist=Math.hypot(dx,dy);
     if(dist<24){joyVec.x=0;joyVec.y=0;return;}
-    const mag=Math.min(1,(dist-24)/66+0.35);
+    // 近くはゆっくり、90pxで歩きの最高速、170px以上で走る（歩きの1.45倍）
+    const mag=dist<=90?0.35+(dist-24)/66*0.65
+      :1+Math.min(0.45,(dist-90)/80*0.45);
     joyVec.x=dx/dist*mag;joyVec.y=dy/dist*mag;
   };
   renderer.domElement.addEventListener('pointerdown',e=>{
@@ -2130,7 +2132,7 @@ function setTapTarget(clientX,clientY){
 }
 let dashHeld=false;
 function inputVec(){
-  let x=joyVec.x,y=joyVec.y;
+  let x=0,y=0;
   dashHeld=!!(keys['shift']);
   if(keys['arrowleft']||keys['a'])x-=1;
   if(keys['arrowright']||keys['d'])x+=1;
@@ -2149,6 +2151,9 @@ function inputVec(){
     break;}
   const len=Math.hypot(x,y);
   if(len>1){x/=len;y/=len;}
+  x+=joyVec.x;y+=joyVec.y;
+  const total=Math.hypot(x,y);
+  if(total>1.45){x*=1.45/total;y*=1.45/total;}
   return{x,y};
 }
 
@@ -2332,7 +2337,7 @@ function loop(now){
       }
     }
     const hasInput=Math.hypot(v.x,v.y)>0.05;
-    const mag=Math.min(1,Math.hypot(v.x,v.y));
+    const mag=Math.min(1.45,Math.hypot(v.x,v.y));
     if(hasInput){
       player.vx=v.x/(mag||1);player.vz=v.y/(mag||1);
       const target=Math.atan2(v.x,v.y);
@@ -2341,8 +2346,9 @@ function loop(now){
       while(diff<-Math.PI)diff+=Math.PI*2;
       player.angle+=diff*Math.min(1,dt*10);
     }
-    const baseSpeed=manual?(dashHeld?8.6:6.4):6.4*(player.hurry||1);
-    const wantSpeed=hasInput?baseSpeed*mag:0;
+    const wantSpeed=!hasInput?0:manual
+      ?Math.min(9.3,6.4*mag*(dashHeld?1.35:1))
+      :6.4*(player.hurry||1)*Math.min(1,mag);
     // 加速はきびきび、止まるときは少し滑って自然に止まる
     const rate=wantSpeed>player.speed?8:5.2;
     player.speed+=(wantSpeed-player.speed)*Math.min(1,dt*rate);
