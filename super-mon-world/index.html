@@ -1035,6 +1035,20 @@ function buildLevel(){
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
   boss=null; projectiles=[]; shockwaves=[];
   if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else buildCourse1();
+  /* ground enemies stand on the surface of their column (terraces and
+     ledges are higher than the default ground row, so spawning at the
+     default row buried them inside the hill) */
+  enemies.forEach(function(e){
+    if(e.kind==='flyer'||e.kind==='diver') return;
+    var tx=Math.floor((e.x+e.w/2)/TILE);
+    for(var ty=0;ty<ROWS;ty++){
+      if(get(tx,ty)==='ground'){ e.y=ty*TILE-e.h; break; }
+    }
+  });
+  /* no coin buried inside ground, pipes or blocks: lift it into the open */
+  coins.concat(bigCoins).forEach(function(c){
+    while(c.y>TILE&&get(Math.floor(c.x/TILE),Math.floor(c.y/TILE))) c.y-=TILE;
+  });
   var taken=courseBigTaken(courseIdx);
   bigGot=0;
   bigCoins.forEach(function(bc,i){ bc.taken=taken.indexOf(i)>=0; if(bc.taken) bigGot++; });
@@ -3056,23 +3070,22 @@ function drawPlatforms(){
 }
 function drawGate(xWorld,isGoal,active){
   var x=xWorld-cam.x, gy=GROUND_Y*TILE-cam.y;
-  if(x<-170||x>VW+170) return;
-  var top=gy-150;
-  /* posts — widened so the 3x flags fit between them */
-  [x-102,x+90].forEach(function(px){
-    R(px,top,12,150,'#7a4a16'); R(px,top,5,150,'#a9743a');
-    circle(px+6,top-7,10,isGoal?'#ffd83d':'#a5d6a7');
+  if(x<-90||x>VW+90) return;
+  var top=gy-118;
+  /* posts (back to the size that fits the screen; no text) */
+  [x-34,x+30].forEach(function(px){
+    R(px,top,7,118,'#7a4a16'); R(px,top,3,118,'#a9743a');
+    circle(px+3.5,top-4,6,isGoal?'#ffd83d':'#a5d6a7');
   });
   /* tape */
-  var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):14;
-  ctx.strokeStyle=active?'#43c465':'#ef5350'; ctx.lineWidth=7;
-  ctx.beginPath(); ctx.moveTo(x-90,top+14);
-  ctx.quadraticCurveTo(x,top+14+sag,x+90,top+14); ctx.stroke();
-  /* flags: 24x33, three times the old 8x11 */
+  var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):8;
+  ctx.strokeStyle=active?'#43c465':'#ef5350'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(x-27,top+10);
+  ctx.quadraticCurveTo(x,top+10+sag,x+30,top+10); ctx.stroke();
   ctx.fillStyle=active?'#43c465':'#ef5350';
   for(var i=0;i<5;i++){
-    var fx=x-84+i*36, fy=top+18+Math.sin(i/4*Math.PI)*sag*0.8;
-    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+24,fy); ctx.lineTo(fx+12,fy+33); ctx.closePath(); ctx.fill();
+    var fx=x-22+i*12, fy=top+13+Math.sin(i/4*Math.PI)*sag*0.8;
+    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+8,fy); ctx.lineTo(fx+4,fy+11); ctx.closePath(); ctx.fill();
   }
 }
 
@@ -3320,112 +3333,128 @@ function drawTitle(){
   ctx.restore();
 }
 
-/* stage select: 5 cards per row; layout shared by drawing and tap hits */
-function stageCardRect(i){
-  var col=i%5, row=Math.floor(i/5);
-  return {x:20+col*96, y:84+row*70, w:88, h:62};
+/* stage select: a world map like the course map — stage spots joined
+   by a winding dotted road. Layout shared by drawing and tap hits. */
+var STAGE_NODES=[
+  {x:64,y:216},{x:146,y:234},{x:224,y:216},{x:310,y:234},{x:396,y:216},
+  {x:464,y:176},{x:448,y:104},{x:362,y:78},{x:150,y:78},{x:64,y:104}
+];
+function stageNodePos(i){ return STAGE_NODES[i]; }
+/* Shiro walks the road to the chosen spot; locked spots cannot be entered */
+var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
+function stageShiroPos(){
+  var n=STAGE_NODES[selectedStage];
+  if(!stageWalk) return {x:n.x,y:n.y,face:1,walking:false};
+  var t=(performance.now()-stageWalk.t0)/stageWalk.dur;
+  if(t>=1){ stageWalk=null; return {x:n.x,y:n.y,face:1,walking:false}; }
+  var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2; /* ease in-out */
+  var a=stageWalk.from, b=n;
+  var cx=(a.x+b.x)/2, cy=Math.max(a.y,b.y)+18;
+  var x=(1-e)*(1-e)*a.x+2*(1-e)*e*cx+e*e*b.x;
+  var y=(1-e)*(1-e)*a.y+2*(1-e)*e*cy+e*e*b.y;
+  return {x:x,y:y,face:b.x>=a.x?1:-1,walking:true};
 }
 function drawStageSelect(){
   var keepTheme=theme; theme='hill';
   drawBackground();
   theme=keepTheme;
-  /* rolling hills along the bottom */
+  /* rolling hills and ground the road sits on */
   ctx.fillStyle='#37b24d';
-  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,258);
-  ctx.quadraticCurveTo(128,222,256,252);
-  ctx.quadraticCurveTo(384,278,512,246);
+  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,244);
+  ctx.quadraticCurveTo(128,214,256,240);
+  ctx.quadraticCurveTo(384,262,512,234);
   ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
   ctx.fillStyle='#57c75e';
-  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,272);
-  ctx.quadraticCurveTo(170,240,340,266);
-  ctx.quadraticCurveTo(440,280,512,262);
+  ctx.beginPath(); ctx.moveTo(0,VH); ctx.lineTo(0,262);
+  ctx.quadraticCurveTo(170,234,340,258);
+  ctx.quadraticCurveTo(440,272,512,254);
   ctx.lineTo(512,VH); ctx.closePath(); ctx.fill();
+  /* scenery at each spot: stage 1 is the green hill with its castle,
+     locked stages are grey silhouettes waiting beyond the road */
+  STAGES.forEach(function(st,i){
+    var n=STAGE_NODES[i];
+    if(st.open){
+      ctx.fillStyle='#2f9e44';
+      ctx.beginPath(); ctx.moveTo(n.x-46,n.y+22);
+      ctx.quadraticCurveTo(n.x-6,n.y-44,n.x+34,n.y+22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#46b957';
+      ctx.beginPath(); ctx.moveTo(n.x-28,n.y+22);
+      ctx.quadraticCurveTo(n.x-4,n.y-26,n.x+20,n.y+22); ctx.closePath(); ctx.fill();
+      /* little castle on the hill */
+      ctx.fillStyle='#565a70';
+      R(n.x+16,n.y-16,22,38); R(n.x+12,n.y-24,9,46); R(n.x+33,n.y-24,9,46);
+      ctx.fillStyle='#767c96'; R(n.x+16,n.y-16,22,5);
+      R(n.x+25,n.y-38,2.5,15,'#7a4a16');
+      ctx.fillStyle='#a5273a';
+      ctx.beginPath(); ctx.moveTo(n.x+27.5,n.y-38); ctx.lineTo(n.x+40,n.y-34.5);
+      ctx.lineTo(n.x+27.5,n.y-31); ctx.closePath(); ctx.fill();
+      [[n.x-34,n.y+12,'#ff8fab'],[n.x-18,n.y+17,'#fff3bf'],[n.x-2,n.y+13,'#ffffff']].forEach(function(fl){
+        circle(fl[0],fl[1],3.4,fl[2]); circle(fl[0],fl[1],1.3,'#f6a609');
+      });
+    }else{
+      /* grey mountain / island silhouette, different heights per stage */
+      var h=34+(i%3)*12, w=40+(i%2)*10;
+      ctx.fillStyle='rgba(90,100,120,0.75)';
+      ctx.beginPath(); ctx.moveTo(n.x-w,n.y+22);
+      ctx.quadraticCurveTo(n.x,n.y-h,n.x+w,n.y+22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.5)';
+      ctx.beginPath(); ctx.moveTo(n.x-9,n.y-h+13);
+      ctx.quadraticCurveTo(n.x,n.y-h,n.x+9,n.y-h+13);
+      ctx.quadraticCurveTo(n.x,n.y-h+8,n.x-9,n.y-h+13); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.4)';
+      ctx.font='bold 22px sans-serif'; ctx.textAlign='center';
+      ctx.fillText('？',n.x,n.y-h+34);
+    }
+  });
+  /* winding dotted road through the spots in order */
+  ctx.lineCap='round'; ctx.setLineDash([2,14]);
+  for(var seg=0;seg<STAGE_NODES.length-1;seg++){
+    var a=STAGE_NODES[seg], b=STAGE_NODES[seg+1];
+    ctx.strokeStyle=STAGES[seg+1].open?'#f3d9ae':'rgba(200,205,215,0.8)';
+    ctx.lineWidth=10;
+    ctx.beginPath(); ctx.moveTo(a.x,a.y+16);
+    ctx.quadraticCurveTo((a.x+b.x)/2,Math.max(a.y,b.y)+34,b.x,b.y+16);
+    ctx.stroke();
+  }
+  ctx.setLineDash([]);
   ctx.font='bold 19px "Hiragino Maru Gothic ProN",sans-serif';
   ctx.textAlign='left';
   ctx.fillStyle='rgba(0,0,0,0.4)'; ctx.fillText('ステージ選択',17,33);
   ctx.fillStyle='#ffffff'; ctx.fillText('ステージ選択',16,32);
+  /* spots */
   STAGES.forEach(function(st,i){
-    var r=stageCardRect(i), sel=i===selectedStage;
-    var lift=sel?Math.round(Math.sin(frame*0.14)*2)-3:0;
-    var x=r.x, y=r.y+lift;
-    /* card shadow + body */
-    ctx.fillStyle='rgba(0,0,0,0.28)';
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x+2,y+5,r.w,r.h,12); else ctx.rect(x+2,y+5,r.w,r.h);
-    ctx.fill();
-    var g=ctx.createLinearGradient(0,y,0,y+r.h);
-    if(st.open){ g.addColorStop(0,'#8fd8ff'); g.addColorStop(0.62,'#cdeffd'); g.addColorStop(0.63,'#57c75e'); g.addColorStop(1,'#37b24d'); }
-    else{ g.addColorStop(0,'#5a6478'); g.addColorStop(1,'#39415a'); }
-    ctx.fillStyle=g;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
-    ctx.fill();
-    ctx.save();
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
-    ctx.clip();
-    if(st.open){
-      /* mini hill scene: sun, hill, flowers, castle silhouette */
-      circle(x+13,y+13,7,'#ffd83d');
-      ctx.fillStyle='#2f9e44';
-      ctx.beginPath(); ctx.moveTo(x-6,y+r.h);
-      ctx.quadraticCurveTo(x+30,y+22,x+62,y+r.h); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#565a70';
-      R(x+64,y+34,16,28); R(x+60,y+27,8,35); R(x+80,y+27,8,35);
-      ctx.fillStyle='#a5273a';
-      ctx.beginPath(); ctx.moveTo(x+73,y+19); ctx.lineTo(x+85,y+23); ctx.lineTo(x+73,y+27);
-      ctx.closePath(); ctx.fill();
-      R(x+71,y+17,2,12,'#7a4a16');
-      [[x+16,y+52,'#ff8fab'],[x+30,y+57,'#fff3bf'],[x+44,y+53,'#ffffff']].forEach(function(fl){
-        circle(fl[0],fl[1],3,fl[2]); circle(fl[0],fl[1],1.2,'#f6a609');
-      });
-    }else{
-      /* locked: big ? and a padlock */
-      ctx.fillStyle='rgba(255,255,255,0.32)';
-      ctx.font='bold 34px sans-serif'; ctx.textAlign='center';
-      ctx.fillText('？',x+r.w/2,y+38);
-      R(x+r.w/2-8,y+44,16,13,'#2c3247');
-      ctx.strokeStyle='#2c3247'; ctx.lineWidth=3.5;
-      ctx.beginPath(); ctx.arc(x+r.w/2,y+44,6.5,Math.PI,0); ctx.stroke();
-      circle(x+r.w/2,y+50,2.6,'#ffd83d');
+    var n=STAGE_NODES[i], sel=i===selectedStage;
+    if(sel){
+      var pulse=22+Math.sin(frame*0.14)*2.5;
+      ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
     }
-    ctx.restore();
-    ctx.strokeStyle=sel?'#ffd83d':'rgba(122,74,22,0.85)';
-    ctx.lineWidth=sel?4.5:2.5;
-    ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(x,y,r.w,r.h,12); else ctx.rect(x,y,r.w,r.h);
-    ctx.stroke();
-    /* stage number + name */
-    ctx.textAlign='center';
-    ctx.font='bold 15px "Hiragino Maru Gothic ProN",sans-serif';
-    ctx.fillStyle='rgba(0,0,0,0.45)';
-    ctx.fillText('ステージ '+st.n,x+r.w/2+1,y+19);
-    ctx.fillStyle='#ffffff';
-    ctx.fillText('ステージ '+st.n,x+r.w/2,y+18);
+    circle(n.x,n.y,17,st.open?'#ffffff':'#9aa3ad');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(n.x,n.y,17,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.font='bold 14px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(String(st.n),n.x,n.y+5);
     if(st.open){
-      ctx.font='bold 16px "Hiragino Maru Gothic ProN",sans-serif';
-      ctx.fillStyle='rgba(0,0,0,0.45)';
-      ctx.fillText(st.name,x+r.w/2+15,y+r.h-7);
-      ctx.fillStyle='#fff7dd';
-      ctx.fillText(st.name,x+r.w/2+14,y+r.h-8);
+      ctx.font='bold 15px "Hiragino Maru Gothic ProN",sans-serif';
+      ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText(st.name,n.x+1,n.y+38);
+      ctx.fillStyle='#fff7dd'; ctx.fillText(st.name,n.x,n.y+37);
+    }else{
+      R(n.x+6,n.y+8,13,11,'#5a4632');
+      ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(n.x+12.5,n.y+8,5,Math.PI,0); ctx.stroke();
+      circle(n.x+12.5,n.y+13.5,2.2,'#ffd83d');
     }
   });
-  /* Shiro stands on the selected open card */
-  var selSt=STAGES[selectedStage];
-  if(selSt&&selSt.open){
-    var sr=stageCardRect(selectedStage);
-    var saveCam={x:cam.x,y:cam.y};
-    cam.x=0; cam.y=0;
-    var tp=newPlayer(0,0);
-    tp.form='cape'; tp.h=44; tp.x=0; tp.y=-44; tp.face=1; tp.vx=0;
-    tp.onGround=true; tp.animT=frame*0.12;
-    ctx.save();
-    ctx.translate(sr.x+6,sr.y+sr.h-2);
-    ctx.scale(0.78,0.78);
-    drawShiro(tp);
-    ctx.restore();
-    cam.x=saveCam.x; cam.y=saveCam.y;
-  }
+  /* Shiro stands at, or walks the road to, the selected spot */
+  var sn=stageShiroPos();
+  var saveCam={x:cam.x,y:cam.y};
+  cam.x=0; cam.y=0;
+  var tp=newPlayer(0,0);
+  tp.form='cape'; tp.h=44; tp.x=sn.x-48; tp.y=sn.y+16-44; tp.face=sn.face;
+  tp.vx=sn.walking?2:0;
+  tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
+  drawShiro(tp);
+  cam.x=saveCam.x; cam.y=saveCam.y;
 }
 
 function draw(){
@@ -3546,7 +3575,15 @@ function refreshStageOverlay(){
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
 }
 function selectStage(i){
-  selectedStage=clamp(i,0,STAGES.length-1);
+  i=clamp(i,0,STAGES.length-1);
+  if(i===selectedStage) return;
+  if(!STAGES[i].open){ sfx('bump'); return; } /* locked: cannot go there */
+  var from=stageShiroPos();
+  selectedStage=i;
+  var to=STAGE_NODES[i];
+  var dist=Math.hypot(to.x-from.x,to.y-from.y);
+  stageWalk={from:{x:from.x,y:from.y},to:i,t0:performance.now(),
+             dur:Math.max(350,Math.min(1400,dist*4))};
   if(state==='stage') refreshStageOverlay();
 }
 function showStageSelect(){
@@ -3586,6 +3623,7 @@ function hideOverlay(){ fit(); overlay.classList.add('hidden'); document.getElem
 function bigAction(){
   audio();
   if(state==='stage'){
+    if(stageWalk) return;
     if(STAGES[selectedStage].open) showMap(selectedCourse,'keep');
     else sfx('bump');
   }else if(state==='title'){
@@ -3644,9 +3682,9 @@ cv.addEventListener('pointerdown',function(e){
   var mx=(e.clientX-r.left)/r.width*VW, my=(e.clientY-r.top)/r.height*VH;
   if(state==='stage'){
     for(var si=0;si<STAGES.length;si++){
-      var sr=stageCardRect(si);
-      if(mx>=sr.x-4&&mx<=sr.x+sr.w+4&&my>=sr.y-6&&my<=sr.y+sr.h+4){
-        if(si===selectedStage&&STAGES[si].open) showMap(selectedCourse,'keep');
+      var sr=stageNodePos(si);
+      if(Math.abs(mx-sr.x)<36&&Math.abs(my-sr.y)<36){
+        if(si===selectedStage&&STAGES[si].open&&!stageWalk) showMap(selectedCourse,'keep');
         else selectStage(si);
         break;
       }
