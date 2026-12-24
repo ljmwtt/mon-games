@@ -174,6 +174,15 @@
     repeating-linear-gradient(0deg,transparent 0 44px,rgba(0,0,0,.38) 44px 48px),
     repeating-linear-gradient(90deg,transparent 0 74px,rgba(0,0,0,.30) 74px 78px),
     linear-gradient(#565a70,#33384e 55%,#262b3f)}
+  body[data-theme="snow"]{background:
+    radial-gradient(circle 3px at 18% 58%,#ffffff 98%,transparent),
+    radial-gradient(circle 4px at 32% 66%,#ffffff 98%,transparent),
+    radial-gradient(circle 3px at 55% 56%,#ffffff 98%,transparent),
+    radial-gradient(circle 4px at 72% 68%,#ffffff 98%,transparent),
+    radial-gradient(circle 3px at 88% 58%,#ffffff 98%,transparent),
+    radial-gradient(ellipse 380px 120px at 6% 106%,#eaf6ff 62%,transparent 63%),
+    radial-gradient(ellipse 420px 135px at 98% 107%,#dcefff 62%,transparent 63%),
+    linear-gradient(#8fc7e8,#cfe9f7)}
   @media (max-aspect-ratio:1/1){
     #overlay .panel{padding:14px 20px}
     #overlay h1{font-size:22px}
@@ -796,17 +805,18 @@ ctx.imageSmoothingEnabled=false;
 var VW=512, VH=288, TILE=32, ROWS=14;
 var LEVEL_W=228;               // tiles (per course)
 var COURSES=[
-  {id:'1-1',name:'はじまりの丘',theme:'hill',w:196,check:100,goal:182},
-  {id:'1-2',name:'とげの丘',theme:'hill',w:204,check:98,goal:190},
-  {id:'1-3',name:'とりの丘',theme:'hill',w:218,check:112,goal:204},
-  {id:'1-4',name:'丘の城',theme:'fort',w:196,check:126,goal:188}
+  {id:'1-1',name:'はじまりの丘',theme:'hill',stage:1,w:196,check:100,goal:182},
+  {id:'1-2',name:'とげの丘',theme:'hill',stage:1,w:204,check:98,goal:190},
+  {id:'1-3',name:'とりの丘',theme:'hill',stage:1,w:218,check:112,goal:204},
+  {id:'1-4',name:'丘の城',theme:'fort',stage:1,w:196,check:126,goal:188},
+  {id:'2-1',name:'ゆきのもり',theme:'snow',stage:2,w:214,check:104,goal:198,secret:165}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
    add a stage by flipping open:true and adding its courses. */
 var STAGES=[
   {n:1,name:'丘',open:true},
-  {n:2,name:'？',open:false},
+  {n:2,name:'雪',open:false},
   {n:3,name:'？',open:false},
   {n:4,name:'？',open:false},
   {n:5,name:'？',open:false},
@@ -823,7 +833,7 @@ var boss=null, projectiles=[], shockwaves=[];
 /* save: unlocked count, cleared flags, big-coin indices per course,
    plus power-up form and reserve item at the save point (SMW-style) */
 var SAVE_KEY='super-mon-world-save-v1';
-var save={unlocked:1,cleared:[],big:{},form:'small',reserve:null};
+var save={unlocked:1,cleared:[],big:{},secret:[],form:'small',reserve:null};
 try{
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
@@ -831,11 +841,16 @@ try{
 }catch(_){}
 if(!save.unlocked||save.unlocked<1) save.unlocked=1;
 if(!Array.isArray(save.cleared)) save.cleared=[];
+if(!Array.isArray(save.secret)) save.secret=[]; /* old saves: no secret exits yet */
 if(!save.big||typeof save.big!=='object') save.big={};
 /* old saves have no form/reserve — default to small / empty stock */
 if(save.form!=='big'&&save.form!=='cape') save.form='small';
 if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
 var savedSnapshot=JSON.parse(JSON.stringify(save));
+/* stage 2 (snow) opens once 1-4 is cleared */
+function refreshStageOpen(){ STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
+refreshStageOpen();
+function stageCourses(stageIdx){ var out=[]; COURSES.forEach(function(c,i){ if(c.stage===stageIdx+1) out.push(i); }); return out; }
 function persistSave(){
   if(player) save.form=player.form;
   save.reserve=reserve;
@@ -980,6 +995,15 @@ var BASS_SUNSET=[87,0,131,0,98,0,131,0,87,0,131,0,98,0,131,0,
                  87,0,131,0,116,0,147,0,98,0,131,0,131,0,165,0,
                  98,0,147,0,87,0,131,0,87,0,0,0,0,0,0,0];
 /* original fortress loop (D minor, composed for this game) */
+/* original quiet snow loop (G major, composed for this game) */
+var MEL_SNOW=[784,0,0,659, 587,0,659,0, 784,0,880,0, 784,0,0,0,
+              659,0,0,587, 523,0,587,0, 659,0,784,0, 659,0,0,0,
+              880,0,0,784, 659,0,784,0, 1047,0,880,0, 784,0,0,0,
+              659,587,523,587, 659,0,0,0, 587,0,0,0, 0,0,0,0];
+var BASS_SNOW=[98,0,0,0, 147,0,0,0, 87,0,0,0, 131,0,0,0,
+               82,0,0,0, 123,0,0,0, 98,0,0,0, 147,0,0,0,
+               87,0,0,0, 131,0,0,0, 98,0,0,0, 147,0,0,0,
+               82,0,0,0, 98,0,0,0, 73,0,0,0, 0,0,0,0];
 var MEL_FORT=[587,0,587,698, 880,0,698,587, 523,0,587,659, 698,0,0,0,
               587,0,587,698, 1047,0,880,698, 659,0,587,523, 587,0,0,0,
               466,0,523,587, 698,0,587,523, 440,0,523,466, 587,0,0,0,
@@ -994,12 +1018,12 @@ function musicTick(){
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
     var i=musicStep%64, d=nextNoteAt-now;
-    var mel=theme==='cave'?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:(theme==='fort'?MEL_FORT:MEL));
-    var bass=theme==='cave'?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:(theme==='fort'?BASS_FORT:BASS));
+    var mel=theme==='snow'?MEL_SNOW:(theme==='cave'?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:(theme==='fort'?MEL_FORT:MEL)));
+    var bass=theme==='snow'?BASS_SNOW:(theme==='cave'?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:(theme==='fort'?BASS_FORT:BASS)));
     var soft=theme!=='hill';
     if(mel[i]) tone(mel[i],soft?0.34:0.2,soft?'triangle':'square',soft?0.045:0.028,null,d);
     if(bass[i]) tone(bass[i],0.3,'triangle',0.05,null,d);
-    musicStep++; nextNoteAt+=theme==='cave'?0.27:(theme==='sunset'?0.24:(theme==='fort'?0.19:0.21));
+    musicStep++; nextNoteAt+=theme==='snow'?0.30:(theme==='cave'?0.27:(theme==='sunset'?0.24:(theme==='fort'?0.19:0.21)));
   }
 }
 function toggleMute(){
@@ -1009,6 +1033,7 @@ function toggleMute(){
 
 /* ---------- level construction ---------- */
 var tiles, coins, bigCoins, enemies, items, particles, floats;
+var snowballs=[], snowSpawners=[];
 var CHECK_X=104*TILE, GOAL_X=214*TILE; /* set per course in buildLevel */
 function key(x,y){return x+','+y;}
 function set(x,y,t){ tiles[key(x,y)]=t; }
@@ -1053,6 +1078,7 @@ function diver(tx,ty){ /* diving bird: shadow telegraph, then a swoop at the mar
   e.y=surfaceYAt(e.x+12)-6*TILE+3; e.homeX=e.x; e.homeY=e.y; e.mode='perch'; e.t=0; e.cool=0.6; e.shadowX=e.x+12;
   enemies.push(e);
 }
+function snowballSpawner(tx,ty,dir){ snowSpawners.push({x:tx*TILE,y:ty*TILE,dir:dir,t:0.4}); }
 function mkEnemy(kind,tx){
   return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-26,w:24,h:26,vx:0,vy:0,dir:-1,
           state:'walk',dead:false,squash:0,active:false,spin:0};
@@ -1062,8 +1088,9 @@ function buildLevel(){
   LEVEL_W=c.w; theme=c.theme; CHECK_X=c.check*TILE; GOAL_X=c.goal*TILE;
   tiles={}; coins=[]; bigCoins=[]; enemies=[]; items=[]; particles=[]; floats=[];
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
+  snowballs=[]; snowSpawners=[]; secretFound=false;
   boss=null; projectiles=[]; shockwaves=[];
-  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else buildCourse1();
+  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else buildCourse1();
   /* ground enemies stand on the surface of their column (terraces and
      ledges are higher than the default ground row, so spawning at the
      default row buried them inside the hill) */
@@ -1316,11 +1343,80 @@ function buildCourse4(){
   ];
 }
 
+
+function buildCourse5(){
+  /* 2-1 snow forest: a frozen lake (slippery), a pine hill where
+     snowballs roll down at you, a frozen river, an igloo field, a
+     frozen waterfall climb, then a long snow slope. A snowball
+     rolling down that slope smashes the ice wall into the secret
+     exit alcove; the normal route crosses over the wall on ice
+     ledges. Shape is unlike the hill courses: long flat ice, a
+     waterfall climb and a slope built around the snowball. */
+  SIGNS=SIGNS_5;
+  ground(0,20);                       /* snowy entrance field */
+  /* crack pit 21-23 */ ground(24,52); /* frozen lake, long and flat */
+  ground(53,58,10); ground(59,64,9);  /* up to the pine hill */
+  ground(65,78,8);                    /* pine hilltop */
+  ground(79,84,9); ground(85,90,10);  /* downhill */
+  /* frozen river 91-102 */ ground(103,124); /* checkpoint + igloo field */
+  /* pit 125-127 */ ground(128,140);   /* frozen waterfall foot */
+  ground(141,146,8); ground(147,152,9); ground(153,157,10); /* snow slope */
+  ground(158,213);                    /* secret alcove + finale */
+  /* --- entrance field: learn the slippery snow --- */
+  blocks(8,8,'?'); blocks(12,8,'B?B'); blocks(13,5,'P');
+  walker(17); coinRow(5,9,4);
+  /* --- frozen lake --- */
+  coinRow(27,9,8); walker(36); turtle(42);
+  blocks(38,8,'?'); blocks(46,8,'F'); /* cape feather over the ice */
+  coinArc(50,9); spike(49);
+  /* --- pine hill: snowballs roll down toward you --- */
+  coinRow(60,7,5); blocks(66,5,'?B?');
+  snowballSpawner(76,5,-1);
+  walker(70); coinRow(67,6,5);
+  /* --- downhill --- */
+  coinArc(87,8); turtle(89);
+  /* --- frozen river: ice floes (moving platforms) --- */
+  movingPlat(92,9,'x',2.2,4.0,0); blocks(97,8,'=='); movingPlat(100,9,'y',1.2,3.4,1.0);
+  coinRow(92,6,8);
+  /* --- checkpoint (gate x=104) + igloo field --- */
+  blocks(108,8,'?'); walker(114); spike(118);
+  blocks(120,8,'B?B'); blocks(121,5,'P'); coinRow(110,9,4);
+  /* --- frozen waterfall climb: ice ledges up the fall --- */
+  blocks(129,8,'==='); blocks(133,6,'==='); blocks(137,4,'===');
+  coinRow(129,7,3); coinRow(133,5,3); coinRow(137,3,3);
+  flyer(135,5); walker(139);
+  /* --- snow slope: the snowball smashes the ice wall --- */
+  snowballSpawner(143,5,1);
+  coinRow(144,6,5); coinRow(150,7,4);
+  /* ice wall (rows 5-10) + roof over the secret alcove: the only
+     way in is through the wall the snowball breaks */
+  for(var wy=5;wy<=10;wy++){ set(158,wy,'iceblock'); set(159,wy,'iceblock');
+    set(170,wy,'iceblock'); set(171,wy,'iceblock'); }
+  for(var rx=158;rx<=171;rx++) set(rx,4,'hard');
+  coinRow(161,9,4); blocks(163,8,'F');
+  /* normal route: ice ledges over the wall */
+  blocks(155,3,'=='); blocks(161,2,'=='); blocks(167,3,'==');
+  coinRow(160,1,5);
+  /* --- finale --- */
+  walker(174); spike(178); blocks(180,8,'B?B');
+  turtle(185); walker(189); blocks(192,8,'?');
+  stairs(194,3,1); coinRow(190,9,3);
+  /* goal gate at x=198, clear ground around it */
+  bigCoins=[
+    {x:22*TILE+16,y:7*TILE+16,taken:false},
+    {x:44*TILE+16,y:5*TILE+16,taken:false},
+    {x:96*TILE+16,y:4*TILE+16,taken:false},
+    {x:138*TILE+16,y:2*TILE+16,taken:false},
+    {x:163*TILE+16,y:6*TILE+16,taken:false}
+  ];
+}
+
 /* ---------- game state ---------- */
 var state='stage';           // stage | title(map) | play | dead | clear | over | pause
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
+var secretFound=false; /* cleared through the secret exit this run */
 var entranceT=0; /* 1-4 opening: hill outside -> gate -> castle inside */
 var entrancePhase=0; /* 1=outside on the hill, 2=inside the castle */
 var entranceFade=0;
@@ -1397,7 +1493,7 @@ function burst(x,y,color,n,spd){
   }
 }
 function isSolid(t){
-  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||
+  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='iceblock'||
          t==='used'||t==='hard'||t==='pipeTL'||t==='pipeTR'||t==='pipeL'||t==='pipeR'||
          (t&&t.indexOf('spin')===0&&t==='spin');
 }
@@ -1677,18 +1773,24 @@ function updatePlayer(dt){
     }else{
     var sprint=p.pMeter>=112;
     var target=keys.run?(sprint?48:36):20;
+    /* snow: the ground is slippery — slow to start, slow to stop,
+       wide skids when turning. Air control stays normal. */
+    var slippery=theme==='snow'&&p.onGround;
     if(dir!==0&&!p.crouch){
-      if(p.onGround&&Math.sign(p.sx)!==0&&Math.sign(p.sx)!==dir&&Math.abs(p.sx)>16){
-        p.skid=true;p.sx+=dir*4;
+      if(p.onGround&&Math.sign(p.sx)!==0&&Math.sign(p.sx)!==dir&&Math.abs(p.sx)>(slippery?10:16)){
+        p.skid=true;p.sx+=dir*(slippery?1.1:4);
         if(frame%4===0)particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.25,vy:-30,t:0,life:0.35,color:'#ffffff',size:3});
       }else{
         var al=p.sx*dir;
-        if(al<target)al+=1.5; else al-=1;
+        if(al<target)al+=(slippery?0.55:1.5); else al-=(slippery?0.4:1);
         p.sx=al*dir;
       }
       p.face=dir;
     }else if(p.onGround){
-      if(Math.abs(p.sx)<=1.5)p.sx=0; else p.sx-=Math.sign(p.sx)*1.5;
+      var fric=theme==='snow'?0.28:1.5;
+      if(Math.abs(p.sx)<=fric)p.sx=0; else p.sx-=Math.sign(p.sx)*fric;
+      if(theme==='snow'&&Math.abs(p.sx)>8&&frame%5===0)
+        particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.2,vy:-24,t:0,life:0.4,color:'#ffffff',size:3});
     }
     /* P-meter: +2/frame only at run speed |sx|>=35 ($23) with dash held
        on the ground, max 112 (arms out / sprint cap 48); -1 otherwise.
@@ -1846,21 +1948,33 @@ function updatePlayer(dt){
     if(p.form==='small') setForm(p,'big');
     addScore(1000);
   }
-  /* goal tape */
-  if(p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)){
-    state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0;
-    sfx('goal');
-    save.cleared[courseIdx]=true;
-    if(courseIdx+1<COURSES.length&&save.unlocked<courseIdx+2){
-      save.unlocked=courseIdx+2; newlyUnlocked=true;
-    }
-    var bonus=Math.max(0,Math.floor(timeLeft))*10;
-    addScore(bonus+1000);
-    burst(GOAL_X,GROUND_Y*TILE-110,'#ffd83d',30,220);
-    burst(GOAL_X,GROUND_Y*TILE-70,'#f48fb1',24,190);
+  /* goal tape / secret exit */
+  var cDef=COURSES[courseIdx];
+  if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>GROUND_Y*TILE-40){
+    clearCourse(true);
+  }else if(p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)){
+    clearCourse(false);
   }
 }
 
+function clearCourse(secret){
+  var p=player;
+  state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0;
+  secretFound=!!secret;
+  sfx('goal');
+  save.cleared[courseIdx]=true;
+  if(secret){ save.secret[courseIdx]=true; addScore(3000,p.x+12,p.y-30);
+    floats.push({x:p.x+12,y:p.y-52,text:'秘密の出口！',t:0}); }
+  if(courseIdx+1<COURSES.length&&save.unlocked<courseIdx+2){
+    save.unlocked=courseIdx+2; newlyUnlocked=true;
+  }
+  refreshStageOpen();
+  var bonus=Math.max(0,Math.floor(timeLeft))*10;
+  addScore(bonus+1000);
+  var gx=secret?COURSES[courseIdx].secret*TILE:GOAL_X;
+  burst(gx,GROUND_Y*TILE-110,'#ffd83d',30,220);
+  burst(gx,GROUND_Y*TILE-70,secret?'#81d4fa':'#f48fb1',24,190);
+}
 function surfaceYAt(wx){ /* top of the ground under a world x (ledges count) */
   var tx=Math.floor(wx/TILE);
   for(var ty=0;ty<ROWS;ty++){ var t=get(tx,ty);
@@ -2009,6 +2123,80 @@ function updateEnemies(dt){
       hurtPlayer();
     }else if(e.state==='walk'){
       hurtPlayer();
+    }
+  });
+}
+
+
+/* ---------- snowballs (2-1 main gimmick) ----------
+   They roll from a snowy slope, grow as they go, flatten enemies,
+   hurt on side contact, can be stomped, and smash ice blocks. */
+function updateSnowballs(dt){
+  snowSpawners.forEach(function(sp){
+    sp.t-=dt;
+    var alive=snowballs.some(function(b){ return b.spawner===sp; });
+    if(sp.t<=0&&!alive&&player&&Math.abs(player.x-sp.x)<VW*1.6){
+      snowballs.push({x:sp.x,y:sp.y,w:24,h:24,r:12,dir:sp.dir,vx:sp.dir*90,vy:0,rot:0,spawner:sp,dead:false});
+      sp.t=7;
+    }else if(sp.t<=0) sp.t=0.5;
+  });
+  snowballs=snowballs.filter(function(b){
+    if(b.dead) return false;
+    /* grow while rolling on the ground */
+    if(b.onGround&&b.r<27){ var nr=Math.min(27,b.r+dt*2.2);
+      b.x-=(nr-b.r); b.y-=(nr-b.r)*2; b.r=nr; b.w=b.h=b.r*2; }
+    b.vx=b.dir*(95+b.r*2.4);
+    b.vy=Math.min(b.vy+1800*dt,620);
+    var hit=moveCollide(b,dt,false);
+    b.rot+=b.vx*dt/Math.max(8,b.r);
+    if(hit.left||hit.right){
+      /* smash ice blocks in the way */
+      var tx=Math.floor((hit.right?b.x+b.w+2:b.x-2)/TILE);
+      var smashed=false;
+      for(var ty=0;ty<ROWS;ty++) if(get(tx,ty)==='iceblock'){
+        delete tiles[key(tx,ty)]; smashed=true;
+        burst(tx*TILE+16,ty*TILE+16,'#bde8ff',14,190);
+      }
+      if(smashed){ sfx('break'); shake=Math.max(shake,0.35); addScore(500,b.x+b.w/2,b.y-10);
+        floats.push({x:b.x+b.w/2,y:b.y-26,text:'氷の壁が壊れた！',t:0}); }
+      else { burst(b.x+b.w/2,b.y+b.h/2,'#ffffff',16,170); sfx('kick'); return false; }
+    }
+    /* flatten enemies */
+    enemies.forEach(function(e){
+      if(!e.dead&&e.kind!=='flyer'&&e.kind!=='diver'&&overlap(b,e)){
+        e.dead=true; e.squash=0.45; addScore(200,e.x+12,e.y-4);
+        burst(e.x+12,e.y+12,'#ffffff',10,130);
+      }
+    });
+    /* player contact: stomp breaks it, side contact hurts */
+    var p=player;
+    if(p&&!p.dead&&state==='play'&&overlap(p,b)){
+      if(p.vy>40&&(p.y+p.h-b.y)<22){
+        burst(b.x+b.w/2,b.y+b.h/2,'#ffffff',18,190); sfx('stomp');
+        addScore(200,b.x+b.w/2,b.y-8);
+        p.vy=p.spinning?-660:(keys.jump?-580:-400); p.sy=p.vy/7.5; p.onGround=false;
+        return false;
+      }
+      if(p.capeAtkT>0||p.slideT>0){
+        burst(b.x+b.w/2,b.y+b.h/2,'#ffffff',18,190); sfx('kick'); return false;
+      }
+      hurtPlayer();
+    }
+    if(b.y>ROWS*TILE+60||Math.abs(b.x-(player?player.x:0))>VW*2.4) return false;
+    return true;
+  });
+}
+function drawSnowballs(){
+  snowballs.forEach(function(b){
+    var x=b.x+b.w/2-cam.x, y=b.y+b.h/2-cam.y;
+    if(x<-60||x>VW+60) return;
+    circle(x,y,b.r,'#ffffff');
+    circle(x-b.r*0.3,y-b.r*0.35,b.r*0.55,'#eaf6ff');
+    ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(x,y,b.r-1.5,0,6.283); ctx.stroke();
+    for(var i=0;i<3;i++){
+      var a=b.rot+i*2.1;
+      circle(x+Math.cos(a)*b.r*0.55,y+Math.sin(a)*b.r*0.55,2.6,'#cfe9f7');
     }
   });
 }
@@ -2354,7 +2542,7 @@ function update(dt){
     }
     updatePlatforms(dt);
     updatePlayer(dt);
-    if(entranceT<=0){ updateEnemies(dt); updateBoss(dt); updateItems(dt); updatePickups(); }
+    if(entranceT<=0){ updateEnemies(dt); updateBoss(dt); updateItems(dt); updatePickups(); updateSnowballs(dt); }
     musicTick();
   }else if(state==='dead'){
     deadT+=dt;
@@ -2375,7 +2563,7 @@ function update(dt){
       showOverlay('コースクリア！',
         'スコア '+score+' ／ コイン '+coinCount+'枚<br>大きなコイン '+bigGot+' / 5　タイム '+Math.floor(elapsed)+'秒'+
         (newlyUnlocked?'<br>新しいコースが開いた！':'')+
-        (courseIdx===3?'<br>ワールド2への道が開いた！':'')+'<br>セーブしますか？',
+        (courseIdx===3?'<br>ワールド2への道が開いた！':'')+(secretFound?'<br>秘密の出口を見つけた！':'')+'<br>セーブしますか？',
         '▶ マップへ');
     }
   }
@@ -2548,7 +2736,51 @@ function drawFortBackground(){
     R(px-21,VH-70,42,12,'rgba(24,26,44,0.65)');
   }
 }
+function drawSnowBackground(){
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#7fb8dd'); g.addColorStop(0.55,'#b9dcf2'); g.addColorStop(1,'#e6f4fc');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  ctx.globalAlpha=0.35; circle(VW*0.82,44,34,'#fff3bf'); ctx.globalAlpha=1;
+  circle(VW*0.82,44,20,'#fff8dd');
+  /* distant snow mountains on a snowy plain (never floating) */
+  var base=VH-58-cam.y*0.22;
+  R(0,base,VW,VH-base,'#dcefff'); R(0,base,VW,6,'#ffffff');
+  for(var j=0;j<5;j++){
+    var hx=((j*300+80-cam.x*0.35)%(VW+380)+VW+380)%(VW+380)-190;
+    ctx.fillStyle='#a9cbe4';
+    ctx.beginPath(); ctx.moveTo(hx-110,base); ctx.lineTo(hx,base-118); ctx.lineTo(hx+110,base); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.moveTo(hx-34,base-82); ctx.lineTo(hx,base-118); ctx.lineTo(hx+34,base-82);
+    ctx.lineTo(hx+16,base-90); ctx.lineTo(hx,base-80); ctx.lineTo(hx-16,base-90); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(127,184,221,0.5)';
+    ctx.beginPath(); ctx.moveTo(hx,base-118); ctx.lineTo(hx+110,base); ctx.lineTo(hx+30,base); ctx.closePath(); ctx.fill();
+  }
+  /* pine forest (near parallax) */
+  for(var i=0;i<9;i++){
+    var px=((i*167+36-cam.x*0.65)%(VW+200)+VW+200)%(VW+200)-100;
+    var py=GROUND_Y*TILE-cam.y+2, ph=54+(i%3)*16;
+    R(px-3,py-14,6,14,'#5a3a1a');
+    ctx.fillStyle='#1e6b4a';
+    for(var t2=0;t2<3;t2++){
+      var tw=30-t2*7, ty3=py-12-t2*(ph/3);
+      ctx.beginPath(); ctx.moveTo(px-tw,ty3); ctx.lineTo(px,ty3-ph/2.4); ctx.lineTo(px+tw,ty3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.moveTo(px-tw*0.55,ty3-ph/5.2); ctx.lineTo(px,ty3-ph/2.4); ctx.lineTo(px+tw*0.55,ty3-ph/5.2);
+      ctx.lineTo(px+tw*0.3,ty3-ph/4.4); ctx.lineTo(px,ty3-ph/5.6); ctx.lineTo(px-tw*0.3,ty3-ph/4.4); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#1e6b4a';
+    }
+  }
+  /* falling snow */
+  for(var k=0;k<70;k++){
+    var sx=((k*73+frame*(0.7+(k%3)*0.35)-cam.x*0.5)%(VW+40)+VW+40)%(VW+40)-20;
+    var sy=((k*97+frame*(1.1+(k%4)*0.4))%(VH+30)+VH+30)%(VH+30)-15;
+    ctx.globalAlpha=0.55+0.4*Math.sin(frame*0.05+k);
+    circle(sx+Math.sin(frame*0.03+k*1.7)*6,sy,k%5===0?3:2,'#ffffff');
+    ctx.globalAlpha=1;
+  }
+}
 function drawBackground(){
+  if(theme==='snow'){ drawSnowBackground(); return; }
   if(theme==='cave'){ drawCaveBackground(); return; }
   if(theme==='sunset'){ drawSunsetBackground(); return; }
   if(theme==='fort'){ drawFortBackground(); return; }
@@ -2590,7 +2822,22 @@ function drawTile(t,tx,ty,sx,sy){
   var k=key(tx,ty);
   var bump=bumpAnims[k]?Math.sin((0.25-bumpAnims[k])/0.25*Math.PI)*-7:0;
   sy+=bump;
-  if(t==='ground'&&theme==='cave'){
+  if(t==='iceblock'){
+    R(sx,sy,32,32,'#9fd4f2'); R(sx+2,sy+2,28,28,'#c4e9fb');
+    R(sx+2,sy+2,28,6,'#ffffff');
+    ctx.strokeStyle='rgba(90,160,210,0.85)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(sx+6,sy+28); ctx.lineTo(sx+15,sy+14); ctx.lineTo(sx+12,sy+6);
+    ctx.moveTo(sx+15,sy+14); ctx.lineTo(sx+25,sy+20); ctx.stroke();
+    circle(sx+23,sy+9,2.4,'rgba(255,255,255,0.9)');
+  }else if(t==='ground'&&theme==='snow'){
+    R(sx,sy,32,32,'#b9dcf2');
+    R(sx,sy,32,12,'#ffffff'); R(sx,sy,32,4,'#ffffff');
+    R(sx,sy+12,32,3,'#dcefff');
+    R(sx+4,sy+20,6,4,'#9fd4f2'); R(sx+20,sy+26,6,4,'#9fd4f2');
+    if((tx*7)%5===0){ circle(sx+9,sy-2,4,'#ffffff'); circle(sx+15,sy-3,5,'#ffffff'); }
+    if((tx*11)%13===0){ ctx.strokeStyle='rgba(120,180,220,0.7)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(sx+4,sy+8); ctx.lineTo(sx+14,sy+10); ctx.lineTo(sx+24,sy+7); ctx.stroke(); }
+  }else if(t==='ground'&&theme==='cave'){
     R(sx,sy,32,32,'#3d3a5c');
     R(sx,sy,32,11,'#5b6b8c'); R(sx,sy,32,4,'#37c8b4');
     R(sx+4,sy+16,5,4,'#2e2a4a'); R(sx+20,sy+22,6,4,'#2e2a4a'); R(sx+12,sy+26,4,3,'#554e7d');
@@ -2620,6 +2867,10 @@ function drawTile(t,tx,ty,sx,sy){
     /* grass tufts + occasional flower */
     if((tx*7)%5===0){ R(sx+6,sy-4,3,5,'#2f9e44'); R(sx+11,sy-6,3,7,'#37b24d'); }
     if((tx*11)%13===0){ R(sx+22,sy-6,2,6,'#2f9e44'); circle(sx+23,sy-8,3.4,'#ff8fab'); circle(sx+23,sy-8,1.4,'#fff3bf'); }
+  }else if(t==='dirt'&&theme==='snow'){
+    R(sx,sy,32,32,'#a9cbe4');
+    R(sx+5,sy+7,6,4,'#8fb8d8'); R(sx+19,sy+17,7,4,'#8fb8d8'); R(sx+10,sy+25,5,3,'#c4e9fb');
+    R(sx,sy,2,32,'#8fb8d8');
   }else if(t==='dirt'&&theme==='cave'){
     R(sx,sy,32,32,'#2e2a4a');
     R(sx+5,sy+7,6,4,'#453f6e'); R(sx+19,sy+17,7,4,'#453f6e'); R(sx+10,sy+25,5,3,'#554e7d');
@@ -2643,6 +2894,7 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.fillRect(sx,sy+10,32,3); ctx.fillRect(sx,sy+21,32,3);
     ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+7,sy+13,3,8); ctx.fillRect(sx+23,sy+13,3,8); ctx.fillRect(sx+15,sy+24,3,8);
     R(sx,sy,32,3,'#e89a5a');
+    if(theme==='snow'){ R(sx-1,sy-4,34,6,'#ffffff'); circle(sx+8,sy-4,4,'#ffffff'); circle(sx+23,sy-5,5,'#ffffff'); }
   }else if(t==='qcoin'||t==='qpower'||t==='qcape'){
     var pulse=0.5+0.5*Math.sin(frame*0.12+tx);
     R(sx,sy,32,32,'#f6a609');
@@ -2656,6 +2908,10 @@ function drawTile(t,tx,ty,sx,sy){
   }else if(t==='used'){
     R(sx,sy,32,32,'#b07a3f'); R(sx+2,sy+2,28,28,'#c98d4b');
     [[4,4],[24,4],[4,24],[24,24]].forEach(function(o){R(sx+o[0],sy+o[1],4,4,'#7a4a16');});
+  }else if(t==='hard'&&theme==='snow'){
+    R(sx,sy,32,32,'#8fb8d8'); R(sx+2,sy+2,28,28,'#b9dcf2');
+    R(sx+2,sy+2,28,6,'#ffffff');
+    ctx.strokeStyle='#6ea8cf'; ctx.lineWidth=2; ctx.strokeRect(sx+5.5,sy+5.5,21,21);
   }else if(t==='hard'&&theme==='fort'){
     R(sx,sy,32,32,'#5d627a'); R(sx+2,sy+2,28,28,'#767c96');
     R(sx+2,sy+2,28,5,'#9aa1ba'); R(sx+2,sy+25,28,5,'#454a61');
@@ -2682,7 +2938,10 @@ function drawTile(t,tx,ty,sx,sy){
     circle(0,0,3,'#b97a06');
     ctx.restore();
   }else if(t==='plat'){
-    if(theme==='cave'){
+    if(theme==='snow'){
+      R(sx,sy,32,12,'#9fd4f2'); R(sx,sy,32,5,'#ffffff'); R(sx,sy,32,2,'#ffffff');
+      R(sx+3,sy+8,4,3,'#6ea8cf'); R(sx+24,sy+8,4,3,'#6ea8cf');
+    }else if(theme==='cave'){
       R(sx,sy,32,12,'#5b6b8c'); R(sx,sy,32,5,'#37c8b4'); R(sx,sy,32,2,'#7ef0d4');
       R(sx+3,sy+8,4,3,'#39477a'); R(sx+24,sy+8,4,3,'#39477a');
     }else if(theme==='sunset'){
@@ -2825,6 +3084,20 @@ function drawEnemy(e){
     ctx.strokeStyle='#1a1033'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(x+5,y+8); ctx.lineTo(x+10,y+10.5);
     ctx.moveTo(x+19,y+8); ctx.lineTo(x+14,y+10.5); ctx.stroke();
+  }else if(e.kind==='walker'&&theme==='snow'){ /* snowman */
+    R(x+3,y+21+Math.max(0,step),8,5,'#7fb8dd'); R(x+14,y+21+Math.max(0,-step),8,5,'#7fb8dd');
+    circle(x+12,y+17,10,'#ffffff');
+    ctx.strokeStyle='rgba(140,190,225,0.9)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.arc(x+12,y+17,10,0,6.283); ctx.stroke();
+    circle(x+12,y+6,7.5,'#ffffff');
+    ctx.beginPath(); ctx.arc(x+12,y+6,7.5,0,6.283); ctx.stroke();
+    R(x+5,y-4,14,4,'#37474f'); R(x+8,y-10,8,7,'#37474f');
+    var slook2=e.dir*2;
+    circle(x+9+slook2,y+5,1.6,'#222'); circle(x+15+slook2,y+5,1.6,'#222');
+    ctx.fillStyle='#f2804f';
+    ctx.beginPath(); ctx.moveTo(x+12+slook2,y+8); ctx.lineTo(x+12+e.dir*9,y+9.5); ctx.lineTo(x+12+slook2,y+10.5); ctx.closePath(); ctx.fill();
+    circle(x+12,y+15,1.8,'#37474f'); circle(x+12,y+20,1.8,'#37474f');
+    R(x-2,y+13,9,3,'#e53935'); R(x+17,y+13,9,3,'#e53935');
   }else if(e.kind==='walker'){ /* round acorn-like critter */
     R(x+3,y+21+Math.max(0,step),8,5,'#6d4520'); R(x+14,y+21+Math.max(0,-step),8,5,'#6d4520');
     circle(x+12,y+13,12,'#b07a3f');
@@ -3088,19 +3361,24 @@ var SIGNS_4=[
   {tx:92,lines:['柱の上にも何かあるかも。']},
   {tx:132,lines:['とりおやぶんの弱点は頭だけ！','踏むかスピンで3回当てよう。']}
 ];
+var SIGNS_5=[
+  {tx:5,lines:['雪の上はすべるよ！','止まりたいときは早めに逆を押そう。']},
+  {tx:58,lines:['雪玉が転がってくる！','踏むか、よけて進もう。']},
+  {tx:141,lines:['雪玉は氷の壁を壊せるよ。','坂の下に何かあるかも…']}
+];
 var SIGNS=SIGNS_1;
 function activeSign(){
   if(!player) return null;
   for(var i=0;i<SIGNS.length;i++){
     var sx=SIGNS[i].tx*TILE+16;
-    if(Math.abs(player.x+player.w/2-sx)<56&&Math.abs(player.y+player.h-GROUND_Y*TILE)<70)
+    if(Math.abs(player.x+player.w/2-sx)<56&&Math.abs(player.y+player.h-surfaceYAt(sx))<70)
       return SIGNS[i];
   }
   return null;
 }
 function drawSigns(){
-  var gy=GROUND_Y*TILE-cam.y;
   SIGNS.forEach(function(s){
+    var gy=surfaceYAt(s.tx*TILE+16)-cam.y;
     var x=s.tx*TILE+16-cam.x;
     if(x<-40||x>VW+40) return;
     /* post */
@@ -3168,8 +3446,9 @@ function drawPlatforms(){
     if(pl.axis==='x'){ ctx.moveTo(pl.baseX-pl.range-cam.x,y-7); ctx.lineTo(pl.baseX+pl.range+pl.w-cam.x,y-7); }
     else{ ctx.moveTo(x+pl.w/2,pl.baseY-pl.range-cam.y-4); ctx.lineTo(x+pl.w/2,pl.baseY+pl.range+pl.h-cam.y+4); }
     ctx.stroke(); ctx.setLineDash([]);
-    /* stone raft with crystal ends */
-    R(x,y,pl.w,10,'#5b6b8c'); R(x,y,pl.w,4,'#37c8b4'); R(x,y,pl.w,2,'#7ef0d4');
+    /* stone raft with crystal ends (ice floe in the snow) */
+    if(theme==='snow'){ R(x,y,pl.w,10,'#9fd4f2'); R(x,y,pl.w,4,'#ffffff'); R(x,y,pl.w,2,'#ffffff'); }
+    else { R(x,y,pl.w,10,'#5b6b8c'); R(x,y,pl.w,4,'#37c8b4'); R(x,y,pl.w,2,'#7ef0d4'); }
     ctx.fillStyle='#39477a';
     ctx.beginPath(); ctx.moveTo(x+4,y+10); ctx.lineTo(x+pl.w-4,y+10);
     ctx.lineTo(x+pl.w-14,y+17); ctx.lineTo(x+14,y+17); ctx.closePath(); ctx.fill();
@@ -3335,7 +3614,121 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
+var MAP_NODES_2=[{x:150,y:150}]; /* stage 2: 2-1 so far, road runs into the fog */
+function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
+function drawSnowMap(){
+  var keepTheme=theme; theme='snow';
+  cam.x=0; cam.y=0;
+  drawBackground();
+  theme=keepTheme;
+  ctx.save(); ctx.translate(0,34); ctx.scale(VW/512,VW/512);
+  /* snowy plain */
+  R(0,196,512,220,'#dcefff'); R(0,196,512,8,'#ffffff');
+  /* big snow mountain behind 2-1 */
+  ctx.fillStyle='#a9cbe4';
+  ctx.beginPath(); ctx.moveTo(6,196); ctx.lineTo(150,44); ctx.lineTo(294,196); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.moveTo(112,86); ctx.lineTo(150,44); ctx.lineTo(188,86);
+  ctx.lineTo(168,96); ctx.lineTo(150,84); ctx.lineTo(132,96); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(127,184,221,0.45)';
+  ctx.beginPath(); ctx.moveTo(150,44); ctx.lineTo(294,196); ctx.lineTo(196,196); ctx.closePath(); ctx.fill();
+  /* pine forest */
+  [[176,196,64],[216,196,48],[262,196,72],[308,196,52],[352,196,66],[398,196,50],[444,196,70],[486,196,54]].forEach(function(pn){
+    var px=pn[0],py=pn[1],ph=pn[2];
+    R(px-3,py-12,6,12,'#5a3a1a');
+    ctx.fillStyle='#1e6b4a';
+    for(var t2=0;t2<3;t2++){
+      var tw=26-t2*6, ty3=py-10-t2*(ph/3);
+      ctx.beginPath(); ctx.moveTo(px-tw,ty3); ctx.lineTo(px,ty3-ph/2.4); ctx.lineTo(px+tw,ty3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.moveTo(px-tw*0.5,ty3-ph/5.4); ctx.lineTo(px,ty3-ph/2.4); ctx.lineTo(px+tw*0.5,ty3-ph/5.4);
+      ctx.lineTo(px+tw*0.28,ty3-ph/4.6); ctx.lineTo(px,ty3-ph/5.8); ctx.lineTo(px-tw*0.28,ty3-ph/4.6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#1e6b4a';
+    }
+  });
+  /* igloo beside the node */
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.arc(222,196,30,Math.PI,0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(222,196,30,Math.PI,0); ctx.stroke();
+  ctx.beginPath(); ctx.arc(222,196,20,Math.PI,0); ctx.stroke();
+  ctx.fillStyle='#7fb8dd';
+  ctx.beginPath(); ctx.moveTo(212,196); ctx.lineTo(212,178); ctx.quadraticCurveTo(222,168,232,178); ctx.lineTo(232,196); ctx.closePath(); ctx.fill();
+  /* frozen lake */
+  ctx.fillStyle='#bde8ff';
+  ctx.beginPath(); ctx.ellipse(330,214,120,16,0,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(330,214,120,16,0,0,6.283); ctx.stroke();
+  ctx.strokeStyle='rgba(120,180,220,0.7)';
+  ctx.beginPath(); ctx.moveTo(262,212); ctx.lineTo(310,216); ctx.lineTo(356,210); ctx.stroke();
+  /* dotted road from the hill side to 2-1, then on into the fog */
+  ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
+  ctx.beginPath(); ctx.moveTo(-6,206);
+  ctx.bezierCurveTo(40,200,64,182,MAP_NODES_2[0].x,MAP_NODES_2[0].y+18);
+  ctx.stroke();
+  ctx.strokeStyle='rgba(200,215,230,0.9)';
+  ctx.beginPath(); ctx.moveTo(MAP_NODES_2[0].x+16,MAP_NODES_2[0].y+34);
+  ctx.bezierCurveTo(240,204,380,196,516,186);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  /* fog at the far side: later snow courses are not built yet */
+  for(var fb=0;fb<6;fb++){
+    circle(430+fb*18,150+(fb%3)*22,30,'rgba(238,244,249,0.55)');
+    circle(452+fb*16,168+(fb%2)*20,24,'rgba(238,244,249,0.5)');
+  }
+  ctx.fillStyle='rgba(120,135,155,0.6)';
+  ctx.font='bold 24px sans-serif'; ctx.textAlign='center';
+  ctx.fillText('？',478,132);
+  /* node(s) */
+  MAP_NODES_2.forEach(function(n,k){
+    var i=stageCourses(1)[k];
+    var locked=i>=save.unlocked, cleared=!!save.cleared[i];
+    if(i===selectedCourse){
+      var pulse=21+Math.sin(frame*0.14)*2.5;
+      ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
+    }
+    circle(n.x,n.y,17,locked?'#9aa3ad':(cleared?'#ffd83d':'#ffffff'));
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(n.x,n.y,17,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+    ctx.fillText(COURSES[i].id,n.x,n.y+4);
+    if(cleared){
+      circle(n.x+14,n.y-14,8,'#43c465');
+      ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
+      ctx.fillText('★',n.x+14,n.y-10);
+    }
+    if(save.secret[i]){
+      circle(n.x-14,n.y-14,8,'#42a5f5');
+      ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif';
+      ctx.fillText('鍵',n.x-14,n.y-10.5);
+    }
+    if(locked){
+      R(n.x-6,n.y+8,12,10,'#5a4632');
+      ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.5;
+      ctx.beginPath(); ctx.arc(n.x,n.y+8,5,Math.PI,0); ctx.stroke();
+      circle(n.x,n.y+13,2,'#ffd83d');
+    }
+    var got=courseBigTaken(i).length;
+    for(var d=0;d<5;d++){
+      circle(n.x-24+d*12,n.y+27,4.4,d<got?'#ffd83d':'rgba(255,255,255,0.45)');
+      ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
+      ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
+    }
+  });
+  /* Shiro at the selected node */
+  var sn=MAP_NODES_2[0];
+  var saveCam={x:cam.x,y:cam.y};
+  cam.x=0; cam.y=0;
+  var tp=newPlayer(0,0);
+  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=1; tp.vx=0;
+  tp.onGround=true; tp.animT=frame*0.12;
+  drawShiro(tp);
+  cam.x=saveCam.x; cam.y=saveCam.y;
+  ctx.restore();
+}
 function drawTitle(){
+  if(selectedStage===1){ drawSnowMap(); return; }
   var keepTheme=theme; theme='hill';
   drawBackground();
   theme=keepTheme;
@@ -3539,7 +3932,23 @@ function drawStageSelect(){
      locked stages are faint shapes hidden in the fog */
   STAGES.forEach(function(st,i){
     var n=STAGE_NODES[i];
-    if(st.open){
+    if(st.open&&i===1){
+      /* stage 2: snow mountain and pines */
+      ctx.fillStyle='#7fb0d4';
+      ctx.beginPath(); ctx.moveTo(n.x-48,n.y+22); ctx.lineTo(n.x,n.y-46); ctx.lineTo(n.x+48,n.y+22); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.moveTo(n.x-17,n.y-26); ctx.lineTo(n.x,n.y-46); ctx.lineTo(n.x+17,n.y-26);
+      ctx.lineTo(n.x+8,n.y-30); ctx.lineTo(n.x,n.y-24); ctx.lineTo(n.x-8,n.y-30); ctx.closePath(); ctx.fill();
+      R(n.x-52,n.y+18,104,7,'#ffffff');
+      [[n.x-38,34],[n.x+36,28]].forEach(function(pn){
+        var px=pn[0],ph=pn[1],py=n.y+22;
+        R(px-2,py-8,4,8,'#5a3a1a');
+        ctx.fillStyle='#1e6b4a';
+        ctx.beginPath(); ctx.moveTo(px-13,py-8); ctx.lineTo(px,py-ph); ctx.lineTo(px+13,py-8); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#ffffff';
+        ctx.beginPath(); ctx.moveTo(px-6,py-ph+10); ctx.lineTo(px,py-ph); ctx.lineTo(px+6,py-ph+10); ctx.closePath(); ctx.fill();
+      });
+    }else if(st.open){
       ctx.fillStyle='#2f9e44';
       ctx.beginPath(); ctx.moveTo(n.x-46,n.y+22);
       ctx.quadraticCurveTo(n.x-6,n.y-44,n.x+34,n.y+22); ctx.closePath(); ctx.fill();
@@ -3604,8 +4013,9 @@ function drawStageSelect(){
     ctx.fillText(String(st.n),n.x,n.y+5);
     if(st.open){
       ctx.font='bold 15px "Hiragino Maru Gothic ProN",sans-serif';
-      ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText(st.name,n.x+1,n.y+38);
-      ctx.fillStyle='#fff7dd'; ctx.fillText(st.name,n.x,n.y+37);
+      var ly=i===1?n.y-56:n.y+37;
+      ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillText(st.name,n.x+1,ly+1);
+      ctx.fillStyle='#fff7dd'; ctx.fillText(st.name,n.x,ly);
     }else{
       R(n.x+6,n.y+8,13,11,'#5a4632');
       ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.5;
@@ -3658,6 +4068,8 @@ function draw(){
   drawPlatforms();
   drawSigns();
   drawGate(CHECK_X,false,checkpointHit);
+  if(COURSES[courseIdx].secret) drawGate(COURSES[courseIdx].secret*TILE,false,secretFound);
+  drawSnowballs();
   drawGate(GOAL_X,true,false);
   coins.forEach(function(c){
     if(c.taken) return;
@@ -3736,7 +4148,7 @@ function refreshMapOverlay(){
   ovTitle.textContent='スーパーモンワールド';
   ovText.innerHTML='ワールド '+c.id+'「'+c.name+'」<br>'+
     (locked?'🔒 前のコースをクリアしよう':(c.theme==='fort'?'ボスを倒してゴールを目指そう！':'ゴールテープを目指して進もう！'))+
-    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5';
+    '<br>大きなコイン '+courseBigTaken(selectedCourse).length+' / 5'+(save.secret[selectedCourse]?'　秘密の出口 ★':'');
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
@@ -3745,11 +4157,12 @@ function refreshMapOverlay(){
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false);
 }
 function refreshStageOverlay(){
+  refreshStageOpen();
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
   ovTitle.textContent='スーパーモンワールド';
-  ovText.innerHTML='ステージ'+st.n+'「'+st.name+'」<br>'+
-    (st.open?'コース 1-1 〜 1-4':'🔒 まだあそべない');
+  ovText.innerHTML='ステージ'+st.n+'「'+(st.open?st.name:'？')+'」<br>'+
+    (st.open?(selectedStage===1?'コース 2-1':'コース 1-1 〜 1-4'):'🔒 まだあそべない');
   bigBtn.textContent=st.open?'▶ ステージ'+st.n+'へ':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
@@ -3774,12 +4187,20 @@ function showStageSelect(){
   refreshStageOverlay();
 }
 function selectCourse(i){
-  selectedCourse=clamp(i,0,COURSES.length-1);
+  /* stay within the current stage's courses */
+  var list=stageCourses(selectedStage);
+  var pos=list.indexOf(selectedCourse);
+  if(pos<0) pos=0;
+  var delta=i-selectedCourse;
+  pos=clamp(pos+(delta>0?1:(delta<0?-1:0)),0,list.length-1);
+  if(delta===0&&list.indexOf(i)>=0) pos=list.indexOf(i);
+  selectedCourse=list[pos];
   if(state==='title') refreshMapOverlay();
 }
 function showMap(idx,session){
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
+  selectedStage=COURSES[selectedCourse].stage-1;
   /* Power-up form and reserve carry across courses (SMW-style):
      'keep' = course clear, keep current form/stock for the next course;
      'saved' = game over / first load, restore the save-point form/stock;
@@ -3807,7 +4228,12 @@ function bigAction(){
   audio();
   if(state==='stage'){
     if(stageWalk) return;
-    if(STAGES[selectedStage].open) showMap(selectedCourse,'keep');
+    if(STAGES[selectedStage].open){
+      var list=stageCourses(selectedStage);
+      var pick=list[0];
+      list.forEach(function(ci){ if(ci<save.unlocked) pick=ci; });
+      showMap(pick,'keep');
+    }
     else sfx('bump');
   }else if(state==='title'){
     if(selectedCourse<save.unlocked) startCourse(selectedCourse,true);
@@ -3849,7 +4275,7 @@ document.getElementById('mapBtn').addEventListener('click',function(){
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
 function restartGame(){
   audio();
-  if(state==='stage'){ if(STAGES[selectedStage].open) showMap(selectedCourse,'keep'); return; }
+  if(state==='stage'){ if(STAGES[selectedStage].open){ var list2=stageCourses(selectedStage); showMap(list2[0],'keep'); } return; }
   if(state==='title'&&selectedCourse>=save.unlocked) return;
   startCourse(state==='title'?selectedCourse:courseIdx,false);
 }
@@ -3868,18 +4294,19 @@ cv.addEventListener('pointerdown',function(e){
     for(var si=0;si<STAGES.length;si++){
       var sr=stageNodePos(si);
       if(Math.abs(mx-sr.x)<36&&Math.abs(my-sr.y)<36){
-        if(si===selectedStage&&STAGES[si].open&&!stageWalk) showMap(selectedCourse,'keep');
+        if(si===selectedStage&&STAGES[si].open&&!stageWalk){ var l4=stageCourses(si); var pk=l4[0]; l4.forEach(function(ci){ if(ci<save.unlocked) pk=ci; }); showMap(pk,'keep'); }
         else selectStage(si);
         break;
       }
     }
     return;
   }
-  for(var i=0;i<MAP_NODES.length;i++){
-    var n=MAP_NODES[i];
+  var nodes=mapNodes(), list3=stageCourses(selectedStage);
+  for(var i=0;i<nodes.length;i++){
+    var n=nodes[i], ci=list3[i];
     if(Math.abs(mx-n.x)<38&&Math.abs(my-n.y)<38){
-      if(i===selectedCourse&&i<save.unlocked) startCourse(i,true);
-      else selectCourse(i);
+      if(ci===selectedCourse&&ci<save.unlocked) startCourse(ci,true);
+      else { selectedCourse=ci; refreshMapOverlay(); }
       break;
     }
   }
@@ -3924,7 +4351,7 @@ function loop(now){
     if(n===5) acc=0;
   }
   draw();
-  var wantTheme=(state==='stage'||state==='title')?'hill':theme;
+  var wantTheme=state==='stage'?'hill':(state==='title'?(selectedStage===1?'snow':'hill'):theme);
   if(document.body.dataset.theme!==wantTheme) document.body.dataset.theme=wantTheme;
   syncReserveBtn();
 }
@@ -3962,6 +4389,8 @@ window.SHIRO_GAME={
   get platformCount(){return platforms.length;},
   get platforms(){return platforms.map(function(pl){return {x:pl.x,y:pl.y,axis:pl.axis};});},
   get enemyKinds(){return enemies.map(function(e){return e.kind;});},
+  get snowballs(){return snowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir};});},
+  get secretFound(){return secretFound;},
   get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated}:null;},
   get projectileCount(){return projectiles.length;},
   get shockwaveCount(){return shockwaves.length;},
@@ -4066,7 +4495,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘の城": "Hill Castle", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "柱の上にも何かあるかも。": "There might be something atop the pillars.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "とりでが くずれた！": "The fortress crumbled!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "ステージ選択": "Stage Select", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのもり": "Snowy Forest", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
