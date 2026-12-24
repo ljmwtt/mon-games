@@ -3794,7 +3794,7 @@ function drawSnowMap(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -3928,7 +3928,7 @@ function drawTitle(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form='cape'; tp.h=44; tp.x=sn.x-46; tp.y=sn.y+16-44; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -4137,7 +4137,7 @@ function drawStageSelect(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form='cape'; tp.h=44; tp.x=sn.x-48; tp.y=sn.y+16-44; tp.face=sn.face;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-48; tp.y=sn.y+16-tp.h; tp.face=sn.face;
   tp.vx=sn.walking?2:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
@@ -4402,8 +4402,9 @@ function togglePause(){
 }
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
-  score=0; coinCount=0; lives=5; reserve=null;
-  showMap(courseIdx,'reset');
+  score=0; coinCount=0; lives=5;
+  /* returning to the map mid-course keeps form and reserve stock */
+  showMap(courseIdx,'keep');
 });
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
 function restartGame(){
