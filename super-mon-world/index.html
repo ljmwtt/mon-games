@@ -233,6 +233,21 @@
   #overlay:is(.stage-mode,.map-mode) h1{font-family:'Mochiy Pop One','Hiragino Maru Gothic ProN',sans-serif;
     font-size:22px;font-weight:400;letter-spacing:.04em;margin:0;line-height:1.35;
     text-shadow:2px 2px 0 #ffe3a3}
+  /* name lettering follows each stage/course theme */
+  #overlay:is(.stage-mode,.map-mode) h1.theme-hill{color:#2b8a3e;
+    text-shadow:2px 2px 0 #d3f9d8,4px 4px 0 rgba(122,74,22,.35)}
+  #overlay:is(.stage-mode,.map-mode) h1.theme-thorn{
+    font-family:'Yuji Boku','Hiragino Mincho ProN',serif;color:#3b2f4a;
+    text-shadow:2px 2px 0 #b197fc}
+  #overlay:is(.stage-mode,.map-mode) h1.theme-bird{color:#1971c2;
+    text-shadow:2px 2px 0 #d0ebff}
+  #overlay:is(.stage-mode,.map-mode) h1.theme-castle{
+    font-family:'Yuji Boku','Hiragino Mincho ProN',serif;color:#495057;
+    text-shadow:2px 2px 0 #ced4da,4px 4px 0 rgba(165,39,58,.35)}
+  #overlay:is(.stage-mode,.map-mode) h1.theme-snow{color:#1c7ed6;
+    text-shadow:2px 2px 0 #e7f5ff,4px 4px 0 rgba(116,192,252,.5)}
+  #overlay:is(.stage-mode,.map-mode) h1.theme-locked{color:#868e96;
+    text-shadow:2px 2px 0 #e9ecef}
   #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
   #overlay:is(.stage-mode,.map-mode) #courseNav{
     box-sizing:border-box;position:fixed;right:12px;bottom:76px;width:168px;display:flex;gap:8px;
@@ -4558,7 +4573,7 @@ function showOverlay(title,html,btn){
   clearStageChipPos();
   var ctl=document.getElementById('controls');
   ctl.style.display=''; ctl.style.visibility='hidden'; fit();
-  ovTitle.textContent=title; ovText.style.display=''; ovText.innerHTML=html; bigBtn.textContent=btn;
+  ovTitle.textContent=title; ovTitle.className=''; ovText.style.display=''; ovText.innerHTML=html; bigBtn.textContent=btn;
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
@@ -4571,6 +4586,7 @@ function refreshMapOverlay(){
   var c=COURSES[selectedCourse];
   var locked=selectedCourse>=save.unlocked;
   ovTitle.textContent=c.name;
+  ovTitle.className='theme-'+(['hill','thorn','bird','castle','snow'][selectedCourse]||'hill');
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
@@ -4588,6 +4604,7 @@ function refreshStageOverlay(){
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
   ovTitle.textContent=st.open?st.name:'？';
+  ovTitle.className=st.open?('theme-'+(selectedStage===1?'snow':'hill')):'theme-locked';
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
