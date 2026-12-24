@@ -126,12 +126,12 @@ const T={
  ja:{back:"‹ もんげーむず",title:"みゅーずのもり",sub:"じぶんを きめよう",start:"むらへ 行く",
    name:"なまえ",namePh:"なまえを 入れてね",hair:"かみがた",hairColor:"かみの色",clothes:"ふくの色",skin:"はだの色",eyes:"目の形",
    hairStyles:["ショート","ロング","おだんご","ツンツン"],eyeStyles:["まる","にっこり","ねむい","ほし"],
-   hall:"やくば",shop:"おみせ",stage:"ステージ",mayor:"村長",umi:"うみ",shiro:"シロ",
+   hall:"やくば",shop:"おみせ",stage:"ステージ",mayor:"村長",umi:"うみ・店長",shiro:"シロ",cant:"そこへは 行けないよ",
    leaveT:"むらを 出て 戻る？",stay:"つづける",go:"出て戻る",loadErr:"読み込めませんでした。通信を確認して開き直してください。",nameErr:"なまえを 入れてね",hint:"タップ・なぞった 場所へ 歩くよ"},
  en:{back:"‹ MON-GAMES",title:"MUSE NO MORI",sub:"Create yourself",start:"Go to the village",
    name:"Name",namePh:"Enter your name",hair:"Hair style",hairColor:"Hair color",clothes:"Clothes color",skin:"Skin color",eyes:"Eyes",
    hairStyles:["Short","Long","Bun","Spiky"],eyeStyles:["Round","Smile","Sleepy","Star"],
-   hall:"Town Hall",shop:"Shop",stage:"Stage",mayor:"Mayor",umi:"Umi",shiro:"Shiro",
+   hall:"Town Hall",shop:"Shop",stage:"Stage",mayor:"Mayor",umi:"Umi · Shop",shiro:"Shiro",cant:"Can't reach there",
    leaveT:"Leave the village?",stay:"Keep walking",go:"Leave",loadErr:"Could not load. Check your connection and reopen.",nameErr:"Please enter your name",hint:"Tap or drag where to walk"}
 };
 let lang='ja';
@@ -175,15 +175,27 @@ function signMesh(text,w){
     new THREE.MeshStandardMaterial({map:tex,roughness:0.8}));
   face.position.z=0.08;g.add(board,face);return g;
 }
-function nameSprite(text){
-  const tex=canvasTex(384,112,(c)=>{
-    c.fillStyle='rgba(255,251,235,.95)';c.beginPath();c.roundRect(8,14,368,84,42);c.fill();
+function nameSprite(text,icon){
+  const fs=text.length>6?42:56;
+  const cw=Math.max(264,Math.ceil(text.length*fs*1.04)+(icon?118:76));
+  const tex=canvasTex(cw,112,(c)=>{
+    c.fillStyle='rgba(255,251,235,.97)';c.beginPath();c.roundRect(8,14,cw-16,84,42);c.fill();
     c.strokeStyle='#8a5a2b';c.lineWidth=7;c.stroke();
-    c.fillStyle='#5b3a17';c.font='900 52px "Zen Maru Gothic",sans-serif';
-    c.textAlign='center';c.textBaseline='middle';c.fillText(text,192,58);
+    let tx=cw/2;
+    if(icon==='shop'){
+      // 買い物かごの印（店長だと一目で分かる）
+      c.strokeStyle='#2e8b7a';c.lineWidth=8;c.lineCap='round';
+      c.beginPath();c.arc(68,52,20,Math.PI,0);c.stroke();
+      c.fillStyle='#2e8b7a';c.beginPath();c.roundRect(34,52,68,38,9);c.fill();
+      c.fillStyle='#fff8ea';[52,68,84].forEach(x=>{c.beginPath();c.arc(x,71,5,0,7);c.fill();});
+      tx=cw/2+40;
+    }
+    c.fillStyle='#5b3a17';c.font='900 '+fs+'px "Zen Maru Gothic",sans-serif';
+    c.textAlign='center';c.textBaseline='middle';c.fillText(text,tx,58);
   });
-  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
-  const tw=text.length<=2?1.85:(text.length===3?2.25:2.95);s.scale.set(tw,0.86,1);return s;
+  // depthTestを切って、木・柱・ひさしの後ろでも名札だけは読めるようにする
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
+  s.scale.set(cw/112*0.88,0.88,1);s.renderOrder=40;return s;
 }
 function prismGeo(w,h,d){
   // triangular prism, ridge along z
@@ -1000,38 +1012,44 @@ function addTreeInstanced(x,z,pink,fruit,s){
     instData.rocks.push({p:[x-1.2*s,gy+0.22,z+0.9*s],r:(0.4+rnd()*0.35)*s,ry:rnd()*3});
   }
 }
+const fadeInst=[]; // 手前で視界をふさぐ葉・茂み（縮めて見通す）
+const occluders=[]; // 主人公が隠れているか判定する物
 function buildInstanced(scene){
   const dummy=new THREE.Object3D();
-  function make(geo,material,list,shadow,scaleFn){
+  function make(geo,material,list,shadow,scaleFn,fade){
     if(!list.length)return;
     const im=new THREE.InstancedMesh(geo,material,list.length);
+    const base=[];
     list.forEach((it,i)=>{
       dummy.position.set(it.p[0],it.p[1],it.p[2]);
       dummy.rotation.set(0,0,0);
       if(scaleFn)scaleFn(it,dummy);else dummy.scale.set(1,1,1);
       dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);
       if(it.c!=null)im.setColorAt(i,new THREE.Color(it.c));
+      base.push({p:it.p.slice(),s:[dummy.scale.x,dummy.scale.y,dummy.scale.z],
+        r:[dummy.rotation.x,dummy.rotation.y,dummy.rotation.z],f:1});
     });
     im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im);
+    if(fade){fadeInst.push({im:im,base:base,mode:fade});occluders.push(im);}
   }
   make(new THREE.CylinderGeometry(0.34,0.55,2.6,9),mat(0x7a4a21,0.95),instData.trunks,true,
-    (it,d)=>d.scale.set(it.s,it.s,it.s));
+    (it,d)=>d.scale.set(it.s,it.s,it.s),'thin');
   make(new THREE.CylinderGeometry(0.14,0.24,1.7,7),mat(0x7a4a21,0.95),instData.branches,true,
-    (it,d)=>{d.scale.set(it.s,it.s,it.s);d.rotation.set(0,it.ry,it.rz);});
+    (it,d)=>{d.scale.set(it.s,it.s,it.s);d.rotation.set(0,it.ry,it.rz);},'thin');
   make(new THREE.ConeGeometry(1,2.1,14),leafMaterial(),instData.pines,true,
-    (it,d)=>d.scale.set(it.r,it.r*0.95,it.r));
+    (it,d)=>d.scale.set(it.r,it.r*0.95,it.r),true);
   make(new THREE.DodecahedronGeometry(1,0),mat(0x9aa3a8,0.95),instData.rocks,true,
     (it,d)=>{d.scale.set(it.r,it.r*0.68,it.r);d.rotation.y=it.ry||0;});
   make(new THREE.SphereGeometry(1,11,8),mat(0xe8452c,0.8),instData.mush,false,
     (it,d)=>d.scale.set(it.r,it.r*0.62,it.r));
   make(new THREE.SphereGeometry(1,15,11),leafMaterial(),instData.blobs,true,
-    (it,d)=>d.scale.set(it.r,it.r*0.88,it.r));
+    (it,d)=>d.scale.set(it.r,it.r*0.88,it.r),true);
   make(new THREE.SphereGeometry(1,9,7),new THREE.MeshStandardMaterial({roughness:0.7}),instData.fruit,false,
-    (it,d)=>d.scale.set(it.r,it.r,it.r));
+    (it,d)=>d.scale.set(it.r,it.r,it.r),true);
   make(new THREE.SphereGeometry(1,14,10),leafMaterial(),instData.bush,true,
-    (it,d)=>d.scale.set(it.r,it.r*0.8,it.r));
+    (it,d)=>d.scale.set(it.r,it.r*0.8,it.r),true);
   make(new THREE.SphereGeometry(1,8,6),new THREE.MeshStandardMaterial({roughness:0.85}),instData.bushFlower,false,
-    (it,d)=>d.scale.set(it.r,it.r,it.r));
+    (it,d)=>d.scale.set(it.r,it.r,it.r),true);
   const wood=new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.95});
   make(new THREE.BoxGeometry(0.2,1.25,0.2),wood,instData.posts,true);
   make(new THREE.ConeGeometry(0.19,0.34,4),wood,instData.tips,false,
@@ -1136,7 +1154,7 @@ function makeUmi(){
     bow.scale.set(1.35,0.62,0.5);bow.rotation.z=0.45*sd;g.add(bow);
   });
   g.add(mesh(new THREE.SphereGeometry(0.1,10,8),mat(0xffd75e,0.5),0,1.86,0.5,false));
-  const tag=nameSprite(T[lang].umi);tag.position.y=3.75;g.add(tag);
+  const tag=nameSprite(T[lang].umi,'shop');tag.position.y=3.75;g.add(tag);
   g.userData.tag=tag;g.userData.person=p;
   return g;
 }
@@ -1484,9 +1502,9 @@ function buildScene(){
   }
 
   // 建物
-  const hall=makeHall();hall.position.set(-21,0,-21);scene.add(hall);signs.push(hall);
+  const hall=makeHall();hall.position.set(-21,0,-21);scene.add(hall);signs.push(hall);occluders.push(hall);
   solidBox(-21,-21,8.1,5.9);
-  const shop=makeShop();shop.position.set(21,0,-21);scene.add(shop);signs.push(shop);
+  const shop=makeShop();shop.position.set(21,0,-21);scene.add(shop);signs.push(shop);occluders.push(shop);
   solidBox(21,-21,7.4,5.5);
   const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-25);scene.add(houseN);
   solidBox(0,-25,5.9,4.9);
@@ -1494,7 +1512,7 @@ function buildScene(){
   solidBox(-26,17,5.9,4.9);
   const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(26,0,17);houseSE.rotation.y=-0.1;scene.add(houseSE);
   solidBox(26,17,5.9,4.9);
-  const stage=makeStage();stage.position.set(0,0,-8.5);scene.add(stage);signs.push(stage);
+  const stage=makeStage();stage.position.set(0,0,-8.5);scene.add(stage);signs.push(stage);occluders.push(stage);
   solidBox(0,-8.5,7.6,3.4);
 
   // 広場の噴水とベンチ
@@ -1546,10 +1564,10 @@ function buildScene(){
   }
 
   // 住民
-  grandpa=makeGrandpa();grandpa.position.set(-21,0,-13.6);scene.add(grandpa);
-  solidCircle(-21,-13.6,0.85);
-  umi=makeUmi();umi.position.set(21,0,-13.8);scene.add(umi);
-  solidCircle(21,-13.8,0.85);
+  grandpa=makeGrandpa();grandpa.position.set(-19.6,0,-12.7);scene.add(grandpa);
+  solidCircle(-19.6,-12.7,0.85);
+  umi=makeUmi();umi.position.set(19.5,0,-12.6);scene.add(umi);
+  solidCircle(19.5,-12.6,0.85);
   shiro=makeShiro();shiro.position.set(0,0.92,-8.2);scene.add(shiro);
 
   // 木
@@ -1714,17 +1732,24 @@ function buildScene(){
   targetMark=new THREE.Group();
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.09,8,28),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false}));
-  ring.rotation.x=Math.PI/2;ring.position.y=0.14;
+  ring.rotation.x=Math.PI/2;ring.position.y=0.14;ring.name='ring';
   const ring2=new THREE.Mesh(new THREE.TorusGeometry(0.46,0.07,8,24),
     new THREE.MeshBasicMaterial({color:0x43a047,transparent:true,opacity:0.95,depthWrite:false}));
-  ring2.rotation.x=Math.PI/2;ring2.position.y=0.15;
+  ring2.rotation.x=Math.PI/2;ring2.position.y=0.15;ring2.name='ring2';
   const dot=new THREE.Mesh(new THREE.CircleGeometry(0.17,16),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false}));
   dot.rotation.x=-Math.PI/2;dot.position.y=0.13;
   const diamond=new THREE.Mesh(new THREE.OctahedronGeometry(0.3),
     new THREE.MeshBasicMaterial({color:0xffd75e,transparent:true,opacity:0.95,depthWrite:false}));
   diamond.position.y=1.35;diamond.name='diamond';
-  targetMark.add(ring,ring2,dot,diamond);targetMark.visible=false;scene.add(targetMark);
+  const cross=new THREE.Group();cross.name='cross';
+  [-1,1].forEach(sd=>{
+    const bar=new THREE.Mesh(new THREE.BoxGeometry(1.15,0.16,0.16),
+      new THREE.MeshBasicMaterial({color:0xe8452c,transparent:true,opacity:0.97,depthWrite:false,depthTest:false}));
+    bar.rotation.z=sd*Math.PI/4;bar.renderOrder=41;cross.add(bar);
+  });
+  cross.position.y=1.15;cross.visible=false;
+  targetMark.add(ring,ring2,dot,diamond,cross);targetMark.visible=false;scene.add(targetMark);
   scene.traverse(o=>{
     if(o.isMesh&&o.castShadow&&o.geometry){
       o.geometry.computeBoundingSphere();
@@ -1736,6 +1761,15 @@ function buildScene(){
   rebuildPlayer();
   resize();
 }
+let playerTag=null,playerRing=null,playerOccluded=false;
+function refreshPlayerTag(){
+  if(!playerObj)return;
+  if(playerTag){playerObj.remove(playerTag);disposeObj(playerTag);playerTag=null;}
+  if(app.name){
+    playerTag=nameSprite(app.name);playerTag.position.y=3.7;
+    playerTag.visible=playerOccluded;playerObj.add(playerTag);
+  }
+}
 function rebuildPlayer(){
   if(!scene)return;
   if(playerObj){scene.remove(playerObj);disposeObj(playerObj);}
@@ -1745,10 +1779,16 @@ function rebuildPlayer(){
   playerObj=playerPerson.group;
   playerObj.position.set(player.x,groundH(player.x,player.z),player.z);
   playerObj.rotation.y=player.angle;
+  playerRing=new THREE.Mesh(new THREE.TorusGeometry(0.85,0.1,8,28),
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false,depthTest:false}));
+  playerRing.rotation.x=Math.PI/2;playerRing.position.y=0.16;
+  playerRing.renderOrder=39;playerRing.visible=playerOccluded;
+  playerObj.add(playerRing);
   scene.add(playerObj);
+  refreshPlayerTag();
 }
-function blocked(x,z){
-  const r=0.55;
+function blocked(x,z,pad){
+  const r=0.55+(pad||0);
   if(x<-42.4||x>42.4||z<-30.4||z>30.4)return true;
   for(const s of solids){
     if(s.r!=null){if(Math.hypot(x-s.x,z-s.z)<r+s.r)return true;}
@@ -1761,36 +1801,36 @@ function blocked(x,z){
   const dx=(x-POND.x)/(POND.rx-0.25),dz=(z-POND.z)/(POND.rz-0.25);
   if(dx*dx+dz*dz<1)return true;
   if(x>-8.6&&x<8.6&&Math.abs(x)>2.35&&Math.abs(z-streamZ(x))<1.75)return true;
-  if(Math.hypot((x-9.2)/2.9,(z-streamZ(8.5))/1.9)<1)return true;
+  if(Math.hypot((x-9.2)/(2.9+(pad||0)),(z-streamZ(8.5))/(1.9+(pad||0)))<1)return true;
   return false;
 }
 
 /* ---------- 経路探索（タップ先まで迷わず歩く） ---------- */
-const NAV={x0:-43,z0:-31,w:87,h:63,walk:null};
+const NAV={x0:-43,z0:-31,step:0.5,w:173,h:125,walk:null};
 function navWalkable(){
   if(NAV.walk)return NAV.walk;
   const w=new Uint8Array(NAV.w*NAV.h);
   for(let gz=0;gz<NAV.h;gz++)for(let gx=0;gx<NAV.w;gx++)
-    w[gz*NAV.w+gx]=blocked(NAV.x0+gx,NAV.z0+gz)?0:1;
+    w[gz*NAV.w+gx]=blocked(NAV.x0+gx*NAV.step,NAV.z0+gz*NAV.step,0.1)?0:1;
   NAV.walk=w;return w;
 }
 function losClear(x1,z1,x2,z2){
-  const d=Math.hypot(x2-x1,z2-z1),steps=Math.max(1,Math.ceil(d/0.35));
+  const d=Math.hypot(x2-x1,z2-z1),steps=Math.max(1,Math.ceil(d/0.18));
   for(let i=1;i<steps;i++){
     const t=i/steps;
-    if(blocked(x1+(x2-x1)*t,z1+(z2-z1)*t))return false;
+    if(blocked(x1+(x2-x1)*t,z1+(z2-z1)*t,0.2))return false;
   }
   return true;
 }
 function findPath(sx,sz,tx,tz){
   if(losClear(sx,sz,tx,tz))return[{x:tx,z:tz}];
   const walk=navWalkable(),W=NAV.w,H=NAV.h;
-  const toCell=(x,z)=>[Math.max(0,Math.min(W-1,Math.round(x-NAV.x0))),
-                       Math.max(0,Math.min(H-1,Math.round(z-NAV.z0)))];
+  const toCell=(x,z)=>[Math.max(0,Math.min(W-1,Math.round((x-NAV.x0)/NAV.step))),
+                       Math.max(0,Math.min(H-1,Math.round((z-NAV.z0)/NAV.step)))];
   let [sgx,sgz]=toCell(sx,sz);const [tgx,tgz]=toCell(tx,tz);
   const nearFree=(gx,gz)=>{
     if(walk[gz*W+gx])return[gx,gz];
-    for(let r=1;r<=4;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
+    for(let r=1;r<=9;r++)for(let dz=-r;dz<=r;dz++)for(let dx=-r;dx<=r;dx++){
       const x=gx+dx,z=gz+dz;
       if(x>=0&&z>=0&&x<W&&z<H&&walk[z*W+x])return[x,z];
     }
@@ -1817,7 +1857,7 @@ function findPath(sx,sz,tx,tz){
     return top;};
   const DIRS=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,1.414],[1,-1,1.414],[-1,1,1.414],[-1,-1,1.414]];
   let found=false,guard=0;
-  while(heap.length&&guard++<9000){
+  while(heap.length&&guard++<42000){
     const cur=popHeap();
     if(cur===goal){found=true;break;}
     if(closed[cur])continue;closed[cur]=1;
@@ -1836,13 +1876,15 @@ function findPath(sx,sz,tx,tz){
   const cells=[];let cur=goal;
   while(cur>=0){cells.push(cur);if(cur===start)break;cur=came[cur];}
   cells.reverse();
-  const pts=cells.map(i=>({x:NAV.x0+(i%W),z:NAV.z0+Math.floor(i/W)}));
-  pts.push({x:tx,z:tz});
+  const pts=cells.map(i=>({x:NAV.x0+(i%W)*NAV.step,z:NAV.z0+Math.floor(i/W)*NAV.step}));
+  // 最後の直線が障害物をかすめるなら、目標マスで止める（無言で引っかからない）
+  const lastPt=pts[pts.length-1];
+  if(lastPt&&losClear(lastPt.x,lastPt.z,tx,tz))pts.push({x:tx,z:tz});
   // 見通しのよい区間をまとめて滑らかに
   const smooth=[];let ax=sx,az=sz,i=0;
   while(i<pts.length){
     // 近くの点までだけ直結する（遠くを直結すると大きく回り込む）
-    let j=Math.min(pts.length-1,i+9);
+    let j=Math.min(pts.length-1,i+17);
     while(j>i&&(Math.hypot(pts[j].x-ax,pts[j].z-az)>6.5||!losClear(ax,az,pts[j].x,pts[j].z)))j--;
     smooth.push(pts[j]);ax=pts[j].x;az=pts[j].z;i=j+1;
   }
@@ -1986,6 +2028,35 @@ function nearestWalkable(x,z){
   }
   return best;
 }
+let markTimer=null;
+function showMark(x,z,mode){
+  if(!targetMark)return;
+  clearTimeout(markTimer);
+  targetMark.position.set(x,groundH(x,z),z);
+  targetMark.visible=true;
+  const cross=targetMark.getObjectByName('cross');
+  const dia=targetMark.getObjectByName('diamond');
+  if(cross)cross.visible=(mode==='cant');
+  if(dia)dia.visible=(mode!=='cant');
+  targetMark.children.forEach(ch=>{
+    if(!ch.material||ch===cross)return;
+    if(mode==='arrived')ch.material.color.set(0x7ee787);
+    else ch.material.color.set(ch.name==='ring2'?0x43a047:(ch.name==='diamond'?0xffd75e:0xffffff));
+  });
+  if(mode==='cant'||mode==='arrived'){
+    markTimer=setTimeout(()=>{targetMark.visible=false;},mode==='cant'?1100:700);
+  }
+}
+function showCant(x,z){
+  showMark(x,z,'cant');
+  const hint=$('tapHint');
+  if(hint){
+    hint.textContent=T[lang].cant;
+    hint.style.display='block';hint.style.opacity='1';
+    clearTimeout(hint._t);
+    hint._t=setTimeout(()=>{hint.style.opacity='0';hint.textContent=T[lang].hint;},1800);
+  }
+}
 function setTapTarget(clientX,clientY){
   if(state!=='play'||!renderer)return;
   const rect=renderer.domElement.getBoundingClientRect();
@@ -2004,29 +2075,32 @@ function setTapTarget(clientX,clientY){
   // 建物などをタップしたら、その手前で止まる行き先にする
   let destPoint=point;
   {
-    const dx=point.x-player.x,dz=point.z-player.z;
-    const dist=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(dist/0.4));
-    const largeSolidAt=(x,z)=>solids.some(s=>s.r==null&&s.hw>3&&
+    const largeSolidAt=(x,z)=>solids.some(s=>s.r==null&&s.hw>3&&s.hd>1.5&&
       Math.abs(x-s.x)<s.hw+0.55&&Math.abs(z-s.z)<s.hd+0.55);
-    for(let i=1;i<=steps;i++){
-      const t=i/steps,cx=player.x+dx*t,cz=player.z+dz*t;
-      // 大きな建物の向こうをタップしたら手前まで。小さい障害物は回り込む
-      if(blocked(cx,cz)&&largeSolidAt(cx,cz)){
-        const back=Math.max(0,(i-2)/steps);
-        destPoint={x:player.x+dx*back,z:player.z+dz*back};
-        break;
+    if(largeSolidAt(point.x,point.z)){
+      // 建物・ステージそのものをタップしたら、その手前まで歩く
+      const dx=point.x-player.x,dz=point.z-player.z;
+      const dist=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(dist/0.4));
+      for(let i=1;i<=steps;i++){
+        const t=i/steps,cx=player.x+dx*t,cz=player.z+dz*t;
+        if(blocked(cx,cz)&&largeSolidAt(cx,cz)){
+          const back=Math.max(0,(i-2)/steps);
+          destPoint={x:player.x+dx*back,z:player.z+dz*back};
+          break;
+        }
       }
     }
+    // 向こう側の地面をタップしたら、障害物を回り込んでそこまで歩く
   }
   const dest=nearestWalkable(destPoint.x,destPoint.z);
-  if(!dest)return;
-  if(player.target&&Math.hypot(dest.x-player.target.x,dest.z-player.target.z)<0.7)return;
+  if(!dest){showCant(destPoint.x,destPoint.z);return;}
+  if(player.target&&Math.hypot(dest.x-player.target.x,dest.z-player.target.z)<0.35)return;
+  const path=findPath(player.x,player.z,dest.x,dest.z);
+  if(!path){showCant(dest.x,dest.z);return;}
   player.target=dest;player.stuck=0;player.repaths=0;
-  player.path=findPath(player.x,player.z,dest.x,dest.z);
-  if(targetMark){
-    targetMark.position.set(dest.x,groundH(dest.x,dest.z),dest.z);
-    targetMark.visible=true;
-  }
+  player.path=path;
+  player.stillAt=performance.now();player.stillX=player.x;player.stillZ=player.z;
+  showMark(dest.x,dest.z,'go');
 }
 let dashHeld=false;
 function inputVec(){
@@ -2181,11 +2255,19 @@ function loop(now){
       if(!player.path||!player.path.length)
         player.path=findPath(player.x,player.z,player.target.x,player.target.z)||[player.target];
       let wp=player.path[0];
+      if(Math.hypot(wp.x-player.x,wp.z-player.z)>1.3&&
+         now-(player.repathAt||0)>700&&!losClear(player.x,player.z,wp.x,wp.z)){
+        player.repathAt=now;
+        const rp=findPath(player.x,player.z,player.target.x,player.target.z);
+        if(rp)player.path=rp;
+        wp=player.path[0];
+      }
       let dx=wp.x-player.x,dz=wp.z-player.z;
       let dist=Math.hypot(dx,dz);
       const finalDist=Math.hypot(player.target.x-player.x,player.target.z-player.z);
-      if(finalDist<Math.max(0.34,player.speed*dt*0.75)){
-        player.target=null;player.path=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};
+      if(finalDist<Math.max(0.42,player.speed*dt*0.75)){
+        showMark(player.target.x,player.target.z,'arrived');
+        player.target=null;player.path=null;v={x:0,y:0};
       }else{
         if(dist<Math.max(0.5,player.speed*dt*0.95)&&player.path.length>1){
           player.path.shift();wp=player.path[0];
@@ -2196,15 +2278,28 @@ function loop(now){
         const ease=Math.max(0.3,Math.min(1,finalDist/2.6));
         v.x*=ease;v.y*=ease;
         player.hurry=finalDist>17?1.32:(finalDist>9?1.16:1);
-        // 進めていないときは一度だけ経路を引き直す
+        // 進めていないときは、経路の引き直し→横へ回り込み→それでも無理なら表示して止まる
         if(now-player.stillAt>650){
           const moved=Math.hypot(player.x-player.stillX,player.z-player.stillZ);
-          if(moved<0.12&&player.repaths<2){
+          if(moved<0.12&&player.repaths<3){
             player.repaths++;
-            player.path=findPath(player.x,player.z,player.target.x,player.target.z);
-            if(!player.path){player.target=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};}
+            const repath=findPath(player.x,player.z,player.target.x,player.target.z);
+            if(player.repaths===2){
+              // 横へ一歩回り込んでから目的地へ向かう
+              const side=[[-player.vz,player.vx],[player.vz,-player.vx]]
+                .map(([sx,sz])=>({x:player.x+sx*1.9,z:player.z+sz*1.9}))
+                .find(pt=>!blocked(pt.x,pt.z));
+              player.path=side?[side].concat(repath||[player.target]):repath;
+            }else{
+              player.path=repath;
+            }
+            if(!player.path){
+              showCant(player.target.x,player.target.z);
+              player.target=null;v={x:0,y:0};
+            }
           }else if(moved<0.12){
-            player.target=null;player.path=null;if(targetMark)targetMark.visible=false;v={x:0,y:0};
+            showCant(player.target.x,player.target.z);
+            player.target=null;player.path=null;v={x:0,y:0};
           }
           player.stillAt=now;player.stillX=player.x;player.stillZ=player.z;
         }
@@ -2232,9 +2327,21 @@ function loop(now){
       const steps=Math.max(1,Math.ceil(mdt/0.03)),sdt=mdt/steps;
       for(let i=0;i<steps;i++){
         const sp=player.speed*sdt;
-        const nx=player.x+player.vx*sp,nz=player.z+player.vz*sp;
-        if(!blocked(nx,player.z))player.x=nx;
-        if(!blocked(player.x,nz))player.z=nz;
+        if(blocked(player.x,player.z)){
+          // 万一障害物に重なっていたら、まず外へ抜け出す
+          player.x+=player.vx*sp;player.z+=player.vz*sp;continue;
+        }
+        const ox=player.x,oz=player.z;
+        if(!blocked(player.x+player.vx*sp,player.z))player.x+=player.vx*sp;
+        if(!blocked(player.x,player.z+player.vz*sp))player.z+=player.vz*sp;
+        if(player.x===ox&&player.z===oz){
+          // 角に当たって両方向とも進めないときは、横へ滑って回り込む
+          for(const[sx,sz]of[[-player.vz,player.vx],[player.vz,-player.vx]]){
+            if(!blocked(player.x+sx*sp,player.z+sz*sp)){
+              player.x+=sx*sp;player.z+=sz*sp;break;
+            }
+          }
+        }
       }
       player.phase+=Math.min(dt,0.09)*(3.2+player.speed*0.95);
     }
@@ -2257,6 +2364,7 @@ function loop(now){
       player.x+player.vx*lead,1.35+py,player.z-2.4+player.vz*lead*0.6);
     camLook.lerp(wantLook,Math.min(1,dt*5));
     camera.lookAt(camLook);
+    updateOcclusion(now);
     renderer.render(scene,camera);
     // 重い端末では解像度を段階的に下げて滑らかさを守る
     loop._frames=(loop._frames||0)+1;
@@ -2359,6 +2467,69 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
+/* ---------- 手前の木で主人公・住民を見失わない ---------- */
+const occRay=new THREE.Raycaster();
+const occDummy=new THREE.Object3D();
+let occAt=0;
+function segDist(px,py,pz,ax,ay,az,bx,by,bz){
+  const abx=bx-ax,aby=by-ay,abz=bz-az;
+  const len2=abx*abx+aby*aby+abz*abz||1;
+  let t=((px-ax)*abx+(py-ay)*aby+(pz-az)*abz)/len2;
+  t=Math.max(0,Math.min(1,t));
+  return{d:Math.hypot(px-(ax+abx*t),py-(ay+aby*t),pz-(az+abz*t)),t:t};
+}
+function updateOcclusion(now){
+  if(now-occAt<60)return;
+  const occDt=Math.min(0.5,(now-occAt)/1000);
+  occAt=now;
+  const py=groundH(player.x,player.z);
+  // カメラから主人公・近くの住民への線をふさぐ葉を縮める
+  const targets=[{x:player.x,y:py+1.5,z:player.z}];
+  [grandpa,umi].forEach(o=>{
+    if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17)
+      targets.push({x:o.position.x,y:1.6,z:o.position.z});
+  });
+  const cam=camera.position;
+  for(const entry of fadeInst){
+    let changed=false;
+    entry.base.forEach((b,i)=>{
+      let want=1;
+      for(const tg of targets){
+        const sd=segDist(b.p[0],b.p[1],b.p[2],cam.x,cam.y,cam.z,tg.x,tg.y,tg.z);
+        const r=Math.max(b.s[0],b.s[2]);
+        if(sd.t>0.04&&sd.t<0.97&&sd.d<r*1.55+1.5){want=entry.mode==='thin'?0.3:0.22;break;}
+      }
+      if(Math.abs(b.f-want)>0.02){
+        b.f+=(want-b.f)*Math.min(1,occDt*7);
+        if(Math.abs(b.f-want)<=0.02)b.f=want;
+        occDummy.position.set(b.p[0],b.p[1],b.p[2]);
+        occDummy.rotation.set(b.r[0],b.r[1],b.r[2]);
+        if(entry.mode==='thin')occDummy.scale.set(b.s[0]*b.f,b.s[1],b.s[2]*b.f);
+        else occDummy.scale.set(b.s[0]*b.f,b.s[1]*b.f,b.s[2]*b.f);
+        occDummy.updateMatrix();
+        entry.im.setMatrixAt(i,occDummy.matrix);
+        changed=true;
+      }
+    });
+    if(changed)entry.im.instanceMatrix.needsUpdate=true;
+  }
+  // それでも隠れているなら、名前札と足元の輪で位置を示す
+  const head=new THREE.Vector3(player.x,py+1.9,player.z);
+  const dir=head.clone().sub(cam);
+  const dist=dir.length();
+  occRay.camera=camera;
+  occRay.set(cam,dir.normalize());
+  occRay.far=dist-0.9;
+  const hits=occRay.intersectObjects(occluders,true);
+  playerOccluded=hits.length>0;
+  if(playerTag)playerTag.visible=playerOccluded;
+  if(playerRing){
+    playerRing.visible=playerOccluded;
+    const ps=1+Math.sin(now/240)*0.12;
+    playerRing.scale.set(ps,ps,1);
+  }
+}
+
 /* ---------- 開始・言語・戻る ---------- */
 function startPlay(){
   const inp=$('nameInput');
@@ -2370,6 +2541,7 @@ function startPlay(){
     return;
   }
   state='play';
+  refreshPlayerTag();
   $('create').style.display='none';setPadFocus(null);
   document.body.classList.add('playing');
   const plate=$('namePlate');plate.textContent=app.name;plate.style.display='block';
@@ -2396,10 +2568,10 @@ function refreshSigns(){
     fresh.position.copy(old.position);
     d.obj.remove(old);disposeObj(old);d.obj.add(fresh);d.obj.userData.sign=fresh;
   });
-  [[grandpa,T[lang].mayor,3.95],[umi,T[lang].umi,3.75],[shiro,T[lang].shiro,3.55]].forEach(([o,text,y])=>{
+  [[grandpa,T[lang].mayor,3.95,null],[umi,T[lang].umi,3.75,'shop'],[shiro,T[lang].shiro,3.55,null]].forEach(([o,text,y,icon])=>{
     if(!o||!o.userData.tag)return;
     o.remove(o.userData.tag);disposeObj(o.userData.tag);
-    const tag=nameSprite(text);tag.position.y=y;o.add(tag);o.userData.tag=tag;
+    const tag=nameSprite(text,icon);tag.position.y=y;o.add(tag);o.userData.tag=tag;
   });
 }
 function applyLang(){
@@ -2434,10 +2606,11 @@ $('leaveGo').addEventListener('click',()=>{location.href=$('backLink').href;});
 $('leaveOv').addEventListener('click',e=>{if(e.target===$('leaveOv'))$('leaveOv').style.display='none';});
 if(typeof THREE!=='undefined'){
   buildScene();
+  setTimeout(()=>navWalkable(),600);
   buildPreview();
   applyLang();
   resize();
-  window.__mori={player,app,setTapTarget,nearestWalkable,findPath,blocked,get state(){return state;},startPlay,blocked,get renderer(){return renderer;},get scene(){return scene;}};
+  window.__mori={player,app,setTapTarget,nearestWalkable,findPath,blocked,solids,get state(){return state;},startPlay,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get grandpa(){return grandpa;},get umi(){return umi;},get occluded(){return playerOccluded;}};
   requestAnimationFrame(loop);
 }
 
