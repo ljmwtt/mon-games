@@ -1709,6 +1709,17 @@ function killPlayer(){
 }
 
 /* ---------- update ---------- */
+function capeSpinSide(p){
+  /* +1/-1: side the cape is sweeping now; 0: no cape attack.
+     Ground cape attack and cape spin jump both alternate front/back
+     every 4 frames, as in the original. */
+  if(!p||p.form!=='cape')return 0;
+  if(p.capeAtkT>0)
+    return Math.floor((14-p.capeAtkT)/4)%2===0?p.face:-p.face;
+  if(p.spinning&&!p.onGround)
+    return Math.floor((p.spinAge||0)/4)%2===0?p.face:-p.face;
+  return 0;
+}
 function updatePlayer(dt){
   var p=player;
   if(entranceFade>0) entranceFade-=dt;
@@ -1760,15 +1771,19 @@ function updatePlayer(dt){
   }
   if(p.spinTurnT>0)p.spinTurnT--;
   /* SMW cape attack: fresh dash press (X/Y) on the ground while caped
-     spins the cape; enemies in front die, blocks are hit from the side */
+     spins the cape; a cape spin jump sweeps it in the air too. The
+     hitbox alternates front/back as the cape goes around, and blocks
+     are hit from the side — but brick blocks do not break. */
   if(runPressed&&p.form==='cape'&&p.onGround&&!p.flying){ p.capeAtkT=14; sfx('spin'); }
   runPressed=false;
-  if(p.capeAtkT>0){
-    p.capeAtkT--;
-    var ftx=Math.floor((p.x+p.w/2+p.face*30)/TILE);
+  if(p.spinning&&!p.onGround)p.spinAge=(p.spinAge||0)+1; else p.spinAge=0;
+  if(p.capeAtkT>0)p.capeAtkT--;
+  var capeSide=capeSpinSide(p);
+  if(capeSide!==0){
+    var ftx=Math.floor((p.x+p.w/2+capeSide*30)/TILE);
     var prow=Math.floor((p.y+p.h-1)/TILE);
     [prow-1,prow].forEach(function(ty){ var t=get(ftx,ty);
-      if(t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='spin') hitBlock(ftx,ty); });
+      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='spin') hitBlock(ftx,ty); });
   }
   if(p.slideT>0)p.slideT--;
   var fwd=dir===p.face&&dir!==0, back=dir===-p.face&&dir!==0;
@@ -2150,14 +2165,16 @@ function updateEnemies(dt){
   if(p.dead||state!=='play') return;
   enemies.forEach(function(e){
     if(e.dead) return;
-    if(p.capeAtkT>0&&Math.sign(e.x-p.x)===p.face&&Math.abs(e.x-p.x)<52&&Math.abs(e.y-p.y)<48){
+    var capeSide=capeSpinSide(p);
+    var spikeStomp=e.kind==='spike'&&p.vy>40&&(p.y+p.h-e.y)<20;
+    if(capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52&&Math.abs(e.y-p.y)<48){
       e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
       burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
     }
     if(!overlap(p,e)) return;
-    if(!e.active&&p.capeAtkT<=0&&!(p.slideT>0)) return;
+    if(!e.active&&capeSide===0&&!(p.slideT>0)) return;
     /* cape attack / body-press slide defeat enemies on contact */
-    if((p.capeAtkT>0&&Math.sign(e.x-p.x)===p.face&&Math.abs(e.x-p.x)<52)||p.slideT>0){
+    if((capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52)||p.slideT>0){
       e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
       burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
     }
