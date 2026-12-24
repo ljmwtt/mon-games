@@ -227,7 +227,7 @@
   #wrap:has(#overlay:is(.stage-mode,.map-mode)) canvas{image-rendering:auto}
   #overlay:is(.stage-mode,.map-mode){position:absolute;inset:0;padding:0;pointer-events:none}
   #overlay:is(.stage-mode,.map-mode) .panel{
-    position:absolute;left:10px;top:10px;width:auto;max-width:min(52vw,280px);
+    position:absolute;left:10px;top:10px;width:min(52vw,280px);box-sizing:border-box;
     margin:0;padding:10px 14px;transform:none;text-align:left;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) h1{font-size:16px;margin:0 0 2px;line-height:1.3}
@@ -3805,7 +3805,7 @@ function placeCourseButtons(view,zoom,tx,ty){
   var rect=ov.getBoundingClientRect();
   var margin=12, bottomGap=view.h>view.w?72:margin;
   var ctlW=136, ctlH=108;
-  var cx=hSide==='left'?margin:view.w-margin-ctlW;
+  var cx=hSide==='left'?margin:view.w-margin-ctlW-(vSide==='top'?52:0);
   var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
   function spots(w,h){
     return [
@@ -4380,7 +4380,7 @@ function placeStageButtons(view,zoom,tx,ty){
   stageCtlCorner=corner;
   var rect=ov.getBoundingClientRect();
   var ctlW=136, ctlH=108, margin=12;
-  var cx=hSide==='left'?margin:view.w-margin-ctlW;
+  var cx=hSide==='left'?margin:view.w-margin-ctlW-(vSide==='top'?52:0);
   /* portrait: keep the buttons clear of the browser's bottom bar */
   var bottomGap=view.h>view.w?72:margin;
   var cy=vSide==='top'?64:view.h-bottomGap-ctlH;
@@ -4434,7 +4434,7 @@ function placeStageButtons(view,zoom,tx,ty){
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height);
-  if(state==='stage'||state==='title'){ drawStageSelect(); return; }
+  if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   if(courseIdx===3&&entrancePhase===1){
     /* outside scene only: hill, path and the castle facade */
@@ -4767,7 +4767,7 @@ cv.addEventListener('pointerdown',function(e){
 function fit(){
   var stage=document.getElementById('stage');
   var w=stage.clientWidth, h=stage.clientHeight;
-  if(state==='stage'){
+  if(state==='stage'||state==='title'){
     var dpr=Math.min(window.devicePixelRatio||1,2);
     var pw=Math.round(w*dpr), ph=Math.round(h*dpr);
     if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
