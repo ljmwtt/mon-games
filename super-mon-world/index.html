@@ -928,9 +928,23 @@ document.addEventListener('gesturestart',function(e){e.preventDefault();});
 var AC=null, muted=false, musicStep=0, nextNoteAt=0;
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
-  if(AC&&AC.state==='suspended') AC.resume();
+  /* iOS leaves the context 'interrupted' (not just 'suspended') after
+     another app takes over; resume from either state */
+  if(AC&&AC.state!=='running'){ try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){} }
   return AC;
 }
+/* returning from another app: wake the audio context and restart the
+   music schedule from now, or the loop stays silent */
+function wakeAudio(){
+  if(!AC||muted) return;
+  nextNoteAt=0;
+  if(AC.state!=='running'){ try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){} }
+}
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) wakeAudio(); });
+window.addEventListener('pageshow',wakeAudio);
+window.addEventListener('focus',wakeAudio);
+document.addEventListener('pointerdown',wakeAudio,true);
+document.addEventListener('touchstart',wakeAudio,{capture:true,passive:true});
 function tone(f,dur,type,vol,slideTo,delay){
   if(muted||!audio()) return;
   var t=AC.currentTime+(delay||0);
@@ -1014,6 +1028,7 @@ var BASS_FORT=[73,0,73,0,87,0,73,0,65,0,65,0,73,0,73,0,
                65,0,73,0,82,0,73,0,73,0,73,0,0,0,0,0];
 function musicTick(){
   if(muted||!AC||state!=='play') return;
+  if(AC.state!=='running'){ wakeAudio(); return; }
   var now=AC.currentTime;
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
