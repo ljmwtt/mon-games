@@ -3070,22 +3070,26 @@ function drawPlatforms(){
 }
 function drawGate(xWorld,isGoal,active){
   var x=xWorld-cam.x, gy=GROUND_Y*TILE-cam.y;
-  if(x<-90||x>VW+90) return;
-  var top=gy-118;
-  /* posts (back to the size that fits the screen; no text) */
-  [x-34,x+30].forEach(function(px){
-    R(px,top,7,118,'#7a4a16'); R(px,top,3,118,'#a9743a');
+  if(x<-110||x>VW+110) return;
+  /* checkpoint gate: original size. goal gate: flags three times as
+     tall (33px) and taller posts, without widening the gate much.
+     No text on either. */
+  var top=isGoal?gy-156:gy-118;
+  var postL=isGoal?x-48:x-34, postR=isGoal?x+42:x+30;
+  [postL,postR].forEach(function(px){
+    R(px,top,7,gy-top,'#7a4a16'); R(px,top,3,gy-top,'#a9743a');
     circle(px+3.5,top-4,6,isGoal?'#ffd83d':'#a5d6a7');
   });
   /* tape */
   var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):8;
   ctx.strokeStyle=active?'#43c465':'#ef5350'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(x-27,top+10);
-  ctx.quadraticCurveTo(x,top+10+sag,x+30,top+10); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(postL+7,top+10);
+  ctx.quadraticCurveTo(x,top+10+sag,postR,top+10); ctx.stroke();
   ctx.fillStyle=active?'#43c465':'#ef5350';
+  var fw=isGoal?14:8, fh=isGoal?33:11, gap=isGoal?17:12, fx0=isGoal?x-40:x-22;
   for(var i=0;i<5;i++){
-    var fx=x-22+i*12, fy=top+13+Math.sin(i/4*Math.PI)*sag*0.8;
-    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+8,fy); ctx.lineTo(fx+4,fy+11); ctx.closePath(); ctx.fill();
+    var fx=fx0+i*gap, fy=top+13+Math.sin(i/4*Math.PI)*sag*0.8;
+    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+fw,fy); ctx.lineTo(fx+fw/2,fy+fh); ctx.closePath(); ctx.fill();
   }
 }
 
