@@ -3007,26 +3007,23 @@ function drawPlatforms(){
 }
 function drawGate(xWorld,isGoal,active){
   var x=xWorld-cam.x, gy=GROUND_Y*TILE-cam.y;
-  if(x<-90||x>VW+90) return;
-  var top=gy-118;
-  /* posts */
-  [x-34,x+30].forEach(function(px){
-    R(px,top,7,118,'#7a4a16'); R(px,top,3,118,'#a9743a');
-    circle(px+3.5,top-4,6,isGoal?'#ffd83d':'#a5d6a7');
+  if(x<-170||x>VW+170) return;
+  var top=gy-150;
+  /* posts — widened so the 3x flags fit between them */
+  [x-102,x+90].forEach(function(px){
+    R(px,top,12,150,'#7a4a16'); R(px,top,5,150,'#a9743a');
+    circle(px+6,top-7,10,isGoal?'#ffd83d':'#a5d6a7');
   });
   /* tape */
-  var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):8;
-  ctx.strokeStyle=active?'#43c465':'#ef5350'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(x-27,top+10);
-  ctx.quadraticCurveTo(x,top+10+sag,x+30,top+10); ctx.stroke();
+  var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):14;
+  ctx.strokeStyle=active?'#43c465':'#ef5350'; ctx.lineWidth=7;
+  ctx.beginPath(); ctx.moveTo(x-90,top+14);
+  ctx.quadraticCurveTo(x,top+14+sag,x+90,top+14); ctx.stroke();
+  /* flags: 24x33, three times the old 8x11 */
   ctx.fillStyle=active?'#43c465':'#ef5350';
   for(var i=0;i<5;i++){
-    var fx=x-22+i*12, fy=top+13+Math.sin(i/4*Math.PI)*sag*0.8;
-    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+8,fy); ctx.lineTo(fx+4,fy+11); ctx.closePath(); ctx.fill();
-  }
-  if(isGoal){
-    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-    ctx.fillText('GOAL',x,top-14);
+    var fx=x-84+i*36, fy=top+18+Math.sin(i/4*Math.PI)*sag*0.8;
+    ctx.beginPath(); ctx.moveTo(fx,fy); ctx.lineTo(fx+24,fy); ctx.lineTo(fx+12,fy+33); ctx.closePath(); ctx.fill();
   }
 }
 
