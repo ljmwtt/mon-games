@@ -881,7 +881,7 @@ var COURSES=[
   {id:'1-4',name:'丘のてっぺん',theme:'summit',stage:1,w:196,check:126,goal:188,bossCourse:true},
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
-  {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:78,groundY:74,check:26,goal:16,checkY:41,checkSpawn:[30,41],goalY:8,spawnX:3,timer:400}
+  {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:92,groundY:88,check:26,goal:30,checkY:55,checkSpawn:[30,55],goalY:8,spawnX:3,timer:270}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
@@ -1682,62 +1682,83 @@ function buildCourse7(){
      lifts rise through the shelves flush, deck spot marked by
      their chains. No feather in the course, so the lifts are the
      way up even with a cape brought in. Falling lands on the
-     shelf below, never all the way down. */
+     shelf below, never all the way down. The old top shelf is a
+     rest shelf now: one more stretch of lifts above it ends at a
+     higher top where Shiro steps off left of the goal gate and
+     walks right into it, same as every other course. */
   SIGNS=SIGNS_7;
-  ground(0,35,74);                       /* frozen pool at the foot */
-  pillar(0,8,73); pillar(1,8,73);        /* cliff walls of the shaft */
-  pillar(34,8,73); pillar(35,8,73);
-  shelf(2,34,63);                        /* rest shelves span wall to wall: cape flight is capped under each, lifts rise through flush */
-  shelf(2,34,52);
-  shelf(10,17,41); shelf(24,34,41);      /* checkpoint shelf, gap in the middle */
-  shelf(28,34,34);                       /* small ledge before the ice lifts */
-  shelf(2,11,30);
-  shelf(2,34,19);
+  ground(0,35,88);                       /* frozen pool at the foot */
+  pillar(0,8,87); pillar(1,8,87);        /* cliff walls of the shaft */
+  pillar(34,8,87); pillar(35,8,87);
+  shelf(2,34,77);                        /* rest shelves span wall to wall: cape flight is capped under each, lifts rise through flush */
+  shelf(2,34,66);
+  shelf(10,17,55); shelf(24,34,55);      /* checkpoint shelf, gap in the middle */
+  shelf(28,34,48);                       /* small ledge before the ice lifts */
+  shelf(2,11,44);
+  shelf(2,34,33);
+  shelf(2,34,22);                        /* former top, now a rest shelf */
+  shelf(2,34,14);                        /* upper rest shelf */
   shelf(2,34,8);                         /* the top of the falls */
   /* --- foot of the falls: learn the lift safely --- */
-  enemyAt('walker',24,74);
-  coinCol(6,68,4);
-  liftPlat(5,74,63,6.8,Math.PI/2);       /* starts at the bottom */
+  enemyAt('walker',24,88);
+  coinCol(6,82,4);
+  liftPlat(5,88,77,6.8,Math.PI/2);       /* starts at the bottom */
   /* --- shelf 1 -> shelf 2 --- */
-  enemyAt('turtle',20,63);
-  blocks(14,60,'?'); coinRow(12,61,4);
-  icicle(16,54);                         /* under shelf 2, over shelf 1 */
-  coinCol(27,57,4);
-  liftPlat(26,63,52,7.2,0.6);
+  enemyAt('turtle',20,77);
+  blocks(14,74,'?'); coinRow(12,75,4);
+  icicle(16,67);                         /* under shelf 2, over shelf 1 */
+  coinCol(27,71,4);
+  liftPlat(26,77,66,7.2,0.6);
   /* --- shelf 2 -> horizontal lift -> through the gap to shelf 3 --- */
-  enemyAt('spike',12,52);
-  liftPlat(26,52,44,6.2,-0.4);           /* up to the side ledge */
-  shelf(26,34,44);   /* side ledge, flush with lift 3 top and the horizontal lift */
-  horizLift(23,44,3,6.4,0.8);   /* left end under the shelf-3 gap: jump up, drift right */       /* horizontal lift under the gap */
-  coinRow(18,42,5);
-  /* --- checkpoint shelf (row 41) -> side ledge -> sinking ice lifts --- */
-  enemyAt('turtle',13,41);   /* left segment: checkpoint respawn on the right stays safe */
-  coinRow(11,39,3);
-  liftPlat(25,41,34,5.8,1.2);
-  coinCol(26,37,3);
-  fallPlat(22,33);
-  fallPlat(15,31);
-  coinRow(16,28,3);
-  icicle(32,20);                         /* under shelf 5, over the side ledge */
+  enemyAt('spike',12,66);
+  liftPlat(26,66,58,6.2,-0.4);           /* up to the side ledge */
+  shelf(26,34,58);   /* side ledge, flush with lift 3 top and the horizontal lift */
+  horizLift(23,58,3,6.4,0.8);   /* left end under the shelf-3 gap: jump up, drift right */
+  coinRow(18,56,5);
+  /* --- checkpoint shelf (row 55) -> side ledge -> sinking ice lifts --- */
+  enemyAt('turtle',13,55);   /* left segment: checkpoint respawn on the right stays safe */
+  coinRow(11,53,3);
+  liftPlat(25,55,48,5.8,1.2);
+  coinCol(26,51,3);
+  fallPlat(22,47);
+  fallPlat(15,45);
+  coinRow(16,42,3);
+  icicle(32,34);                         /* under shelf 5, over the side ledge */
   /* --- shelf 4 -> long lift -> shelf 5 --- */
-  blocks(8,27,'?');
-  flyer(16,37);
-  coinCol(6,24,4);
-  liftPlat(5,30,19,7.2,-0.8);
-  /* --- shelf 5 -> final lift -> the top --- */
-  enemyAt('spike',20,19);
-  blocks(22,16,'?'); coinRow(13,17,4);
-  icicle(14,10);                         /* under the top plateau */
-  flyer(18,13);
-  coinCol(30,13,4);
-  liftPlat(29,19,8,7.6,0.9);
-  coinRow(10,6,4);
+  blocks(8,41,'?');
+  flyer(16,51);
+  coinCol(6,38,4);
+  liftPlat(5,44,33,7.2,-0.8);
+  /* --- shelf 5 -> lift -> former top (rest shelf) --- */
+  enemyAt('spike',20,33);
+  blocks(22,30,'?'); coinRow(13,31,4);
+  icicle(14,23);                         /* under the former top plateau */
+  flyer(18,27);
+  coinCol(30,27,4);
+  liftPlat(29,33,22,7.6,0.9);
+  coinRow(10,20,4);
+  /* --- former top -> left lift -> upper rest shelf --- */
+  enemyAt('walker',18,22);
+  icicle(16,15);                         /* under the upper shelf, over the rest shelf */
+  coinCol(6,17,3);
+  liftPlat(5,22,14,6.8,-0.6);
+  /* --- upper rest shelf: sinking ice lift to the big coin,
+         then the final lift right of centre --- */
+  enemyAt('spike',12,14);
+  blocks(10,11,'?');
+  flyer(20,11);
+  fallPlat(16,12);                       /* optional: ride it up for the big coin */
+  icicle(28,9);                         /* under the top plateau, beside the final lift */
+  coinRow(27,12,4);
+  liftPlat(24,14,8,6.4,0.9);             /* final lift: step off left of the gate */
+  coinRow(26,6,3);
+  /* goal gate at x=30 on the top shelf: walk right into it */
   bigCoins=[
-    {x:4*TILE,y:67*TILE,taken:false},   /* jump left off lift 1, fall back to the pool */
-    {x:21.5*TILE,y:39*TILE,taken:false}, /* jump through the shelf-3 gap */
-    {x:17*TILE+16,y:27*TILE,taken:false}, /* over the sinking ice lifts */
-    {x:3*TILE+16,y:24*TILE,taken:false},  /* jump left off the long lift */
-    {x:33*TILE,y:6.5*TILE,taken:false}  /* jump at the top corner by the wall */
+    {x:4*TILE,y:81*TILE,taken:false},   /* jump left off lift 1, fall back to the pool */
+    {x:21.5*TILE,y:53*TILE,taken:false}, /* jump through the shelf-3 gap */
+    {x:17*TILE+16,y:41*TILE,taken:false}, /* over the sinking ice lifts */
+    {x:3*TILE+16,y:38*TILE,taken:false},  /* jump left off the long lift */
+    {x:18*TILE,y:9.6*TILE,taken:false}  /* jump from the sinking ice lift on the upper shelf */
   ];
 }
 
@@ -1794,7 +1815,7 @@ function resetGame(full){
   courseIdx=selectedCourse;
   buildLevel();
   score=0; coinCount=0; lives=5; reserve=null; checkpointHit=false;
-  timeLeft=300; timerAcc=0; elapsed=0;
+  timeLeft=180; timerAcc=0; elapsed=0;
   player=newPlayer((COURSES[courseIdx].spawnX||2.5)*TILE,GROUND_Y*TILE-28);
   beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
@@ -1813,7 +1834,7 @@ function startCourse(idx,keepSession){
   buildLevel();
   reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
   newlyStar=false; seasonStarFly=null;
-  timeLeft=COURSES[courseIdx].timer||300; timerAcc=0; elapsed=0;
+  timeLeft=COURSES[courseIdx].timer||180; timerAcc=0; elapsed=0;
   player=newPlayer((COURSES[courseIdx].spawnX||2.5)*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
   beginEntrance();
@@ -1825,7 +1846,7 @@ function respawn(){
   var keepScore=score, keepCoins=coinCount, keepLives=lives, keepBig=bigGot, keepReserve=reserve;
   buildLevel();
   score=keepScore; coinCount=keepCoins; lives=keepLives; bigGot=keepBig; reserve=keepReserve;
-  timeLeft=COURSES[courseIdx].timer||300; timerAcc=0;
+  timeLeft=COURSES[courseIdx].timer||180; timerAcc=0;
   var cDef2=COURSES[courseIdx];
   var sx=checkpointHit?(cDef2.checkSpawn?cDef2.checkSpawn[0]*TILE:CHECK_X+10)
                       :(cDef2.spawnX||2.5)*TILE;
@@ -2437,7 +2458,7 @@ function clearCourse(secret){
     save.unlocked=courseIdx+2; newlyUnlocked=true;
   }
   refreshStageOpen();
-  var bonus=Math.max(0,Math.floor(timeLeft))*10;
+  var bonus=Math.max(0,Math.floor(timeLeft))*18; /* per real second left (was x10 per 0.55s count) */
   addScore(bonus+1000);
   var gx=secret?COURSES[courseIdx].secret*TILE:GOAL_X;
   var gyGoal=COURSES[courseIdx].goalY!==undefined?COURSES[courseIdx].goalY*TILE:GROUND_Y*TILE;
@@ -3237,9 +3258,11 @@ function update(dt){
   if(state==='play'){
     if(entranceT<=0){
       elapsed+=dt;
+      /* the clock counts real seconds: 1 count = 1.0s, and the
+         remainder carries over so frame drops cannot drift it */
       timerAcc+=dt;
-      if(timerAcc>=0.55){ timerAcc=0; timeLeft--; if(timeLeft===60) sfx('bump');
-        if(timeLeft<=0){ timeLeft=0; killPlayer(); } }
+      while(timerAcc>=1){ timerAcc-=1; timeLeft--; if(timeLeft===60) sfx('bump');
+        if(timeLeft<=0){ timeLeft=0; killPlayer(); break; } }
     }
     updatePlatforms(dt);
     updatePlayer(dt);
@@ -3509,11 +3532,14 @@ function drawIceCaveBackground(){
   }
 }
 function drawFallsBackground(){
-  /* frozen waterfall shaft: dawn sky, distant snow mountains that
-     sink away as Shiro climbs, and the still striped fall of ice
-     behind the play field scrolling past with height */
+  /* The frozen fall IS the climb: its ice face spans the shaft in
+     course coordinates (tiles x2..34, from the source lip at row 8
+     down to the frozen pool at row 88) and never parallaxes away
+     from the shelves and lifts bolted onto it. Sky and distant
+     mountains only show beyond the cliff edges and above the lip.
+     No decorative shelves or teeth: anything that looks standable
+     is a real shelf tile, anything pointed is a real icicle. */
   var alt=clamp(1-cam.y/(ROWS*TILE),0,1); /* 0 at the foot, 1 near the top */
-  /* sky warms toward dawn peach as the climb nears the top */
   function mixc(a,b,t){
     var pa=[parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)];
     var pb=[parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];
@@ -3527,69 +3553,103 @@ function drawFallsBackground(){
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
   ctx.globalAlpha=0.35+dawn*0.25; circle(VW*0.84,42,32+dawn*10,'#fff3bf'); ctx.globalAlpha=1;
   circle(VW*0.84,42,19+dawn*5,'#fff8dd');
-  var base=VH-46+(1-alt)*0+ (cam.y-(ROWS*TILE-VH))*0.16;
-  if(base<VH+140){
-    R(0,base,VW,VH-base+140,'#dcefff'); R(0,base,VW,6,'#ffffff');
+  /* distant mountains behind the pool, only near the foot */
+  var poolY=88*TILE-cam.y;
+  if(poolY<VH+160){
+    R(0,poolY,VW,VH-poolY+160,'#dcefff');
     for(var j=0;j<5;j++){
       var hx=((j*300+80-cam.x*0.35)%(VW+380)+VW+380)%(VW+380)-190;
       ctx.fillStyle='#a9cbe4';
-      ctx.beginPath(); ctx.moveTo(hx-110,base); ctx.lineTo(hx,base-118); ctx.lineTo(hx+110,base); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx-110,poolY); ctx.lineTo(hx,poolY-118); ctx.lineTo(hx+110,poolY); ctx.closePath(); ctx.fill();
       ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.moveTo(hx-34,base-82); ctx.lineTo(hx,base-118); ctx.lineTo(hx+34,base-82);
-      ctx.lineTo(hx+16,base-90); ctx.lineTo(hx,base-80); ctx.lineTo(hx-16,base-90); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(hx-34,poolY-82); ctx.lineTo(hx,poolY-118); ctx.lineTo(hx+34,poolY-82);
+      ctx.lineTo(hx+16,poolY-90); ctx.lineTo(hx,poolY-80); ctx.lineTo(hx-16,poolY-90); ctx.closePath(); ctx.fill();
     }
   }
-  /* the frozen fall itself, centre backdrop, scrolling with height */
-  var fx0=VW/2-118-cam.x*0.18, fw=236;
-  var fallGrad=ctx.createLinearGradient(0,0,0,VH);
-  fallGrad.addColorStop(0,'rgba(232,246,255,0.92)');
-  fallGrad.addColorStop(0.6,'rgba(189,232,255,0.88)');
-  fallGrad.addColorStop(1,'rgba(143,208,242,0.9)');
-  ctx.fillStyle=fallGrad;
-  ctx.beginPath();
-  ctx.moveTo(fx0,-4); ctx.lineTo(fx0+fw,-4); ctx.lineTo(fx0+fw+14,VH+4); ctx.lineTo(fx0-14,VH+4);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='rgba(110,168,207,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
-  for(var si=0;si<9;si++){
-    var sx=fx0+18+si*(fw-36)/8;
-    ctx.beginPath(); ctx.moveTo(sx,-4);
-    ctx.bezierCurveTo(sx-5,VH*0.35,sx+5,VH*0.7,sx+(si%2?7:-7),VH+4); ctx.stroke();
-  }
-  ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=4;
-  [0.3,0.62].forEach(function(fr){
-    var wx=fx0+fw*fr;
-    ctx.beginPath(); ctx.moveTo(wx,-4);
-    ctx.bezierCurveTo(wx-4,VH*0.4,wx+4,VH*0.75,wx,VH+4); ctx.stroke();
-  });
-  /* ice shelves and teeth on the fall, passing as Shiro climbs */
-  var off=((cam.y*0.82)%150+150)%150;
-  for(var sh=-1;sh<3;sh++){
-    var sy2=sh*150+off+34;
-    var shx=fx0+((sh*67)%3)*62+8;
-    ctx.fillStyle='rgba(93,126,166,0.75)';
-    ctx.beginPath(); ctx.moveTo(shx,sy2); ctx.lineTo(shx+74,sy2-5);
-    ctx.lineTo(shx+66,sy2+9); ctx.lineTo(shx+6,sy2+10); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath(); ctx.ellipse(shx+37,sy2-4,37,5,0,Math.PI,0); ctx.fill();
-    ctx.fillStyle='rgba(196,233,251,0.95)';
-    [14,34,54].forEach(function(dx2,i2){
-      ctx.beginPath(); ctx.moveTo(shx+dx2-5,sy2+8); ctx.lineTo(shx+dx2+5,sy2+8);
-      ctx.lineTo(shx+dx2,sy2+8+15+i2*5); ctx.closePath(); ctx.fill();
+  /* ---- the ice face itself, fixed to course coordinates ---- */
+  var fx0=2*TILE-cam.x, fx1=34*TILE-cam.x;
+  var fy0=8*TILE-cam.y, fy1=88*TILE-cam.y;
+  var cx0=Math.max(0,fx0), cx1=Math.min(VW,fx1);
+  var cy0=Math.max(0,fy0), cy1=Math.min(VH,fy1);
+  if(cx1>cx0&&cy1>cy0){
+    var fg=ctx.createLinearGradient(0,fy0,0,fy1);
+    fg.addColorStop(0,'#dff2fd'); fg.addColorStop(0.35,'#b9e0f6');
+    fg.addColorStop(0.75,'#8fc7e8'); fg.addColorStop(1,'#6ea8cf');
+    ctx.fillStyle=fg; ctx.fillRect(cx0,cy0,cx1-cx0,cy1-cy0);
+    ctx.save(); ctx.beginPath(); ctx.rect(cx0,cy0,cx1-cx0,cy1-cy0); ctx.clip();
+    /* broad frozen lobes of the fall, fixed columns of ice */
+    [5,11,17,23,29].forEach(function(lx,i){
+      var lx0=(lx-1.6)*TILE-cam.x, lw=3.2*TILE;
+      var lg=ctx.createLinearGradient(lx0,0,lx0+lw,0);
+      lg.addColorStop(0,'rgba(90,150,200,0)');
+      lg.addColorStop(0.5,i%2?'rgba(255,255,255,0.34)':'rgba(120,185,230,0.30)');
+      lg.addColorStop(1,'rgba(90,150,200,0)');
+      ctx.fillStyle=lg; ctx.fillRect(lx0,cy0,lw,cy1-cy0);
     });
-  }
-  /* cliff faces at the shaft edges */
-  [0,VW-30].forEach(function(ex){
-    ctx.fillStyle='rgba(110,143,181,0.85)';
-    ctx.beginPath();
-    ctx.moveTo(ex,-4); ctx.lineTo(ex+30,-4); ctx.lineTo(ex+22,VH*0.4);
-    ctx.lineTo(ex+30,VH*0.72); ctx.lineTo(ex+24,VH+4); ctx.lineTo(ex,VH+4);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,0.8)';
-    for(var wy=0;wy<4;wy++){
-      var yy=((wy*173+cam.y*0.9)%(VH+80)+VH+80)%(VH+80)-40;
-      ctx.beginPath(); ctx.ellipse(ex+15,yy,15,4.5,0,Math.PI,0); ctx.fill();
+    /* vertical flow streaks frozen into the face, world-anchored */
+    for(var wx=2.5;wx<34;wx+=1){
+      var sx=wx*TILE-cam.x;
+      if(sx<-20||sx>VW+20) continue;
+      var hsh=((wx*37)%10)/10;
+      ctx.strokeStyle=hsh<0.45?'rgba(255,255,255,'+(0.20+hsh*0.35)+')':'rgba(80,140,195,'+(0.14+hsh*0.22)+')';
+      ctx.lineWidth=3+hsh*6; ctx.lineCap='round';
+      ctx.beginPath();
+      for(var yy=-20;yy<=VH+20;yy+=36){
+        var wy=cam.y+yy;
+        var ox=Math.sin(wy*0.011+wx*2.3)*3.2;
+        if(yy===-20) ctx.moveTo(sx+ox,yy); else ctx.lineTo(sx+ox,yy);
+      }
+      ctx.stroke();
     }
-  });
+    /* faint horizontal freeze strata, world rows */
+    ctx.strokeStyle='rgba(90,150,200,0.20)'; ctx.lineWidth=2;
+    var r0=Math.max(9,Math.floor(cam.y/TILE/3)*3);
+    for(var rr=r0;rr<88;rr+=3){
+      var ry=rr*TILE-cam.y;
+      if(ry<-10||ry>VH+10) continue;
+      ctx.beginPath();
+      for(var xx=cx0;xx<=cx1;xx+=32){
+        var oy=Math.sin((xx+cam.x)*0.02+rr*1.7)*2.4;
+        if(xx===cx0) ctx.moveTo(xx,ry+oy); else ctx.lineTo(xx,ry+oy);
+      }
+      ctx.stroke();
+    }
+    /* trapped bubbles and short cracks, deterministic per tile */
+    var tx0=Math.max(2,Math.floor(cam.x/TILE)), tx1=Math.min(33,tx0+18);
+    var ty0=Math.max(8,Math.floor(cam.y/TILE)), ty1=Math.min(87,ty0+12);
+    for(var ty=ty0;ty<=ty1;ty++) for(var tx=tx0;tx<=tx1;tx++){
+      var hh=(tx*31+ty*17)%13;
+      var bx=tx*TILE-cam.x+6+(hh*7)%20, by=ty*TILE-cam.y+6+(hh*11)%20;
+      if(hh<3){ ctx.fillStyle='rgba(255,255,255,0.5)';
+        ctx.beginPath(); ctx.ellipse(bx,by,2.6,4.2,0,0,6.283); ctx.fill(); }
+      else if(hh===7){ ctx.strokeStyle='rgba(70,125,180,0.45)'; ctx.lineWidth=1.4;
+        ctx.beginPath(); ctx.moveTo(bx,by); ctx.lineTo(bx+5,by+9); ctx.lineTo(bx+2,by+17); ctx.stroke(); }
+    }
+    ctx.restore();
+    /* face edges where it meets the cliff rock */
+    ctx.fillStyle='rgba(70,120,175,0.55)';
+    if(fx0>-4&&fx0<VW) ctx.fillRect(fx0,cy0,4,cy1-cy0);
+    if(fx1>0&&fx1<VW+4) ctx.fillRect(fx1-4,cy0,4,cy1-cy0);
+  }
+  /* the source lip at the top: snow bank and frozen pool edge the
+     fall pours from; the goal shelf sits on it */
+  if(fy0>-40&&fy0<VH+10){
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse((fx0+fx1)/2,fy0+2,(fx1-fx0)/2+16,17,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle='rgba(168,216,242,0.85)';
+    ctx.beginPath(); ctx.ellipse((fx0+fx1)/2,fy0-3,(fx1-fx0)/2-30,10,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    for(var lx2=fx0+30;lx2<fx1-20;lx2+=64){
+      ctx.beginPath(); ctx.ellipse(lx2,fy0-6,26,6,0,Math.PI,0); ctx.fill();
+    }
+  }
+  /* mist where the fall meets the frozen pool */
+  if(fy1>-30&&fy1<VH+30){
+    ctx.fillStyle='rgba(255,255,255,0.55)';
+    for(var mx2=fx0+24;mx2<fx1;mx2+=72){
+      ctx.beginPath(); ctx.ellipse(mx2,fy1-4,44,10,0,0,6.283); ctx.fill();
+    }
+  }
   /* falling snow */
   for(var k=0;k<64;k++){
     var snx=((k*73+frame*(0.7+(k%3)*0.35)-cam.x*0.5)%(VW+40)+VW+40)%(VW+40)-20;
@@ -3756,6 +3816,37 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.beginPath(); ctx.moveTo(sx+6,sy+28); ctx.lineTo(sx+15,sy+14); ctx.lineTo(sx+12,sy+6);
     ctx.moveTo(sx+15,sy+14); ctx.lineTo(sx+25,sy+20); ctx.stroke();
     circle(sx+23,sy+9,2.4,'rgba(255,255,255,0.9)');
+  }else if(t==='ground'&&courseIdx===6){
+    /* 2-3: shelves are ice ledges jutting out of the frozen fall.
+       Bright snow top you stand on, blue ice front, a tapered
+       underside and a soft shadow cast onto the face below, so the
+       ledge reads as part of the waterfall, not a floating floor.
+       The foot row is the frozen pool the fall lands in. */
+    if(ty>=88){
+      R(sx,sy,32,32,'#a8d8f2'); R(sx,sy,32,7,'#ffffff');
+      R(sx,sy+7,32,3,'#dcefff');
+      ctx.strokeStyle='rgba(90,150,200,0.65)'; ctx.lineWidth=1.6;
+      ctx.beginPath();
+      ctx.moveTo(sx+3,sy+16+((tx*7)%5)); ctx.lineTo(sx+14,sy+13+((tx*7)%5));
+      ctx.lineTo(sx+24,sy+18+((tx*7)%5)); ctx.stroke();
+      if((tx*11)%13===0){ circle(sx+22,sy+24,2.4,'rgba(255,255,255,0.8)'); }
+    }else{
+      ctx.fillStyle='rgba(35,85,135,0.28)';
+      ctx.beginPath(); ctx.moveTo(sx-2,sy+34); ctx.lineTo(sx+34,sy+34);
+      ctx.lineTo(sx+27,sy+46); ctx.lineTo(sx+5,sy+46); ctx.closePath(); ctx.fill();
+      R(sx,sy,32,8,'#ffffff');
+      R(sx,sy+8,32,10,'#c4e9fb');
+      R(sx,sy+18,32,14,'#7fb8dd');
+      ctx.fillStyle='#5d97c4';
+      ctx.beginPath(); ctx.moveTo(sx,sy+32); ctx.lineTo(sx+32,sy+32);
+      ctx.lineTo(sx+24,sy+41); ctx.lineTo(sx+8,sy+41); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(sx,sy+2); ctx.lineTo(sx+32,sy+2); ctx.stroke();
+      ctx.strokeStyle='rgba(90,150,200,0.55)'; ctx.lineWidth=1.6;
+      var vx=sx+6+((tx*13)%18);
+      ctx.beginPath(); ctx.moveTo(vx,sy+9); ctx.lineTo(vx-2,sy+24); ctx.stroke();
+      if((tx*7)%5===0){ circle(sx+10,sy-2,4,'#ffffff'); circle(sx+17,sy-3,5,'#ffffff'); }
+    }
   }else if(t==='ground'&&th==='snow'){
     R(sx,sy,32,32,'#b9dcf2');
     R(sx,sy,32,12,'#ffffff'); R(sx,sy,32,4,'#ffffff');
@@ -3807,6 +3898,13 @@ function drawTile(t,tx,ty,sx,sy){
     /* grass tufts + occasional flower */
     if((tx*7)%5===0){ R(sx+6,sy-4,3,5,'#2f9e44'); R(sx+11,sy-6,3,7,'#37b24d'); }
     if((tx*11)%13===0){ R(sx+22,sy-6,2,6,'#2f9e44'); circle(sx+23,sy-8,3.4,'#ff8fab'); circle(sx+23,sy-8,1.4,'#fff3bf'); }
+  }else if(t==='dirt'&&courseIdx===6){
+    /* under the frozen pool: deep blue ice, no tile grid */
+    R(sx,sy,32,32,ty<90?'#7fb8dd':'#6ea8cf');
+    ctx.strokeStyle='rgba(255,255,255,0.35)'; ctx.lineWidth=2;
+    var dx4=sx+6+((tx*13+ty*7)%18);
+    ctx.beginPath(); ctx.moveTo(dx4,sy); ctx.lineTo(dx4-2,sy+32); ctx.stroke();
+    if((tx*11+ty*5)%9===0) circle(sx+20,sy+18,2.2,'rgba(255,255,255,0.55)');
   }else if(t==='dirt'&&th==='snow'){
     R(sx,sy,32,32,'#a9cbe4');
     R(sx+5,sy+7,6,4,'#8fb8d8'); R(sx+19,sy+17,7,4,'#8fb8d8'); R(sx+10,sy+25,5,3,'#c4e9fb');
@@ -3853,6 +3951,19 @@ function drawTile(t,tx,ty,sx,sy){
   }else if(t==='used'){
     R(sx,sy,32,32,'#b07a3f'); R(sx+2,sy+2,28,28,'#c98d4b');
     [[4,4],[24,4],[4,24],[24,24]].forEach(function(o){R(sx+o[0],sy+o[1],4,4,'#7a4a16');});
+  }else if(t==='hard'&&courseIdx===6){
+    /* 2-3 cliff rock flanking the fall: dark strata, snow streaks
+       running down, no block grid */
+    R(sx,sy,32,32,'#5d748f');
+    R(sx,sy+((tx*7+ty*13)%18),32,7,'#4c627c');
+    R(sx,sy+20+((tx*11+ty*7)%9),32,5,'#6d86a3');
+    ctx.fillStyle='rgba(255,255,255,0.55)';
+    var wx2=sx+5+((tx*17+ty*7)%20);
+    ctx.beginPath(); ctx.moveTo(wx2,sy); ctx.lineTo(wx2+5,sy);
+    ctx.lineTo(wx2+3,sy+32); ctx.lineTo(wx2-1,sy+32); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(40,60,85,0.6)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(sx+22,sy+4); ctx.lineTo(sx+17,sy+16);
+    ctx.lineTo(sx+21,sy+28); ctx.stroke();
   }else if(t==='hard'&&th==='snow'){
     R(sx,sy,32,32,'#8fb8d8'); R(sx+2,sy+2,28,28,'#b9dcf2');
     R(sx+2,sy+2,28,6,'#ffffff');
@@ -4388,8 +4499,8 @@ var SIGNS_6=[
   {tx:110,lines:['雪玉を氷の壁に当てよう。','足場で待つと、転がってくるよ。']}
 ];
 var SIGNS_7=[
-  {tx:10,gy:74,lines:['リフトに乗って滝をのぼろう。','落ちても下の足場に戻れるよ。']},
-  {tx:24,gy:41,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
+  {tx:10,gy:88,lines:['リフトに乗って滝をのぼろう。','落ちても下の足場に戻れるよ。']},
+  {tx:24,gy:55,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -4493,6 +4604,43 @@ function drawPlatforms(){
     var shakeX=(pl.kind==='fall'&&pl.state==='sink')?(Math.random()*2.4-1.2):0;
     var x=pl.x-cam.x+shakeX, y=pl.y-cam.y;
     if(pl.kind==='lift'){
+      if(courseIdx===6){
+        /* 2-3: the lift runs on rails bolted into the ice face.
+           Guide rails span its whole travel with anchor bolts screwed
+           into the fall, chains run from the deck posts up to a pulley
+           bracket fixed to the face at the top of the travel. */
+        ctx.lineCap='round';
+        if(pl.axis==='y'){
+          var railTop=pl.hi-cam.y, railBot=pl.lo-cam.y;
+          [x+8,x+pl.w-8].forEach(function(cx){
+            ctx.strokeStyle='rgba(70,95,120,0.6)'; ctx.lineWidth=3.4;
+            ctx.beginPath(); ctx.moveTo(cx,railTop+12); ctx.lineTo(cx,railBot+10); ctx.stroke();
+            ctx.strokeStyle='rgba(230,246,255,0.65)'; ctx.lineWidth=1.2;
+            ctx.beginPath(); ctx.moveTo(cx-1.4,railTop+12); ctx.lineTo(cx-1.4,railBot+10); ctx.stroke();
+            for(var wy=Math.ceil(pl.hi/96)*96;wy<=pl.lo;wy+=96){
+              circle(cx,wy-cam.y,3.2,'#486581');
+              circle(cx,wy-cam.y,1.4,'#e8f6ff');
+            }
+            ctx.strokeStyle='rgba(90,70,50,0.9)'; ctx.lineWidth=2.4;
+            ctx.beginPath(); ctx.moveTo(cx,y-12); ctx.lineTo(cx,railTop+11); ctx.stroke();
+          });
+          R(x+1,railTop+8,pl.w-2,7,'#7a4a16'); R(x+1,railTop+8,pl.w-2,3,'#a9743a');
+          circle(x+8,railTop+11.5,2.6,'#486581'); circle(x+pl.w-8,railTop+11.5,2.6,'#486581');
+        }else{
+          var railL=pl.hi-cam.x, railR=pl.lo+pl.w-cam.x, railY=y-30;
+          ctx.strokeStyle='rgba(70,95,120,0.6)'; ctx.lineWidth=3.4;
+          ctx.beginPath(); ctx.moveTo(railL,railY); ctx.lineTo(railR,railY); ctx.stroke();
+          for(var wx3=Math.ceil(pl.hi/96)*96;wx3<=pl.lo+pl.w;wx3+=96){
+            circle(wx3-cam.x,railY,3.2,'#486581');
+            circle(wx3-cam.x,railY,1.4,'#e8f6ff');
+          }
+          ctx.strokeStyle='rgba(90,70,50,0.9)'; ctx.lineWidth=2.4;
+          [x+8,x+pl.w-8].forEach(function(cx){
+            ctx.beginPath(); ctx.moveTo(cx,y-12); ctx.lineTo(x+pl.w/2,railY+3); ctx.stroke();
+          });
+          circle(x+pl.w/2,railY,4.5,'#7a4a16'); circle(x+pl.w/2,railY,2,'#ffd83d');
+        }
+      }else{
       /* chains up from the raft ends, so it reads as a lift */
       ctx.strokeStyle='rgba(90,70,50,0.85)'; ctx.lineWidth=2.4;
       [x+8,x+pl.w-8].forEach(function(cx){
@@ -4501,6 +4649,7 @@ function drawPlatforms(){
         ctx.beginPath(); ctx.moveTo(cx,y-64); ctx.lineTo(cx,y-120); ctx.stroke();
         ctx.strokeStyle='rgba(90,70,50,0.85)';
       });
+      }
       /* wooden raft with a snow top and corner posts */
       R(x,y,pl.w,10,'#8a5a2b'); R(x,y,pl.w,4,'#a9743a');
       R(x,y-3,pl.w,4,'#ffffff');
@@ -4517,6 +4666,14 @@ function drawPlatforms(){
       ctx.fillStyle='#6ea8cf';
       ctx.beginPath(); ctx.moveTo(x+5,y+11); ctx.lineTo(x+pl.w-5,y+11);
       ctx.lineTo(x+pl.w-20,y+19); ctx.lineTo(x+20,y+19); ctx.closePath(); ctx.fill();
+      if(courseIdx===6){ /* a broken-off chunk of the fall: frost teeth below */
+        ctx.fillStyle='rgba(196,233,251,0.95)';
+        [0.22,0.5,0.78].forEach(function(fr,i2){
+          var tx3=x+pl.w*fr;
+          ctx.beginPath(); ctx.moveTo(tx3-7,y+15); ctx.lineTo(tx3+7,y+15);
+          ctx.lineTo(tx3,y+15+13+i2*4); ctx.closePath(); ctx.fill();
+        });
+      }
       var crack=pl.state==='sink'?Math.min(1,pl.t/1.15):(pl.state==='drop'?1:0.25);
       ctx.strokeStyle='rgba(70,130,180,'+(0.35+0.6*crack)+')'; ctx.lineWidth=1.8;
       ctx.beginPath();
@@ -6360,8 +6517,11 @@ function loop(now){
   if(state!=='pause'){
     acc+=dt;
     var n=0;
-    while(acc>=STEP&&n<5){ update(STEP); acc-=STEP; n++; }
-    if(n===5) acc=0;
+    /* dt is capped at 0.1s = 6 steps, so allowing 8 catch-up steps
+       keeps game time (and the real-second clock) locked to wall
+       time through ordinary frame drops instead of discarding it */
+    while(acc>=STEP&&n<8){ update(STEP); acc-=STEP; n++; }
+    if(n===8) acc=0;
   }
   draw();
   var wantTheme=state==='stage'?'hill':(state==='title'?(selectedStage===1?'snow':'hill'):theme);
