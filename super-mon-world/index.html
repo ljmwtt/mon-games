@@ -4548,17 +4548,19 @@ function drawPlatforms(){
     R(x+16,y+5,5,3,'#39477a'); R(x+42,y+5,5,3,'#39477a');
   });
 }
-function drawGate(xWorld,isGoal,active,gyRow){
+function drawGate(xWorld,isGoal,active,gyRow,ballColor){
   var x=xWorld-cam.x, gy=(gyRow!==undefined?gyRow:GROUND_Y)*TILE-cam.y;
   if(x<-110||x>VW+110) return;
   /* checkpoint gate: original size. goal gate: flags three times as
      tall (33px) and taller posts, without widening the gate much.
+     The 2-1 lower (pipe-cave) goal is drawn at the same large size
+     as the far goal; only its post balls stay green as its marker.
      No text on either. */
   var top=isGoal?gy-156:gy-118;
   var postL=isGoal?x-48:x-34, postR=isGoal?x+42:x+30;
   [postL,postR].forEach(function(px){
     R(px,top,7,gy-top,'#7a4a16'); R(px,top,3,gy-top,'#a9743a');
-    circle(px+3.5,top-4,6,isGoal?'#ffd83d':'#a5d6a7');
+    circle(px+3.5,top-4,6,ballColor||(isGoal?'#ffd83d':'#a5d6a7'));
   });
   /* tape */
   var sag=(isGoal&&(state==='clear'||state==='cleared'))?Math.min(46,clearT*70):8;
@@ -5736,7 +5738,7 @@ function draw(){
   drawSigns();
   drawGate(CHECK_X,false,checkpointHit,COURSES[courseIdx].checkY);
   if(COURSES[courseIdx].secret)
-    drawGate(COURSES[courseIdx].secret*TILE,false,false);
+    drawGate(COURSES[courseIdx].secret*TILE,true,false,undefined,'#a5d6a7');
   drawSnowballs();
   drawIcicles();
   drawGate(GOAL_X,true,false,COURSES[courseIdx].goalY);
