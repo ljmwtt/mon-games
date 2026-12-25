@@ -273,9 +273,6 @@
   #openingSkip{position:fixed;left:12px;top:56px;z-index:40;min-height:44px;padding:8px 18px;
     border:3px solid #7a4a16;border-radius:999px;background:rgba(255,255,255,.92);
     color:#7a4a16;font-size:15px;font-weight:800;cursor:pointer}
-  #overlay.stage-mode #openingBtn{position:absolute;left:12px;bottom:12px;z-index:7;min-height:44px;
-    padding:8px 16px;border:3px solid #7a4a16;border-radius:999px;background:rgba(255,255,255,.92);
-    color:#7a4a16;font-size:14px;font-weight:800;cursor:pointer;pointer-events:auto}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -830,7 +827,6 @@
       <button id="saveBtn" type="button" style="display:none">セーブする</button>
       <button id="bigBtn" type="button">▶ スタート</button>
       <button id="stageBackBtn" type="button" style="display:none">◀ ワールド地図へもどる</button>
-      <button id="openingBtn" type="button" style="display:none">▶ オープニング</button>
       <button id="openingSkip" type="button" style="display:none">スキップ ▶▶</button>
     </div>
   </div>
@@ -4743,7 +4739,6 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
-  document.getElementById('openingBtn').style.display='none';
   overlay.classList.remove('hidden');
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
@@ -4759,7 +4754,6 @@ function refreshMapOverlay(){
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='';
-  document.getElementById('openingBtn').style.display='none';
   overlay.classList.remove('hidden');
   var ctl=document.getElementById('controls');
   ctl.style.display='none'; ctl.style.visibility='hidden';
@@ -4778,8 +4772,6 @@ function refreshStageOverlay(){
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='none';
-  var ob=document.getElementById('openingBtn');
-  ob.style.display=''; ob.textContent=openingEn()?'▶ OPENING':'▶ オープニング';
   overlay.classList.remove('hidden');
   var ctl=document.getElementById('controls');
   ctl.style.display='none'; ctl.style.visibility='hidden';
@@ -4807,7 +4799,7 @@ function selectStage(i){
 var OPENING_LINES=[
   {jp:['霧の向こうに、','大きな城が見える。'],
    en:['Beyond the fog','stands a great castle.']},
-  {jp:['仲間のミューズたちは、','城の中に閉じ込められている。'],
+  {jp:['仲間（なかま）のみゅーずたちは、','城の中に閉じ込められている。'],
    en:["Shiro's Muse friends",'are locked inside.']},
   {jp:['季節の星は10個。','集めれば、城の扉が開く。'],
    en:['Ten Season Stars.','Together, they open the door.']},
@@ -4823,7 +4815,6 @@ function startOpening(){
   document.getElementById('bigBtn').style.display='none';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
-  document.getElementById('openingBtn').style.display='none';
   var sk=document.getElementById('openingSkip');
   sk.style.display=''; sk.textContent=openingEn()?'SKIP ▶▶':'スキップ ▶▶';
   overlay.classList.remove('hidden');
@@ -5105,7 +5096,6 @@ function bigAction(){
 }
 bigBtn.addEventListener('click',bigAction);
 document.getElementById('openingSkip').addEventListener('click',function(){ audio(); endOpening(); });
-document.getElementById('openingBtn').addEventListener('click',function(){ audio(); startOpening(); });
 document.getElementById('saveBtn').addEventListener('click',function(){
   audio(); persistSave();
   document.getElementById('saveBtn').textContent='セーブした！';
