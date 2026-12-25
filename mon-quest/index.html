@@ -1498,8 +1498,9 @@ function renderMenu(msg){
   $('menuGoal').textContent=(ja?'🎯 もくてき: ':'🎯 Goal: ')+objectiveText();
   $('menuMsg').textContent=msg||'';
   const hm=$('menuHerbMon'),hl=$('menuHerbLuna');
-  hm.textContent=ja?'🌿 '+heroName()+'に使う':'🌿 Use on '+heroName();
-  hl.textContent=ja?'🌿 ルナに使う':'🌿 Use on LUNA';
+  hm.textContent=ja?('🌿 '+(heroName().length<=3?heroName():'自分')+'に使う')
+    :('🌿 Heal '+(heroName().length<=4?heroName():'hero'));
+  hl.textContent=ja?'🌿 ルナに使う':'🌿 Heal LUNA';
   hl.style.display=L.joined?'':'none'; // no Luna button before she joins
   hm.disabled=hero.herbs<1||hero.hp>=hero.maxhp;
   hl.disabled=hero.herbs<1||!L.joined||L.hp<=0||L.hp>=L.maxhp;
