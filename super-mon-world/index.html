@@ -972,8 +972,6 @@ if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
       data=decodeSave(raw);
       if(data) sessionStorage.setItem('smw-save-link',raw);
       else sessionStorage.removeItem('smw-save-link');
-      q.delete('save');
-      history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
     }else{
       var kept=sessionStorage.getItem('smw-save-link');
       if(kept) data=decodeSave(kept);
