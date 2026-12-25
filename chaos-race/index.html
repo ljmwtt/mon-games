@@ -186,6 +186,33 @@
   }
   @media (max-height:520px){
     #menu{align-items:center;padding-top:8px;padding-bottom:8px}
+    #menu .toggleRow small{display:none}
+    #menu .toggleRow{padding:4px 10px}
+    #menuPanel{padding:8px 14px 10px}
+    #menu input[type=range]{height:22px}
+    #menu .countHead{margin:2px 0 0}
+    #menuPanel::before{height:8px;margin-bottom:6px}
+    #menu .chip{min-height:32px}
+    #menu .customRow input{height:32px}
+    #menu .switch{height:36px}
+    #menu .switch::after{width:26px;height:26px}
+    #menu .switch.on::after{left:38px}
+    #menu #startBtn{min-height:44px;margin-top:8px}
+    #menu .netBtn{min-height:34px}
+    /* finish panel in short landscape: two-column top list so the
+       rank, times and both buttons fit without scrolling */
+    #finishMenu .panel{max-width:720px}
+    #finishRank{font-size:44px}
+    #finishTime{margin:2px 0;font-size:18px}
+    #topList{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;
+      max-width:560px;font-size:14px;line-height:1.45;margin-top:6px}
+    #finishMenu .ghostBtn{min-height:40px;margin-top:8px}
+    #againBtn{margin-top:10px}
+    #finishMenu .checker{height:10px;margin-bottom:6px}
+    #finishMenu .subtitle{margin:0;font-size:14px}
+    #finishMenu #againBtn,#finishMenu .ghostBtn{display:inline-block;
+      width:49%;vertical-align:top;font-size:17px}
+    #finishMenu .ghostBtn{margin-top:10px}
     #menuPanel::before{height:10px;margin-bottom:8px}
     #menu input[type=range]{height:24px}
     #menu .secLbl{margin:5px 0 4px}
@@ -2157,6 +2184,11 @@ function applyLang(lang){
   document.querySelectorAll("[data-i18n-aria]").forEach(function(el){el.setAttribute("aria-label",T(el.dataset.i18nAria));});
   $("langJa").classList.toggle("sel",lang==="ja");
   $("langEn").classList.toggle("sel",lang==="en");
+  // keep the shared MON-GAMES header in step with the in-game toggle
+  var monBack=document.getElementById("mon-back"),
+      monTitle=document.getElementById("mon-title");
+  if(monBack)monBack.textContent=lang==="en"?"‹ MON-GAMES":"‹ もんげーむず";
+  if(monTitle)monTitle.textContent=lang==="en"?"Chaos Race":"カオスレース";
   if(bannerTexRef){
     var cv=bannerTexRef.image;
     drawBannerCanvas(cv.getContext("2d"),cv.width,cv.height);
@@ -2173,7 +2205,7 @@ var state="menu"; // menu | countdown | race | finished | paused
 var pausedFrom="race";
 var karts=[],aiKarts=[],player=null,raceTime=0,countdownT=0,finishTimer=-1,playerFinishTime=0,playerFinishRank=0;
 var projectiles=[],hazards=[],boxes=[];
-var thunderReadyAt=0,blueReadyAt=0,rankTimer=0,msgTimer=0,subTimer=0,shake=0,camH=0,menuAngle=0,menuConfettiT=0,lastRankShown=0,rankPop=0;
+var thunderReadyAt=0,blueReadyAt=0,rankTimer=0,msgTimer=0,subTimer=0,shake=0,camH=0,menuAngle=0,menuConfettiT=0,lastRankShown=0,rankPop=0,rankPopCd=0;
 var playerLapShown=1,lastCountBeep=9,rouletteTickT=0;
 var input={left:false,right:false,accel:false,brake:false,drift:false};
 /* Online race (P2P rooms, multi-path signaling). mode: null | "host" | "guest".
@@ -2318,6 +2350,8 @@ function sfx(name){
   else if(name==="deck"){beep(784,0.12,"square",0.16);setTimeout(function(){beep(1174,0.2,"square",0.16);},90);noiseBurst(0.35,0.16,1700,"bandpass");}
   else if(name==="splash")noiseBurst(0.4,0.24,950);
   else if(name==="mud")noiseBurst(0.35,0.2,320);
+  else if(name==="driftReady")beep(990,0.12,"square",0.13,1320);
+  else if(name==="driftMax"){beep(1320,0.12,"square",0.14,1760);setTimeout(function(){beep(1760,0.14,"square",0.14);},80);}
 }
 
 /* ---------- race music (acoustic-style synth BGM) ----------
@@ -2967,6 +3001,7 @@ function setMusicFinalLap(){
 /* ---------- three setup ---------- */
 var renderer,scene,camera,cloudGroup,boxMesh,shadowMesh;
 var aiParts=[],aiBodyParts=[],aiWheelMesh=null,aiHubMesh=null,playerGroup,playerParts={},flameL,flameR;
+var playerMarker=null,playerMarkerCone=null;
 var gaburiPool=[],rocketPool=[],projMeshPool={},hazardMeshPool=[];
 var MAXAI=224;
 
@@ -6094,6 +6129,24 @@ function buildKartModels(){
   flameR=new THREE.Mesh(flameGeo,flameMat.clone());flameR.position.set(-1.75,0.45,-0.42);
   flameL.visible=flameR.visible=false;
   playerGroup.add(flameL);playerGroup.add(flameR);
+  // Player marker: 225 karts share 14 colours, so ~16 rivals wear the
+  // exact same body/suit as the player and the kart is easy to lose
+  // in the pack (worst while spinning). A bouncing yellow arrow plus
+  // a ground ring keep "which one is me" readable at a glance. The
+  // arrow renders through other karts on purpose; the ring does not.
+  playerMarker=new THREE.Group();
+  var markerGeo=new THREE.ConeGeometry(0.55,0.95,4);markerGeo.rotateX(Math.PI);
+  playerMarkerCone=new THREE.Mesh(markerGeo,
+    new THREE.MeshBasicMaterial({color:0xffd400,depthTest:false,transparent:true,opacity:0.95}));
+  playerMarkerCone.renderOrder=20;
+  playerMarker.add(playerMarkerCone);
+  var ringGeo=new THREE.TorusGeometry(1.6,0.08,8,28);ringGeo.rotateX(Math.PI/2);
+  var markerRing=new THREE.Mesh(ringGeo,
+    new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.75,depthWrite:false}));
+  markerRing.position.y=-2.92;
+  playerMarker.add(markerRing);
+  playerMarker.visible=false;
+  scene.add(playerMarker);
   var exhGeo=new THREE.CylinderGeometry(0.11,0.13,0.4,8);exhGeo.rotateZ(Math.PI/2);
   [0.42,-0.42].forEach(function(z){
     var ex=new THREE.Mesh(exhGeo,new THREE.MeshLambertMaterial({color:0x9aa3ad}));
@@ -6248,7 +6301,13 @@ function setupRace(count,humans){
   boxes.forEach(function(b){b.active=true;b.respawn=0;});
   GIM.obstacles.forEach(function(o){o.disabledUntil=-10;});
   GIM_TIME=0;
-  raceTime=0;finishTimer=-1;playerLapShown=1;thunderReadyAt=0;blueReadyAt=0;
+  raceTime=0;finishTimer=-1;playerLapShown=1;
+  // Grace period for the two global items: with 225 karts the front
+  // rows reach the first item row ~2s in, so an ungated thunder (or
+  // leader shell) could spin/shrink the whole field before the
+  // player has even crossed the start line. They only enter the
+  // item pool once the opening pack fight has settled.
+  thunderReadyAt=25;blueReadyAt=20;
   steerHoldDir=0;steerHoldT=0;shake=0;
   var humanCount=humans?humans.length:1;
   var slotHuman={};
@@ -6370,10 +6429,8 @@ function rollItem(k){
 }
 function giveItem(k){
   var item=rollItem(k);
-  if(!k.isPlayer){
-    if(item==="thunder"&&raceTime<thunderReadyAt)item="turbo";
-    if(item==="blue"&&raceTime<blueReadyAt)item="red";
-  }
+  if(item==="thunder"&&raceTime<thunderReadyAt)item="turbo";
+  if(item==="blue"&&raceTime<blueReadyAt)item="red";
   k.item=item;
   k.itemCharges=item==="turbo3"?3:1;
   k.aiUseT=0.5+Math.random()*3.2;
@@ -6867,6 +6924,12 @@ function stepRace(dt){
     stepKart(k,inp,dt);
     updateTrackPos(k,dt);
     if(k.isPlayer&&wasDrifting&&!k.drifting&&prevCharge>=0.75)sfx("boost");
+    // mini-turbo tier cues: eyes stay on the road, so the blue /
+    // orange charge thresholds also speak (sparks + bar show them)
+    if(k.isPlayer&&k.drifting){
+      if(prevCharge<0.75&&k.driftCharge>=0.75)sfx("driftReady");
+      else if(prevCharge<1.7&&k.driftCharge>=1.7)sfx("driftMax");
+    }
     if(k.isPlayer&&k.airborne&&!wasAir&&k.vy>3.5)sfx("jump");
     if(k.isPlayer&&wasAir&&!k.airborne&&k.gimmickFx!=="splash"){
       // landing: dust, a thud on hard landings, speed kept
@@ -7229,10 +7292,23 @@ function updateHUD(dt){
     speed:$("speedNum"),fill:$("driftFill"),wrong:$("wrongWay")};
   var rankHtml=player.rank+"<small>/"+karts.length+"</small>";
   if(updateHUD._r!==rankHtml){updateHUD._r=rankHtml;hudEls.rank.innerHTML=rankHtml;}
-  if(player.rank!==lastRankShown){lastRankShown=player.rank;rankPop=1;}
+  // In a 225-kart pack the rank changes several times a second;
+  // popping on every change is constant jitter. Pop at most every
+  // 0.7s, tinted green for places gained and red for places lost,
+  // so the number reads as a trend instead of noise.
+  rankPopCd-=dt;
+  if(player.rank!==lastRankShown){
+    var rankGained=player.rank<lastRankShown;
+    lastRankShown=player.rank;
+    if(state==="race"&&rankPopCd<=0){
+      rankPop=1;rankPopCd=0.7;
+      hudEls.rank.style.color=rankGained?"#7dff8a":"#ff9a9a";
+    }
+  }
   if(rankPop>0){
     rankPop=Math.max(0,rankPop-dt*3.2);
     hudEls.rank.style.transform="scale("+(1+0.22*rankPop)+")";
+    if(rankPop<=0)hudEls.rank.style.color="";
   }
   var lap=clamp(Math.floor(player.progress/TRACK.L)+1,1,TOTAL_LAPS);
   var lapTxt=T("lap")+" "+lap+"/"+TOTAL_LAPS;
@@ -7361,6 +7437,12 @@ function syncVisuals(dt){
       pScale*(player.squashT>0?1.4:1+0.12*pLandSq),
       pScale*(player.squashT>0?0.16:1-0.22*pLandSq),
       pScale*(player.squashT>0?1.4:1+0.12*pLandSq));
+    if(playerMarker){
+      playerMarker.visible=state!=="menu";
+      playerMarker.position.set(player.x,player.y+3.15,player.z);
+      playerMarkerCone.position.y=Math.sin(raceTime*5.2)*0.22;
+      playerMarkerCone.rotation.y=raceTime*3.2;
+    }
     player.wheelAngle=(player.wheelAngle||0)+player.vf*dt/0.37;
     playerParts.wheels.forEach(function(w){
       w.group.rotation.y=w.front?-player.steerSm*0.42:0;
@@ -7560,7 +7642,13 @@ function updateCamera(dt){
   var dh=wrapAngle(targetH-camH);
   camH=wrapAngle(camH+dh*Math.min(1,(state==="countdown"?3.2:4.6)*dt));
   var fx=Math.cos(camH),fz=Math.sin(camH);
-  var back=state==="countdown"?12.5:10.2,height=state==="countdown"?5.8:4.7;
+  // Portrait phones: a 66-degree vertical FOV at ~0.5 aspect is only
+  // ~35 degrees across, a tunnel where karts beside you and the
+  // corner entry are off-screen. Pull back, raise, and widen as the
+  // aspect narrows; landscape (aspect>=1) is unchanged.
+  var portT=clamp((1-camera.aspect)/0.55,0,1);
+  var back=(state==="countdown"?12.5:10.2)+2.6*portT;
+  var height=(state==="countdown"?5.8:4.7)+1.5*portT;
   if(GIM.branch&&player.level===0){
     var cu=player.sDist/TRACK.L;
     if(cu>GIM.branch.deckU0-0.01&&cu<GIM.branch.deckU1+0.01)height=3.5; // under the deck
@@ -7573,7 +7661,7 @@ function updateCamera(dt){
   var rumble=(player.offroad&&!isPowered(player)&&Math.abs(player.vf)>14)?0.09:0;
   camera.position.y+=shy+(Math.random()-0.5)*rumble;
   camera.lookAt(player.x+fx*9+shx,player.y+1.7,player.z+fz*9);
-  var targetFov=(player.boostT>0||player.rocketT>0)?74:66;
+  var targetFov=((player.boostT>0||player.rocketT>0)?74:66)+7*portT;
   if(Math.abs(camera.fov-targetFov)>0.1){
     camera.fov+=(targetFov-camera.fov)*Math.min(1,5*dt);
     camera.updateProjectionMatrix();
