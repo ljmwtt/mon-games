@@ -219,9 +219,10 @@ const T={
   shareText:w=>'I won at COLOR MATCH! 🃏 '+w+' wins total https://ljmwtt.github.io/mon-games/color-match/'}
 };
 const COLORS=['red','blue','green','yellow'];
-let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,unoTimer,cursor=0;
+let deck,discard,hands,turn,dir,curColor,over,busy,unoArmed,cursor=0;
 let scores=[0,0,0,0],matchOver=false,paused=false,defendState=null,matchLive=false;
 let mySeat=0,unoSeat=-1,roundId=0,roundNo=1,lastWinner=-1,lastGained=0,countedRound=-1,lastMsg='',autoDrawKey='',lastAction=null;
+let cpuIdAtSeat=[0,1,2,3]; /* solo only: seat -> CPU number, shuffled each round */
 const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},code:null,humans:{0:true},names:{},started:false,busy:false,diag:'',hostDiag:{}};
 function isHuman(p){return !!NET.humans[p];}
 function isGuest(){return NET.mode==='guest';}
@@ -252,7 +253,7 @@ function buildDeck(){
 function monSanitizeName(n){if(typeof n!=='string')return '';return Array.from(n.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,10).join('');}
 function monMyName(){try{var s=JSON.parse(localStorage.getItem('mon-drive-session'));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return '';}
 function monEscHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function nameOf(p){if(p===mySeat)return T[lang].you;if(isHuman(p)&&NET.names&&NET.names[p])return NET.names[p];return isHuman(p)?T[lang].player(p+1):T[lang].cpu(p);}
+function nameOf(p){if(p===mySeat)return T[lang].you;if(isHuman(p)&&NET.names&&NET.names[p])return NET.names[p];return isHuman(p)?T[lang].player(p+1):T[lang].cpu(NET.mode?p:cpuIdAtSeat[p]);}
 function topCard(){return discard[discard.length-1];}
 function playable(card){const t=topCard();return card.c==='wild'||card.c===curColor||card.v===t.v;}
 function drawCards(p,k){
@@ -261,6 +262,8 @@ function drawCards(p,k){
       deck.forEach(c=>{if(c.c==='wild')delete c.chosen;});}
     if(deck.length)hands[p].push(deck.pop());
   }
+  /* Hand grew past one card: the UNO obligation ends, button goes. */
+  if(unoArmed&&unoSeat===p&&hands[p].length>1){unoArmed=false;unoSeat=-1;}
 }
 function cardHTML(card){
   const label=card.c==='wild'&&card.chosen?card.v:card.v;
@@ -321,7 +324,7 @@ function turnText(){
   if(selMulti)return T[lang].pickCards;
   if($('colorPick').style.display==='flex')return T[lang].pickColor;
   if(defendState)return defendState.defender===mySeat?T[lang].defendQ(defendState.total):T[lang].turnOf(nameOf(defendState.defender));
-  if(turn===mySeat)return busy?(lastMsg===T[lang].autoDraw?lastMsg:''):T[lang].yourTurn;
+  if(turn===mySeat)return busy?(lastMsg===T[lang].autoDraw?lastMsg:''):(lastMsg===T[lang].unoMiss?lastMsg:T[lang].yourTurn);
   if(lastAction&&lastAction.p===turn)return ''; /* 出した直後の移行中 */
   return T[lang].turnOf(nameOf(turn));
 }
@@ -354,22 +357,34 @@ function render(){
   $('lastAction').textContent=lastActionText();
   $('msg').textContent=turnText();
   $('drawBtn').style.display=(!defendState&&turn===mySeat&&!over&&!busy)?'':'none';
-  $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed)?'inline-block':'none';
+  $('unoBtn').style.display=(unoSeat===mySeat&&unoArmed&&hands[mySeat]&&hands[mySeat].length===1)?'inline-block':'none';
   fitHand();requestAnimationFrame(fitHand);
   if(NET.mode==='host')netBroadcastState();
 }
 function msg(s){lastMsg=s;$('msg').textContent=s;}
-function nextPlayer(step=1){turn=(turn+dir*step+8)%4;}
+function nextPlayer(step=1){turn=(turn+dir*step+8)%4;
+  if(lastMsg===T[lang].unoMiss)lastMsg=''; /* penalty note ends with the turn */}
 function newGame(resetMatch=true){
   if(resetMatch){scores=[0,0,0,0];roundNo=1;}else roundNo++;
+  if(!NET.mode){
+    /* Solo: shuffle which CPU sits in seats 1-3 every round. Your
+       seat stays at the bottom; each CPU's name and score follow
+       that CPU to its new seat instead of staying with the seat. */
+    const scoreByCpu={};
+    for(let seat=1;seat<4;seat++)scoreByCpu[cpuIdAtSeat[seat]]=scores[seat]||0;
+    shuffle([1,2,3]).forEach((id,i)=>{
+      const seat=i+1;cpuIdAtSeat[seat]=id;scores[seat]=scoreByCpu[id]||0;
+    });
+  }
   deck=buildDeck();discard=[];hands=[[],[],[],[]];dir=1;over=false;matchOver=false;busy=false;unoArmed=false;unoSeat=-1;lastWinner=-1;roundId++;selMulti=null;defendState=null;lastAction=null;$('defend').style.display='none';
-  clearTimeout(unoTimer);$('unoBtn').style.display='none';$('over').style.display='none';
+  $('unoBtn').style.display='none';$('over').style.display='none';
   $('colorPick').style.display='none';
   for(let p=0;p<4;p++)drawCards(p,7);
   let first;
   do{first=deck.pop();if(first.c==='wild')deck.unshift(first);}while(first.c==='wild');
-  discard.push(first);curColor=first.c;turn=0;cursor=0;
-  msg(T[lang].yourTurn);render();maybeCpu();
+  discard.push(first);curColor=first.c;
+  turn=NET.mode?0:rnd(4);cursor=0;
+  msg(turn===mySeat?T[lang].yourTurn:T[lang].turnOf(nameOf(turn)));render();maybeCpu();
 }
 function afterPlay(p,card){
   const n=card._n||1;
@@ -399,12 +414,38 @@ function defendable(c){
   if(!['⊘','⇄','+2','+4'].includes(c.v))return false;
   return c.v==='+4'||c.v===topCard().v||c.c===curColor;
 }
+function checkUno(p){
+  /* Called whenever a play (normal or defend) may leave p with one
+     card. Humans get the UNO button, which stays until their next
+     turn begins (see unoTurnStart); there is no time limit. CPUs
+     call UNO right away. The host runs this for online guests too,
+     and unoSeat/unoArmed ride along in the broadcast state. */
+  if(hands[p].length!==1)return false;
+  if(isHuman(p)){unoArmed=true;unoSeat=p;}
+  else msg(T[lang].unoCall(nameOf(p)));
+  return true;
+}
+function unoTurnStart(p){
+  /* The one place the UNO penalty is judged: p's own turn is about
+     to begin. Still one card and undeclared -> draw 2, then play the
+     turn as usual. Hand grew meanwhile -> obligation just ends.
+     Being skipped never reaches here, so the grace period extends
+     to the next turn that actually comes. Disarms first, so repeat
+     calls in the same turn cannot penalize twice. */
+  if(!unoArmed||unoSeat!==p||over)return false;
+  unoArmed=false;unoSeat=-1;
+  if(hands[p].length!==1)return false;
+  drawCards(p,2);setLastDraw(p,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);
+  return true;
+}
 function defendChain(defender,total){
   const has=v=>hands[defender].some(c=>c.v===v&&defendable(c));
   const canDefend=has('⊘')||has('⇄')||has('+2')||has('+4');
   if(!canDefend||(!isHuman(defender)&&Math.random()>=0.85)){
     drawCards(defender,total);setLastDraw(defender,total);msg(T[lang].plus(nameOf(defender),total));
-    busy=false;turn=defender;nextPlayer(1);render();later(maybeCpu,800);return;
+    /* Lock input during the pause so the next player cannot act
+       before maybeCpu judges an undeclared UNO at their turn start. */
+    busy=true;turn=defender;nextPlayer(1);render();later(maybeCpu,800);return;
   }
   if(isHuman(defender)){defendPrompt(defender,total);return;}
   const kinds=['⊘','⇄','+2','+4'].filter(has);
@@ -428,8 +469,11 @@ function doDefend(defender,kind,total,chosen,idx,multi){
   if(kind==='⇄'&&n%2)dir*=-1;
   if(kind==='+2')total+=2*n;
   if(kind==='+4')total+=4*n;
-  msg(T[lang].passed(nameOf(defender),total));
+  const passedMsg=T[lang].passed(nameOf(defender),total);
+  msg(passedMsg);
   if(hands[defender].length===0)return endGame(defender);
+  if(checkUno(defender)&&!isHuman(defender))
+    msg(passedMsg+'　'+T[lang].unoCall(nameOf(defender)));
   turn=defender;nextPlayer(kind==='⊘'?n:1);const nxt=turn;render();
   later(()=>defendChain(nxt,total),850);
 }
@@ -466,13 +510,7 @@ function playCard(p,idx,chosenColor,multi){
   if(!RULES.symbolFinish&&hands[p].length===1&&!/^\d$/.test(hands[p][0].v)){
     drawCards(p,3);msg(T[lang].symDraw(nameOf(p)));beep(240,.25,'square',.08);
   }
-  if(hands[p].length===1){
-    if(isHuman(p)){unoArmed=true;unoSeat=p;
-      clearTimeout(unoTimer);
-      unoTimer=setTimeout(function unoTick(){if(paused){unoTimer=setTimeout(unoTick,300);return;}if(unoArmed&&unoSeat===p){unoArmed=false;unoSeat=-1;
-        drawCards(p,2);msg(T[lang].unoMiss);beep(200,.25,'square',.08);render();}},3500);
-    }else msg(T[lang].unoCall(nameOf(p)));
-  }
+  checkUno(p);
   render();
   later(()=>afterPlay(p,card),650);
 }
@@ -570,6 +608,10 @@ function cpuColor(p){
 function maybeCpu(){
   if(isGuest()){render();return;}
   if(over||isHuman(turn)){
+    /* A human turn is beginning (defending does not count): judge
+       an undeclared UNO now, before playable/auto-draw checks, so
+       the 2 penalty cards are part of this turn's hand. */
+    const unoPenalized=!over&&!defendState&&unoTurnStart(turn);
     if(!over&&!defendState&&hands[turn]&&!hands[turn].some(playable)){
       /* 出せるカードがない人間の番は、少し間を置いて自動で1枚引く（防御時は対象外） */
       const p=turn,rid=roundId,key=rid+':'+p+':'+hands[p].length+':'+discard.length;
@@ -585,7 +627,7 @@ function maybeCpu(){
       }
       render();return;
     }
-    busy=false;if(turn===mySeat&&!over&&!defendState)msg(T[lang].yourTurn);render();return;}
+    busy=false;if(turn===mySeat&&!over&&!defendState)msg(unoPenalized?T[lang].unoMiss:T[lang].yourTurn);render();return;}
   busy=true;render();
   later(()=>{
     const p=turn;const idx=cpuChoose(p);
@@ -598,7 +640,7 @@ function maybeCpu(){
 }
 function cardPoints(c){return c.c==='wild'?50:(c.v==='⊘'||c.v==='⇄'||c.v==='+2')?20:+c.v;}
 function endGame(p){
-  over=true;busy=false;selMulti=null;lastWinner=p;clearTimeout(unoTimer);unoArmed=false;unoSeat=-1;$('unoBtn').style.display='none';
+  over=true;busy=false;selMulti=null;lastWinner=p;unoArmed=false;unoSeat=-1;$('unoBtn').style.display='none';
   let gained=0;hands.forEach((h,i)=>{if(i!==p)h.forEach(c=>gained+=cardPoints(c));});
   lastGained=gained;if(RULES.points)scores[p]+=gained;matchOver=!RULES.points||scores[p]>=500;
   if(countedRound!==roundId){countedRound=roundId;
@@ -620,7 +662,7 @@ $('deck').onclick=()=>$('drawBtn').onclick();
 $('unoBtn').onclick=()=>{
   if(!unoArmed||unoSeat!==mySeat)return;
   if(isGuest()){netSend({t:'act',a:'uno'});unoArmed=false;$('unoBtn').style.display='none';return;}
-  unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
+  unoArmed=false;unoSeat=-1;
   $('unoBtn').style.display='none';msg(T[lang].unoCall(nameOf(mySeat)));beep(1180,.15,'triangle',.14);render();
 };
 function openNewGame(){matchLive=false;rulesReturn=false;paused=true;drawRules();syncChrome();
@@ -1769,6 +1811,7 @@ function netGuestGone(pid){
   const seat=NET.seatOf[pid];
   if(seat===undefined)return;
   delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.humans[seat];delete NET.names[seat];
+  if(unoSeat===seat){unoArmed=false;unoSeat=-1;} /* CPU takeover calls UNO itself */
   msg(T[lang].netLeftCpu(nameOf(seat)));
   netBroadcastLobby();drawRules();
   if(NET.started&&!over){
@@ -1848,7 +1891,7 @@ function netApplyState(st){
 function netHostAction(seat,d){
   if(over||!NET.started)return;
   if(d.a==='uno'){
-    if(unoArmed&&unoSeat===seat){unoArmed=false;unoSeat=-1;clearTimeout(unoTimer);
+    if(unoArmed&&unoSeat===seat){unoArmed=false;unoSeat=-1;
       msg(T[lang].unoCall(nameOf(seat)));render();}
     return;
   }
