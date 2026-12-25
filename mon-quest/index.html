@@ -870,11 +870,22 @@ const T={
   astro:["星読みの翁「星が 隠れてから、夜空の道しるべが 見えんのじゃ」","星読みの翁「ルナは よく当たる星読みじゃ。あの子を 連れて行きなされ」"],
   kid2:["チビ「噴水に コインを 投げると 願いが かなうんだって！」","チビ「ぼくは 魔王が いなくなるように 願ったよ」"],
   grandma:["おばあさん「宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ」"],
+  questAsk:["おばあさん「あら、勇者さん。実は『ほしのブローチ』を 落としてしまって…」","おばあさん「若いころからの 宝物なの。噴水の 北がわで 星を 見ていたときだと 思うの。きらきら 光るはずだから、見つけたら 持ってきておくれ」"],
+  questAskLuna:"ルナ「噴水の 北がわね。星の光を 探すのは、わたしの 得意分野だよ！」",
+  questHint:["おばあさん「噴水の 北がわ、道の上を よく見ておくれ。星みたいに 光ってるはずだよ」"],
+  questHintLuna:"ルナ「北がわの 道だよ。きらっと 光るもの、見逃さないでね」",
+  questFound:["✨ ほしのブローチを 見つけた！"],
+  questFoundLuna:"ルナ「あった！ おばあさんの 宝物だね。届けに 行こう」",
+  questFoundSolo:"おばあさんに 届けよう。",
+  questThanks:["おばあさん「まあ、ブローチ！ ありがとう、勇者さん。若いころ、星見の塔で もらった 宝物なの」","おばあさん「これは お礼だよ。旅の 足しに しておくれ」","💰 20ゴールドと 🌿 やくそう2つを もらった！"],
+  questDone:["おばあさん「ブローチ、大事にするね。宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ。無理しないでね」"],
+  questMenuActive:"📌 おつかい: 噴水の北で ブローチ探し",
+  questMenuFound:"📌 おつかい: ブローチを 届ける",
   lamp:"星型の街灯が、やさしく 町を照らしている。",
   innTitle:"🛏 ほしぞら宿屋",innGreet:"宿屋「一泊 10ゴールドで、HPとMPが 全回復するよ。泊まるかい？」",
   innStay:"🛏 泊まる（10ゴールド）",innDone:"ぐっすり 眠った！ HPとMPが 全回復した！",
   shopTitle:"🌿 ほしぞら道具屋",shopGreet:"道具屋「いらっしゃい！ 旅の支度は できてるかい？」",
-  buyHerb:"🌿 やくそう（8ゴールド）",buyBrace:"💪 てつのうでわ こうげき+2（70ゴールド）",buyCape:"🧣 まもりのマント ぼうぎょ+2（70ゴールド）",
+  buyHerb:"🌿 やくそう（8ゴールド）",buyBrace:"💪 てつのうでわ 攻+2（70ゴールド）",buyCape:"🧣 まもりのマント 防+2（70ゴールド）",
   boughtHerb:"やくそうを 買った！",boughtBrace:"てつのうでわを 身につけた！ こうげきが 2 あがった！",boughtCape:"まもりのマントを 身につけた！ ぼうぎょが 2 あがった！",
   owned:"（もう持っている）",noGold:"ゴールドが たりない…",closeShop:"やめる",
   lunaAtk:"ルナは ほしくずを となえた！",lunaHeal:"ルナは ほしのしずくを となえた！",
@@ -917,6 +928,17 @@ const T={
   astro:["Stargazer: Since the stars were hidden, the night sky shows no road signs.","Stargazer: Luna reads the stars true. Take her with you."],
   kid2:["Chibi: If you toss a coin in the fountain, your wish comes true!","Chibi: I wished for the Demon King to go away."],
   grandma:["Grandma: Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them."],
+  questAsk:["Grandma: Oh, hero. The truth is, I have lost my Star Brooch, a treasure I have kept since I was young...","Grandma: I think it fell while I was watching the stars on the north side of the fountain. It should sparkle. If you find it, please bring it back to me."],
+  questAskLuna:"Luna: The north side of the fountain, right? Finding starlight is my specialty!",
+  questHint:["Grandma: Look carefully on the path north of the fountain. It should shine like a little star."],
+  questHintLuna:"Luna: The path on the north side. Keep an eye out for a sparkle.",
+  questFound:["✨ Found the Star Brooch!"],
+  questFoundLuna:"Luna: There it is! Grandma's treasure. Let's take it back to her.",
+  questFoundSolo:"Take it back to Grandma.",
+  questThanks:["Grandma: Oh, my brooch! Thank you, hero. I received it at the Stargazing Tower when I was young.","Grandma: This is for you. Put it toward your journey.","Got 💰 20 gold and 🌿 2 herbs!"],
+  questDone:["Grandma: I will treasure this brooch. Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them. Take care out there."],
+  questMenuActive:"📌 Errand: Find the Star Brooch north of the fountain",
+  questMenuFound:"📌 Errand: Return the brooch to Grandma",
   lamp:"A star-shaped lamp gently lights the town.",
   innTitle:"🛏 Starry Inn",innGreet:"Innkeeper: 10 gold a night, and HP and MP fully recover. Stay with us?",
   innStay:"🛏 Stay the night (10 gold)",innDone:"You slept soundly! HP and MP fully recovered!",
@@ -950,13 +972,15 @@ const hero={name:'',lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,he
 function heroName(){return hero.name||T[lang].hero;}
 function fillName(s){return String(s).split('{name}').join(heroName());}
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
-function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',
+function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
 let flags=freshFlags();
 function normalizeFlags(f){
   const base=freshFlags();if(!f)return base;
   const out=Object.assign(base,f);
   out.chests=f.chests||{};out.equip=f.equip||{};
+  /* first subquest (grandma's brooch); old saves start at 'none' */
+  if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
   out.luna=Object.assign(base.luna,f.luna||{});
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
@@ -1348,8 +1372,36 @@ function interact(){
     }
     if(n.key==='inn'){openShop('inn');return;}
     if(n.key==='shop'){openShop('shop');return;}
+    if(n.key==='grandma'){
+      const t=T[lang],withLuna=flags.luna.joined;
+      if(flags.subquest==='none'){
+        const lines=t.questAsk.slice();if(withLuna)lines.push(t.questAskLuna);
+        showMsg(lines,()=>{flags.subquest='active';save();});return;
+      }
+      if(flags.subquest==='active'){
+        const lines=t.questHint.slice();if(withLuna)lines.push(t.questHintLuna);
+        showMsg(lines);return;
+      }
+      if(flags.subquest==='found'){
+        showMsg(t.questThanks,()=>{
+          if(flags.subquest!=='found')return; /* reward once only */
+          flags.subquest='done';hero.gold+=20;hero.herbs+=2;
+          updateHud();se.level();save();
+        });return;
+      }
+      showMsg([t.questDone[n.i%t.questDone.length]]);n.i++;return;
+    }
     const key=(curMap==='town'&&flags.lantern)?n.key+'After':n.key;
     const lines=T[lang][key]||T[lang][n.key];showMsg([lines[n.i%lines.length]]);n.i++;return;
+  }
+  /* brooch sparkling on the path north of the fountain */
+  if(curMap==='starry'&&flags.subquest==='active'&&
+     ((Math.abs(fx-12.5)<.85&&Math.abs(fy-7.5)<.85)||
+      Math.hypot(player.x-12.5,player.y-7.5)<.65)){
+    const t=T[lang];
+    showMsg(t.questFound.concat(flags.luna.joined?t.questFoundLuna:t.questFoundSolo),
+      ()=>{flags.subquest='found';se.level();save();});
+    return;
   }
   const t=tileAt(fx,fy);
   if(t==='S')showMsg([curMap==='town'?T[lang].sign:curMap==='cave'?T[lang].csign:curMap==='highland'?T[lang].hsign:curMap==='starry'?T[lang].starSign:T[lang].fsign]);
@@ -1429,6 +1481,8 @@ function renderMenu(msg){
     '　MP '+hero.mp+'/'+hero.maxmp+'　'+(ja?'攻':'ATK')+hero.atk+'　'+(ja?'防':'DEF')+hero.def];
   if(L.joined)lines.push((ja?'ルナ':'LUNA')+'　Lv'+L.lv+'　HP '+Math.max(0,L.hp)+'/'+L.maxhp+'　MP '+L.mp+'/'+L.maxmp);
   lines.push('💰 '+hero.gold+'　🌿 '+(ja?'やくそう':'Herbs')+' ×'+hero.herbs);
+  if(flags.subquest==='active')lines.push(T[lang].questMenuActive);
+  else if(flags.subquest==='found')lines.push(T[lang].questMenuFound);
   const eq=[];
   if(flags.chests['21,1'])eq.push(ja?'✨ひかりのうでわ':'✨ Bracelet of Light');
   if(flags.equip.brace)eq.push(ja?'💪てつのうでわ':'💪 Iron Bracelet');
@@ -1691,7 +1745,7 @@ function startBattle(kind){
   $('bmenu').style.display='none';
   bmsg(T[lang].appear(battle.name));
   tone(57,.3,'sawtooth',.05);tone(60,.3,'sawtooth',.05,.12);
-  setTimeout(()=>{if(battle&&battle.phase==='intro')showMenu();},950);
+  setTimeout(()=>{if(battle&&battle.phase==='intro')showMenu();},800);
 }
 function bmsg(s){$('bmsg').textContent=fillName(s);}
 function showMenu(){
@@ -1733,40 +1787,40 @@ async function doCmd(cmd){
   const B=battle;
   if(cmd==='flee'){
     bmsg(T[lang].fleeOk);se.flee();
-    if(Math.random()<.68){await wait(750);endBattle('flee');return;}
-    bmsg(T[lang].fleeNg);await wait(850);await enemyTurn();return;
+    if(Math.random()<.68){await wait(650);endBattle('flee');return;}
+    bmsg(T[lang].fleeNg);await wait(750);await enemyTurn();return;
   }
   if(cmd==='item'){
     if(hero.herbs<1){bmsg(T[lang].noitem);await wait(700);showMenu();return;}
     hero.herbs--;const heal=Math.min(18,hero.maxhp-hero.hp);hero.hp+=heal;
     bmsg(T[lang].item+' '+T[lang].heal(heal));se.heal();
     popup(150,250,'+'+heal,'#57e389');burst(150,300,'#57e389',12);updateHud();
-    await wait(950);await afterHero();return;
+    await wait(820);await afterHero();return;
   }
   if(cmd==='spell'){
     if(hero.mp<3){bmsg(T[lang].nomp);await wait(700);showMenu();return;}
     hero.mp-=3;updateHud();
     bmsg(T[lang].spell);se.spell();B.heroLunge=1;
-    await wait(420);
+    await wait(340);
     let dmg=10+Math.floor(Math.random()*7)+hero.lv;
     const weak=B.weak==='spell';
     if(weak)dmg=Math.round(dmg*1.5);
     B.hp-=dmg;B.flash=1;B.shake=1;
     burst(VW-210,VH*.635-75,'#ffd75e',22);popup(VW-210,VH*.635-135,dmg,'#ffd75e');
     bmsg((weak?T[lang].weak+' ':'')+T[lang].dmg(B.name,dmg));se.hit();
-    await wait(950);
+    await wait(820);
     if(B.hp<=0){await victory();return;}
     await afterHero();return;
   }
   // attack
   bmsg(T[lang].attack);B.heroLunge=1;
-  await wait(380);
+  await wait(320);
   const crit=Math.random()<1/16;
   let dmg=Math.max(1,Math.round((hero.atk+Math.random()*4-B.def)*(crit?1.7:1)));
   B.hp-=dmg;B.flash=1;B.shake=1;
   burst(VW-210,VH*.635-65,'#ffffff',crit?24:13);popup(VW-210,VH*.635-135,dmg,crit?'#ff9a3a':'#fff');
   bmsg((crit?T[lang].crit+' ':'')+T[lang].dmg(B.name,dmg));se.hit();
-  await wait(950);
+  await wait(820);
   if(B.hp<=0){await victory();return;}
   await afterHero();
 }
@@ -1785,7 +1839,7 @@ async function lunaTurn(){
     L.mp-=4;const heal=Math.min(16+L.lv*2,hero.maxhp-hero.hp);hero.hp+=heal;
     bmsg(T[lang].lunaHeal+' '+T[lang].heal(heal));se.heal();
     popup(150,250,'+'+heal,'#57e389');burst(150,300,'#a7f3c9',14);updateHud();
-    await wait(950);return;
+    await wait(820);return;
   }
   let dmg;
   if(L.mp>=3){L.mp-=3;dmg=7+Math.floor(Math.random()*6)+L.lv;
@@ -1793,32 +1847,32 @@ async function lunaTurn(){
     bmsg(T[lang].lunaAtk);se.spell();burst(VW-210,VH*.635-85,'#a5c8ff',20);}
   else{dmg=4+Math.floor(Math.random()*4)+Math.floor(L.lv/2);
     bmsg(lang==='ja'?'ルナの こうげき！':'Luna attacks!');}
-  updateHud();await wait(420);
+  updateHud();await wait(340);
   B.hp-=dmg;B.flash=1;B.shake=1;
   popup(VW-210,VH*.635-135,dmg,'#a5c8ff');se.hit();
   bmsg(T[lang].dmg(B.name,dmg));
-  await wait(950);
+  await wait(820);
 }
 async function enemyTurn(){
   const B=battle;if(!B)return;
   const L=flags.luna;
   const targetLuna=L.joined&&L.hp>0&&Math.random()<.4;
-  B.lunge=1;await wait(380);
+  B.lunge=1;await wait(320);
   if(targetLuna){
     const dmg=Math.max(1,Math.round(B.atk+Math.random()*3-(2+L.lv)*.7));
     L.hp-=dmg;B.lunaFlash=1;updateHud();se.hurt();
     popup(268,240,dmg,'#ff8f8f');burst(268,300,'#ff8f8f',10);
     bmsg(lang==='ja'?B.name+'の こうげき！ ルナは '+dmg+'の ダメージを うけた！'
                      :B.name+' attacks! Luna takes '+dmg+' damage!');
-    await wait(1000);
-    if(L.hp<=0){L.hp=0;bmsg(T[lang].lunaDown);updateHud();await wait(1000);}
+    await wait(860);
+    if(L.hp<=0){L.hp=0;bmsg(T[lang].lunaDown);updateHud();await wait(860);}
     showMenu();return;
   }
   const dmg=Math.max(1,Math.round(B.atk+Math.random()*3-hero.def*.7));
   hero.hp-=dmg;B.heroFlash=1;updateHud();se.hurt();
   popup(150,220,dmg,'#ff8f8f');burst(150,290,'#ff8f8f',10);
   bmsg(T[lang].hurt(B.name,dmg));
-  await wait(1000);
+  await wait(860);
   if(hero.hp<=0){await defeat();return;}
   showMenu();
 }
@@ -1827,14 +1881,14 @@ async function victory(){
   burst(VW-210,VH*.635-65,'#ffd75e',30);
   hero.exp+=B.exp;hero.gold+=B.gold;updateHud();
   bmsg(T[lang].win(B.name,B.exp,B.gold));
-  await wait(1300);
+  await wait(1150);
   while(hero.exp>=expNext(hero.lv)){
     hero.exp-=expNext(hero.lv);hero.lv++;
     hero.maxhp+=5;hero.maxmp+=2;hero.atk+=2;hero.def+=1;
     hero.hp=Math.min(hero.maxhp,hero.hp+8);hero.mp=hero.maxmp;
     bmsg(T[lang].level(hero.lv));se.level();updateHud();
     burst(150,260,'#7dd3fc',26);
-    await wait(1300);
+    await wait(1150);
   }
   const L=flags.luna;
   if(L.joined){
@@ -1846,7 +1900,7 @@ async function victory(){
       L.hp=Math.min(L.maxhp,L.hp+8);L.mp=L.maxmp;
       bmsg(T[lang].lunaLevel(L.lv));se.level();updateHud();
       burst(268,280,'#a5c8ff',24);
-      await wait(1300);
+      await wait(1150);
     }
   }
   endBattle('win');
@@ -2608,6 +2662,32 @@ function loop(now){
     }
   }});
   items.sort((a,b)=>a.y-b.y).forEach(a=>a.f());
+  if(curMap==='starry'&&flags.subquest==='active'){
+    /* the lost brooch: a gold star glinting on the path, with a soft
+       glow and rising sparkles so the eye finds it while walking */
+    const bx=12.5*TS,by=7.5*TS,pulse=.7+.3*Math.sin(now/280);
+    const g=ctx.createRadialGradient(bx,by,2,bx,by,30);
+    g.addColorStop(0,'rgba(255,225,140,'+(.68*pulse)+')');g.addColorStop(1,'rgba(255,225,140,0)');
+    ctx.fillStyle=g;ctx.fillRect(bx-30,by-30,60,60);
+    ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(bx,by+7,9,2.8,0,0,7);ctx.fill();
+    ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(bx,by+Math.sin(now/420)*1.6);
+    ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?4.1:9.8;
+      ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#c99a2e';ctx.lineWidth=1.4;ctx.stroke();ctx.restore();
+    ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(bx,by+Math.sin(now/420)*1.6,2.2,0,7);ctx.fill();
+    for(let i=0;i<3;i++){const ph=((now/900)+i/3)%1;
+      ctx.fillStyle='rgba(255,243,196,'+(1-ph)+')';
+      ctx.beginPath();ctx.arc(bx-9+i*9,by-4-ph*15,1.7,0,7);ctx.fill();}
+  }
+  if(curMap==='starry'&&(flags.subquest==='none'||flags.subquest==='found')){
+    /* "!" over grandma: she has something to ask / something to receive */
+    const gm=starryNpcs.find(n=>n.key==='grandma');
+    if(gm){const gx=gm.x*TS,gy=gm.y*TS-34+Math.sin(now/320)*2.4;
+      ctx.fillStyle='rgba(255,248,230,.95)';ctx.strokeStyle='#7a4a24';ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.arc(gx,gy,8.6,0,7);ctx.fill();ctx.stroke();
+      ctx.fillStyle='#c0392b';ctx.font='800 12px "M PLUS Rounded 1c",sans-serif';
+      ctx.textAlign='center';ctx.fillText('!',gx,gy+4.4);}
+  }
   ctx.restore();
   if(curMap==='cave'){
     // lantern darkness: warm pool of light around Mon, flickering
