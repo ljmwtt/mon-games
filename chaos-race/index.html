@@ -6301,13 +6301,7 @@ function setupRace(count,humans){
   boxes.forEach(function(b){b.active=true;b.respawn=0;});
   GIM.obstacles.forEach(function(o){o.disabledUntil=-10;});
   GIM_TIME=0;
-  raceTime=0;finishTimer=-1;playerLapShown=1;
-  // Grace period for the two global items: with 225 karts the front
-  // rows reach the first item row ~2s in, so an ungated thunder (or
-  // leader shell) could spin/shrink the whole field before the
-  // player has even crossed the start line. They only enter the
-  // item pool once the opening pack fight has settled.
-  thunderReadyAt=25;blueReadyAt=20;
+  raceTime=0;finishTimer=-1;playerLapShown=1;thunderReadyAt=0;blueReadyAt=0;
   steerHoldDir=0;steerHoldT=0;shake=0;
   var humanCount=humans?humans.length:1;
   var slotHuman={};
@@ -6429,8 +6423,10 @@ function rollItem(k){
 }
 function giveItem(k){
   var item=rollItem(k);
-  if(item==="thunder"&&raceTime<thunderReadyAt)item="turbo";
-  if(item==="blue"&&raceTime<blueReadyAt)item="red";
+  if(!k.isPlayer){
+    if(item==="thunder"&&raceTime<thunderReadyAt)item="turbo";
+    if(item==="blue"&&raceTime<blueReadyAt)item="red";
+  }
   k.item=item;
   k.itemCharges=item==="turbo3"?3:1;
   k.aiUseT=0.5+Math.random()*3.2;
