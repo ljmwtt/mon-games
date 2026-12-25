@@ -27,7 +27,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 #hud .hpfill{height:100%;background:linear-gradient(90deg,#57e389,#b6f09c);transition:width .3s}
 #hud .mpbar{width:110px;height:6px;background:#10203a;border-radius:3px;overflow:hidden;margin-top:2px}
 #hud .mpfill{height:100%;background:linear-gradient(90deg,#4aa3df,#9fd8ef);transition:width .3s}
-#msg{position:absolute;left:3%;right:3%;bottom:3%;min-height:76px;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;display:none;z-index:5}
+#msg{word-break:keep-all;overflow-wrap:anywhere;position:absolute;left:3%;right:3%;bottom:3%;min-height:76px;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;display:none;z-index:5}
 #msg .next{position:absolute;right:14px;bottom:6px;animation:bob .7s infinite alternate;font-size:14px}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(4px)}}
 #title{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(10,16,44,.25),rgba(10,16,44,.72) 78%);text-align:center;padding:16px}
@@ -44,7 +44,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 @media(pointer:coarse){#pad.on,#btnA.on{display:block}}
 /* battle */
 #battleUI{position:absolute;left:3%;right:3%;bottom:3%;z-index:5;display:none;gap:10px}
-#bmsg{flex:1;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;min-height:64px}
+#bmsg{word-break:keep-all;overflow-wrap:anywhere;flex:1;background:rgba(8,12,28,.93);border:3px solid #fff;border-radius:14px;padding:12px 16px;font-size:clamp(15px,2.6vw,20px);font-weight:700;line-height:1.5;min-height:64px}
 #bmenu{display:none;grid-template-columns:1fr 1fr;gap:8px;width:min(46%,300px)}
 #bmenu button{font-family:'DotGothic16',sans-serif;font-size:clamp(15px,3vw,21px);background:rgba(8,12,28,.93);color:#fff;border:3px solid #fff;border-radius:12px;padding:6px 6px;cursor:pointer;text-align:left}
 #bmenu button.sel{background:#ffd75e;color:#222}
@@ -52,9 +52,9 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 #hudLuna{display:none;color:#c9d8ff}
 #shop{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;z-index:6;width:min(92%,520px);background:rgba(8,12,28,.95);border:3px solid #fff;border-radius:14px;padding:12px 14px;display:none}
 #shopTitle{font-family:'DotGothic16',sans-serif;font-size:19px;color:#ffd75e;margin-bottom:4px}
-#shopMsg{font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
+#shopMsg{word-break:keep-all;overflow-wrap:anywhere;font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
 #shopList{display:grid;gap:8px}
-#shopList button{font-family:inherit;font-weight:800;font-size:min(16px,4.1vw);white-space:nowrap;text-align:left;background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 12px;cursor:pointer}
+#shopList button{min-width:0;font-family:inherit;font-weight:800;font-size:min(16px,4.1vw);white-space:nowrap;text-align:left;background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 12px;cursor:pointer}
 #shopList button:disabled{opacity:.45;cursor:default}
 #shopList button:active{background:#ffd75e;color:#222}
 @media(max-aspect-ratio:1/1){#shop{position:fixed;bottom:auto;top:calc(46px + 75vw + 12px)}}
@@ -202,7 +202,7 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
   #msg{position:fixed;left:12px;right:118px;top:auto;bottom:18px;min-height:180px}
   /* title covers the whole area under the header, not just the stage */
   #title{position:fixed;top:46px;left:0;right:0;bottom:0;gap:18px}
-  #title h1{font-size:min(11vw,54px)}
+  #title h1{font-size:min(9.6vw,54px);white-space:nowrap}
   #startBtn{font-size:22px;padding:13px 36px}
   #battleUI{position:absolute;left:3%;right:3%;top:auto;bottom:12px}
   body.in-battle #battleUI{top:auto;bottom:12px}
@@ -811,7 +811,7 @@ body:not(.in-battle) #hudLuna{display:none!important}
   <button id="muteBtn" aria-label="sound">🔊</button>
 </div>
 <div id="wrap"><div id="stage">
-  <canvas id="cv" width="640" height="480"></canvas>
+  <canvas id="cv" width="640" height="480" role="img" aria-label="Ayumon Quest game screen"></canvas>
   <div id="hud"><span id="hudName">もん　Lv1</span><div class="hpbar"><div class="hpfill" id="hpFill" style="width:100%"></div></div><span id="hudHp">HP 24/24</span><div class="mpbar"><div class="mpfill" id="mpFill" style="width:100%"></div></div><span id="hudMp">MP 6/6　💰0</span><div id="hudLuna"></div></div>
   <div id="msg"><span id="msgText"></span><span class="next">▼</span></div>
   <div id="battleUI"><div id="bmsg"></div><div id="bmenu">
@@ -834,10 +834,10 @@ body:not(.in-battle) #hudLuna{display:none!important}
     <div id="nameBtns"><button id="nameCancel">やめる</button><button id="nameOk">これで決定</button></div>
   </div>
   <div id="pad">
-    <button class="u" data-dir="up">▲</button><button class="d" data-dir="down">▼</button>
-    <button class="l" data-dir="left">◀</button><button class="r" data-dir="right">▶</button>
+    <button class="u" data-dir="up" aria-label="up">▲</button><button class="d" data-dir="down" aria-label="down">▼</button>
+    <button class="l" data-dir="left" aria-label="left">◀</button><button class="r" data-dir="right" aria-label="right">▶</button>
   </div>
-  <button id="btnA">A</button>
+  <button id="btnA" aria-label="A: talk / confirm">A</button>
   <button id="btnMenu">メニュー</button>
   <div id="fade"></div>
 </div></div>
@@ -869,6 +869,8 @@ const T={
   lunaJoin:["ルナ「あ、サングラスの勇者さん！ わたしは ルナ。星見の塔で 星を 読んでるの」","ルナ「黒い雲が 星を隠してから、町のみんな 不安なの。魔王が 町の宝を うばったって 本当？」","ルナ「わたしの星の魔法、きっと役に立つよ。一緒に 北の城へ 行かせて！」","⭐ ルナが 仲間に なった！ 戦闘で 星の魔法と 回復で 助けてくれる。"],
   astro:["星読みの翁「星が 隠れてから、夜空の道しるべが 見えんのじゃ」","星読みの翁「ルナは よく当たる星読みじゃ。あの子を 連れて行きなされ」"],
   kid2:["チビ「噴水に コインを 投げると 願いが かなうんだって！」","チビ「ぼくは 魔王が いなくなるように 願ったよ」"],
+  astroAfter:["星読みの翁「ルナと 一緒なら、黒い雲の 先も 読めるはずじゃ」","星読みの翁「北の城へは 星見の塔の 先じゃ。準備を 整えて 行きなされ」"],
+  kidDone:["チビ「おばあさんの ブローチ、見つかったんだって！」","チビ「噴水の 願い、かなったのかも。ぼくの 願いも かなうかな」"],
   grandma:["おばあさん「宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ」"],
   questAsk:["おばあさん「あら、勇者さん。実は『ほしのブローチ』を 落としてしまって…」","おばあさん「若いころからの 宝物なの。噴水の 北がわで 星を 見ていたときだと 思うの。きらきら 光るはずだから、見つけたら 持ってきておくれ」"],
   questAskLuna:"ルナ「噴水の 北がわね。星の光を 探すのは、わたしの 得意分野だよ！」",
@@ -885,9 +887,9 @@ const T={
   innTitle:"🛏 ほしぞら宿屋",innGreet:"宿屋「一泊 10ゴールドで、HPとMPが 全回復するよ。泊まるかい？」",
   innStay:"🛏 泊まる（10ゴールド）",innDone:"ぐっすり 眠った！ HPとMPが 全回復した！",
   shopTitle:"🌿 ほしぞら道具屋",shopGreet:"道具屋「いらっしゃい！ 旅の支度は できてるかい？」",
-  buyHerb:"🌿 やくそう（8ゴールド）",buyBrace:"💪 てつのうでわ 攻+2（70ゴールド）",buyCape:"🧣 まもりのマント 防+2（70ゴールド）",
+  buyHerb:"🌿 やくそう（8ゴールド）",buyBrace:"💪 てつのうでわ 攻+2（70ゴールド）",buyBraceOwned:"💪 てつのうでわ 攻+2（所持済み）",buyCape:"🧣 まもりのマント 防+2（70ゴールド）",buyCapeOwned:"🧣 まもりのマント 防+2（所持済み）",
   boughtHerb:"やくそうを 買った！",boughtBrace:"てつのうでわを 身につけた！ こうげきが 2 あがった！",boughtCape:"まもりのマントを 身につけた！ ぼうぎょが 2 あがった！",
-  owned:"（もう持っている）",noGold:"ゴールドが たりない…",closeShop:"やめる",
+  owned:"（所持済み）",noGold:"ゴールドが たりない…",closeShop:"やめる",
   lunaAtk:"ルナは ほしくずを となえた！",lunaHeal:"ルナは ほしのしずくを となえた！",
   lunaDown:"ルナは たおれてしまった…",lunaLevel:l=>"ルナのレベルが "+l+"に あがった！",
   wakeStarry:["……気がつくと、ほしぞら町の宿屋に 運ばれていた。","宿屋「目を覚ましたね。無理は しないでおくれ」"],
@@ -927,6 +929,8 @@ const T={
   lunaJoin:["Luna: Oh! The hero in sunglasses! I'm Luna. I read the stars at the Stargazing Tower.","Luna: Ever since the black cloud hid the stars, everyone in town is afraid. Is it true the Demon King stole your town's treasure?","Luna: My star magic will surely help. Let me come with you to the north castle!","⭐ Luna joined the party! She helps in battle with star magic and healing."],
   astro:["Stargazer: Since the stars were hidden, the night sky shows no road signs.","Stargazer: Luna reads the stars true. Take her with you."],
   kid2:["Chibi: If you toss a coin in the fountain, your wish comes true!","Chibi: I wished for the Demon King to go away."],
+  astroAfter:["Stargazer: With Luna beside you, you may read even past the black cloud.","Stargazer: The north castle lies beyond the Stargazing Tower. Prepare well before you go."],
+  kidDone:["Chibi: I heard Grandma's brooch was found!","Chibi: Maybe the fountain granted a wish. I hope mine comes true too."],
   grandma:["Grandma: Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them."],
   questAsk:["Grandma: Oh, hero. The truth is, I have lost my Star Brooch, a treasure I have kept since I was young...","Grandma: I think it fell while I was watching the stars on the north side of the fountain. It should sparkle. If you find it, please bring it back to me."],
   questAskLuna:"Luna: The north side of the fountain, right? Finding starlight is my specialty!",
@@ -943,9 +947,9 @@ const T={
   innTitle:"🛏 Starry Inn",innGreet:"Innkeeper: 10 gold a night, and HP and MP fully recover. Stay with us?",
   innStay:"🛏 Stay the night (10 gold)",innDone:"You slept soundly! HP and MP fully recovered!",
   shopTitle:"🌿 Starry Item Shop",shopGreet:"Shopkeeper: Welcome! Ready for the road ahead?",
-  buyHerb:"🌿 Herb (8 gold)",buyBrace:"💪 Iron Bracelet ATK+2 (70 gold)",buyCape:"🧣 Guardian Cape DEF+2 (70 gold)",
+  buyHerb:"🌿 Herb (8 gold)",buyBrace:"💪 Iron Bracelet ATK+2 (70 gold)",buyBraceOwned:"💪 Iron Bracelet ATK+2 (owned)",buyCape:"🧣 Guardian Cape DEF+2 (70 gold)",buyCapeOwned:"🧣 Guardian Cape DEF+2 (owned)",
   boughtHerb:"Bought a herb!",boughtBrace:"Equipped the Iron Bracelet! Attack rose by 2!",boughtCape:"Equipped the Guardian Cape! Defense rose by 2!",
-  owned:" (already owned)",noGold:"Not enough gold...",closeShop:"Leave",
+  owned:" (owned)",noGold:"Not enough gold...",closeShop:"Leave",
   lunaAtk:"Luna casts Stardust!",lunaHeal:"Luna casts Star Drop!",
   lunaDown:"Luna has fallen...",lunaLevel:l=>"Luna reached level "+l+"!",
   wakeStarry:["...You wake up at the inn in Starry Town.","Innkeeper: You're awake. Please, do not push yourself."],
@@ -1391,7 +1395,9 @@ function interact(){
       }
       showMsg([t.questDone[n.i%t.questDone.length]]);n.i++;return;
     }
-    const key=(curMap==='town'&&flags.lantern)?n.key+'After':n.key;
+    let key=(curMap==='town'&&flags.lantern)?n.key+'After':n.key;
+    if(n.key==='astro'&&flags.luna.joined)key='astroAfter';
+    if(n.key==='kid2'&&flags.subquest==='done')key='kidDone';
     const lines=T[lang][key]||T[lang][n.key];showMsg([lines[n.i%lines.length]]);n.i++;return;
   }
   /* brooch sparkling on the path north of the fountain */
@@ -1455,10 +1461,10 @@ function renderShop(msg){
     add(t.buyHerb,hero.gold<8,()=>{
       if(hero.gold<8)return;hero.gold-=8;hero.herbs++;
       se.heal();updateHud();save();renderShop(t.boughtHerb);});
-    add(t.buyBrace+(flags.equip.brace?t.owned:''),hero.gold<70||flags.equip.brace,()=>{
+    add(flags.equip.brace?t.buyBraceOwned:t.buyBrace,hero.gold<70||flags.equip.brace,()=>{
       if(hero.gold<70||flags.equip.brace)return;hero.gold-=70;flags.equip.brace=true;hero.atk+=2;
       se.level();updateHud();save();renderShop(t.boughtBrace);});
-    add(t.buyCape+(flags.equip.cape?t.owned:''),hero.gold<70||flags.equip.cape,()=>{
+    add(flags.equip.cape?t.buyCapeOwned:t.buyCape,hero.gold<70||flags.equip.cape,()=>{
       if(hero.gold<70||flags.equip.cape)return;hero.gold-=70;flags.equip.cape=true;hero.def+=2;
       se.level();updateHud();save();renderShop(t.boughtCape);});
   }
@@ -2552,7 +2558,7 @@ function drawBattle(now,dt){
     ctx.strokeText(p.text,p.x,p.y-p.t*52);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y-p.t*52);}
   ctx.globalAlpha=1;B.popups=B.popups.filter(p=>p.t<1.15);
 }
-let last=performance.now();
+let last=performance.now(),lastStepBeat=-1;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
   pollPad();playBgm(now);
@@ -2570,7 +2576,8 @@ function loop(now){
       const moved=Math.hypot(player.x-ox,player.y-oy);
       if(moved>0){trail.push({x:player.x,y:player.y,dir:player.dir});
         if(trail.length>90)trail.splice(0,trail.length-90);}
-      if(Math.floor(player.frame)%6===0&&moved>0)se.step();
+      const stepBeat=Math.floor(player.frame/6);
+      if(moved>0&&stepBeat!==lastStepBeat){lastStepBeat=stepBeat;se.step();}
       checkGate();
       maybeEncounter(moved);
     }
