@@ -881,7 +881,7 @@ var COURSES=[
   {id:'1-4',name:'丘のてっぺん',theme:'summit',stage:1,w:196,check:126,goal:188,bossCourse:true},
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
-  {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:92,groundY:88,check:26,goal:30,checkY:55,checkSpawn:[30,55],goalY:8,spawnX:3,timer:270}
+  {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
@@ -1682,83 +1682,105 @@ function buildCourse7(){
      lifts rise through the shelves flush, deck spot marked by
      their chains. No feather in the course, so the lifts are the
      way up even with a cape brought in. Falling lands on the
-     shelf below, never all the way down. The old top shelf is a
-     rest shelf now: one more stretch of lifts above it ends at a
-     higher top where Shiro steps off left of the goal gate and
-     walks right into it, same as every other course. */
+     shelf below, never all the way down. Two added stretches
+     above the former top end at the source lip: the final lift
+     is on the LEFT, stepping off at the left of the top shelf,
+     and the goal gate stands in the MIDDLE of the top (x17), so
+     Shiro walks right across the frozen source edge into it,
+     with more of the source continuing beyond the gate. */
   SIGNS=SIGNS_7;
-  ground(0,35,88);                       /* frozen pool at the foot */
-  pillar(0,8,87); pillar(1,8,87);        /* cliff walls of the shaft */
-  pillar(34,8,87); pillar(35,8,87);
-  shelf(2,34,77);                        /* rest shelves span wall to wall: cape flight is capped under each, lifts rise through flush */
-  shelf(2,34,66);
-  shelf(10,17,55); shelf(24,34,55);      /* checkpoint shelf, gap in the middle */
-  shelf(28,34,48);                       /* small ledge before the ice lifts */
-  shelf(2,11,44);
-  shelf(2,34,33);
-  shelf(2,34,22);                        /* former top, now a rest shelf */
-  shelf(2,34,14);                        /* upper rest shelf */
-  shelf(2,34,8);                         /* the top of the falls */
+  ground(0,35,102);                       /* frozen pool at the foot */
+  pillar(0,8,101); pillar(1,8,101);        /* cliff walls of the shaft */
+  pillar(34,8,101); pillar(35,8,101);
+  shelf(2,34,91);                        /* rest shelves span wall to wall: cape flight is capped under each, lifts rise through flush */
+  shelf(2,34,80);
+  shelf(10,17,69); shelf(24,34,69);      /* checkpoint shelf, gap in the middle */
+  shelf(28,34,62);                       /* small ledge before the ice lifts */
+  shelf(2,11,58);
+  shelf(2,34,47);
+  shelf(2,34,36);                        /* former top, now a rest shelf */
+  shelf(2,34,28);                        /* upper rest shelf */
+  shelf(2,34,22);                         /* former top, now a rest shelf */
+  shelf(2,34,14);                         /* new upper rest shelf */
+  shelf(2,34,8);                          /* the top of the falls: source lip */
   /* --- foot of the falls: learn the lift safely --- */
-  enemyAt('walker',24,88);
-  coinCol(6,82,4);
-  liftPlat(5,88,77,6.8,Math.PI/2);       /* starts at the bottom */
+  enemyAt('walker',24,102);
+  coinCol(6,96,4);
+  liftPlat(5,102,91,6.8,Math.PI/2);       /* starts at the bottom */
   /* --- shelf 1 -> shelf 2 --- */
-  enemyAt('turtle',20,77);
-  blocks(14,74,'?'); coinRow(12,75,4);
-  icicle(16,67);                         /* under shelf 2, over shelf 1 */
-  coinCol(27,71,4);
-  liftPlat(26,77,66,7.2,0.6);
+  enemyAt('turtle',20,91);
+  blocks(14,88,'?'); coinRow(12,89,4);
+  icicle(16,81);                         /* under shelf 2, over shelf 1 */
+  coinCol(27,85,4);
+  liftPlat(26,91,80,7.2,0.6);
   /* --- shelf 2 -> horizontal lift -> through the gap to shelf 3 --- */
-  enemyAt('spike',12,66);
-  liftPlat(26,66,58,6.2,-0.4);           /* up to the side ledge */
-  shelf(26,34,58);   /* side ledge, flush with lift 3 top and the horizontal lift */
-  horizLift(23,58,3,6.4,0.8);   /* left end under the shelf-3 gap: jump up, drift right */
-  coinRow(18,56,5);
-  /* --- checkpoint shelf (row 55) -> side ledge -> sinking ice lifts --- */
-  enemyAt('turtle',13,55);   /* left segment: checkpoint respawn on the right stays safe */
-  coinRow(11,53,3);
-  liftPlat(25,55,48,5.8,1.2);
-  coinCol(26,51,3);
-  fallPlat(22,47);
-  fallPlat(15,45);
-  coinRow(16,42,3);
-  icicle(32,34);                         /* under shelf 5, over the side ledge */
+  enemyAt('spike',12,80);
+  liftPlat(26,80,72,6.2,-0.4);           /* up to the side ledge */
+  shelf(26,34,72);   /* side ledge, flush with lift 3 top and the horizontal lift */
+  horizLift(23,72,3,6.4,0.8);   /* left end under the shelf-3 gap: jump up, drift right */
+  coinRow(18,70,5);
+  /* --- checkpoint shelf (row 69) -> side ledge -> sinking ice lifts --- */
+  enemyAt('turtle',13,69);   /* left segment: checkpoint respawn on the right stays safe */
+  coinRow(11,67,3);
+  liftPlat(25,69,62,5.8,1.2);
+  coinCol(26,65,3);
+  fallPlat(22,61);
+  fallPlat(15,59);
+  coinRow(16,56,3);
+  icicle(32,48);                         /* under shelf 5, over the side ledge */
   /* --- shelf 4 -> long lift -> shelf 5 --- */
-  blocks(8,41,'?');
-  flyer(16,51);
-  coinCol(6,38,4);
-  liftPlat(5,44,33,7.2,-0.8);
+  blocks(8,55,'?');
+  flyer(16,65);
+  coinCol(6,52,4);
+  liftPlat(5,58,47,7.2,-0.8);
   /* --- shelf 5 -> lift -> former top (rest shelf) --- */
-  enemyAt('spike',20,33);
-  blocks(22,30,'?'); coinRow(13,31,4);
-  icicle(14,23);                         /* under the former top plateau */
-  flyer(18,27);
-  coinCol(30,27,4);
-  liftPlat(29,33,22,7.6,0.9);
-  coinRow(10,20,4);
+  enemyAt('spike',20,47);
+  blocks(22,44,'?'); coinRow(13,45,4);
+  icicle(14,37);                         /* under the former top plateau */
+  flyer(18,41);
+  coinCol(30,41,4);
+  liftPlat(29,47,36,7.6,0.9);
+  coinRow(10,34,4);
   /* --- former top -> left lift -> upper rest shelf --- */
-  enemyAt('walker',18,22);
-  icicle(16,15);                         /* under the upper shelf, over the rest shelf */
-  coinCol(6,17,3);
-  liftPlat(5,22,14,6.8,-0.6);
+  enemyAt('walker',18,36);
+  icicle(16,29);                         /* under the upper shelf, over the rest shelf */
+  coinCol(6,31,3);
+  liftPlat(5,36,28,6.8,-0.6);
   /* --- upper rest shelf: sinking ice lift to the big coin,
          then the final lift right of centre --- */
-  enemyAt('spike',12,14);
-  blocks(10,11,'?');
-  flyer(20,11);
-  fallPlat(16,12);                       /* optional: ride it up for the big coin */
-  icicle(28,9);                         /* under the top plateau, beside the final lift */
-  coinRow(27,12,4);
-  liftPlat(24,14,8,6.4,0.9);             /* final lift: step off left of the gate */
-  coinRow(26,6,3);
-  /* goal gate at x=30 on the top shelf: walk right into it */
+  enemyAt('spike',12,28);
+  blocks(10,25,'?');
+  flyer(20,25);
+  fallPlat(16,26);                       /* optional: ride it up for the big coin */
+  icicle(28,23);                         /* under the top plateau, beside the final lift */
+  coinRow(27,26,4);
+  liftPlat(24,28,22,6.4,0.9);             /* up to the former top shelf */
+  coinRow(26,20,3);
+  /* --- former top -> right lift -> new upper shelf, then
+         traverse LEFT across it to the final lift --- */
+  enemyAt('turtle',14,22);
+  icicle(20,15);                          /* under the new shelf, over the former top */
+  coinCol(31,18,3);
+  liftPlat(29,22,14,6.8,0.4);             /* right-side lift to the new upper shelf */
+  enemyAt('spike',20,14);
+  blocks(23,11,'?');
+  flyer(13,11);
+  fallPlat(16,12);                        /* optional: jump from it for the big coin */
+  icicle(10,9);                           /* under the top shelf, beside the final lift */
+  coinRow(25,12,3);
+  /* --- FINAL lift on the LEFT: step off at the left of the top
+         shelf and walk right to the goal in the middle (x17) --- */
+  liftPlat(5,14,8,6.4,-0.9);
+  coinRow(10,6,4);
+  blocks(13,7,'==');                      /* small ice step on the source edge */
+  /* goal gate at x=17, the middle of the top shelf; the frozen
+     source edge continues beyond it to the right cliff */
   bigCoins=[
-    {x:4*TILE,y:81*TILE,taken:false},   /* jump left off lift 1, fall back to the pool */
-    {x:21.5*TILE,y:53*TILE,taken:false}, /* jump through the shelf-3 gap */
-    {x:17*TILE+16,y:41*TILE,taken:false}, /* over the sinking ice lifts */
-    {x:3*TILE+16,y:38*TILE,taken:false},  /* jump left off the long lift */
-    {x:18*TILE,y:9.6*TILE,taken:false}  /* jump from the sinking ice lift on the upper shelf */
+    {x:4*TILE,y:95*TILE,taken:false},   /* jump left off lift 1, fall back to the pool */
+    {x:21.5*TILE,y:67*TILE,taken:false}, /* jump through the shelf-3 gap */
+    {x:17*TILE+16,y:55*TILE,taken:false}, /* over the sinking ice lifts */
+    {x:3*TILE+16,y:52*TILE,taken:false},  /* jump left off the long lift */
+    {x:18*TILE,y:9.6*TILE,taken:false}  /* jump from the sinking ice lift on the new upper shelf */
   ];
 }
 
@@ -3534,7 +3556,7 @@ function drawIceCaveBackground(){
 function drawFallsBackground(){
   /* The frozen fall IS the climb: its ice face spans the shaft in
      course coordinates (tiles x2..34, from the source lip at row 8
-     down to the frozen pool at row 88) and never parallaxes away
+     down to the frozen pool at row 102) and never parallaxes away
      from the shelves and lifts bolted onto it. Sky and distant
      mountains only show beyond the cliff edges and above the lip.
      No decorative shelves or teeth: anything that looks standable
@@ -3554,7 +3576,7 @@ function drawFallsBackground(){
   ctx.globalAlpha=0.35+dawn*0.25; circle(VW*0.84,42,32+dawn*10,'#fff3bf'); ctx.globalAlpha=1;
   circle(VW*0.84,42,19+dawn*5,'#fff8dd');
   /* distant mountains behind the pool, only near the foot */
-  var poolY=88*TILE-cam.y;
+  var poolY=102*TILE-cam.y;
   if(poolY<VH+160){
     R(0,poolY,VW,VH-poolY+160,'#dcefff');
     for(var j=0;j<5;j++){
@@ -3568,7 +3590,7 @@ function drawFallsBackground(){
   }
   /* ---- the ice face itself, fixed to course coordinates ---- */
   var fx0=2*TILE-cam.x, fx1=34*TILE-cam.x;
-  var fy0=8*TILE-cam.y, fy1=88*TILE-cam.y;
+  var fy0=8*TILE-cam.y, fy1=102*TILE-cam.y;
   var cx0=Math.max(0,fx0), cx1=Math.min(VW,fx1);
   var cy0=Math.max(0,fy0), cy1=Math.min(VH,fy1);
   if(cx1>cx0&&cy1>cy0){
@@ -3604,7 +3626,7 @@ function drawFallsBackground(){
     /* faint horizontal freeze strata, world rows */
     ctx.strokeStyle='rgba(90,150,200,0.20)'; ctx.lineWidth=2;
     var r0=Math.max(9,Math.floor(cam.y/TILE/3)*3);
-    for(var rr=r0;rr<88;rr+=3){
+    for(var rr=r0;rr<102;rr+=3){
       var ry=rr*TILE-cam.y;
       if(ry<-10||ry>VH+10) continue;
       ctx.beginPath();
@@ -3616,7 +3638,7 @@ function drawFallsBackground(){
     }
     /* trapped bubbles and short cracks, deterministic per tile */
     var tx0=Math.max(2,Math.floor(cam.x/TILE)), tx1=Math.min(33,tx0+18);
-    var ty0=Math.max(8,Math.floor(cam.y/TILE)), ty1=Math.min(87,ty0+12);
+    var ty0=Math.max(8,Math.floor(cam.y/TILE)), ty1=Math.min(101,ty0+12);
     for(var ty=ty0;ty<=ty1;ty++) for(var tx=tx0;tx<=tx1;tx++){
       var hh=(tx*31+ty*17)%13;
       var bx=tx*TILE-cam.x+6+(hh*7)%20, by=ty*TILE-cam.y+6+(hh*11)%20;
@@ -4499,8 +4521,8 @@ var SIGNS_6=[
   {tx:110,lines:['雪玉を氷の壁に当てよう。','足場で待つと、転がってくるよ。']}
 ];
 var SIGNS_7=[
-  {tx:10,gy:88,lines:['リフトに乗って滝をのぼろう。','落ちても下の足場に戻れるよ。']},
-  {tx:24,gy:55,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
+  {tx:10,gy:102,lines:['リフトに乗って滝をのぼろう。','落ちても下の足場に戻れるよ。']},
+  {tx:24,gy:69,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
