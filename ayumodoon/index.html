@@ -93,6 +93,14 @@
     clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%); }
   #crosshair .dot { position:absolute; left:50%; top:50%; width:5px; height:5px; border-radius:50%;
     background:#4dd8ff; transform:translate(-50%,-50%); box-shadow:0 0 5px rgba(0,0,0,.9); }
+  /* hit marker: the crosshair flashes and kicks when your ink connects */
+  #crosshair.hit { transform:translate(-50%,-50%) scale(1.35) rotate(45deg); }
+  #crosshair.hit::before,#crosshair.hit::after { background:#fde047; }
+  #crosshair { transition:transform .07s ease; }
+  /* orange edge glow while standing in enemy ink / low HP, so the danger
+     reads without watching the HP number */
+  #hurtVignette { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0;
+    box-shadow:inset 0 0 90px 34px rgba(249,115,22,.55); transition:opacity .18s ease; }
 
   /* ---------- touch controls ---------- */
   #controls { position:absolute; inset:0; z-index:7; pointer-events:none; display:none; }
@@ -367,6 +375,19 @@
   }
   @media (max-height:680px) and (max-width:639px) {
     .howto { display:none; }
+    /* short portrait phones: everything incl. the start button on one
+       screen, no panel scrolling to reach it */
+    .panel { padding:8px 14px; }
+    h1.logo { font-size:30px; }
+    .tagline { font-size:12.5px; margin-top:0; }
+    .segLabel { margin:4px 0 2px; }
+    .gearRow { margin-top:1px; }
+    .swatch { width:26px; height:26px; }
+    #stageRow { margin-top:5px; }
+    .stageBtn { min-height:56px; }
+    .stagePreview { height:30px; }
+    .bigBtn { margin-top:7px; min-height:48px; }
+    #modeDesc { margin-top:2px; }
   }
 
   /* sensitivity settings */
@@ -429,6 +450,7 @@
 </div>
 
 <div id="crosshair"><div class="dot"></div></div>
+<div id="hurtVignette"></div>
 
 <div id="controls">
   <div id="stickHint">移動</div>
@@ -594,7 +616,7 @@ var STR = {
     win:"かち！", lose:"まけ…", draw:"ひきわけ",
     ready:"Ready…", go:"GO!", splatted:"やられた！", youSplat:"相手をたおした！",
     allyDown:"味方がやられた", enemyDown:"相手をたおした",
-    lastSpurt:"ラストスパート！", finish:"そこまで！",
+    lastSpurt:"ラストスパート！", finish:"そこまで！", respawnIn:function(n){ return "復活まで "+n; },
     stats:function(s,d,p){ return "たおした数 "+s+"　やられた数 "+d+"<br>あなたの塗り "+p+"%"; },
     soundOn:"音 オン", soundOff:"音 オフ", restart:"最初から",
     gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ",
@@ -649,7 +671,7 @@ var STR = {
     win:"WIN!", lose:"LOSE…", draw:"DRAW",
     ready:"Ready…", go:"GO!", splatted:"SPLATTED!", youSplat:"You splatted a rival!",
     allyDown:"Ally splatted", enemyDown:"Rival splatted",
-    lastSpurt:"LAST SPURT!", finish:"TIME UP!",
+    lastSpurt:"LAST SPURT!", finish:"TIME UP!", respawnIn:function(n){ return "Back in "+n; },
     stats:function(s,d,p){ return "Splats "+s+"　Splatted "+d+"<br>Your paint "+p+"%"; },
     soundOn:"SOUND ON", soundOff:"SOUND OFF", restart:"Restart",
     gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF",
@@ -1003,6 +1025,14 @@ function groundTeam(x,z){
   if(gx<0||gz<0||gx>=gridW||gz>=gridH) return -1;
   return grid[gz*gridW+gx]-1;
 }
+/* swimming checks a small disc around the feet, not one grid cell, so a
+   one-cell gap between two splats does not pop you out of the ink */
+function ownInkNear(f){
+  if(groundTeam(f.x,f.z)===f.team) return true;
+  var r=0.55;
+  return groundTeam(f.x+r,f.z)===f.team||groundTeam(f.x-r,f.z)===f.team||
+         groundTeam(f.x,f.z+r)===f.team||groundTeam(f.x,f.z-r)===f.team;
+}
 function pct(team){ return counts[team]/paintableTotal*100; }
 function computeZoneShare(){
   var c=[0,0];
@@ -1141,15 +1171,19 @@ function paintGround(x,z,radius,team,owner){
   var cx=(x+ARENA_W/2)/ARENA_W*W, cy=(z+ARENA_D/2)/ARENA_D*H;
   var pr=radius/ARENA_W*W;
   var c=floorCtx;
+  /* solid core first: what you see is what the grid counts, so a painted
+     lane reads as one coat you can swim, not separate puddles with holes.
+     Smaller blobs around the rim keep the edge organic. */
   c.fillStyle=TEAM[team].paint;
-  for(var i=0;i<7;i++){
-    var a=Math.random()*Math.PI*2, d=Math.random()*pr*0.55, r=pr*rand(0.42,0.75);
+  c.beginPath(); c.arc(cx,cy,pr*0.96,0,Math.PI*2); c.fill();
+  for(var i=0;i<8;i++){
+    var a=Math.random()*Math.PI*2, d=pr*rand(0.62,0.92), r=pr*rand(0.24,0.42);
     c.beginPath(); c.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,r,0,Math.PI*2); c.fill();
   }
   c.fillStyle=TEAM[team].speck;
-  for(var s=0;s<8;s++){
-    var sa=Math.random()*Math.PI*2, sd=pr*rand(0.75,1.3);
-    c.beginPath(); c.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,rand(2.5,6),0,Math.PI*2); c.fill();
+  for(var s=0;s<6;s++){
+    var sa=Math.random()*Math.PI*2, sd=pr*rand(0.95,1.22);
+    c.beginPath(); c.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,rand(2,4.5),0,Math.PI*2); c.fill();
   }
   floorDirty=true;
   /* grid + counts */
@@ -1651,7 +1685,7 @@ function makeFighter(team,idx,isPlayer,weapon,gear){
     aimYaw: team===0?Math.PI/2:-Math.PI/2, aimPitch:0,
     hp:100, ink:100, charge:0, alive:true, respawnT:0, invulnT:0,
     fireCd:0, inkDelay:0, hurtT:0, flashT:0, walkPhase:Math.random()*6,
-    swimming:false, swimBlend:0, recoil:0, moveMag:0,
+    swimming:false, swimBlend:0, swimGrace:0, recoil:0, moveMag:0,
     ai:{tx:p.x,tz:p.z,thinkT:Math.random()*0.3,strafe:1,strafeT:0,burstT:0,restT:0,
         lane:idx,stuckT:0,lastX:p.x,lastZ:p.z,wantSwim:false,chargeGoal:0.85}
   };
@@ -1901,7 +1935,7 @@ function damage(target,amount,attacker){
   if(!target.alive||target.invulnT>0||target.superJump||state!=="playing") return;
   target.hp-=amount; target.hurtT=3; target.flashT=0.14;
   burst(target.x,target.y+1.4,target.z,attacker.team,8,5);
-  if(attacker.isPlayer) sfxHit();
+  if(attacker.isPlayer){ sfxHit(); flashHitmarker(); }
   if(target.isPlayer){ sfxHurt(); if(!reducedMotion) shake=Math.max(shake,0.16); }
   if(target.hp<=0) splatFighter(target,attacker);
 }
@@ -2125,7 +2159,7 @@ function updateAI(f,dt){
     if(dist2d(f.x,f.z,ai.lastX,ai.lastZ)<0.9&&(mx||mz)){ ai.strafe*=-1; aiPickTarget(f); }
     ai.lastX=f.x; ai.lastZ=f.z; ai.stuckT=0;
   }
-  f.swimming=ai.wantSwim&&groundTeam(f.x,f.z)===f.team&&!f.superJump;
+  f.swimming=ai.wantSwim&&ownInkNear(f)&&!f.superJump;
   if(f.swimming){
     f.heading=Math.atan2(mx,mz);
     f.ink=clamp(f.ink+dt*55,0,100);
@@ -2793,7 +2827,15 @@ bindHold("superBtn",function(){ if(state==="playing") openSuperJump(); },null);
 
 function tryJump(f){
   if(!f||!f.alive||state!=="playing"||f.superJump) return;
-  if(f.y<=f.groundY+0.06&&!f.swimming&&!f.climbing){ f.vy=8.6; if(f.isPlayer) sfxJump(); }
+  if(f.swimming&&f.y<=f.groundY+0.06){
+    /* dolphin hop out of your own ink: keeps swim speed, clears low walls
+       and enemy puddles, and reads as an exit instead of a pop-out */
+    f.swimming=false; f.swimGrace=0; f.vy=9.6;
+    burst(f.x,f.y+0.3,f.z,f.team,12,4);
+    if(f.isPlayer) sfxJump();
+    return;
+  }
+  if(f.y<=f.groundY+0.06&&!f.climbing){ f.vy=8.6; if(f.isPlayer) sfxJump(); }
 }
 function climbTarget(f){
   var best=null,bd=2.7;
@@ -2845,10 +2887,16 @@ function updatePlayer(f,dt){
   }
   f.climbing=false;
   var wasSwimming=f.swimming;
-  f.swimming=!!(wantSwim&&groundTeam(f.x,f.z)===f.team&&f.y<=f.groundY+0.06);
+  if(wantSwim&&ownInkNear(f)&&f.y<=f.groundY+0.06) f.swimGrace=0.22;
+  else f.swimGrace=Math.max(0,(f.swimGrace||0)-dt);
+  /* brief grace while moving keeps a dive continuous across a thin gap;
+     standing still in enemy ink still pops you out at once */
+  f.swimming=!!(wantSwim&&f.y<=f.groundY+0.06&&
+    (ownInkNear(f)||(wasSwimming&&f.swimGrace>0&&Math.hypot(mx,mz)>0.15&&
+                     groundTeam(f.x,f.z)!==1-f.team)));
   if(f.swimming&&!wasSwimming) sfxSwim();
   if(f.swimming){
-    f.ink=clamp(f.ink+dt*60,0,100);
+    f.ink=clamp(f.ink+dt*68,0,100);
     if(Math.hypot(mx,mz)>0.1) f.heading=Math.atan2(mx,mz);
     else f.heading=camYaw;
   }else{
@@ -2898,6 +2946,12 @@ function updateFighterCommon(f,dt){
   f.recoil=Math.max(0,f.recoil-dt*7);
   if(!f.alive){
     f.respawnT-=dt;
+    if(f.isPlayer&&state==="playing"&&f.respawnT>0){
+      /* keep the wait readable instead of a frozen splat message */
+      el.bigMsg.textContent=T("respawnIn")(Math.ceil(f.respawnT));
+      el.bigMsg.style.color="#ffb03a";
+      el.bigMsg.style.fontSize="clamp(30px,8vw,56px)";
+    }
     if(f.respawnT<=0&&state==="playing"){
       var p=spawnPoint(f.team,f.idx);
       f.x=p.x; f.z=p.z; f.y=groundHeightAt(p.x,p.z,5); f.vy=0;
@@ -2905,7 +2959,8 @@ function updateFighterCommon(f,dt){
       f.chargeShot=0; f.charging=false; f.rolling=false; f.climbing=false;
       f.heading=f.team===0?Math.PI/2:-Math.PI/2;
       f.aimYaw=f.heading;
-      if(f.isPlayer){ camYaw=Math.PI/2; camPitch=-0.14; requestGyroRecalibrate(); }
+      if(f.isPlayer){ camYaw=Math.PI/2; camPitch=-0.14; requestGyroRecalibrate();
+        el.bigMsg.textContent=""; el.bigMsg.style.fontSize=""; }
       f.vis.group.visible=true;
       paintGround(f.x,f.z,4.2,f.team,null);
       burst(f.x,f.y+1.2,f.z,f.team,22,6);
@@ -2956,7 +3011,7 @@ function updateFighterCommon(f,dt){
   }
   if(f.inkDelay<=0&&!f.swimming){
     var g=groundTeam(f.x,f.z);
-    f.ink=clamp(f.ink+dt*(g===f.team?52:26),0,100);
+    f.ink=clamp(f.ink+dt*(g===f.team?30:9),0,100); /* standing refill is slow: diving is how you refill fast */
   }
   if(f.hurtT<=0&&f.hp<100) f.hp=clamp(f.hp+dt*24,0,100);
   /* enemy ink hurts a little, like standing in the wrong puddle */
@@ -3256,7 +3311,9 @@ function updateCamera(dt){
     if(player.superJump) dist*=1.7;
     el=clamp(0.30-camPitch*0.5,0.03,0.72);
     lookPitch=camPitch;
-    rightOff=1.25;
+    /* portrait FOV is narrow: the same offset would push the character
+       into the left-edge buttons, so shift less there */
+    rightOff=portrait?0.8:1.25;
   }
   var fx=Math.sin(camYaw), fz=Math.cos(camYaw);
   var rx=-Math.cos(camYaw), rz=Math.sin(camYaw);
@@ -3269,10 +3326,15 @@ function updateCamera(dt){
     var sx=player.x+(cx-player.x)*t, sz=player.z+(cz-player.z)*t,
         sy=headY+(cy-headY)*t;
     var ob=pointInObstacle(sx,sz,0.3);
-    if((!ob||sy>ob.h+0.6)&&Math.abs(sx)<ARENA_W/2-0.4&&Math.abs(sz)<ARENA_D/2-0.4){
+    var inside=Math.abs(sx)<ARENA_W/2-0.4&&Math.abs(sz)<ARENA_D/2-0.4;
+    /* near the perimeter, keeping the full distance from outside the wall
+       (camera above it) beats pulling in until the character fills the
+       screen; only fall back to pulling in when the camera is low. */
+    var outsideOk=sy>3.9&&Math.abs(sx)<ARENA_W/2+8&&Math.abs(sz)<ARENA_D/2+8;
+    if((!ob||sy>ob.h+0.6)&&(inside||outsideOk)){
       cx=sx; cz=sz; cy=sy; break;
     }
-    if(t<=0.27){ cx=sx; cz=sz; cy=Math.max(sy,headY+2.4); }
+    if(t<=0.27){ cx=sx; cz=sz; cy=Math.max(sy,headY+2.4,ob?ob.h+1.7:0); }
   }
   cy=Math.max(cy,0.8);
   var shx=0,shy=0;
@@ -3346,6 +3408,13 @@ function updateInkHud(){
     cw.style.display="block";
     document.getElementById("chargeFill").style.width=(player.chargeShot*100)+"%";
   }else cw.style.display="none";
+  var vig=document.getElementById("hurtVignette");
+  if(vig){
+    var inEnemy=state==="playing"&&player.alive&&!player.swimming&&
+      player.y<=player.groundY+0.06&&groundTeam(player.x,player.z)===1-player.team;
+    var lowHp=state==="playing"&&player.alive&&player.hp<35;
+    vig.style.opacity=inEnemy?0.85:(lowHp?0.55:0);
+  }
   el.inkFill.style.width=player.ink+"%";
   el.inkBar.className=player.ink<22?"low":"";
   el.inkBar.id="inkBar";
@@ -3361,12 +3430,21 @@ function updateSpecialBtn(){
   el.specialBtn.id="specialBtn";
   el.specialLabel.textContent=player.charge>=1?T("specialReady"):T("special");
 }
+var hitmarkTimer=null;
+function flashHitmarker(){
+  var ch=document.getElementById("crosshair");
+  if(!ch) return;
+  ch.classList.add("hit");
+  clearTimeout(hitmarkTimer);
+  hitmarkTimer=setTimeout(function(){ ch.classList.remove("hit"); },110);
+}
 function flashInk(){
   el.inkBar.style.transform="scale(1.12)";
   setTimeout(function(){ el.inkBar.style.transform=""; },110);
 }
 var bigMsgTimer=null;
 function showBig(text,color,ms){
+  el.bigMsg.style.fontSize="";
   el.bigMsg.textContent=text;
   el.bigMsg.style.color=color||"#fff";
   el.bigMsg.classList.remove("pop");
@@ -3712,12 +3790,15 @@ var lastT=performance.now(), mmTimer=0, loopErrorShown=false;
 function animate(now){
   requestAnimationFrame(animate);
   try{
-    var dt=Math.min(0.033,(now-lastT)/1000||0.016);
+    var rawDt=(now-lastT)/1000||0.016;
+    var dt=Math.min(0.033,rawDt);
     lastT=now;
     syncAimMode();
     update(dt);
     syncVisuals(dt);
-    updateCamera(dt);
+    /* camera blend runs on real time: on a slow device the clamped
+       physics dt would leave it swinging in slow motion for seconds */
+    updateCamera(Math.min(0.12,rawDt));
     if(floorDirty){ floorTex.needsUpdate=true; floorDirty=false; }
     mmTimer-=dt;
     if(mmTimer<=0){ mmTimer=0.25; drawMinimap(); }
