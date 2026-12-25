@@ -71,7 +71,8 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
   #startBtn{font-size:15px;padding:8px 0;margin:0;position:absolute;left:18px;bottom:14px;width:112px;white-space:nowrap}
   #createCard{position:relative}
 }
-#tapHint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;display:none;pointer-events:none;background:rgba(255,251,235,.94);border:3px solid #8a5a2b;border-radius:999px;padding:7px 20px;font-weight:900;font-size:15px;color:#5b3a17;box-shadow:0 4px 14px rgba(40,60,20,.35);white-space:nowrap;transition:opacity .6s}
+#tapHint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;display:none;pointer-events:none;background:rgba(255,251,235,.94);border:3px solid #8a5a2b;border-radius:22px;padding:7px 18px;font-weight:900;font-size:15px;line-height:1.4;text-align:center;color:#5b3a17;box-shadow:0 4px 14px rgba(40,60,20,.35);width:max-content;max-width:min(92vw,640px);transition:opacity .6s}
+@media(max-width:480px){#tapHint{font-size:13.5px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
 #leaveOv{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
 #leaveCard{background:#fffbeb;color:#33402a;border:4px solid #8a5a2b;border-radius:22px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #leaveCard h2{margin:0 0 16px;font-size:20px}
@@ -195,7 +196,7 @@ function nameSprite(text,icon){
   });
   // depthTestを切って、木・柱・ひさしの後ろでも名札だけは読めるようにする
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
-  s.scale.set(cw/112*0.88,0.88,1);s.renderOrder=40;return s;
+  s.scale.set(cw/112*0.8,0.8,1);s.renderOrder=40;return s;
 }
 function prismGeo(w,h,d){
   // triangular prism, ridge along z
@@ -631,11 +632,19 @@ function buildPerson(o){
   g.scale.setScalar(o.scale||1);
   return {group:g,body:body,head:headG,armL:armL,armR:armR,legL:legL,legR:legR};
 }
-function animatePerson(p,phase,moving,now){
+function animatePerson(p,phase,moving,now,speed){
+  const sp=moving?(speed||0):0;
+  const k=Math.min(1,sp/6.4); // 歩きまでの効き
+  const run=Math.max(0,Math.min(1,(sp-6.4)/2.9)); // 走りに入ってからの効き
   const sw=moving?Math.sin(phase):0;
-  p.legL.rotation.x=sw*0.75;p.legR.rotation.x=-sw*0.75;
-  p.armL.rotation.x=-sw*0.65;p.armR.rotation.x=sw*0.65;
-  p.body.position.y=moving?Math.abs(Math.cos(phase))*0.09:Math.sin(now/620)*0.025;
+  const settle=Math.min(1,sp/1.6); // 止まり際・歩き出しは振りを小さくして滑らかに
+  p.legL.rotation.x=sw*(0.42+0.38*k+0.18*run)*settle;
+  p.legR.rotation.x=-sw*(0.42+0.38*k+0.18*run)*settle;
+  p.armL.rotation.x=-sw*(0.36+0.34*k+0.28*run)*settle;
+  p.armR.rotation.x=sw*(0.36+0.34*k+0.28*run)*settle;
+  p.body.position.y=moving?Math.abs(Math.cos(phase))*(0.05+0.04*k+0.05*run)*settle
+    :Math.sin(now/620)*0.025;
+  p.body.rotation.x=moving?0.03*k+0.13*run:0; // 走ると少し前へ倒れる
   p.body.rotation.z=moving?Math.sin(phase)*0.045:0;
   p.head.rotation.z=moving?Math.sin(phase)*0.05:Math.sin(now/900)*0.03;
 }
@@ -711,12 +720,12 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
   const base=new THREE.Mesh(new THREE.BoxGeometry(w+0.7,0.72,d+0.7),
     new THREE.MeshStandardMaterial({map:stoneTex(),roughness:0.95}));
   base.material.map.repeat.set(3,1);
-  base.position.y=0.34;base.castShadow=true;base.receiveShadow=true;g.add(base);
+  base.position.y=0.34;base.castShadow=true;base.receiveShadow=true;base.userData.noFade=true;g.add(base);
   // 土台のまわりの石畳
   const apron=new THREE.Mesh(new THREE.BoxGeometry(w+2.6,0.14,d+3.4),
     new THREE.MeshStandardMaterial({map:stoneTex(),roughness:1}));
   apron.material.map.repeat.set(4,2);
-  apron.position.set(0,0.05,0.7);apron.receiveShadow=true;g.add(apron);
+  apron.position.set(0,0.05,0.7);apron.receiveShadow=true;apron.userData.noFade=true;g.add(apron);
   const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
     new THREE.MeshStandardMaterial({map:wallTex(wall,'#b89a6a'),roughness:0.9}));
   walls.position.y=0.5+h/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
@@ -890,8 +899,8 @@ function makeStage(){
   const floor=new THREE.Mesh(new THREE.BoxGeometry(13,0.9,5.6),
     new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.9}));
   floor.material.map.repeat.set(3,1.4);
-  floor.position.y=0.45;floor.castShadow=true;floor.receiveShadow=true;g.add(floor);
-  const skirt=mesh(new THREE.BoxGeometry(13.3,0.5,5.9),mat(0x6b4423,0.95),0,0.2,0);g.add(skirt);
+  floor.position.y=0.45;floor.castShadow=true;floor.receiveShadow=true;floor.userData.noFade=true;g.add(floor);
+  const skirt=mesh(new THREE.BoxGeometry(13.3,0.5,5.9),mat(0x6b4423,0.95),0,0.2,0);skirt.userData.noFade=true;g.add(skirt);
   // 背景幕
   const back=mesh(new THREE.BoxGeometry(13,6.4,0.5),mat(0x3a2a5e,0.95),0,4,-2.55);g.add(back);
   const starMat=new THREE.MeshStandardMaterial({color:0xffd75e,emissive:0xffb300,emissiveIntensity:0.5,roughness:0.5});
@@ -1017,15 +1026,30 @@ const buildingFades=[]; // 主人公を隠す建物（建物ごと薄くする�
 function registerBuildingFade(group,x,z,hw,hd,h){
   const mats=[],seen=new Set();
   group.traverse(o=>{
-    if(!o.isMesh)return;
+    if(!o.isMesh||o.userData.noFade)return;
     (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
       if(!m||seen.has(m))return;seen.add(m);
       m.transparent=true;
       mats.push({m:m,base:m.opacity==null?1:m.opacity});
     });
   });
-  buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,f:1});
+  buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,seen:seen,f:1});
   occluders.push(group);
+}
+function adoptBuildingFade(group,root){
+  // 言語切替で差し替えた看板など、後から足した部品も一緒に薄くする
+  const entry=buildingFades.find(b=>b.group===group);
+  if(!entry)return;
+  root.traverse(o=>{
+    if(!o.isMesh||o.userData.noFade)return;
+    (Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{
+      if(!m||entry.seen.has(m))return;entry.seen.add(m);
+      m.transparent=true;
+      const base=m.opacity==null?1:m.opacity;
+      entry.mats.push({m:m,base:base});
+      m.opacity=base*entry.f;
+    });
+  });
 }
 function segHitsBox(ax,ay,az,bx,by,bz,box){
   // 線分a-bが建物の箱（x±hw, 0..h, z±hd）と交わるか。交わる位置t(0..1)を返す
@@ -1290,15 +1314,24 @@ function buildScene(){
     const px=rect.left+(v.x*0.5+0.5)*rect.width;
     const py=rect.top+(-v.y*0.5+0.5)*rect.height;
     const dx=clientX-px,dy=clientY-py,dist=Math.hypot(dx,dy);
-    if(dist<24){joyVec.x=0;joyVec.y=0;return;}
-    // 近くはゆっくり、90pxで歩きの最高速、170px以上で走る（歩きの1.45倍）
-    const mag=dist<=90?0.35+(dist-24)/66*0.65
-      :1+Math.min(0.45,(dist-90)/80*0.45);
-    joyVec.x=dx/dist*mag;joyVec.y=dy/dist*mag;
+    // 画面の短い辺に合わせて距離を測る（縦でも横でも、横向きに走れる距離が同じになる）
+    const unit=Math.max(320,Math.min(520,Math.min(rect.width,rect.height)));
+    const dead=unit*0.062,walkAt=unit*0.23,runAt=unit*0.42;
+    const wasZero=joyVec.x===0&&joyVec.y===0;
+    if(dist<dead*(wasZero?1.15:0.75)){joyVec.x=0;joyVec.y=0;return;}
+    // 近くはそっと、walkAtで歩きの最高速、runAt以上で走る（歩きの1.45倍）
+    const mag=dist<=walkAt?0.2+Math.max(0,(dist-dead)/(walkAt-dead))*0.8
+      :1+Math.min(0.45,(dist-walkAt)/(runAt-walkAt)*0.45);
+    // 画面で見た斜めの向きに進むよう、奥行き方向の縮みを補う
+    // （補わないと、斜め上を押しても横へ流れて見える）
+    const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
+    const ky=Math.min(2.05,1/Math.max(0.4,-fwd.y));
+    const gx=dx,gz=dy*ky,gl=Math.hypot(gx,gz)||1;
+    joyVec.x=gx/gl*mag;joyVec.y=gz/gl*mag;
   };
   renderer.domElement.addEventListener('pointerdown',e=>{
     if(state!=='play'||touchPid!==null)return;
-    touchPid=e.pointerId;touchDir(e.clientX,e.clientY);e.preventDefault();
+    touchPid=e.pointerId;ensureAudio();touchDir(e.clientX,e.clientY);e.preventDefault();
     const hint=$('tapHint');if(hint)hint.style.opacity='0';
   });
   renderer.domElement.addEventListener('pointermove',e=>{
@@ -1555,17 +1588,17 @@ function buildScene(){
   }
 
   // 建物
-  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,8.5);
+  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,9);
   solidBox(-39,-35,8.1,5.9);
-  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8);
+  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8.4);
   solidBox(39,-35,7.4,5.5);
-  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);registerBuildingFade(houseN,0,-44,5.9,4.9,7);
+  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);registerBuildingFade(houseN,0,-44,5.9,4.9,7.4);
   solidBox(0,-44,5.9,4.9);
-  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);registerBuildingFade(houseSW,-49,30,5.9,4.9,7);
+  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);registerBuildingFade(houseSW,-49,30,5.9,4.9,7.4);
   solidBox(-49,30,5.9,4.9);
-  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);registerBuildingFade(houseSE,49,30,5.9,4.9,7);
+  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);registerBuildingFade(houseSE,49,30,5.9,4.9,7.4);
   solidBox(49,30,5.9,4.9);
-  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,7.6,3.4,7);
+  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,6.9,3.1,8.8);
   solidBox(0,-16,7.6,3.4);
 
   // 広場の噴水とベンチ
@@ -1594,7 +1627,7 @@ function buildScene(){
     }
     const jet=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.25,14,1,true),fallMat);
     jet.position.y=3.75;fount.add(jet);
-    scene.add(fount);solidCircle(PLAZA.x,PLAZA.z,2.6);
+    scene.add(fount);solidCircle(PLAZA.x,PLAZA.z,2.6);registerBuildingFade(fount,PLAZA.x,PLAZA.z,2.6,2.6,3.8);
     // ベンチと植木鉢
     for(let i=0;i<4;i++){
       const a=i/4*Math.PI*2+Math.PI/4;
@@ -1646,7 +1679,7 @@ function buildScene(){
     if(keepOut(x,z))continue;
     if(treePos.some(t=>Math.hypot(t[0]-x,t[1]-z)<9.5))continue;
     treePos.push([x,z]);
-    addTreeInstanced(x,z,rnd()<0.16,rnd()<0.36,0.85+rnd()*0.55);
+    addTreeInstanced(x,z,rnd()<0.16,rnd()<0.36,0.85+rnd()*0.45);
     solidCircle(x,z,0.72);
   }
   // 茂み
@@ -1656,7 +1689,8 @@ function buildScene(){
   });
   // 街灯
   [[-13,-1],[13,-1],[-13,20],[13,20],[-24,9],[24,9],[-39,-21.5],[39,-21.5]]
-    .forEach(([x,z])=>scene.add(makeLamp(x,z)));
+    .forEach(([x,z])=>{const lamp=makeLamp(x,z);scene.add(lamp);
+      registerBuildingFade(lamp,x,z,0.55,0.55,4.9);});
   // 柵
   scene.add(fenceRun(-61,20,-37,20));
   scene.add(fenceRun(37,20,61,20));
@@ -2271,6 +2305,56 @@ addEventListener('gamepadconnected',()=>{
     const els=padFocusables();if(els.length)setPadFocus(padDefaultFocus(els));
   }
 });
+/* ---------- 音（足音と鳥。操作の手触りのためだけに、ごく小さく） ---------- */
+let audioCtx=null,audioMaster=null,nextBirdAt=0;
+function ensureAudio(){
+  if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
+  try{
+    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+    audioMaster=audioCtx.createGain();audioMaster.gain.value=0.9;
+    audioMaster.connect(audioCtx.destination);
+  }catch(e){audioCtx=null;}
+}
+function footstep(run,hard){
+  if(!audioCtx||audioCtx.state!=='running')return;
+  const t=audioCtx.currentTime,dur=hard?0.055:0.09;
+  const buf=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*dur),audioCtx.sampleRate);
+  const ch=buf.getChannelData(0);
+  for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+  const src=audioCtx.createBufferSource();src.buffer=buf;
+  const flt=audioCtx.createBiquadFilter();
+  flt.type=hard?'bandpass':'lowpass';
+  flt.frequency.value=hard?900+Math.random()*300:420+Math.random()*160;
+  const g=audioCtx.createGain();
+  g.gain.setValueAtTime(run?0.11:0.07,t);
+  g.gain.exponentialRampToValueAtTime(0.001,t+dur);
+  src.connect(flt);flt.connect(g);g.connect(audioMaster);src.start(t);
+  if(hard){ // 石・木の橋の軽いコツン
+    const o=audioCtx.createOscillator(),og=audioCtx.createGain();
+    o.type='sine';
+    o.frequency.setValueAtTime(210+Math.random()*40,t);
+    o.frequency.exponentialRampToValueAtTime(120,t+0.07);
+    og.gain.setValueAtTime(0.035,t);
+    og.gain.exponentialRampToValueAtTime(0.001,t+0.08);
+    o.connect(og);og.connect(audioMaster);o.start(t);o.stop(t+0.09);
+  }
+}
+function birdChirp(){
+  if(!audioCtx||audioCtx.state!=='running')return;
+  const t0=audioCtx.currentTime+0.02,base=2400+Math.random()*900;
+  for(let i=0;i<2;i++){
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain(),t=t0+i*0.16;
+    o.type='sine';
+    o.frequency.setValueAtTime(base,t);
+    o.frequency.exponentialRampToValueAtTime(base*1.25,t+0.06);
+    o.frequency.exponentialRampToValueAtTime(base*0.92,t+0.12);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.018,t+0.03);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+0.13);
+    o.connect(g);g.connect(audioMaster);o.start(t);o.stop(t+0.14);
+  }
+}
+
 /* ---------- メインループ ---------- */
 function resize(){
   if(!renderer)return;
@@ -2365,19 +2449,28 @@ function loop(now){
     }
     const hasInput=Math.hypot(v.x,v.y)>0.05;
     const mag=Math.min(1.45,Math.hypot(v.x,v.y));
+    let turnSlow=1;
     if(hasInput){
-      player.vx=v.x/(mag||1);player.vz=v.y/(mag||1);
-      const target=Math.atan2(v.x,v.y);
-      let diff=target-player.angle;
+      // 向きは一瞬で切り替えず、体の向きと進む向きをそろえて弧を描いて回る
+      const cur=Math.atan2(player.vx,player.vz);
+      const want=Math.atan2(v.x,v.y);
+      let diff=want-cur;
       while(diff>Math.PI)diff-=Math.PI*2;
       while(diff<-Math.PI)diff+=Math.PI*2;
-      player.angle+=diff*Math.min(1,dt*10);
+      const turnRate=player.speed<1.2?14:Math.max(7.5,11-player.speed*0.35);
+      const step=Math.max(-turnRate*dt,Math.min(turnRate*dt,diff));
+      const na=cur+step;
+      player.vx=Math.sin(na);player.vz=Math.cos(na);
+      player.angle=na;
+      // 大きく向きを変えるときは少し減速する（真後ろへは滑らず回ってから）
+      turnSlow=0.35+0.65*Math.max(0,Math.cos(diff));
+      if(player.speed<0.8&&Math.abs(diff)>2.2)turnSlow*=0.15;
     }
-    const wantSpeed=!hasInput?0:manual
+    const wantSpeed=(!hasInput?0:manual
       ?Math.min(9.3,6.4*mag*(dashHeld?1.35:1))
-      :6.4*(player.hurry||1)*Math.min(1,mag);
-    // 加速はきびきび、止まるときは少し滑って自然に止まる
-    const rate=wantSpeed>player.speed?8:5.2;
+      :6.4*(player.hurry||1)*Math.min(1,mag))*turnSlow;
+    // 加速はきびきび、止まるときは短く滑って止まる
+    const rate=wantSpeed>player.speed?9:6.8;
     player.speed+=(wantSpeed-player.speed)*Math.min(1,dt*rate);
     if(!hasInput&&player.speed<0.35)player.speed=0;
     player.moving=player.speed>0.35;
@@ -2402,7 +2495,17 @@ function loop(now){
           }
         }
       }
-      player.phase+=Math.min(dt,0.09)*(3.2+player.speed*0.95);
+      player.phase+=Math.min(dt,0.09)*(2.6+player.speed*1.02);
+      const stepIdx=Math.floor(player.phase/Math.PI);
+      if(stepIdx!==loop._stepIdx){
+        loop._stepIdx=stepIdx;
+        if(player.moving&&player.speed>1.2){
+          const onBridge=Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4;
+          const hard=onBridge||Math.hypot(player.x-PLAZA.x,player.z-PLAZA.z)<PLAZA.r
+            ||Math.abs(player.x)<2.7||Math.abs(player.z-9)<2.4;
+          footstep(player.speed>7.2,hard);
+        }
+      }
     }
     let py=groundH(player.x,player.z);
     if(Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4){
@@ -2411,17 +2514,18 @@ function loop(now){
     }
     playerObj.position.set(player.x,py,player.z);
     playerObj.rotation.y=player.angle;
-    animatePerson(playerPerson,player.phase,player.moving,now);
+    animatePerson(playerPerson,player.phase,player.moving,now,player.speed);
+    if(now>nextBirdAt){nextBirdAt=now+7000+Math.random()*9000;birdChirp();}
     // カメラ追従（主人公を大きく、行き先側を少し先読み）
     const portrait=camera.aspect<1;
     const offY=portrait?12.1:10.3,offZ=portrait?16.1:14.1;
     const desired=new THREE.Vector3(player.x,offY+py*0.5,player.z+offZ);
-    camPos.lerp(desired,Math.min(1,dt*4.6));
+    camPos.lerp(desired,Math.min(1,dt*5.4));
     camera.position.copy(camPos);
     const lead=player.moving?1.15:0;
     const wantLook=new THREE.Vector3(
       player.x+player.vx*lead,1.35+py,player.z-2.4+player.vz*lead*0.6);
-    camLook.lerp(wantLook,Math.min(1,dt*5));
+    camLook.lerp(wantLook,Math.min(1,dt*6));
     camera.lookAt(camLook);
     updateOcclusion(now);
     renderer.render(scene,camera);
@@ -2558,6 +2662,12 @@ function updateOcclusion(now){
         const r=Math.max(b.s[0],b.s[2]);
         if(sd.t>0.04&&sd.t<0.97&&sd.d<r*0.95+0.4){want=entry.mode==='thin'?0.45:0.28;break;}
       }
+      if(want===1){
+        // カメラのすぐ手前で画面端に大きく写る木・茂みも、近さに応じて薄くする
+        const cd=Math.hypot(b.p[0]-cam.x,b.p[1]-cam.y,b.p[2]-cam.z);
+        if(cd<11.5)want=Math.max(entry.mode==='thin'?0.45:0.25,
+          Math.min(1,(cd-4)/7.5));
+      }
       if(Math.abs(b.f-want)>0.02){
         b.f+=(want-b.f)*Math.min(1,dtOcc*7);
         if(Math.abs(b.f-want)<=0.02)b.f=want;
@@ -2607,6 +2717,7 @@ function startPlay(){
     return;
   }
   state='play';
+  ensureAudio();
   refreshPlayerTag();
   $('create').style.display='none';setPadFocus(null);
   document.body.classList.add('playing');
@@ -2633,6 +2744,7 @@ function refreshSigns(){
     const fresh=signMesh(d.text,d.w);
     fresh.position.copy(old.position);
     d.obj.remove(old);disposeObj(old);d.obj.add(fresh);d.obj.userData.sign=fresh;
+    adoptBuildingFade(d.obj,fresh);
   });
   [[grandpa,T[lang].mayor,3.95,null],[umi,T[lang].umi,3.75,'shop'],[shiro,T[lang].shiro,3.55,null]].forEach(([o,text,y,icon])=>{
     if(!o||!o.userData.tag)return;
