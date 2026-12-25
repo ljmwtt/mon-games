@@ -269,6 +269,13 @@
     padding:0 14px;font-size:15px;pointer-events:auto;z-index:7;
     transition:left .4s ease,top .4s ease}
   body:has(#overlay:is(.stage-mode,.map-mode)) #util{z-index:7}
+  /* opening story scene: skip chip + replay chip on stage select */
+  #openingSkip{position:fixed;left:12px;top:56px;z-index:40;min-height:44px;padding:8px 18px;
+    border:3px solid #7a4a16;border-radius:999px;background:rgba(255,255,255,.92);
+    color:#7a4a16;font-size:15px;font-weight:800;cursor:pointer}
+  #overlay.stage-mode #openingBtn{position:absolute;left:12px;bottom:12px;z-index:7;min-height:44px;
+    padding:8px 16px;border:3px solid #7a4a16;border-radius:999px;background:rgba(255,255,255,.92);
+    color:#7a4a16;font-size:14px;font-weight:800;cursor:pointer;pointer-events:auto}
 </style>
 <!-- MON-GAMES ログイン＋セーブ -->
 <script>
@@ -823,6 +830,8 @@
       <button id="saveBtn" type="button" style="display:none">セーブする</button>
       <button id="bigBtn" type="button">▶ スタート</button>
       <button id="stageBackBtn" type="button" style="display:none">◀ ワールド地図へもどる</button>
+      <button id="openingBtn" type="button" style="display:none">▶ オープニング</button>
+      <button id="openingSkip" type="button" style="display:none">スキップ ▶▶</button>
     </div>
   </div>
 </div>
@@ -936,6 +945,11 @@ window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
   if(e.repeat) return;
   if(entranceLocked()&&e.code!=='KeyM') return; /* entrance scene: no control */
+  if(state==='opening'){
+    if(e.code==='Escape') endOpening();
+    else if(e.code==='Enter'||e.code==='Space'||e.code==='ArrowRight') nextOpeningScene();
+    return;
+  }
   if(state==='stage'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectStage(selectedStage-1);
   else if(state==='stage'&&(e.code==='ArrowRight'||e.code==='KeyD')) selectStage(selectedStage+1);
   else if(state==='stage'&&(e.code==='ArrowUp'||e.code==='KeyW')) selectStage(selectedStage-5);
@@ -1486,7 +1500,16 @@ function buildCourse5(){
 }
 
 /* ---------- game state ---------- */
-var state='stage';           // stage | title(map) | play | dead | clear | over | pause
+var state='stage';           // opening | stage | title(map) | play | dead | clear | over | pause
+var openingScene=0, openingT=0;
+var OPENING_KEY='super-mon-world-opening-seen-v1';
+function openingEn(){
+  try{
+    var q=new URLSearchParams(location.search).get('lang');
+    if(q) return q==='en';
+    return localStorage.getItem('mon-lang')==='en';
+  }catch(_){ return false; }
+}
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
@@ -2673,6 +2696,14 @@ function updatePlatforms(dt){
 }
 function update(dt){
   frame++;
+  if(state==='opening'){
+    var loginOv=document.getElementById('monLoginOverlay');
+    if(!(loginOv&&loginOv.style.display==='block')){
+      openingT+=dt;
+      if(openingT>4.6) nextOpeningScene();
+    }
+    return;
+  }
   /* spin-block timers: stop and turn solid again after SPIN_DURATION,
      but never re-solidify around the player — keep flipping until the
      tile is clear so nobody gets stuck inside or pushed out. */
@@ -4593,6 +4624,7 @@ function placeStageButtons(view,zoom,tx,ty){
 function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height);
+  if(state==='opening'){ drawOpening(); return; }
   if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   if(courseIdx===3&&entrancePhase===1){
@@ -4711,6 +4743,7 @@ function showOverlay(title,html,btn){
   document.getElementById('saveBtn').style.display=state==='cleared'?'':'none';
   document.getElementById('courseNav').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
+  document.getElementById('openingBtn').style.display='none';
   overlay.classList.remove('hidden');
   document.getElementById('controls').style.visibility='hidden'; document.getElementById('pauseBtn').style.display='none'; setChrome(false); setChrome(false);
 }
@@ -4726,6 +4759,7 @@ function refreshMapOverlay(){
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='';
+  document.getElementById('openingBtn').style.display='none';
   overlay.classList.remove('hidden');
   var ctl=document.getElementById('controls');
   ctl.style.display='none'; ctl.style.visibility='hidden';
@@ -4744,6 +4778,8 @@ function refreshStageOverlay(){
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='flex';
   document.getElementById('stageBackBtn').style.display='none';
+  var ob=document.getElementById('openingBtn');
+  ob.style.display=''; ob.textContent=openingEn()?'▶ OPENING':'▶ オープニング';
   overlay.classList.remove('hidden');
   var ctl=document.getElementById('controls');
   ctl.style.display='none'; ctl.style.visibility='hidden';
@@ -4762,6 +4798,225 @@ function selectStage(i){
              dur:Math.max(350,Math.min(1400,dist*4))};
   if(state==='stage') refreshStageOverlay();
 }
+
+/* ---------- opening story scene ----------
+   First launch only (separate flag; the manual save is untouched),
+   skippable, replayable from the stage-select chip. Four short
+   scenes: fog castle -> friends locked inside -> ten Season Stars
+   open the door -> Shiro sets out from the hill. */
+var OPENING_LINES=[
+  {jp:['霧の向こうに、','大きな城が見える。'],
+   en:['Beyond the fog','stands a great castle.']},
+  {jp:['仲間のミューズたちは、','城の中に閉じ込められている。'],
+   en:["Shiro's Muse friends",'are locked inside.']},
+  {jp:['季節の星は10個。','集めれば、城の扉が開く。'],
+   en:['Ten Season Stars.','Together, they open the door.']},
+  {jp:['シロの冒険が、','丘からはじまる！'],
+   en:["Shiro's adventure",'begins on the hill!']}
+];
+function startOpening(){
+  state='opening'; openingScene=0; openingT=0;
+  overlay.classList.remove('stage-mode'); overlay.classList.remove('map-mode');
+  clearStageChipPos();
+  document.getElementById('panel').style.display='none';
+  document.getElementById('courseNav').style.display='none';
+  document.getElementById('bigBtn').style.display='none';
+  document.getElementById('saveBtn').style.display='none';
+  document.getElementById('stageBackBtn').style.display='none';
+  document.getElementById('openingBtn').style.display='none';
+  var sk=document.getElementById('openingSkip');
+  sk.style.display=''; sk.textContent=openingEn()?'SKIP ▶▶':'スキップ ▶▶';
+  overlay.classList.remove('hidden');
+  var ctl=document.getElementById('controls');
+  ctl.style.display='none'; ctl.style.visibility='hidden';
+  document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+  fit();
+}
+function endOpening(){
+  try{ localStorage.setItem(OPENING_KEY,'1'); }catch(_){}
+  document.getElementById('openingSkip').style.display='none';
+  document.getElementById('panel').style.display='';
+  document.getElementById('bigBtn').style.display='';
+  showStageSelect();
+}
+function nextOpeningScene(){
+  openingScene++; openingT=0;
+  if(openingScene>=OPENING_LINES.length) endOpening();
+  else sfx('coin');
+}
+function openingCastle(cx,baseY,s,lit){
+  ctx.save(); ctx.translate(cx,baseY); ctx.scale(s,s);
+  var wall='#5b5f7a', dark='#43465e', roof='#7a4a8c';
+  R(-86,-118,172,118,wall);
+  R(-118,-158,44,158,wall); R(74,-158,44,158,wall);
+  R(-30,-196,60,196,wall);
+  ctx.fillStyle=roof;
+  [[-96,-158],[-74,-196],[-52,-158]].forEach(function(){});
+  function spire(x,y,w,h){ ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x,y-h); ctx.lineTo(x+w/2,y); ctx.closePath(); ctx.fill(); }
+  spire(-96,-158,58,52); spire(96,-158,58,52); spire(0,-196,78,66);
+  R(-2,-282,4,24,'#33364d');
+  ctx.fillStyle='#e8590c'; ctx.beginPath();
+  ctx.moveTo(2,-282); ctx.lineTo(30,-275); ctx.lineTo(2,-268); ctx.closePath(); ctx.fill();
+  /* battlements */
+  ctx.fillStyle=dark;
+  for(var i=-80;i<=72;i+=24) R(i,-128,14,12,dark);
+  /* windows */
+  var wins=[[-96,-128],[96,-128],[-52,-88],[52,-88],[0,-160]];
+  wins.forEach(function(w){
+    R(w[0]-8,w[1]-13,16,26,lit?'#ffd83d':'#2e3049');
+    ctx.fillStyle=dark; ctx.fillRect(w[0]-1,w[1]-13,2,26); ctx.fillRect(w[0]-8,w[1]-1,16,2);
+  });
+  /* great door */
+  ctx.fillStyle='#3a2c20';
+  ctx.beginPath(); ctx.moveTo(-24,0); ctx.lineTo(-24,-44);
+  ctx.quadraticCurveTo(0,-68,24,-44); ctx.lineTo(24,0); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#241a12'; ctx.lineWidth=3; ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0,-58); ctx.lineTo(0,0); ctx.stroke();
+  circle(-7,-24,3,'#ffd83d'); circle(7,-24,3,'#ffd83d');
+  ctx.restore();
+}
+function openingMuse(x,y,r,color){
+  circle(x-r*0.72,y-r*0.78,r*0.34,color); circle(x+r*0.72,y-r*0.78,r*0.34,color);
+  circle(x,y,r,color);
+  circle(x-r*0.34,y-r*0.08,r*0.11,'#333'); circle(x+r*0.34,y-r*0.08,r*0.11,'#333');
+  ctx.strokeStyle='#333'; ctx.lineWidth=2; ctx.beginPath();
+  ctx.arc(x,y+r*0.28,r*0.3,0.25,Math.PI-0.25); ctx.stroke();
+  ctx.globalAlpha=0.55; circle(x-r*0.58,y+r*0.3,r*0.2,'#ffb3c1'); circle(x+r*0.58,y+r*0.3,r*0.2,'#ffb3c1');
+  ctx.globalAlpha=1;
+}
+function openingShiro(x,feetY,scale,walking){
+  var keepX=cam.x, keepY=cam.y; cam.x=0; cam.y=0;
+  ctx.save(); ctx.translate(x,feetY); ctx.scale(scale,scale); ctx.translate(-x,-feetY);
+  drawShiro({x:x-12,y:feetY-28,w:24,h:28,vx:walking?60:0,vy:0,face:1,onGround:true,
+    form:'small',invuln:0,skid:false,flying:0,slideT:0,gliding:false,crouch:false,
+    capeAtkT:0,spinTurnT:0,spinning:false,animT:frame*0.32,pMeter:0});
+  ctx.restore(); cam.x=keepX; cam.y=keepY;
+}
+function drawOpening(){
+  var w=cv.width, h=cv.height;
+  /* contain, not cover: portrait must not crop the caption or castle */
+  var sc=Math.min(w/512,h/288);
+  var fillSky=ctx.createLinearGradient(0,0,0,h);
+  fillSky.addColorStop(0,['#2b3a67','#232c52','#1d2a52','#57b6f2'][openingScene]);
+  fillSky.addColorStop(1,['#7d8fb8','#5d6b9c','#49639e','#bde8ff'][openingScene]);
+  ctx.fillStyle=fillSky; ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.translate(w/2,h/2); ctx.scale(sc,sc); ctx.translate(-256,-144);
+  var t=openingT, fade=Math.min(1,t/0.55);
+  var skies=[['#2b3a67','#7d8fb8'],['#232c52','#5d6b9c'],['#1d2a52','#49639e'],['#57b6f2','#bde8ff']];
+  /* sky is the full-canvas gradient painted above; drawing a second
+     scene-sized gradient would seam against the letterbox in portrait */
+  /* distant stars */
+  ctx.fillStyle='rgba(255,255,255,.8)';
+  for(var i=0;i<46;i++){
+    var sx=(i*97)%512, sy=(i*53)%150;
+    ctx.globalAlpha=openingScene===3?0.25:(0.35+0.4*Math.abs(Math.sin(frame*0.03+i)));
+    ctx.fillRect(sx,sy,2.4,2.4);
+  }
+  ctx.globalAlpha=1;
+  if(openingScene===0){
+    circle(428,52,24,'#f5f0d8'); circle(418,46,21,skies[0][0]);
+    ctx.fillStyle='#3d4a73';
+    ctx.beginPath(); ctx.ellipse(60,300,300,86,0,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(470,306,320,96,0,Math.PI,0); ctx.fill();
+    openingCastle(322,238,0.82,true);
+    /* drifting fog */
+    ctx.fillStyle='rgba(230,238,250,.5)';
+    for(var f=0;f<7;f++){
+      var fx=((f*151+frame*0.45)%640)-64, fy=176+(f%3)*26;
+      ctx.beginPath(); ctx.ellipse(fx,fy,86,17,0,0,6.283); ctx.fill();
+    }
+    openingShiro(30,254,1.35,false);
+  }else if(openingScene===1){
+    openingCastle(256,262,1.28,true);
+    /* big lit window with the friends inside */
+    var wy=104;
+    ctx.fillStyle='#ffe9a8';
+    ctx.beginPath(); ctx.moveTo(196,wy+52); ctx.lineTo(196,wy-28);
+    ctx.quadraticCurveTo(256,wy-72,316,wy-28); ctx.lineTo(316,wy+52); ctx.closePath(); ctx.fill();
+    ctx.save(); ctx.clip();
+    openingMuse(224,wy+22,21,'#fff6e3');
+    openingMuse(258,wy+12,23,'#ffe3ec');
+    openingMuse(291,wy+24,20,'#e3f2fd');
+    ctx.restore();
+    ctx.strokeStyle='#33364d'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.moveTo(196,wy+52); ctx.lineTo(196,wy-28);
+    ctx.quadraticCurveTo(256,wy-72,316,wy-28); ctx.lineTo(316,wy+52); ctx.stroke();
+    ctx.lineWidth=4;
+    [224,256,288].forEach(function(bx){ ctx.beginPath(); ctx.moveTo(bx,wy-52); ctx.lineTo(bx,wy+52); ctx.stroke(); });
+    openingShiro(30,254,1.35,false);
+  }else if(openingScene===2){
+    ctx.fillStyle='#33406e';
+    ctx.beginPath(); ctx.ellipse(256,318,420,92,0,Math.PI,0); ctx.fill();
+    openingCastle(256,252,0.78,true);
+    for(var k=0;k<10;k++){
+      var ang=Math.PI*(0.08+0.84*k/9);
+      var stx=256-Math.cos(ang)*196, sty=196-Math.sin(ang)*128+Math.sin(frame*0.06+k)*3;
+      var appear=clamp((t-0.25-k*0.16)/0.4,0,1);
+      if(appear<=0) continue;
+      ctx.globalAlpha=0.18*appear; circle(stx,sty,20,'#fff59d'); ctx.globalAlpha=appear;
+      drawSeasonStar(stx,sty,15*appear,stageStarColor(k),true);
+      ctx.globalAlpha=1;
+    }
+    /* light spilling from the door */
+    var glow=clamp((t-1.9)/1.2,0,1);
+    if(glow>0){
+      ctx.globalAlpha=0.5*glow; ctx.fillStyle='#ffe9a8';
+      ctx.beginPath(); ctx.moveTo(238,252); ctx.lineTo(274,252); ctx.lineTo(306,288); ctx.lineTo(206,288);
+      ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
+    }
+    openingShiro(30,254,1.35,false);
+  }else{
+    circle(438,54,27,'#fff3b0');
+    ctx.globalAlpha=0.35; circle(438,54,42,'#fff59d'); ctx.globalAlpha=1;
+    ctx.fillStyle='#ffffff';
+    [[90,52],[210,36],[340,66]].forEach(function(c){
+      ctx.beginPath(); ctx.ellipse(c[0],c[1],34,13,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(c[0]+24,c[1]+4,26,11,0,0,6.283); ctx.fill();
+    });
+    /* far castle, small, beyond the hills */
+    ctx.globalAlpha=0.75; openingCastle(452,196,0.42,true); ctx.globalAlpha=1;
+    ctx.fillStyle='#57b84e';
+    ctx.beginPath(); ctx.ellipse(90,330,330,118,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle='#43a047';
+    ctx.beginPath(); ctx.ellipse(430,338,360,112,0,Math.PI,0); ctx.fill();
+    /* path */
+    ctx.fillStyle='#e8d8a8';
+    ctx.beginPath(); ctx.moveTo(150,288); ctx.quadraticCurveTo(240,238,360,222);
+    ctx.lineTo(398,230); ctx.quadraticCurveTo(272,252,216,288); ctx.closePath(); ctx.fill();
+    /* nest tree */
+    R(66,168,13,58,'#8a5a33');
+    circle(72,150,34,'#2f9e44'); circle(46,166,24,'#37b24d'); circle(100,166,24,'#37b24d');
+    ctx.fillStyle='#a9743f'; ctx.beginPath(); ctx.ellipse(72,158,17,8,0,0,6.283); ctx.fill();
+    circle(66,152,6,'#fff6e3'); circle(79,152,6,'#ffe3ec');
+    var walkX=170+Math.min(120,t*34);
+    openingShiro(walkX,226,1.6,true);
+    drawSeasonStar(120,96+Math.sin(frame*0.07)*4,14,'#43c465',true);
+  }
+  /* caption band */
+  ctx.globalAlpha=fade;
+  ctx.fillStyle='rgba(16,24,48,.78)';
+  var bx=56, by=214, bw=400, bh=54, br=14;
+  ctx.beginPath();
+  ctx.moveTo(bx+br,by); ctx.lineTo(bx+bw-br,by); ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+br);
+  ctx.lineTo(bx+bw,by+bh-br); ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-br,by+bh);
+  ctx.lineTo(bx+br,by+bh); ctx.quadraticCurveTo(bx,by+bh,bx,by+bh-br);
+  ctx.lineTo(bx,by+br); ctx.quadraticCurveTo(bx,by,bx+br,by); ctx.closePath(); ctx.fill();
+  var lines=OPENING_LINES[openingScene][openingEn()?'en':'jp'];
+  ctx.fillStyle='#fff'; ctx.textAlign='center';
+  ctx.font='400 19px "Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif';
+  ctx.fillText(lines[0],256,by+23);
+  ctx.fillText(lines[1],256,by+46);
+  /* progress dots + tap hint */
+  for(var d=0;d<OPENING_LINES.length;d++){
+    circle(232+d*16,by+bh+14,d===openingScene?4.5:3,d===openingScene?'#ffd83d':'rgba(255,255,255,.55)');
+  }
+  ctx.font='bold 11px sans-serif'; ctx.fillStyle='rgba(255,255,255,.85)';
+  ctx.fillText(openingEn()?'TAP ▸':'タップでつぎへ ▸',452,by+bh+18);
+  ctx.globalAlpha=1;
+  ctx.restore();
+}
+
 function showStageSelect(){
   state='stage';
   stageCam=null; stageCtlCorner=''; stagePlaceSig='';
@@ -4849,6 +5104,8 @@ function bigAction(){
   }
 }
 bigBtn.addEventListener('click',bigAction);
+document.getElementById('openingSkip').addEventListener('click',function(){ audio(); endOpening(); });
+document.getElementById('openingBtn').addEventListener('click',function(){ audio(); startOpening(); });
 document.getElementById('saveBtn').addEventListener('click',function(){
   audio(); persistSave();
   document.getElementById('saveBtn').textContent='セーブした！';
@@ -4892,6 +5149,7 @@ document.getElementById('stageBackBtn').addEventListener('click',function(){ aud
   if(state==='title') showStageSelect(); });
 cv.addEventListener('pointerdown',function(e){
   audio();
+  if(state==='opening'){ nextOpeningScene(); return; }
   if(state!=='title'&&state!=='stage') return;
   var r=cv.getBoundingClientRect();
   var mx=(e.clientX-r.left)/r.width*VW, my=(e.clientY-r.top)/r.height*VH;
@@ -4929,7 +5187,7 @@ cv.addEventListener('pointerdown',function(e){
 function fit(){
   var stage=document.getElementById('stage');
   var w=stage.clientWidth, h=stage.clientHeight;
-  if(state==='stage'||state==='title'){
+  if(state==='opening'||state==='stage'||state==='title'){
     var dpr=Math.min(window.devicePixelRatio||1,2);
     var pw=Math.round(w*dpr), ph=Math.round(h*dpr);
     if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
@@ -4966,6 +5224,7 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 resetGame(true);
 showMap(Math.min(save.unlocked-1,COURSES.length-1),'saved');
 showStageSelect();
+try{ if(!localStorage.getItem(OPENING_KEY)) startOpening(); }catch(_){}
 fit();
 var last=performance.now(), acc=0, STEP=1/60;
 function loop(now){
