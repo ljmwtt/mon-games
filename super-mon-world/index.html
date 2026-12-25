@@ -1508,7 +1508,15 @@ function openingEn(){
 }
 var prevState='play';
 var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
+var camLook=1;      /* smoothed facing (-1..1) for dual-forward-focus */
+var camGroundY=null; /* player centre Y when last grounded: platform-snap anchor */
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
+var stompChain=0; /* consecutive stomps without landing (SMW point ladder) */
+function chainAward(chain,x,y){
+  /* 100,200,400,500,800,1000,2000,4000,8000 then 1UP, as in SMW */
+  if(chain>=9){ lives++; sfx('oneup'); floats.push({x:x,y:y-14,text:'1UP!',t:0}); }
+  else addScore([100,200,400,500,800,1000,2000,4000,8000][chain],x,y);
+}
 var secretFound=false; /* cleared through the secret exit this run */
 var entranceT=0; /* 1-4 opening: hill outside -> gate -> castle inside */
 var entrancePhase=0; /* 1=outside on the hill, 2=inside the castle */
@@ -2029,7 +2037,7 @@ function updatePlayer(dt){
       p.slideT=45; sfx('kick');
       burst(p.x+12,p.y+p.h,'#ffffff',10,120);
     }
-    p.spinning=false; p.flying=0; p.phase=0; p.budget=0; p.spinFly=0; if(!wasGround&&prevVy>260) burst(p.x+12,p.y+p.h,'#ffffff',6,80);
+    p.spinning=false; p.flying=0; p.phase=0; p.budget=0; p.spinFly=0; stompChain=0; if(!wasGround&&prevVy>260) burst(p.x+12,p.y+p.h,'#ffffff',6,80);
   }
   p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
   /* course ceiling: above a full 80-frame takeoff apex (ground y 308,
@@ -2111,7 +2119,7 @@ function updateEnemies(dt){
       /* shell kills other enemies */
       enemies.forEach(function(o){
         if(o!==e&&!o.dead&&o.state!=='shellmove'&&overlap(e,o)){
-          o.dead=true; o.squash=0.4; addScore(200,o.x+12,o.y-4); sfx('kick');
+          o.dead=true; o.squash=0.4; chainAward(e.chain||0,o.x+12,o.y-4); e.chain=(e.chain||0)+1; sfx('kick');
           burst(o.x+12,o.y+12,'#c5e1a5',10,130);
         }
       });
@@ -2208,7 +2216,7 @@ function updateEnemies(dt){
     if(e.state==='shell'){
       /* kick it */
       var dirn=(p.x+p.w/2<e.x+e.w/2)?1:-1;
-      e.state='shellmove'; e.vx=dirn*300; sfx('kick'); addScore(100,e.x+12,e.y-4);
+      e.state='shellmove'; e.vx=dirn*300; e.chain=0; sfx('kick'); addScore(100,e.x+12,e.y-4);
       p.x+= (dirn>0?-3:3);
       return;
     }
@@ -2219,10 +2227,12 @@ function updateEnemies(dt){
         return;
       }
       if(e.kind==='turtle'&&e.state==='walk'&&!p.spinning){
-        e.state='shell'; e.h=20; e.y+=6; e.vx=0; sfx('stomp'); addScore(100,e.x+12,e.y-4);
+        e.state='shell'; e.h=20; e.y+=6; e.vx=0; sfx('stomp');
+        chainAward(stompChain,e.x+12,e.y-4); stompChain++;
       }else{
         e.dead=true; e.squash=0.45; sfx('stomp');
-        addScore(p.spinning?200:100,e.x+12,e.y-4);
+        if(p.spinning) addScore(200,e.x+12,e.y-4);
+        else{ chainAward(stompChain,e.x+12,e.y-4); stompChain++; }
         burst(e.x+12,e.y+12,'#ffe0b2',10,130);
       }
       if(p.flying===1){
@@ -2321,7 +2331,8 @@ function updateSnowballs(dt){
     if(p&&!p.dead&&state==='play'&&overlap(p,b)){
       if(p.vy>40&&(p.y+p.h-b.y)<22){
         burst(b.x+b.w/2,b.y+b.h/2,'#ffffff',18,190); sfx('stomp');
-        addScore(200,b.x+b.w/2,b.y-8);
+        if(p.spinning) addScore(200,b.x+b.w/2,b.y-8);
+        else{ chainAward(stompChain,b.x+b.w/2,b.y-8); stompChain++; }
         p.vy=p.spinning?-660:(keys.jump?-580:-400); p.sy=p.vy/7.5; p.onGround=false;
         return false;
       }
@@ -2767,15 +2778,27 @@ function update(dt){
         '▶ マップへ');
     }
   }
-  /* camera */
-  if(entrancePhase===1){ cam.x=0; cam.y=ROWS*TILE-VH; }
-  var tx=clamp(player.x+player.w/2-VW*0.42,0,LEVEL_W*TILE-VW);
-  if(entrancePhase!==1) cam.x+=(tx-cam.x)*Math.min(1,dt*7);
-  var ty=clamp(player.y+player.h/2-VH*0.58,-700,ROWS*TILE-VH);
-  if(entrancePhase!==1) cam.y+=(ty-cam.y)*Math.min(1,dt*(player&&player.flying?9:5)); /* keep up with cape dives/climbs */
-  if(player&&entrancePhase!==1){ /* never let a cape dive/climb leave the screen */
-    if(player.y-cam.y>VH-76)cam.y=player.y-(VH-76);
-    if(player.y-cam.y<36)cam.y=player.y-36;
+  /* camera, SMW-style: dual-forward-focus horizontally (the view
+     leans toward the way Shiro faces, so running left keeps as much
+     road ahead as running right) and platform-snapping vertically
+     (the view holds still through a jump and only re-anchors when
+     Shiro lands, instead of bobbing ~100px with every hop; it still
+     follows if a high bounce, a long fall or cape flight would
+     leave the screen). */
+  if(entrancePhase===1){ cam.x=0; cam.y=ROWS*TILE-VH; camLook=1; camGroundY=null; }
+  if(player&&entrancePhase!==1){
+    camLook+=((player.face||1)-camLook)*Math.min(1,dt*2.2);
+    var tx=clamp(player.x+player.w/2-VW*(0.5-camLook*0.08),0,LEVEL_W*TILE-VW);
+    cam.x+=(tx-cam.x)*Math.min(1,dt*9);
+    var pcY=player.y+player.h/2;
+    if(player.onGround||state!=='play'||camGroundY===null||Math.abs(camGroundY-pcY)>VH)
+      camGroundY=pcY;
+    var anchorY=player.flying?pcY:camGroundY;
+    var ty=clamp(anchorY-VH*0.58,-700,ROWS*TILE-VH);
+    if(player.onGround||player.flying||state!=='play')
+      cam.y+=(ty-cam.y)*Math.min(1,dt*(player.flying?9:6));
+    if(player.y-cam.y<18) cam.y=player.y-18;
+    if(player.y+player.h-cam.y>VH-32) cam.y=player.y+player.h-(VH-32);
     cam.y=clamp(cam.y,-700,ROWS*TILE-VH);
   }
   if(shake>0) shake-=dt;
@@ -4891,6 +4914,16 @@ function drawOpening(){
   fillSky.addColorStop(0,['#2b3a67','#232c52','#1d2a52','#57b6f2'][openingScene]);
   fillSky.addColorStop(1,['#7d8fb8','#5d6b9c','#49639e','#bde8ff'][openingScene]);
   ctx.fillStyle=fillSky; ctx.fillRect(0,0,w,h);
+  /* portrait letterbox: continue the scene's ground to the bottom
+     edge instead of ending the hills in a flat seam over sky */
+  var sceneBottom=h/2+144*sc;
+  if(sceneBottom<h-1){
+    var groundCols=['#3d4a73','#2e3a5f','#33406e','#43a047'];
+    var gg=ctx.createLinearGradient(0,sceneBottom,0,h);
+    gg.addColorStop(0,groundCols[openingScene]);
+    gg.addColorStop(1,['#2b3557','#232c4a','#26325c','#2f7d33'][openingScene]);
+    ctx.fillStyle=gg; ctx.fillRect(0,sceneBottom,w,h-sceneBottom);
+  }
   ctx.save();
   ctx.translate(w/2,h/2); ctx.scale(sc,sc); ctx.translate(-256,-144);
   var t=openingT, fade=Math.min(1,t/0.55);
@@ -4987,7 +5020,7 @@ function drawOpening(){
   /* caption band */
   ctx.globalAlpha=fade;
   ctx.fillStyle='rgba(16,24,48,.78)';
-  var bx=56, by=214, bw=400, bh=54, br=14;
+  var bx=56, by=202, bw=400, bh=54, br=14; /* dots/hint below stay on screen in landscape */
   ctx.beginPath();
   ctx.moveTo(bx+br,by); ctx.lineTo(bx+bw-br,by); ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+br);
   ctx.lineTo(bx+bw,by+bh-br); ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-br,by+bh);
