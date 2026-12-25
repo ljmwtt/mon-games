@@ -935,6 +935,52 @@ if(!save.big||typeof save.big!=='object') save.big={};
 /* old saves have no form/reserve — default to small / empty stock */
 if(save.form!=='big'&&save.form!=='cape') save.form='small';
 if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
+/* save data passed by link: applied in this page only, kept in
+   session storage across a reload, never written to local storage */
+(function(){
+  function validSave(d){
+    if(!d||typeof d!=='object'||Array.isArray(d)) return null;
+    if(!Number.isInteger(d.unlocked)||d.unlocked<1||d.unlocked>COURSES.length) return null;
+    var boolArr=function(a){ return Array.isArray(a)&&a.length<=10&&a.every(function(v){return typeof v==='boolean';}); };
+    if(!boolArr(d.cleared)||!boolArr(d.stars)) return null;
+    if(d.secret!==undefined&&!boolArr(d.secret)) return null;
+    if(!d.big||typeof d.big!=='object'||Array.isArray(d.big)) return null;
+    for(var k in d.big){
+      if(!/^\d+$/.test(k)||+k>=COURSES.length||!Array.isArray(d.big[k])||
+         !d.big[k].every(function(v){return Number.isInteger(v)&&v>=0&&v<10;})) return null;
+    }
+    if(!d.exits||typeof d.exits!=='object'||Array.isArray(d.exits)) return null;
+    for(var e in d.exits){
+      if(!/^\d+$/.test(e)||!d.exits[e]||typeof d.exits[e]!=='object') return null;
+      for(var w in d.exits[e]) if(typeof d.exits[e][w]!=='boolean') return null;
+    }
+    if(['small','big','cape'].indexOf(d.form)<0) return null;
+    if(d.reserve!==null&&d.reserve!=='berry'&&d.reserve!=='feather') return null;
+    return {unlocked:d.unlocked,cleared:d.cleared,big:d.big,secret:d.secret||[],
+            stars:d.stars,exits:d.exits,form:d.form,reserve:d.reserve};
+  }
+  function decodeSave(t){
+    try{
+      var b=t.replace(/-/g,'+').replace(/_/g,'/');
+      while(b.length%4) b+='=';
+      return validSave(JSON.parse(atob(b)));
+    }catch(_){ return null; }
+  }
+  try{
+    var q=new URLSearchParams(location.search), raw=q.get('save'), data=null;
+    if(raw!==null){
+      data=decodeSave(raw);
+      if(data) sessionStorage.setItem('smw-save-link',raw);
+      else sessionStorage.removeItem('smw-save-link');
+      q.delete('save');
+      history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
+    }else{
+      var kept=sessionStorage.getItem('smw-save-link');
+      if(kept) data=decodeSave(kept);
+    }
+    if(data) save=data;
+  }catch(_){}
+})();
 var savedSnapshot=JSON.parse(JSON.stringify(save));
 /* stage 2 (snow) opens once 1-4 is cleared */
 function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=5;
