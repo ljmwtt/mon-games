@@ -6043,11 +6043,14 @@ function buildCourseScene(){
   courseGroup.add(postIM);
   }
 
-  // item boxes: a row every ~1/14 lap so 225 karts never starve;
-  // a row that would sit in a jump's flight path shifts past it
+  // item boxes: 14 rows spread over the lap outside the start zone,
+  // so 225 karts never starve but nobody picks an item up on the
+  // grid itself (the 225-kart grid reaches ~83 units behind the
+  // line; rows keep 110 units clear on both sides of it). A row
+  // that would sit in a jump's flight path shifts past it.
   boxes=[];
   for(var br=0;br<14;br++){
-    var frac=(br+0.5)/14;
+    var frac=(110+br*(TRACK.L-220)/13)/TRACK.L;
     TRACK.ramps.forEach(function(rp){
       var du=frac-rp[0]; if(du>0.5)du-=1; else if(du<-0.5)du+=1;
       if(du>-0.004&&du<rp[3]+0.02)frac+=rp[3]+0.03-du;
