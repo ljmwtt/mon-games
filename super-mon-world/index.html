@@ -253,14 +253,27 @@
   #overlay:is(.stage-mode,.map-mode) h1.theme-locked{color:#868e96;
     text-shadow:2px 2px 0 #e9ecef}
   #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
+  #courseNav .navCenter{display:none}
   #overlay:is(.stage-mode,.map-mode) #courseNav{
-    box-sizing:border-box;position:fixed;right:12px;bottom:76px;width:168px;display:flex;gap:8px;
-    margin:0!important;pointer-events:auto;z-index:7;
+    box-sizing:border-box;position:fixed;right:12px;bottom:76px;width:150px;
+    display:grid;gap:6px!important;margin:0!important;pointer-events:auto;z-index:7;
+    grid-template-columns:46px 46px 46px;grid-template-rows:46px 46px 46px;
+    grid-template-areas:". up ." "left center right" ". down .";
     transition:left .4s ease,top .4s ease}
   #overlay:is(.stage-mode,.map-mode) #courseNav button{
-    flex:1;min-width:0!important;height:48px!important;padding:0;font-size:18px}
+    min-width:0!important;width:46px;height:46px!important;padding:0;font-size:18px;
+    border-radius:14px;box-shadow:0 3px 0 rgba(0,0,0,.28);
+    transition:background .08s,transform .08s}
+  #overlay:is(.stage-mode,.map-mode) #courseNav button:active{
+    background:#ffe3a3;transform:scale(.92)}
+  #prevCourse{grid-area:left} #nextCourse{grid-area:right}
+  #upCourse{grid-area:up} #downCourse{grid-area:down}
+  #overlay:is(.stage-mode,.map-mode) #courseNav .navCenter{
+    display:block;grid-area:center;align-self:center;justify-self:center;
+    width:16px;height:16px;border-radius:50%;
+    background:rgba(255,255,255,.85);border:2px solid #7a4a16}
   #overlay:is(.stage-mode,.map-mode) #bigBtn{
-    box-sizing:border-box;position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:168px;
+    box-sizing:border-box;position:absolute;right:12px;bottom:12px;left:auto;top:auto;width:150px;
     min-height:52px;margin:0;padding:10px 6px;transform:none;font-size:15px;letter-spacing:0;
     line-height:1.25;white-space:nowrap;pointer-events:auto;
     transition:left .4s ease,top .4s ease}
@@ -824,6 +837,7 @@
           <button id="upCourse" type="button" aria-label="上の道のコース" style="display:none;min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">▲</button>
           <button id="downCourse" type="button" aria-label="下の道のコース" style="display:none;min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">▼</button>
           <button id="nextCourse" type="button" aria-label="次のコース" style="min-width:52px;height:40px;border:2px solid #7a4a16;border-radius:999px;background:#fff;font-size:17px;font-weight:800;color:#7a4a16;cursor:pointer">▶</button>
+          <span class="navCenter" aria-hidden="true"></span>
         </div>
       </div>
       <button id="saveBtn" type="button" style="display:none">セーブする</button>
@@ -866,23 +880,26 @@ var COURSES=[
   {id:'1-3',name:'とりの丘',theme:'hill',stage:1,w:218,check:112,goal:204},
   {id:'1-4',name:'丘のてっぺん',theme:'summit',stage:1,w:196,check:126,goal:188,bossCourse:true},
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
-  {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194},
-  {id:'2-3',name:'こおりのたき',theme:'icecave',stage:2,w:210,check:104,goal:194,unbuilt:true}
+  {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
+  {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:78,groundY:74,check:26,goal:16,checkY:41,checkSpawn:[30,41],goalY:8,spawnX:3,timer:400}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
    add a stage by flipping open:true and adding its courses. */
+/* season-star colours live here only, one per stage. Stages 3-10
+   are provisional: when a stage theme is decided, swap its star
+   colour on that one line to match the theme */
 var STAGES=[
   {n:1,name:'丘',open:true,star:'#43c465'},
   {n:2,name:'雪山',open:false,star:'#7fd4f7'},
-  {n:3,name:'？',open:false},
-  {n:4,name:'？',open:false},
-  {n:5,name:'？',open:false},
-  {n:6,name:'？',open:false},
-  {n:7,name:'？',open:false},
-  {n:8,name:'？',open:false},
-  {n:9,name:'？',open:false},
-  {n:10,name:'？',open:false}
+  {n:3,name:'？',open:false,star:'#ff8c42'},
+  {n:4,name:'？',open:false,star:'#ec6ba5'},
+  {n:5,name:'？',open:false,star:'#9b6dd6'},
+  {n:6,name:'？',open:false,star:'#2bb3a3'},
+  {n:7,name:'？',open:false,star:'#e5484d'},
+  {n:8,name:'？',open:false,star:'#ffd83d'},
+  {n:9,name:'？',open:false,star:'#5b6ee1'},
+  {n:10,name:'？',open:false,star:'#f5e6b8'}
 ];
 var selectedStage=0;
 var courseIdx=0, selectedCourse=0, theme='hill';
@@ -905,8 +922,6 @@ if(save.cleared[3]) save.stars[0]=true; /* 1-4 boss already beaten: hill star he
 if(!save.exits||typeof save.exits!=='object') save.exits={};
 if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
 function exitOpen(which){ return !!(save.exits&&save.exits[4]&&save.exits[4][which]); }
-/* 2-3 is a map node only for now (upper road, built next): it can be
-   selected to see its name, but never started, whatever unlocked says */
 function courseLocked(i){ return !!(COURSES[i]&&COURSES[i].unbuilt)||i>=save.unlocked; }
 /* snow-map appearance rule: a branch road, its scenery picture and
    its node appear only after that 2-1 goal has been cleared.
@@ -926,6 +941,9 @@ function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=
   /* 2-2 sits on the lower road only: the pipe-cave gate goal of
      2-1 (exits.a) opens it; the far goal (exits.b) does not */
   if(exitOpen('a')&&save.unlocked<6) save.unlocked=6;
+  /* 2-3 sits on the upper road only: the far goal of 2-1 (exits.b)
+     opens it, including saves that cleared it before 2-3 was built */
+  if(exitOpen('b')&&save.unlocked<7) save.unlocked=7;
   STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
 refreshStageOpen();
 function starCount(){ return save.stars.filter(Boolean).length; }
@@ -1070,6 +1088,7 @@ function sfx(name){
   else if(name==='pipe') tone(620,0.4,'square',0.05,180);
   else if(name==='pipeout') tone(240,0.35,'square',0.05,760);
   else if(name==='crack'){ tone(2100,0.07,'square',0.035,1200); tone(1600,0.09,'square',0.03,800,null,0.05); }
+  else if(name==='creak'){ tone(180,0.18,'sawtooth',0.025,120); tone(240,0.12,'sawtooth',0.018,170,null,0.07); }
   else if(name==='summon'){ tone(1568,0.16,'square',0.045,2093); tone(1568,0.16,'square',0.045,2093,0.2); }
 }
 /* original cheerful loop (C major, composed for this game) */
@@ -1154,6 +1173,12 @@ function pipe(x,h){ /* 2 tiles wide, h tall, sits on ground row 11 */
   set(x,top,'pipeTL'); set(x+1,top,'pipeTR');
   for(var y=top+1;y<GROUND_Y;y++){ set(x,y,'pipeL'); set(x+1,y,'pipeR'); }
 }
+function ceilPipe(x){ /* 2 tiles wide, hangs from the cave ceiling (row 4):
+   body rows 5-6, downward lip row 7, mouth opening at row 8 */
+  set(x,5,'pipeUL'); set(x+1,5,'pipeUR');
+  set(x,6,'pipeUL'); set(x+1,6,'pipeUR');
+  set(x,7,'pipeCL'); set(x+1,7,'pipeCR');
+}
 function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, R rotating, H hard, = platform */
   var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',R:'spin',H:'hard','=':'plat',U:'used'};
   for(var i=0;i<str.length;i++){ var t=map[str[i]]; if(t) set(x+i,y,t); }
@@ -1168,9 +1193,35 @@ function coinArc(cx,cy){ /* arc of 5 coins centred tile cx, base row cy */
 }
 function walker(tx){ enemies.push(mkEnemy('walker',tx)); }
 function spike(tx){ enemies.push(mkEnemy('spike',tx)); }
-function movingPlat(tx,ty,axis,rangeTiles,period,phase){
-  platforms.push({x:tx*TILE,y:ty*TILE,w:64,h:12,baseX:tx*TILE,baseY:ty*TILE,
-    axis:axis,range:rangeTiles*TILE,period:period,phase:phase||0,dx:0,dy:0});
+function movingPlat(tx,ty,axis,rangeTiles,period,phase,wTiles){
+  platforms.push({x:tx*TILE,y:ty*TILE,w:(wTiles||2)*TILE,h:12,baseX:tx*TILE,baseY:ty*TILE,
+    axis:axis,range:rangeTiles*TILE,period:period,phase:phase||0,dx:0,dy:0,kind:'plat'});
+}
+/* vertical lift between two shelf rows (flush with both at the ends
+   of its travel, so boarding and stepping off are walk-on) */
+function liftPlat(tx,yBottomRow,yTopRow,period,phase){
+  /* dwell motion: pause at both ends so boarding and stepping off
+     are walk-on, not a timing trick. phase is in radians, kept
+     compatible with the sine lifts: pi/2 = starting at the bottom */
+  platforms.push({x:tx*TILE,y:yBottomRow*TILE,w:3*TILE,h:12,baseX:tx*TILE,baseY:yBottomRow*TILE,
+    axis:'y',range:0,period:period,phase:phase||0,dx:0,dy:0,kind:'lift',
+    lo:yBottomRow*TILE,hi:yTopRow*TILE,dwell:0.9});
+}
+function horizLift(tx,ty,rangeTiles,period,phase){
+  platforms.push({x:tx*TILE,y:ty*TILE,w:3*TILE,h:12,baseX:tx*TILE,baseY:ty*TILE,
+    axis:'x',range:0,period:period,phase:phase||0,dx:0,dy:0,kind:'lift',
+    lo:tx*TILE,hi:(tx-rangeTiles)*TILE,dwell:0.9});
+}
+/* ice lift that sinks while stood on, then drops away and later
+   re-forms at its home spot; jump across before it goes */
+function fallPlat(tx,ty){
+  platforms.push({x:tx*TILE,y:ty*TILE,w:4*TILE,h:12,baseX:tx*TILE,baseY:ty*TILE,
+    axis:'y',range:0,period:1,phase:0,dx:0,dy:0,kind:'fall',state:'idle',t:0,vy:0});
+}
+function shelf(x1,x2,y){ for(var x=x1;x<=x2;x++) set(x,y,'ground'); }
+function coinCol(x,y,n){ for(var i=0;i<n;i++) coins.push({x:x*TILE+16,y:(y+i)*TILE+16,taken:false,ph:i*0.4}); }
+function enemyAt(kind,tx,row){
+  var e=mkEnemy(kind,tx); e.y=row*TILE-e.h; e.fixedY=true; enemies.push(e); return e;
 }
 function turtle(tx){ enemies.push(mkEnemy('turtle',tx)); }
 function flyer(tx,ty){ /* bird enemy: sine patrol around its home tile */
@@ -1186,30 +1237,36 @@ function diver(tx,ty){ /* diving bird: shadow telegraph, then a swoop at the mar
   enemies.push(e);
 }
 function snowballSpawner(tx,ty,dir,triggerTx){ snowSpawners.push({x:tx*TILE,y:ty*TILE,dir:dir,t:0.4,triggerX:triggerTx?triggerTx*TILE:null}); }
-function icicle(tx){ /* hangs from the cave roof; shakes, then falls */
-  icicles.push({x:tx*TILE+16,top:5*TILE,len:60+(tx%3)*10,y:5*TILE,vy:0,state:'hang',t:0});
+function icicle(tx,topRow){ /* hangs from a roof/shelf; shakes, then falls */
+  var top=(topRow===undefined?5:topRow)*TILE;
+  icicles.push({x:tx*TILE+16,top:top,len:60+(tx%3)*10,y:top,vy:0,state:'hang',t:0});
 }
 function mkEnemy(kind,tx){
-  return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-26,w:24,h:26,vx:0,vy:0,dir:-1,
+  /* the snowman is drawn a head taller than the acorn walker, so its
+     hitbox grows to match the picture (hat top to feet); other
+     walkers keep 24x26 */
+  var h=(kind==='walker'&&(theme==='snow'||theme==='icecave'))?38:26;
+  return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-h,w:24,h:h,vx:0,vy:0,dir:-1,
           state:'walk',dead:false,squash:0,active:false,spin:0};
 }
 /* warp pipes: stand on top and press down to sink in and come out
    of the partner pipe. {x: left tile, top: top row, to: partner} */
-var warpPipes=[], pipeWarp=null, pipeWarpCool=false;
+var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 function buildLevel(){
   var c=COURSES[courseIdx];
   LEVEL_W=c.w; theme=c.theme; CHECK_X=c.check*TILE; GOAL_X=c.goal*TILE;
+  ROWS=c.rows||14; GROUND_Y=c.groundY||11;
   tiles={}; coins=[]; bigCoins=[]; enemies=[]; items=[]; particles=[]; floats=[];
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
-  warpPipes=[]; pipeWarp=null; pipeWarpCool=false;
+  warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0;
   boss=null; projectiles=[]; shockwaves=[];
-  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else buildCourse1();
+  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else buildCourse1();
   /* ground enemies stand on the surface of their column (terraces and
      ledges are higher than the default ground row, so spawning at the
      default row buried them inside the hill) */
   enemies.forEach(function(e){
-    if(e.kind==='flyer'||e.kind==='diver') return;
+    if(e.kind==='flyer'||e.kind==='diver'||e.fixedY) return;
     var tx=Math.floor((e.x+e.w/2)/TILE);
     for(var ty=0;ty<ROWS;ty++){
       if(get(tx,ty)==='ground'){ e.y=ty*TILE-e.h; break; }
@@ -1521,7 +1578,7 @@ function buildCourse5(){
   for(var rx=158;rx<=186;rx++) set(rx,4,'hard');
   coinRow(161,9,4); blocks(163,8,'F');
   pipe(165,3);
-  warpPipes.push({x:165,top:8,to:239});
+  warpPipes.push({kind:'down',x:165,top:8,to:239,mouth:8});
   /* normal route: ice ledges over the wall */
   blocks(155,3,'=='); blocks(161,2,'=='); blocks(167,3,'==');
   coinRow(160,1,5);
@@ -1537,8 +1594,12 @@ function buildCourse5(){
      The return pipe by the entrance takes you back up. */
   ceilRow(235,282,4);
   pillar(235,4,10); pillar(282,4,10);
-  pipe(239,3);
-  warpPipes.push({x:239,top:8,to:165});
+  /* the cave is under the mountain, so the pipe hangs from the
+     ceiling: Shiro drops out of its mouth onto the ice step, and
+     jumps back up into it to return to the surface */
+  ceilPipe(239);
+  set(239,10,'iceblock'); set(240,10,'iceblock');
+  warpPipes.push({kind:'up',x:239,mouth:8,to:165,top:8});
   coinRow(243,9,5); icicle(249); walker(253);
   blocks(256,8,'?');
   blocks(261,8,'B?B'); icicle(264); coinArc(266,9);
@@ -1614,6 +1675,72 @@ function buildCourse6(){
   ];
 }
 
+function buildCourse7(){
+  /* 2-3 frozen falls, on the upper road out of 2-1: a tall shaft
+     beside the frozen waterfall, climbed by lifts. Rest shelves
+     span wall to wall and cap cape flight under each of them;
+     lifts rise through the shelves flush, deck spot marked by
+     their chains. No feather in the course, so the lifts are the
+     way up even with a cape brought in. Falling lands on the
+     shelf below, never all the way down. */
+  SIGNS=SIGNS_7;
+  ground(0,35,74);                       /* frozen pool at the foot */
+  pillar(0,8,73); pillar(1,8,73);        /* cliff walls of the shaft */
+  pillar(34,8,73); pillar(35,8,73);
+  shelf(2,34,63);                        /* rest shelves span wall to wall: cape flight is capped under each, lifts rise through flush */
+  shelf(2,34,52);
+  shelf(10,17,41); shelf(24,34,41);      /* checkpoint shelf, gap in the middle */
+  shelf(28,34,34);                       /* small ledge before the ice lifts */
+  shelf(2,11,30);
+  shelf(2,34,19);
+  shelf(2,34,8);                         /* the top of the falls */
+  /* --- foot of the falls: learn the lift safely --- */
+  enemyAt('walker',24,74);
+  coinCol(6,68,4);
+  liftPlat(5,74,63,6.8,Math.PI/2);       /* starts at the bottom */
+  /* --- shelf 1 -> shelf 2 --- */
+  enemyAt('turtle',20,63);
+  blocks(14,60,'?'); coinRow(12,61,4);
+  icicle(16,54);                         /* under shelf 2, over shelf 1 */
+  coinCol(27,57,4);
+  liftPlat(26,63,52,7.2,0.6);
+  /* --- shelf 2 -> horizontal lift -> through the gap to shelf 3 --- */
+  enemyAt('spike',12,52);
+  liftPlat(26,52,44,6.2,-0.4);           /* up to the side ledge */
+  shelf(26,34,44);   /* side ledge, flush with lift 3 top and the horizontal lift */
+  horizLift(23,44,3,6.4,0.8);   /* left end under the shelf-3 gap: jump up, drift right */       /* horizontal lift under the gap */
+  coinRow(18,42,5);
+  /* --- checkpoint shelf (row 41) -> side ledge -> sinking ice lifts --- */
+  enemyAt('turtle',13,41);   /* left segment: checkpoint respawn on the right stays safe */
+  coinRow(11,39,3);
+  liftPlat(25,41,34,5.8,1.2);
+  coinCol(26,37,3);
+  fallPlat(22,33);
+  fallPlat(15,31);
+  coinRow(16,28,3);
+  icicle(32,20);                         /* under shelf 5, over the side ledge */
+  /* --- shelf 4 -> long lift -> shelf 5 --- */
+  blocks(8,27,'?');
+  flyer(16,37);
+  coinCol(6,24,4);
+  liftPlat(5,30,19,7.2,-0.8);
+  /* --- shelf 5 -> final lift -> the top --- */
+  enemyAt('spike',20,19);
+  blocks(22,16,'?'); coinRow(13,17,4);
+  icicle(14,10);                         /* under the top plateau */
+  flyer(18,13);
+  coinCol(30,13,4);
+  liftPlat(29,19,8,7.6,0.9);
+  coinRow(10,6,4);
+  bigCoins=[
+    {x:4*TILE,y:67*TILE,taken:false},   /* jump left off lift 1, fall back to the pool */
+    {x:21.5*TILE,y:39*TILE,taken:false}, /* jump through the shelf-3 gap */
+    {x:17*TILE+16,y:27*TILE,taken:false}, /* over the sinking ice lifts */
+    {x:3*TILE+16,y:24*TILE,taken:false},  /* jump left off the long lift */
+    {x:33*TILE,y:6.5*TILE,taken:false}  /* jump at the top corner by the wall */
+  ];
+}
+
 /* ---------- game state ---------- */
 var state='stage';           // opening | stage | title(map) | play | dead | clear | over | pause
 var openingScene=0, openingT=0;
@@ -1630,6 +1757,7 @@ var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var camLook=1;      /* smoothed facing (-1..1) for dual-forward-focus */
 var camGroundY=null; /* player centre Y when last grounded: platform-snap anchor */
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
+var entryForm='small', entryReserve=null; /* form/reserve at course entry */
 var stompChain=0; /* consecutive stomps without landing (SMW point ladder) */
 function chainAward(chain,x,y){
   /* 100,200,400,500,800,1000,2000,4000,8000 then 1UP, as in SMW */
@@ -1667,7 +1795,7 @@ function resetGame(full){
   buildLevel();
   score=0; coinCount=0; lives=5; reserve=null; checkpointHit=false;
   timeLeft=300; timerAcc=0; elapsed=0;
-  player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
+  player=newPlayer((COURSES[courseIdx].spawnX||2.5)*TILE,GROUND_Y*TILE-28);
   beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
 }
@@ -1675,12 +1803,18 @@ function startCourse(idx,keepSession){
   courseIdx=idx; selectedCourse=idx;
   var keepForm=(keepSession&&player)?player.form:'small';
   var keepReserve=keepSession?reserve:null;
+  /* snapshot of the form/reserve the course was entered with:
+     quitting to the map mid-course restores exactly this, so a
+     power-up grabbed inside cannot be carried out (and one lost
+     inside comes back). Death/respawn never updates it; clearing
+     keeps the current form, which the next entry re-snapshots. */
+  entryForm=keepForm; entryReserve=keepReserve;
   if(!keepSession){ score=0; coinCount=0; lives=5; keepReserve=null; }
   buildLevel();
   reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
   newlyStar=false; seasonStarFly=null;
-  timeLeft=300; timerAcc=0; elapsed=0;
-  player=newPlayer(2.5*TILE,GROUND_Y*TILE-28);
+  timeLeft=COURSES[courseIdx].timer||300; timerAcc=0; elapsed=0;
+  player=newPlayer((COURSES[courseIdx].spawnX||2.5)*TILE,GROUND_Y*TILE-28);
   if(keepForm!=='small') setForm(player,keepForm);
   beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
@@ -1691,12 +1825,15 @@ function respawn(){
   var keepScore=score, keepCoins=coinCount, keepLives=lives, keepBig=bigGot, keepReserve=reserve;
   buildLevel();
   score=keepScore; coinCount=keepCoins; lives=keepLives; bigGot=keepBig; reserve=keepReserve;
-  timeLeft=300; timerAcc=0;
-  var sx=checkpointHit?CHECK_X+10:2.5*TILE;
-  player=newPlayer(sx,GROUND_Y*TILE-28);
+  timeLeft=COURSES[courseIdx].timer||300; timerAcc=0;
+  var cDef2=COURSES[courseIdx];
+  var sx=checkpointHit?(cDef2.checkSpawn?cDef2.checkSpawn[0]*TILE:CHECK_X+10)
+                      :(cDef2.spawnX||2.5)*TILE;
+  var sy=checkpointHit&&cDef2.checkSpawn?cDef2.checkSpawn[1]*TILE-28:GROUND_Y*TILE-28;
+  player=newPlayer(sx,sy);
   if(!checkpointHit) beginEntrance(); else { entranceT=0; entrancePhase=0; }
   cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
-  cam.y=ROWS*TILE-VH;
+  cam.y=clamp(player.y-VH*0.55,-700,ROWS*TILE-VH); camGroundY=null;
   state='play';
 }
 
@@ -1715,7 +1852,7 @@ function burst(x,y,color,n,spd){
 }
 function isSolid(t){
   return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='iceblock'||
-         t==='used'||t==='hard'||t==='pipeTL'||t==='pipeTR'||t==='pipeL'||t==='pipeR'||
+         t==='used'||t==='hard'||t.indexOf('pipe')===0||
          (t&&t.indexOf('spin')===0&&t==='spin');
 }
 /* Turn ("kurukuru") blocks, SMW-style: solid and standable at rest.
@@ -1762,9 +1899,13 @@ function moveCollide(e,dt,isPlayer){
       var oneWay=(t==='plat'&&prevBottom<=tyb*TILE+10);
       if(solid||oneWay){ e.y=tyb*TILE-e.h; e.vy=0; e.onGround=true; hit.down=true; break; }
     }
-    if(!hit.down&&isPlayer){
+    if(isPlayer){
+      /* platforms win over tiles at the same level: a lift flush
+         with a shelf must still count as stood on, or it rises
+         away and leaves the player on the shelf */
       for(var pi=0;pi<platforms.length;pi++){
         var pl=platforms[pi];
+        if(pl.kind==='fall'&&pl.state==='wait') continue;
         if(e.x+e.w>pl.x+2&&e.x<pl.x+pl.w-2&&prevBottom<=pl.y+14&&e.y+e.h>=pl.y&&e.y+e.h<=pl.y+28){
           e.y=pl.y-e.h; e.vy=0; e.onGround=true; hit.down=true; e.standingPlat=pl; break;
         }
@@ -1892,40 +2033,69 @@ function updatePlayer(dt){
     }
     return;
   }
-  /* warp pipe: sink in, come out of the partner pipe */
+  /* warp pipe: sink into the surface pipe and drop out of the
+     ceiling pipe in the cave below; jump up into the ceiling
+     pipe's mouth to be sucked back up and rise out on the surface */
+  if(pipeWarpCoolT>0&&!pipeWarp) pipeWarpCoolT-=dt;
   if(pipeWarp){
     var pw=pipeWarp;
     pw.t+=dt;
-    p.vx=0; if(p.sx!==undefined){p.sx=0;p.sy=0;} p.vy=0;
-    p.invuln=Math.max(p.invuln||0,0.2);
+    p.invuln=Math.max(p.invuln||0,0.25);
     if(pw.phase==='sink'){
+      p.vx=0; p.sx=0; p.sy=0; p.vy=0;
       p.y=pw.startY+(p.h+8)*Math.min(1,pw.t/0.45);
       if(pw.t>=0.45){
-        p.x=pw.destX; p.y=pw.destTopY+8;
+        p.x=pw.destX; p.y=pw.mouthY-p.h+6; p.vy=0; p.onGround=false;
+        cam.x=clamp(p.x-VW*0.4,0,Math.max(0,LEVEL_W*TILE-VW));
+        cam.y=ROWS*TILE-VH; camGroundY=null;
+        pw.phase='drop'; pw.t=0; sfx('pipeout');
+      }
+    }else if(pw.phase==='drop'){
+      p.vx=0; p.sx=0;
+      p.vy=Math.min(p.vy+1900*dt,620); p.sy=p.vy/7.5;
+      moveCollide(p,dt,true);
+      if(p.onGround){ pipeWarp=null; pipeWarpCoolT=1.0; clearInput(); }
+    }else if(pw.phase==='suck'){
+      p.vx=0; p.sx=0; p.sy=0; p.vy=0;
+      p.x+=(pw.destX-p.x)*Math.min(1,dt*14);
+      p.y=pw.startY+(pw.mouthY-p.h+6-pw.startY)*Math.min(1,pw.t/0.4);
+      if(pw.t>=0.4){
+        p.x=pw.surfaceX; p.y=pw.destTopY+8;
         cam.x=clamp(p.x-VW*0.4,0,Math.max(0,LEVEL_W*TILE-VW));
         cam.y=ROWS*TILE-VH; camGroundY=null;
         pw.phase='rise'; pw.t=0; sfx('pipeout');
       }
-    }else{
+    }else{ /* rise out of the surface pipe */
+      p.vx=0; p.sx=0; p.sy=0; p.vy=0;
       p.y=pw.destTopY+8-(p.h+8)*Math.min(1,pw.t/0.45);
       if(pw.t>=0.45){
         p.y=pw.destTopY-p.h; p.onGround=true;
-        pipeWarp=null; pipeWarpCool=true;
+        pipeWarp=null; pipeWarpCoolT=0.8; clearInput();
       }
     }
     return;
   }
-  if(pipeWarpCool&&!keys.down) pipeWarpCool=false;
-  if(state==='play'&&p.onGround&&keys.down&&!pipeWarpCool&&warpPipes.length){
+  if(state==='play'&&pipeWarpCoolT<=0&&warpPipes.length){
     var pcx2=p.x+p.w/2;
     for(var wi=0;wi<warpPipes.length;wi++){
       var wp=warpPipes[wi];
-      if(pcx2>wp.x*TILE+2&&pcx2<(wp.x+2)*TILE-2&&
+      if(wp.kind==='down'&&p.onGround&&keys.down&&
+         pcx2>wp.x*TILE+2&&pcx2<(wp.x+2)*TILE-2&&
          Math.abs(p.y+p.h-wp.top*TILE)<7){
         pipeWarp={phase:'sink',t:0,startY:p.y,clipY:wp.top*TILE,
-                  destX:wp.to*TILE+20,destTopY:8*TILE};
+                  destX:wp.to*TILE+20,mouthY:wp.mouth*TILE};
         p.x=wp.x*TILE+20; p.face=1; p.crouch=false;
-        p.vx=0; if(p.sx!==undefined)p.sx=0;
+        p.vx=0; p.sx=0;
+        clearInput(); sfx('pipe');
+        return;
+      }
+      if(wp.kind==='up'&&(keys.jump||keys.spin)&&p.vy<-120&&
+         pcx2>wp.x*TILE+2&&pcx2<(wp.x+2)*TILE-2&&
+         p.y<wp.mouth*TILE+22&&p.y>wp.mouth*TILE-2.2*TILE){
+        pipeWarp={phase:'suck',t:0,startY:p.y,mouthY:wp.mouth*TILE,
+                  destX:wp.x*TILE+20,surfaceX:wp.to*TILE+20,
+                  destTopY:wp.top*TILE};
+        p.face=1; p.crouch=false; p.spinning=false; p.flying=0;
         clearInput(); sfx('pipe');
         return;
       }
@@ -2065,7 +2235,7 @@ function updatePlayer(dt){
       /* cave ice is rough-frozen: still slippery, but a run stops in
          about 6 tiles instead of the snowfield's 8.6, so icicle
          shadows can actually be braked for */
-      var fric=theme==='icecave'?0.4:(theme==='snow'?0.28:1.5);
+      var fric=(theme==='icecave'||courseIdx===6)?0.4:(theme==='snow'?0.28:1.5);
       if(Math.abs(p.sx)<=fric)p.sx=0; else p.sx-=Math.sign(p.sx)*fric;
       if((theme==='snow'||theme==='icecave')&&Math.abs(p.sx)>8&&frame%5===0)
         particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.2,vy:-24,t:0,life:0.4,color:'#ffffff',size:3});
@@ -2218,11 +2388,15 @@ function updatePlayer(dt){
   }
   if(p.y>ROWS*TILE+40){ p.dead=true; state='dead'; deadT=0.6; sfx('die'); }
 
-  /* checkpoint */
-  if(!checkpointHit&&p.x+p.w>CHECK_X){
+  /* checkpoint (x-based normally; height-based on the falls climb) */
+  var cDef0=COURSES[courseIdx];
+  if(!checkpointHit&&(cDef0.checkY!==undefined
+        ? (p.y+p.h<=(cDef0.checkY+1)*TILE&&p.y+p.h>=(cDef0.checkY-2)*TILE&&p.x>CHECK_X-3*TILE)
+        : p.x+p.w>CHECK_X)){
     checkpointHit=true; sfx('checkpoint');
-    floats.push({x:CHECK_X,y:GROUND_Y*TILE-120,text:'チェックポイント!',t:0});
-    burst(CHECK_X,GROUND_Y*TILE-90,'#a5d6a7',18,170);
+    var chkGy=cDef0.checkY!==undefined?cDef0.checkY*TILE:GROUND_Y*TILE;
+    floats.push({x:CHECK_X,y:chkGy-120,text:'チェックポイント!',t:0});
+    burst(CHECK_X,chkGy-90,'#a5d6a7',18,170);
     if(p.form==='small') setForm(p,'big');
     addScore(1000);
   }
@@ -2232,7 +2406,8 @@ function updatePlayer(dt){
      inside the cave still clears */
   if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>5*TILE){
     clearCourse(true);
-  }else if(p.x+p.w>GOAL_X&&p.x<229*TILE&&state==='play'&&(!boss||boss.defeated)){
+  }else if(p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
+           (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
     /* x<229: the pipe cave appended past the far goal must not
        trip the far-goal tape by being to its right */
     clearCourse(false);
@@ -2245,9 +2420,10 @@ function clearCourse(secret){
   secretFound=!!secret;
   sfx('goal');
   save.cleared[courseIdx]=true;
-  if(courseIdx===5){
-    /* 2-2 clear opens a road into the fog; 2-3 is on the upper road
-       out of 2-1, not beyond the cave, so nothing unlocks here */
+  if(courseIdx===5||courseIdx===6){
+    /* 2-2 / 2-3 clear opens a road into the fog; where it leads
+       (and the snow boss) is not decided, so nothing unlocks here
+       and the two roads never merge */
   }else if(courseIdx===4){
     save.exits[4]=save.exits[4]||{};
     var which=secret?'a':'b';
@@ -2264,14 +2440,21 @@ function clearCourse(secret){
   var bonus=Math.max(0,Math.floor(timeLeft))*10;
   addScore(bonus+1000);
   var gx=secret?COURSES[courseIdx].secret*TILE:GOAL_X;
-  burst(gx,GROUND_Y*TILE-110,'#ffd83d',30,220);
-  burst(gx,GROUND_Y*TILE-70,secret?'#81d4fa':'#f48fb1',24,190);
+  var gyGoal=COURSES[courseIdx].goalY!==undefined?COURSES[courseIdx].goalY*TILE:GROUND_Y*TILE;
+  burst(gx,gyGoal-110,'#ffd83d',30,220);
+  burst(gx,gyGoal-70,secret?'#81d4fa':'#f48fb1',24,190);
 }
 function surfaceYAt(wx){ /* top of the ground under a world x (ledges count) */
   var tx=Math.floor(wx/TILE);
   for(var ty=0;ty<ROWS;ty++){ var t=get(tx,ty);
     if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
   return GROUND_Y*TILE;
+}
+function surfaceBelowY(wx,fromY){ /* first floor under a point (shaft shelves) */
+  var tx=Math.floor(wx/TILE);
+  for(var ty=Math.max(0,Math.floor(fromY/TILE));ty<ROWS;ty++){ var t=get(tx,ty);
+    if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
+  return ROWS*TILE;
 }
 function updateEnemies(dt){
   enemies.forEach(function(e){
@@ -2570,7 +2753,8 @@ function updateIcicles(dt){
   icicles.forEach(function(ic){
     if(ic.state==='hang'){
       if(player&&!player.dead&&state==='play'&&
-         Math.abs(player.x+player.w/2-ic.x)<2.3*TILE&&player.y>ic.top){
+         Math.abs(player.x+player.w/2-ic.x)<3.8*TILE&&player.y>ic.top&&
+         player.y<surfaceBelowY(ic.x,ic.top+ic.len)){
         ic.state='shake'; ic.t=0.55; sfx('crack');
         burst(ic.x,ic.top+ic.len,'#cfe9f7',6,60);
       }
@@ -2589,15 +2773,18 @@ function updateIcicles(dt){
         hurtPlayer();
         return;
       }
-      if(ic.y+ic.len>=surfaceYAt(ic.x)){
-        burst(ic.x,surfaceYAt(ic.x)-4,'#bde8ff',14,170); sfx('break');
+      if(ic.y+ic.len>=surfaceBelowY(ic.x,ic.top+ic.len)){
+        burst(ic.x,surfaceBelowY(ic.x,ic.top+ic.len)-4,'#bde8ff',14,170); sfx('break');
         ic.state='gone'; ic.t=4;
       }
     }else if(ic.state==='gone'){
       ic.t-=dt;
-      if(ic.t<=0&&(!player||Math.abs(player.x+player.w/2-ic.x)>3*TILE)){
-        ic.state='hang'; ic.y=ic.top; ic.vy=0;
-      }
+      /* regrow even if the player waits underneath: the grow and
+         the shake that follows are the warning, never an instant drop */
+      if(ic.t<=0){ ic.state='grow'; ic.t=0.8; ic.y=ic.top; ic.vy=0; }
+    }else if(ic.state==='grow'){
+      ic.t-=dt;
+      if(ic.t<=0) ic.state='hang';
     }
   });
 }
@@ -2607,23 +2794,24 @@ function drawIcicles(){
     var x=ic.x-cam.x;
     if(x<-50||x>VW+50) return;
     /* shadow on the floor: the readable landing mark */
-    var gy=surfaceYAt(ic.x)-cam.y;
+    var gy=surfaceBelowY(ic.x,ic.top+ic.len)-cam.y;
     var fallK=ic.state==='fall'?Math.max(0,Math.min(1,(ic.y-ic.top)/130)):0;
-    var shA=ic.state==='hang'?0.22:(ic.state==='shake'?0.45:0.45+0.3*fallK);
+    var shA=ic.state==='grow'?0.12:(ic.state==='hang'?0.22:(ic.state==='shake'?0.45:0.45+0.3*fallK));
     ctx.fillStyle='rgba(10,24,48,'+shA+')';
     ctx.beginPath(); ctx.ellipse(x,gy-3,15-5*fallK,4.5,0,0,6.283); ctx.fill();
     var jit=ic.state==='shake'?(Math.random()*3-1.5):0;
-    var top=ic.y-cam.y, tip=top+ic.len;
+    var lenNow=ic.state==='grow'?ic.len*(1-Math.max(0,ic.t)/0.8):ic.len;
+    var top=ic.y-cam.y, tip=top+lenNow;
     /* translucent ice spike with a bright core */
     ctx.fillStyle='rgba(159,212,242,0.88)';
     ctx.beginPath();
     ctx.moveTo(x-11+jit,top); ctx.lineTo(x+11+jit,top);
-    ctx.lineTo(x+4+jit,top+ic.len*0.62); ctx.lineTo(x+jit,tip);
-    ctx.lineTo(x-4+jit,top+ic.len*0.62); ctx.closePath(); ctx.fill();
+    ctx.lineTo(x+4+jit,top+lenNow*0.62); ctx.lineTo(x+jit,tip);
+    ctx.lineTo(x-4+jit,top+lenNow*0.62); ctx.closePath(); ctx.fill();
     ctx.fillStyle='rgba(232,246,255,0.95)';
     ctx.beginPath();
     ctx.moveTo(x-11+jit,top); ctx.lineTo(x-2+jit,top);
-    ctx.lineTo(x+jit,tip); ctx.lineTo(x-4+jit,top+ic.len*0.62);
+    ctx.lineTo(x+jit,tip); ctx.lineTo(x-4+jit,top+lenNow*0.62);
     ctx.closePath(); ctx.fill();
     ctx.strokeStyle='rgba(110,168,207,0.9)'; ctx.lineWidth=1.6;
     ctx.beginPath();
@@ -2948,11 +3136,64 @@ function updatePickups(){
 function updatePlatforms(dt){
   platT+=dt;
   platforms.forEach(function(pl){
-    var off=Math.sin(platT*Math.PI*2/pl.period+pl.phase)*pl.range;
-    var nx=pl.baseX+(pl.axis==='x'?off:0);
-    var ny=pl.baseY+(pl.axis==='y'?off:0);
+    if(pl.kind==='fall'){ updateFallPlat(pl,dt); return; }
+    var nx,ny;
+    if(pl.kind==='lift'){
+      /* dwell at each end, smoothstep between: lo -> hi -> lo.
+         phase pi/2 puts t=0 in the bottom dwell */
+      var half=pl.period/2, travel=Math.max(0.5,half-pl.dwell);
+      var tt=(platT+(pl.phase-Math.PI/2)/(Math.PI*2)*pl.period)%pl.period;
+      if(tt<0)tt+=pl.period;
+      var pos;
+      var seg=tt<pl.dwell?0:(tt<half?1:(tt<half+pl.dwell?2:3));
+      if(pl.seg!==undefined&&seg!==pl.seg&&(seg===1||seg===3)&&player&&state==='play'&&
+         Math.abs(player.x-pl.x)<7*TILE&&Math.abs(player.y-pl.y)<7*TILE)sfx('creak');
+      pl.seg=seg;
+      if(tt<pl.dwell)pos=pl.lo;
+      else if(tt<half){var u=(tt-pl.dwell)/travel;pos=pl.lo+(pl.hi-pl.lo)*(u*u*(3-2*u));}
+      else if(tt<half+pl.dwell)pos=pl.hi;
+      else{var u2=(tt-half-pl.dwell)/travel;pos=pl.hi+(pl.lo-pl.hi)*(u2*u2*(3-2*u2));}
+      nx=pl.axis==='x'?pos:pl.baseX;
+      ny=pl.axis==='y'?pos:pl.baseY;
+    }else{
+      var off=Math.sin(platT*Math.PI*2/pl.period+pl.phase)*pl.range;
+      nx=pl.baseX+(pl.axis==='x'?off:0);
+      ny=pl.baseY+(pl.axis==='y'?off:0);
+    }
     pl.dx=nx-pl.x; pl.dy=ny-pl.y; pl.x=nx; pl.y=ny;
   });
+}
+function updateFallPlat(pl,dt){
+  pl.dx=0; pl.dy=0;
+  var standing=player&&player.standingPlat===pl&&player.onGround&&state==='play';
+  if(pl.state==='idle'){
+    if(standing){ pl.state='sink'; pl.t=0; sfx('crack'); }
+  }else if(pl.state==='sink'){
+    if(!standing){ pl.state='return'; }
+    else{
+      pl.t+=dt;
+      var step=22*dt; pl.y+=step; pl.dy=step;
+      if(pl.t>1.15){ pl.state='drop'; pl.vy=60; sfx('break');
+        burst(pl.x+pl.w/2,pl.y+10,'#bde8ff',12,120); }
+    }
+  }else if(pl.state==='return'){
+    var up=Math.min(pl.y-pl.baseY,80*dt);
+    pl.y-=up; pl.dy=-up;
+    if(pl.y<=pl.baseY){ pl.y=pl.baseY; pl.state='idle'; }
+    if(standing) pl.state='sink',pl.t=0.4;
+  }else if(pl.state==='drop'){
+    pl.vy=Math.min(pl.vy+1500*dt,640);
+    var fall=pl.vy*dt; pl.y+=fall; pl.dy=fall;
+    if(pl.y>pl.baseY+7*TILE){ pl.state='wait'; pl.t=1.6; pl.y=pl.baseY+9*TILE; pl.dy=0; }
+  }else if(pl.state==='wait'){
+    pl.t-=dt;
+    var blocked=player&&Math.abs(player.x+player.w/2-(pl.baseX+pl.w/2))<pl.w/2+16&&
+                Math.abs(player.y+player.h-pl.baseY)<2.2*TILE;
+    if(pl.t<=0&&!blocked){
+      pl.y=pl.baseY; pl.state='idle';
+      burst(pl.x+pl.w/2,pl.y+6,'#e8f6ff',10,90);
+    }
+  }
 }
 function update(dt){
   frame++;
@@ -2989,7 +3230,7 @@ function update(dt){
     sf.x=sf.sx+(player.x+12-sf.sx)*se;
     sf.y=sf.sy+(player.y-8-sf.sy)*se-Math.sin(sk*Math.PI)*44;
     if(sk>=1){ burst(player.x+12,player.y-8,sf.color,22,180);
-      burst(player.x+12,player.y-8,'#ffd83d',14,140);
+      burst(player.x+12,player.y-8,'#ffffff',14,140);
       sfx('bigcoin'); seasonStarFly=null; }
   }
 
@@ -3023,12 +3264,15 @@ function update(dt){
       showOverlay('コースクリア！',
         'スコア '+score+' ／ コイン '+coinCount+'枚<br>大きなコイン '+bigGot+' / 5　タイム '+Math.floor(elapsed)+'秒'+
         (COURSES[courseIdx].bossCourse?'<br>'+STAGES[COURSES[courseIdx].stage-1].name+
-          'の季節の星'+(newlyStar?'を手に入れた！':'')+'　★'+starCount()+'/10':'')+
+          'の季節の星'+(newlyStar?'を手に入れた！':'')+'　<span style="color:'+
+          stageStarColor(COURSES[courseIdx].stage-1)+
+          ';text-shadow:0 0 2px #b8860b,1px 1px 0 #b8860b,-1px 1px 0 #b8860b,1px -1px 0 #b8860b,-1px -1px 0 #b8860b">★</span>'+
+          starCount()+'/10':'')+
         (newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
          newlyUnlocked?'<br>新しいコースが開いた！':'')+
         (courseIdx===3?'<br>ワールド2への道が開いた！':
-         courseIdx===5?'<br>霧の先への道が開いた！':'')+'<br>セーブしますか？',
+         (courseIdx===5||courseIdx===6)?'<br>霧の先への道が開いた！':'')+'<br>セーブしますか？',
         '▶ マップへ');
     }
   }
@@ -3236,15 +3480,16 @@ function drawIceCaveBackground(){
     ctx.beginPath();
     ctx.moveTo(px-15,50+(i%3)*24); ctx.lineTo(px+2,VH); ctx.lineTo(px-36,VH); ctx.closePath(); ctx.fill();
   }
-  /* roof band and hanging ice teeth (parallax, above the play field) */
+  /* roof band and small hanging ice teeth (parallax backdrop: short,
+     dark and translucent, clearly not the big shadowed icicles that fall) */
   R(0,0,VW,14,'#0d2440');
   for(var j=0;j<12;j++){
     var sx=((j*127+19-cam.x*0.55)%(VW+160)+VW+160)%(VW+160)-80;
-    var len=26+((j*41)%40);
-    ctx.fillStyle='rgba(159,212,242,0.75)';
-    ctx.beginPath(); ctx.moveTo(sx-12,0); ctx.lineTo(sx+12,0); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(232,246,255,0.85)';
-    ctx.beginPath(); ctx.moveTo(sx-12,0); ctx.lineTo(sx-2,0); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
+    var len=15+((j*41)%17);
+    ctx.fillStyle='rgba(127,184,216,0.38)';
+    ctx.beginPath(); ctx.moveTo(sx-8,0); ctx.lineTo(sx+8,0); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(196,233,251,0.45)';
+    ctx.beginPath(); ctx.moveTo(sx-8,0); ctx.lineTo(sx-1,0); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
   }
   /* crystal glints and drifting ice dust */
   for(var k=0;k<30;k++){
@@ -3263,6 +3508,98 @@ function drawIceCaveBackground(){
     ctx.globalAlpha=1;
   }
 }
+function drawFallsBackground(){
+  /* frozen waterfall shaft: dawn sky, distant snow mountains that
+     sink away as Shiro climbs, and the still striped fall of ice
+     behind the play field scrolling past with height */
+  var alt=clamp(1-cam.y/(ROWS*TILE),0,1); /* 0 at the foot, 1 near the top */
+  /* sky warms toward dawn peach as the climb nears the top */
+  function mixc(a,b,t){
+    var pa=[parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)];
+    var pb=[parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];
+    return 'rgb('+pa.map(function(v,i){return Math.round(v+(pb[i]-v)*t);}).join(',')+')';
+  }
+  var dawn=clamp((alt-0.55)/0.45,0,1);
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,mixc('#6fb3e0','#7fb0e6',dawn));
+  g.addColorStop(0.55,mixc('#a8d4f2','#d7e6f7',dawn));
+  g.addColorStop(1,mixc('#e6f4fc','#ffe3c4',dawn));
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  ctx.globalAlpha=0.35+dawn*0.25; circle(VW*0.84,42,32+dawn*10,'#fff3bf'); ctx.globalAlpha=1;
+  circle(VW*0.84,42,19+dawn*5,'#fff8dd');
+  var base=VH-46+(1-alt)*0+ (cam.y-(ROWS*TILE-VH))*0.16;
+  if(base<VH+140){
+    R(0,base,VW,VH-base+140,'#dcefff'); R(0,base,VW,6,'#ffffff');
+    for(var j=0;j<5;j++){
+      var hx=((j*300+80-cam.x*0.35)%(VW+380)+VW+380)%(VW+380)-190;
+      ctx.fillStyle='#a9cbe4';
+      ctx.beginPath(); ctx.moveTo(hx-110,base); ctx.lineTo(hx,base-118); ctx.lineTo(hx+110,base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.moveTo(hx-34,base-82); ctx.lineTo(hx,base-118); ctx.lineTo(hx+34,base-82);
+      ctx.lineTo(hx+16,base-90); ctx.lineTo(hx,base-80); ctx.lineTo(hx-16,base-90); ctx.closePath(); ctx.fill();
+    }
+  }
+  /* the frozen fall itself, centre backdrop, scrolling with height */
+  var fx0=VW/2-118-cam.x*0.18, fw=236;
+  var fallGrad=ctx.createLinearGradient(0,0,0,VH);
+  fallGrad.addColorStop(0,'rgba(232,246,255,0.92)');
+  fallGrad.addColorStop(0.6,'rgba(189,232,255,0.88)');
+  fallGrad.addColorStop(1,'rgba(143,208,242,0.9)');
+  ctx.fillStyle=fallGrad;
+  ctx.beginPath();
+  ctx.moveTo(fx0,-4); ctx.lineTo(fx0+fw,-4); ctx.lineTo(fx0+fw+14,VH+4); ctx.lineTo(fx0-14,VH+4);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(110,168,207,0.55)'; ctx.lineWidth=3; ctx.lineCap='round';
+  for(var si=0;si<9;si++){
+    var sx=fx0+18+si*(fw-36)/8;
+    ctx.beginPath(); ctx.moveTo(sx,-4);
+    ctx.bezierCurveTo(sx-5,VH*0.35,sx+5,VH*0.7,sx+(si%2?7:-7),VH+4); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=4;
+  [0.3,0.62].forEach(function(fr){
+    var wx=fx0+fw*fr;
+    ctx.beginPath(); ctx.moveTo(wx,-4);
+    ctx.bezierCurveTo(wx-4,VH*0.4,wx+4,VH*0.75,wx,VH+4); ctx.stroke();
+  });
+  /* ice shelves and teeth on the fall, passing as Shiro climbs */
+  var off=((cam.y*0.82)%150+150)%150;
+  for(var sh=-1;sh<3;sh++){
+    var sy2=sh*150+off+34;
+    var shx=fx0+((sh*67)%3)*62+8;
+    ctx.fillStyle='rgba(93,126,166,0.75)';
+    ctx.beginPath(); ctx.moveTo(shx,sy2); ctx.lineTo(shx+74,sy2-5);
+    ctx.lineTo(shx+66,sy2+9); ctx.lineTo(shx+6,sy2+10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(shx+37,sy2-4,37,5,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle='rgba(196,233,251,0.95)';
+    [14,34,54].forEach(function(dx2,i2){
+      ctx.beginPath(); ctx.moveTo(shx+dx2-5,sy2+8); ctx.lineTo(shx+dx2+5,sy2+8);
+      ctx.lineTo(shx+dx2,sy2+8+15+i2*5); ctx.closePath(); ctx.fill();
+    });
+  }
+  /* cliff faces at the shaft edges */
+  [0,VW-30].forEach(function(ex){
+    ctx.fillStyle='rgba(110,143,181,0.85)';
+    ctx.beginPath();
+    ctx.moveTo(ex,-4); ctx.lineTo(ex+30,-4); ctx.lineTo(ex+22,VH*0.4);
+    ctx.lineTo(ex+30,VH*0.72); ctx.lineTo(ex+24,VH+4); ctx.lineTo(ex,VH+4);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.8)';
+    for(var wy=0;wy<4;wy++){
+      var yy=((wy*173+cam.y*0.9)%(VH+80)+VH+80)%(VH+80)-40;
+      ctx.beginPath(); ctx.ellipse(ex+15,yy,15,4.5,0,Math.PI,0); ctx.fill();
+    }
+  });
+  /* falling snow */
+  for(var k=0;k<64;k++){
+    var snx=((k*73+frame*(0.7+(k%3)*0.35)-cam.x*0.5)%(VW+40)+VW+40)%(VW+40)-20;
+    var sny=((k*97+frame*(1.1+(k%4)*0.4))%(VH+30)+VH+30)%(VH+30)-15;
+    ctx.globalAlpha=0.5+0.4*Math.sin(frame*0.05+k);
+    circle(snx+Math.sin(frame*0.03+k*1.7)*6,sny,k%5===0?3:2,'#ffffff');
+    ctx.globalAlpha=1;
+  }
+}
+
 function drawSnowBackground(){
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#7fb8dd'); g.addColorStop(0.55,'#b9dcf2'); g.addColorStop(1,'#e6f4fc');
@@ -3364,6 +3701,7 @@ function drawSummitBackground(){
 function drawBackground(){
   if(theme==='summit'){ drawSummitBackground(); return; }
   if(theme==='snow'){
+    if(courseIdx===6){ drawFallsBackground(); return; }
     if(courseIdx===4&&cam.x>227*TILE){ drawIceCaveBackground(); return; }
     drawSnowBackground(); return;
   }
@@ -3531,10 +3869,12 @@ function drawTile(t,tx,ty,sx,sy){
     if(hv===4){ ctx.strokeStyle='rgba(90,140,190,0.8)'; ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.moveTo(sx+20,sy+6); ctx.lineTo(sx+15,sy+16);
       ctx.lineTo(sx+19,sy+26); ctx.stroke(); }
-    if(ty===4&&tx%3===0){ /* icicle teeth under the roof edge */
-      ctx.fillStyle='rgba(196,233,251,0.95)';
-      ctx.beginPath(); ctx.moveTo(sx+11,sy+32); ctx.lineTo(sx+21,sy+32);
-      ctx.lineTo(sx+16,sy+32+9+(tx%2)*4); ctx.closePath(); ctx.fill(); }
+    if(ty===4&&tx%3===0&&!(tx>=156&&tx<=188)){ /* small decorative teeth under
+       the roof edge: tiny and pale so they never read as falling icicles,
+       and none over the pipe alcove safe area */
+      ctx.fillStyle='rgba(196,233,251,0.45)';
+      ctx.beginPath(); ctx.moveTo(sx+13,sy+32); ctx.lineTo(sx+19,sy+32);
+      ctx.lineTo(sx+16,sy+32+5+(tx%2)*2); ctx.closePath(); ctx.fill(); }
   }else if(t==='hard'&&th==='icecave'){
     R(sx,sy,32,32,'#5b8fc4'); R(sx+2,sy+2,28,28,'#8fc7e8');
     R(sx+2,sy+2,28,6,'#e8f6ff');
@@ -3589,13 +3929,27 @@ function drawTile(t,tx,ty,sx,sy){
       R(sx+3,sy+8,4,3,'#7a4a16'); R(sx+24,sy+8,4,3,'#7a4a16');
     }
   }else if(t.indexOf('pipe')===0){
-    var lip=(t==='pipeTL'||t==='pipeTR');
-    var left=(t==='pipeTL'||t==='pipeL');
-    var px=left?sx-3:sx, pw=lip?35:32;
-    R(px,sy,pw,32,'#1e9e3f');
-    R(px+(left?5:2),sy,7,32,'#5ad06e');
-    R(px+pw-7,sy,5,32,'#12702c');
-    if(lip){ R(px,sy,pw,4,'#7be495'); R(px,sy+27,pw,5,'#12702c'); }
+    /* one cylinder across both tiles: the left tile draws the whole
+       pipe (single highlight, shadow only at the right edge, lip as
+       one continuous ring); the right tile draws nothing */
+    if(t==='pipeTR'||t==='pipeR'||t==='pipeCR'||t==='pipeUR') return;
+    var lipTop=(t==='pipeTL'), lipCeil=(t==='pipeCL');
+    var bx=lipTop||lipCeil?sx-4:sx, bw=lipTop||lipCeil?72:64;
+    R(bx,sy,bw,32,'#1e9e3f');
+    R(sx+9,sy,9,32,'#5ad06e');                 /* the one highlight */
+    R(sx+21,sy,4,32,'rgba(255,255,255,0.30)');
+    R(bx+bw-11,sy,11,32,'#12702c');            /* shadow at the right edge only */
+    R(bx,sy,2,32,'#0f5c24'); R(bx+bw-2,sy,2,32,'#0f5c24');
+    if(lipTop){
+      R(bx,sy,bw,5,'#7be495');                 /* bright top band, continuous */
+      R(bx,sy+26,bw,6,'#12702c');              /* shadow under the lip */
+      R(sx+9,sy,9,5,'#a5f0b5');
+    }else if(lipCeil){
+      R(bx,sy,bw,6,'#12702c');                 /* shadow where it meets the body */
+      R(bx,sy+19,bw,3,'#7be495');              /* bright rim of the downward mouth */
+      R(sx+5,sy+22,54,10,'#0b3d1a');           /* dark opening, one ring */
+      R(sx+5,sy+22,54,2,'#06280f');
+    }
   }
 }
 
@@ -3608,7 +3962,11 @@ function drawSeasonStar(x,y,r,color,filled){
   }
   ctx.closePath();
   if(filled){ ctx.fillStyle=color; ctx.fill();
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.8; ctx.stroke(); }
+    var lum=(parseInt(color.slice(1,3),16)*0.299+parseInt(color.slice(3,5),16)*0.587+
+             parseInt(color.slice(5,7),16)*0.114)/255;
+    if(lum>0.8){ ctx.strokeStyle='#b8860b'; ctx.lineWidth=2.6; }
+    else{ ctx.strokeStyle='#ffffff'; ctx.lineWidth=1.8; }
+    ctx.stroke(); }
   else{ ctx.strokeStyle='rgba(120,135,155,0.75)'; ctx.lineWidth=2; ctx.stroke(); }
 }
 function drawCoinShape(x,y,r,ph){
@@ -3641,7 +3999,7 @@ function drawEnemy(e){
     if(e.squash<=0) return;
     if(e.kind==='flyer'||e.kind==='diver'){ R(x,y+e.h-8,e.w,8,e.kind==='diver'?'#e06a2e':'#26a6b8'); }
     else if(e.kind==='spike'){ R(x,y+e.h-8,e.w,8,'#5e35b1'); }
-    else if(e.kind==='walker'){ R(x,y+e.h-8,e.w,8,'#a9743a'); circle(x+8,y+e.h-10,2,'#333'); circle(x+16,y+e.h-10,2,'#333'); }
+    else if(e.kind==='walker'){ R(x,y+e.h-8,e.w,8,(theme==='snow'||theme==='icecave')?'#dff2fc':'#a9743a'); circle(x+8,y+e.h-10,2,'#333'); circle(x+16,y+e.h-10,2,'#333'); }
     else { R(x,y+e.h-8,e.w,8,'#2e9e4f'); }
     return;
   }
@@ -3731,19 +4089,31 @@ function drawEnemy(e){
     ctx.beginPath(); ctx.moveTo(x+5,y+8); ctx.lineTo(x+10,y+10.5);
     ctx.moveTo(x+19,y+8); ctx.lineTo(x+14,y+10.5); ctx.stroke();
   }else if(e.kind==='walker'&&(theme==='snow'||theme==='icecave')){ /* snowman */
-    R(x+3,y+21+Math.max(0,step),8,5,'#7fb8dd'); R(x+14,y+21+Math.max(0,-step),8,5,'#7fb8dd');
-    circle(x+12,y+17,10,'#ffffff');
-    ctx.strokeStyle='rgba(140,190,225,0.9)'; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.arc(x+12,y+17,10,0,6.283); ctx.stroke();
-    circle(x+12,y+6,7.5,'#ffffff');
-    ctx.beginPath(); ctx.arc(x+12,y+6,7.5,0,6.283); ctx.stroke();
-    R(x+5,y-4,14,4,'#37474f'); R(x+8,y-10,8,7,'#37474f');
+    /* drawn to fill its 24x38 hitbox: hat top at y, feet at y+38,
+       big lower ball, smaller head. Blue outline + shading + a
+       ground shadow so the white body reads on snow and in caves. */
+    ctx.fillStyle='rgba(10,24,48,0.28)';
+    ctx.beginPath(); ctx.ellipse(x+12,y+37,13,3.2,0,0,6.283); ctx.fill();
+    R(x+2,y+33+Math.max(0,step),9,5,'#5b93bd'); R(x+13,y+33+Math.max(0,-step),9,5,'#5b93bd');
+    circle(x+12,y+26,12,'#ffffff');
+    ctx.fillStyle='rgba(127,184,221,0.5)';
+    ctx.beginPath(); ctx.ellipse(x+17,y+30,7,8,0.5,0,6.283); ctx.fill();
+    ctx.strokeStyle='#5b93bd'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.arc(x+12,y+26,11.4,0,6.283); ctx.stroke();
+    circle(x+12,y+15,8.5,'#ffffff');
+    ctx.fillStyle='rgba(127,184,221,0.45)';
+    ctx.beginPath(); ctx.ellipse(x+16,y+18,4.6,5.4,0.5,0,6.283); ctx.fill();
+    ctx.strokeStyle='#5b93bd'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.arc(x+12,y+15,8,0,6.283); ctx.stroke();
+    R(x+3,y+7,18,4,'#37474f'); R(x+7,y+0,10,8,'#37474f'); R(x+7,y+5,10,2.4,'#e53935');
     var slook2=e.dir*2;
-    circle(x+9+slook2,y+5,1.6,'#222'); circle(x+15+slook2,y+5,1.6,'#222');
+    circle(x+9+slook2,y+14,1.8,'#222'); circle(x+15+slook2,y+14,1.8,'#222');
+    circle(x+6.5,y+18,2.2,'rgba(244,167,185,0.85)'); circle(x+17.5,y+18,2.2,'rgba(244,167,185,0.85)');
     ctx.fillStyle='#f2804f';
-    ctx.beginPath(); ctx.moveTo(x+12+slook2,y+8); ctx.lineTo(x+12+e.dir*9,y+9.5); ctx.lineTo(x+12+slook2,y+10.5); ctx.closePath(); ctx.fill();
-    circle(x+12,y+15,1.8,'#37474f'); circle(x+12,y+20,1.8,'#37474f');
-    R(x-2,y+13,9,3,'#e53935'); R(x+17,y+13,9,3,'#e53935');
+    ctx.beginPath(); ctx.moveTo(x+12+slook2,y+16); ctx.lineTo(x+12+e.dir*11,y+17.6); ctx.lineTo(x+12+slook2,y+19); ctx.closePath(); ctx.fill();
+    R(x+1,y+21.5,22,4.4,'#e53935');
+    R(x+12-e.dir*9-2,y+25,5,7,'#c62828');
+    circle(x+12,y+29.5,2,'#37474f'); circle(x+12,y+34.5,2,'#37474f');
   }else if(e.kind==='walker'){ /* round acorn-like critter */
     R(x+3,y+21+Math.max(0,step),8,5,'#6d4520'); R(x+14,y+21+Math.max(0,-step),8,5,'#6d4520');
     circle(x+12,y+13,12,'#b07a3f');
@@ -4010,11 +4380,16 @@ var SIGNS_4=[
 var SIGNS_5=[
   {tx:5,lines:['雪の上はすべるよ！','止まりたいときは早めに逆を押そう。']},
   {tx:58,lines:['雪玉が転がってくる！','踏むか、よけて進もう。']},
-  {tx:160,gy:11,lines:['土管の上に立って下を押すと、','氷の洞窟に入れるよ。']}
+  {tx:160,gy:11,lines:['土管の上に立って下を押すと、','氷の洞窟に入れるよ。']},
+  {tx:243,gy:11,lines:['土管の下から跳ぶと、','地上へ戻れるよ。']}
 ];
 var SIGNS_6=[
   {tx:5,lines:['つららは揺れたら落ちてくるよ。','影を見て、よけて進もう。']},
   {tx:110,lines:['雪玉を氷の壁に当てよう。','足場で待つと、転がってくるよ。']}
+];
+var SIGNS_7=[
+  {tx:10,gy:74,lines:['リフトに乗って滝をのぼろう。','落ちても下の足場に戻れるよ。']},
+  {tx:24,gy:41,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -4114,7 +4489,46 @@ function drawLava(){
 }
 function drawPlatforms(){
   platforms.forEach(function(pl){
-    var x=pl.x-cam.x, y=pl.y-cam.y;
+    if(pl.kind==='fall'&&pl.state==='wait') return;
+    var shakeX=(pl.kind==='fall'&&pl.state==='sink')?(Math.random()*2.4-1.2):0;
+    var x=pl.x-cam.x+shakeX, y=pl.y-cam.y;
+    if(pl.kind==='lift'){
+      /* chains up from the raft ends, so it reads as a lift */
+      ctx.strokeStyle='rgba(90,70,50,0.85)'; ctx.lineWidth=2.4;
+      [x+8,x+pl.w-8].forEach(function(cx){
+        ctx.beginPath(); ctx.moveTo(cx,y+2); ctx.lineTo(cx,y-64); ctx.stroke();
+        ctx.strokeStyle='rgba(90,70,50,0.4)';
+        ctx.beginPath(); ctx.moveTo(cx,y-64); ctx.lineTo(cx,y-120); ctx.stroke();
+        ctx.strokeStyle='rgba(90,70,50,0.85)';
+      });
+      /* wooden raft with a snow top and corner posts */
+      R(x,y,pl.w,10,'#8a5a2b'); R(x,y,pl.w,4,'#a9743a');
+      R(x,y-3,pl.w,4,'#ffffff');
+      R(x+2,y-12,5,12,'#7a4a16'); R(x+pl.w-7,y-12,5,12,'#7a4a16');
+      circle(x+4.5,y-14,3.4,'#ffd83d'); circle(x+pl.w-4.5,y-14,3.4,'#ffd83d');
+      ctx.fillStyle='#5d3c17';
+      ctx.beginPath(); ctx.moveTo(x+6,y+10); ctx.lineTo(x+pl.w-6,y+10);
+      ctx.lineTo(x+pl.w-18,y+17); ctx.lineTo(x+18,y+17); ctx.closePath(); ctx.fill();
+      return;
+    }
+    if(pl.kind==='fall'){
+      /* plain ice slab; cracks spread while it sinks */
+      R(x,y,pl.w,11,'#9fd4f2'); R(x,y,pl.w,4,'#ffffff');
+      ctx.fillStyle='#6ea8cf';
+      ctx.beginPath(); ctx.moveTo(x+5,y+11); ctx.lineTo(x+pl.w-5,y+11);
+      ctx.lineTo(x+pl.w-20,y+19); ctx.lineTo(x+20,y+19); ctx.closePath(); ctx.fill();
+      var crack=pl.state==='sink'?Math.min(1,pl.t/1.15):(pl.state==='drop'?1:0.25);
+      ctx.strokeStyle='rgba(70,130,180,'+(0.35+0.6*crack)+')'; ctx.lineWidth=1.8;
+      ctx.beginPath();
+      ctx.moveTo(x+pl.w*0.2,y+3); ctx.lineTo(x+pl.w*0.38,y+3+6*crack);
+      ctx.lineTo(x+pl.w*0.52,y+2);
+      ctx.moveTo(x+pl.w*0.55,y+8); ctx.lineTo(x+pl.w*0.72,y+3+5*crack);
+      ctx.lineTo(x+pl.w*0.86,y+6);
+      if(crack>0.5){ ctx.moveTo(x+pl.w*0.38,y+9); ctx.lineTo(x+pl.w*0.46,y+15);
+                     ctx.moveTo(x+pl.w*0.72,y+8); ctx.lineTo(x+pl.w*0.66,y+15); }
+      ctx.stroke();
+      return;
+    }
     /* faint travel rail */
     ctx.strokeStyle='rgba(255,255,255,0.32)'; ctx.lineWidth=2; ctx.setLineDash([4,5]);
     ctx.beginPath();
@@ -4134,8 +4548,8 @@ function drawPlatforms(){
     R(x+16,y+5,5,3,'#39477a'); R(x+42,y+5,5,3,'#39477a');
   });
 }
-function drawGate(xWorld,isGoal,active){
-  var x=xWorld-cam.x, gy=GROUND_Y*TILE-cam.y;
+function drawGate(xWorld,isGoal,active,gyRow){
+  var x=xWorld-cam.x, gy=(gyRow!==undefined?gyRow:GROUND_Y)*TILE-cam.y;
   if(x<-110||x>VW+110) return;
   /* checkpoint gate: original size. goal gate: flags three times as
      tall (33px) and taller posts, without widening the gate much.
@@ -4319,6 +4733,7 @@ var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150}];
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
 var mapCam=null, mapView=null, mapCtlCorner='', mapPlaceSig='';
+var mapSceneBlend=0; /* 0 = outside map, 1 = inside-scene map (e.g. cave) */
 function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw+8&&ax+aw+8>bx&&ay<by+bh+8&&ay+ah+8>by;
 }
@@ -4384,7 +4799,7 @@ function placeCourseButtons(view,zoom,tx,ty){
   var bw=back.offsetWidth||212, bh=back.offsetHeight||44;
   var rect=ov.getBoundingClientRect();
   var margin=12, bottomGap=view.h>view.w?72:20;
-  var ctlW=nav.offsetWidth||168, ctlH=108;
+  var ctlW=nav.offsetWidth||150, ctlH=212; /* dpad 150 + gap + start */
   var ctlY=view.h-bottomGap-ctlH;
   var portrait=view.h>view.w;
   /* Shiro's body sits left of his node; chips must clear that box */
@@ -4434,7 +4849,7 @@ function placeCourseButtons(view,zoom,tx,ty){
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
   big.style.right='auto'; big.style.bottom='auto';
-  big.style.left=cx+'px'; big.style.top=(cy+56)+'px';
+  big.style.left=cx+'px'; big.style.top=(cy+160)+'px';
   panel.style.left=info.x+'px'; panel.style.top=info.y+'px';
   back.style.right='auto'; back.style.bottom='auto';
   back.style.left=backSpot.x+'px'; back.style.top=backSpot.y+'px';
@@ -4442,7 +4857,140 @@ function placeCourseButtons(view,zoom,tx,ty){
     [nav,big,panel,back].forEach(function(el){ el.style.transition=''; });
   });
 }
+/* Inside-scene course map (2-2's ice cave): the whole map background
+   becomes the cave interior while that node is selected, crossfading
+   as Shiro walks the road in or out. Drawn over the outside scenery
+   and under the roads/nodes/Shiro, in snow-map scene coordinates.
+   Reusable for future courses whose mapScene names an interior. */
+function drawCaveMapScenery(alpha){
+  ctx.save();
+  ctx.globalAlpha=alpha;
+  var g=ctx.createLinearGradient(0,-40,0,300);
+  g.addColorStop(0,'#081426'); g.addColorStop(0.55,'#14304d'); g.addColorStop(1,'#0b1e33');
+  ctx.fillStyle=g; ctx.fillRect(-900,-500,2800,1200);
+  /* far rock wall filling tall portrait views above/below the scene */
+  ctx.fillStyle='#0d2036';
+  [-220,-20,180,380,580].forEach(function(px){
+    ctx.beginPath(); ctx.moveTo(px,240); ctx.lineTo(px+40,-190);
+    ctx.quadraticCurveTo(px+100,-250,px+160,-190); ctx.lineTo(px+200,240);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle='rgba(159,212,242,0.5)';
+  [[-90,64],[70,44],[250,72],[430,50],[610,66]].forEach(function(ic){
+    ctx.beginPath(); ctx.moveTo(ic[0]-10,-150); ctx.lineTo(ic[0]+10,-150);
+    ctx.lineTo(ic[0],-150+ic[1]); ctx.closePath(); ctx.fill();
+  });
+  /* back-wall rock pillars and arches, two depths */
+  ctx.fillStyle='#10263e';
+  [-160,40,250,470,690].forEach(function(px){
+    ctx.beginPath(); ctx.moveTo(px,210); ctx.lineTo(px+26,40);
+    ctx.quadraticCurveTo(px+70,6,px+112,40); ctx.lineTo(px+138,210);
+    ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle='#1a3a5c';
+  [-60,160,380,600].forEach(function(px){
+    ctx.beginPath(); ctx.moveTo(px,214); ctx.lineTo(px+18,74);
+    ctx.quadraticCurveTo(px+52,44,px+86,74); ctx.lineTo(px+104,214);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(127,212,247,0.16)';
+    ctx.beginPath(); ctx.moveTo(px+18,74);
+    ctx.quadraticCurveTo(px+52,44,px+86,74); ctx.lineTo(px+78,96);
+    ctx.quadraticCurveTo(px+52,72,px+26,96); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#1a3a5c';
+  });
+  /* entrance light shaft from the upper left, where the road comes in */
+  ctx.fillStyle='rgba(196,233,251,0.13)';
+  ctx.beginPath(); ctx.moveTo(96,-30); ctx.lineTo(196,-30);
+  ctx.lineTo(300,206); ctx.lineTo(150,206); ctx.closePath(); ctx.fill();
+  /* ceiling band with a jagged lower edge */
+  ctx.fillStyle='#1e4266';
+  ctx.beginPath(); ctx.moveTo(-900,-500); ctx.lineTo(1900,-500); ctx.lineTo(1900,18);
+  for(var cx=760;cx>=-260;cx-=64){
+    ctx.lineTo(cx-18,34+((cx*7)%23+23)%23); ctx.lineTo(cx-42,16);
+  }
+  ctx.lineTo(-900,26); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(127,212,247,0.25)';
+  ctx.fillRect(-900,20,2800,3);
+  /* ceiling icicles: big, pale, with a bright core */
+  [[-40,54],[36,78],[118,46],[196,88],[282,58],[356,96],[438,52],[512,80],[596,48],[676,72]].forEach(function(ic){
+    ctx.fillStyle='rgba(159,212,242,0.92)';
+    ctx.beginPath(); ctx.moveTo(ic[0]-13,24); ctx.lineTo(ic[0]+13,24);
+    ctx.lineTo(ic[0]+4,24+ic[1]*0.62); ctx.lineTo(ic[0],24+ic[1]);
+    ctx.lineTo(ic[0]-4,24+ic[1]*0.62); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(232,246,255,0.95)';
+    ctx.beginPath(); ctx.moveTo(ic[0]-13,24); ctx.lineTo(ic[0]-2,24);
+    ctx.lineTo(ic[0],24+ic[1]); ctx.lineTo(ic[0]-4,24+ic[1]*0.62);
+    ctx.closePath(); ctx.fill();
+  });
+  /* ice floor */
+  var fg=ctx.createLinearGradient(0,196,0,320);
+  fg.addColorStop(0,'#8fc7e8'); fg.addColorStop(0.25,'#5b93bd'); fg.addColorStop(1,'#2c4f73');
+  ctx.fillStyle=fg; ctx.fillRect(-900,196,2800,520);
+  R(-900,196,2800,5,'#dff2fc');
+  /* frozen underground lake under the 2-2 node, with cracks */
+  ctx.fillStyle='rgba(159,216,242,0.9)';
+  ctx.beginPath(); ctx.ellipse(336,234,250,40,0,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(220,243,252,0.85)';
+  ctx.beginPath(); ctx.ellipse(316,228,180,27,0,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
+  [[210,226,300,236,392,224],[262,246,348,238,452,248],[300,218,330,234,318,252]].forEach(function(cr){
+    ctx.beginPath(); ctx.moveTo(cr[0],cr[1]); ctx.lineTo(cr[2],cr[3]); ctx.lineTo(cr[4],cr[5]); ctx.stroke();
+  });
+  ctx.strokeStyle='rgba(91,147,189,0.8)';
+  ctx.beginPath(); ctx.ellipse(336,234,250,40,0,0,6.283); ctx.stroke();
+  /* stalagmites rising from the floor */
+  ctx.fillStyle='#2c4f73';
+  [[-30,44],[76,30],[548,52],[640,34]].forEach(function(sm){
+    ctx.beginPath(); ctx.moveTo(sm[0]-16,206); ctx.lineTo(sm[0],206-sm[1]);
+    ctx.lineTo(sm[0]+16,206); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(196,233,251,0.8)';
+    ctx.beginPath(); ctx.moveTo(sm[0]-5,206-sm[1]+14); ctx.lineTo(sm[0],206-sm[1]);
+    ctx.lineTo(sm[0]+5,206-sm[1]+14); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#2c4f73';
+  });
+  /* glowing crystals */
+  [[104,196,'#7fd4f7'],[492,196,'#b197fc'],[586,200,'#7fd4f7']].forEach(function(cry){
+    ctx.fillStyle='rgba(127,212,247,0.18)';
+    ctx.beginPath(); ctx.ellipse(cry[0],cry[1]-16,30,24,0,0,6.283); ctx.fill();
+    ctx.fillStyle=cry[2];
+    [[-12,26,7],[0,40,9],[12,22,6]].forEach(function(sh){
+      ctx.beginPath(); ctx.moveTo(cry[0]+sh[0]-sh[2],cry[1]);
+      ctx.lineTo(cry[0]+sh[0],cry[1]-sh[1]); ctx.lineTo(cry[0]+sh[0]+sh[2],cry[1]);
+      ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.moveTo(cry[0]-3,cry[1]); ctx.lineTo(cry[0],cry[1]-40);
+    ctx.lineTo(cry[0]+3,cry[1]); ctx.closePath(); ctx.fill();
+  });
+  /* dark tunnel mouth deep in the cave, where the fog road leads */
+  ctx.fillStyle='#050f1d';
+  ctx.beginPath(); ctx.moveTo(404,252); ctx.lineTo(404,196);
+  ctx.quadraticCurveTo(452,150,500,196); ctx.lineTo(500,252); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#3d6a96'; ctx.lineWidth=5;
+  ctx.beginPath(); ctx.moveTo(404,252); ctx.lineTo(404,196);
+  ctx.quadraticCurveTo(452,150,500,196); ctx.lineTo(500,252); ctx.stroke();
+  ctx.fillStyle='rgba(159,212,242,0.9)';
+  [[424,182,20],[452,168,28],[480,182,17]].forEach(function(it){
+    ctx.beginPath(); ctx.moveTo(it[0]-5,it[1]); ctx.lineTo(it[0]+5,it[1]);
+    ctx.lineTo(it[0],it[1]+it[2]); ctx.closePath(); ctx.fill();
+  });
+  /* drifting ice sparkles */
+  ctx.fillStyle='rgba(220,243,252,0.75)';
+  for(var sp=0;sp<42;sp++){
+    var sx2=-60+((sp*137)%660), sy2=-190+((sp*89)%380);
+    ctx.fillRect(sx2,sy2,2.4,2.4);
+  }
+  ctx.restore();
+}
 function drawSnowMap(){
+  /* selecting a course with an interior mapScene (2-2's cave) fades
+     the whole map inside; walking back to 2-1 fades back outside.
+     The cave is only reachable once the lower exit is open, so the
+     appearance rule holds: no lower clear, no cave map at all. */
+  var sceneTarget=(COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cave'&&
+                   courseVisible(selectedCourse))?1:0;
+  mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
+  if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
   var mc=beginCourseMap();
   ctx.save(); ctx.translate(0,34);
   /* snowy plain */
@@ -4589,6 +5137,7 @@ function drawSnowMap(){
   ctx.fillStyle='#ffffff';
   ctx.beginPath(); ctx.ellipse(350,196,34,8,0,Math.PI,0); ctx.fill();
   }
+  if(mapSceneBlend>0.01) drawCaveMapScenery(mapSceneBlend);
   /* roads out of 2-1 do not merge: the lower road (pipe-cave gate)
      leads to the 2-2 cave node and on into the next fog once 2-2 is
      cleared; the upper road (far goal) leads to the 2-3 frozen-falls
@@ -4601,28 +5150,47 @@ function drawSnowMap(){
     ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
     ctx.stroke(); ctx.setLineDash([]);
   }
+  ctx.save(); ctx.globalAlpha=1-mapSceneBlend;
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
+  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,448,128,462,116,468,104);
+  ctx.restore();
   if(exitOpen('a')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+16,238,198,282,196,
            MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8);
+  ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]) snowRoad(true,MAP_NODES_2[1].x+16,MAP_NODES_2[1].y+10,392,206,424,216,452,224);
+  ctx.restore();
   /* fog past the cave: where the road beyond 2-2 leads is not built
      yet, and it does not join the upper road */
+  ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]) for(var fb=0;fb<6;fb++){
     circle(428+fb*17,214+(fb%3)*18,28,'rgba(238,244,249,0.4)');
   }
-  (save.cleared[5]?[{open:true,x:452,y:224}]:[]).forEach(function(br){
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=1-mapSceneBlend;
+  if(save.cleared[6]) for(var fb2=0;fb2<6;fb2++){
+    circle(446+fb2*15,96+(fb2%3)*16,26,'rgba(238,244,249,0.4)');
+  }
+  ctx.restore();
+  (save.cleared[5]?[{open:true,x:452,y:224,cave:true}]:[])
+    .concat(save.cleared[6]?[{open:true,x:468,y:104,cave:false}]:[])
+    .forEach(function(br){
+    ctx.save(); ctx.globalAlpha=br.cave?mapSceneBlend:1-mapSceneBlend;
     circle(br.x,br.y,16,br.open?'#ffffff':'rgba(200,212,224,0.75)');
     ctx.strokeStyle=br.open?'#7a4a16':'rgba(120,135,155,0.7)'; ctx.lineWidth=2.5;
     ctx.beginPath(); ctx.arc(br.x,br.y,16,0,6.283); ctx.stroke();
     ctx.fillStyle=br.open?'#7a4a16':'rgba(120,135,155,0.8)';
     ctx.font='bold 16px sans-serif'; ctx.textAlign='center';
     ctx.fillText('？',br.x,br.y+6);
+    ctx.restore();
   });
   /* node(s) */
   MAP_NODES_2.forEach(function(n,k){
     var i=stageCourses(1)[k];
     if(!courseVisible(i)) return;
+    ctx.save();
+    ctx.globalAlpha=(COURSES[i].mapScene==='cave')?1:1-mapSceneBlend;
+    if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
     var locked=courseLocked(i), cleared=!!save.cleared[i];
     if(i===selectedCourse){
       var pulse=21+Math.sin(frame*0.14)*2.5;
@@ -4651,6 +5219,7 @@ function drawSnowMap(){
       ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
     }
+    ctx.restore();
   });
   /* Shiro at, or walking to, the selected node */
   var sn=mapShiroPos();
@@ -5084,7 +5653,7 @@ function placeStageButtons(view,zoom,tx,ty){
   var pw=panel.offsetWidth||200, ph=panel.offsetHeight||50;
   var rect=ov.getBoundingClientRect();
   var margin=12, bottomGap=view.h>view.w?72:20;
-  var ctlW=nav.offsetWidth||168, ctlH=108;
+  var ctlW=nav.offsetWidth||150, ctlH=212; /* dpad 150 + gap + start */
   var ctlY=view.h-bottomGap-ctlH;
   var shx=sx-64, shy=sy-60, shw=88, shh=88;
   function hitsShiro(x,y,w,h){return rectsOverlap(x,y,w,h,shx,shy,shw,shh);}
@@ -5124,7 +5693,7 @@ function placeStageButtons(view,zoom,tx,ty){
   nav.style.right='auto'; nav.style.bottom='auto';
   nav.style.left=(rect.left+cx)+'px'; nav.style.top=(rect.top+cy)+'px';
   big.style.right='auto'; big.style.bottom='auto';
-  big.style.left=cx+'px'; big.style.top=(cy+56)+'px';
+  big.style.left=cx+'px'; big.style.top=(cy+160)+'px';
   panel.style.left=ix+'px'; panel.style.top=iy+'px';
   if(first) requestAnimationFrame(function(){
     [nav,big,panel].forEach(function(el){ el.style.transition=''; });
@@ -5165,12 +5734,12 @@ function draw(){
   drawLava();
   drawPlatforms();
   drawSigns();
-  drawGate(CHECK_X,false,checkpointHit);
+  drawGate(CHECK_X,false,checkpointHit,COURSES[courseIdx].checkY);
   if(COURSES[courseIdx].secret)
     drawGate(COURSES[courseIdx].secret*TILE,false,false);
   drawSnowballs();
   drawIcicles();
-  drawGate(GOAL_X,true,false);
+  drawGate(GOAL_X,true,false,COURSES[courseIdx].goalY);
   coins.forEach(function(c){
     if(c.taken) return;
     var x=c.x-cam.x,y=c.y-cam.y;
@@ -5212,7 +5781,10 @@ function draw(){
   if(pipeWarp){
     ctx.save();
     ctx.beginPath();
-    ctx.rect(0,0,VW,(pipeWarp.phase==='sink'?pipeWarp.clipY:pipeWarp.destTopY)-cam.y);
+    if(pipeWarp.phase==='drop'||pipeWarp.phase==='suck')
+      ctx.rect(0,pipeWarp.mouthY-cam.y,VW,VH);
+    else
+      ctx.rect(0,0,VW,(pipeWarp.phase==='sink'?pipeWarp.clipY:pipeWarp.destTopY)-cam.y);
     ctx.clip();
     drawShiro(player);
     ctx.restore();
@@ -5276,7 +5848,7 @@ function refreshMapOverlay(){
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
-  document.getElementById('courseNav').style.display='flex';
+  document.getElementById('courseNav').style.display='grid';
   document.getElementById('upCourse').style.display=(selectedStage===1&&exitOpen('b'))?'':'none';
   document.getElementById('downCourse').style.display=(selectedStage===1&&exitOpen('a'))?'':'none';
   document.getElementById('stageBackBtn').style.display='';
@@ -5296,7 +5868,7 @@ function refreshStageOverlay(){
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
-  document.getElementById('courseNav').style.display='flex';
+  document.getElementById('courseNav').style.display='grid';
   document.getElementById('upCourse').style.display='none';
   document.getElementById('downCourse').style.display='none';
   document.getElementById('stageBackBtn').style.display='none';
@@ -5677,7 +6249,10 @@ function togglePause(){
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
   score=0; coinCount=0;
-  /* returning to the map mid-course keeps form, reserve stock and lives */
+  /* quitting mid-course restores the form and reserve stock held
+     when the course was entered; lives carry over as before */
+  if(player) setForm(player,entryForm||'small');
+  reserve=entryReserve||null;
   showMap(courseIdx,'keep');
 });
 document.getElementById('pauseBtn').addEventListener('click',togglePause);
@@ -5825,7 +6400,7 @@ window.SHIRO_GAME={
   get starCount(){return starCount();},
   get theme(){return theme;},
   get platformCount(){return platforms.length;},
-  get platforms(){return platforms.map(function(pl){return {x:pl.x,y:pl.y,axis:pl.axis};});},
+  get platforms(){return platforms.map(function(pl){return {x:pl.x,y:pl.y,axis:pl.axis,kind:pl.kind||'plat',state:pl.state||null};});},
   get enemyKinds(){return enemies.map(function(e){return e.kind;});},
   get snowballs(){return snowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir};});},
   get secretFound(){return secretFound;},
@@ -5933,7 +6508,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
