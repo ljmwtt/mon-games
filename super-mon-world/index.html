@@ -1025,6 +1025,7 @@ var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDo
 window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
   if(e.repeat) return;
+  if(e.code!=='KeyM') unlockAudio();
   if(entranceLocked()&&e.code!=='KeyM') return; /* entrance scene: no control */
   if(state==='opening'){
     if(e.code==='Escape') endOpening();
@@ -1078,7 +1079,7 @@ document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 
 /* ---------- audio (all original) ---------- */
-var AC=null, muted=false, musicStep=0, nextNoteAt=0, musicNodes=[];
+var AC=null, muted=false, musicStep=0, nextNoteAt=0, musicNodes=[], musicMode='';
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
   /* iOS leaves the context 'interrupted' (not just 'suspended') after
@@ -1106,11 +1107,19 @@ function wakeAudio(){
   nextNoteAt=0;
   try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){}
 }
+/* Browsers only allow audio after a user gesture, so the first tap
+   or key press creates the context; later gestures only wake a
+   suspended context and never reset a playing schedule. */
+function unlockAudio(){
+  if(muted) return;
+  if(!AC){ audio(); return; }
+  wakeAudio();
+}
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) wakeAudio(); });
 window.addEventListener('pageshow',wakeAudio);
 window.addEventListener('focus',wakeAudio);
-document.addEventListener('pointerdown',wakeAudio,true);
-document.addEventListener('touchstart',wakeAudio,{capture:true,passive:true});
+document.addEventListener('pointerdown',unlockAudio,true);
+document.addEventListener('touchstart',unlockAudio,{capture:true,passive:true});
 function tone(f,dur,type,vol,slideTo,delay,isMusic){
   if(muted||!audio()) return;
   var t=AC.currentTime+(delay||0);
@@ -1207,25 +1216,93 @@ var BASS_FORT=[73,0,73,0,87,0,73,0,65,0,65,0,73,0,73,0,
                73,0,73,0,87,0,73,0,98,0,98,0,73,0,73,0,
                58,0,58,0,65,0,65,0,55,0,55,0,73,0,73,0,
                65,0,73,0,82,0,73,0,73,0,73,0,0,0,0,0];
+/* Original menu loops, one per world, in the spirit of classic
+   stage/world map music: a sparse call-and-response melody over a
+   simple bass line, kept quieter and slower than course music so
+   choosing a course never feels like the course itself. The hill
+   loop is bright C major; the snow loop answers in a slower,
+   sparser G major. Neither melody is taken from another game. */
+var MEL_MENU_HILL=[392,0,330,0,440,0,392,0, 0,0,349,0,294,0,392,0,
+                   523,0,494,0,440,0,392,0, 0,0,330,0,294,0,0,0,
+                   392,0,440,0,523,0,494,0, 440,0,392,0,349,0,330,0,
+                   294,0,349,0,440,0,494,0, 523,0,0,0,392,0,0,0];
+var BASS_MENU_HILL=[131,0,0,196,0,0,165,0, 175,0,0,131,147,0,196,0,
+                    220,0,0,165,175,0,131,0, 196,0,147,0,131,0,0,0,
+                    131,0,0,196,220,0,165,0, 175,0,0,131,196,0,147,0,
+                    147,0,0,175,196,0,247,0, 131,0,196,0,131,0,0,0];
+var MEL_MENU_SNOW=[659,0,0,587,0,0,494,0, 440,0,0,494,0,0,0,0,
+                   587,0,0,659,0,0,587,0, 494,0,0,440,392,0,0,0,
+                   659,0,0,587,0,0,494,0, 440,0,0,370,392,0,0,0,
+                   494,0,0,587,659,0,587,0, 494,0,0,0,392,0,0,0];
+var BASS_MENU_SNOW=[98,0,0,0,147,0,0,0, 82,0,0,0,123,0,0,0,
+                    98,0,0,0,147,0,0,0, 110,0,0,0,82,0,0,0,
+                    98,0,0,0,147,0,0,0, 82,0,0,0,110,0,0,0,
+                    131,0,0,0,147,0,0,0, 98,0,0,0,0,0,0,0];
+/* Original opening loop (A minor turning to C major, composed for
+   this game): sparse and quiet for the foggy castle, brighter
+   arpeggios for the Season Stars, and a hill-like rise as Shiro
+   sets out. One 64-step loop at 0.28s per step lasts about as
+   long as the four opening scenes together. */
+var MEL_OPENING=[440,0,0,523,0,0,494,0, 440,0,0,0,392,0,0,0,
+                 523,0,0,494,0,0,440,0, 494,0,0,392,0,0,0,0,
+                 659,0,784,0,880,0,784,0, 659,0,784,0,1047,0,0,0,
+                 523,0,659,0,784,0,659,0, 880,0,784,0,1047,0,0,0];
+var BASS_OPENING=[110,0,0,0,87,0,0,0, 98,0,0,0,82,0,0,0,
+                  87,0,0,0,110,0,0,0, 98,0,0,0,82,0,0,0,
+                  131,0,0,0,98,0,0,0, 110,0,0,0,131,0,0,0,
+                  131,0,0,196,175,0,196,0, 131,0,196,0,131,0,0,0];
+function desiredMusicMode(){
+  if(state==='opening') return 'opening';
+  if(state==='stage'||state==='title')
+    return selectedStage===1?'menu-snow':'menu-hill';
+  if(state!=='play') return '';
+  return 'course'; /* theme changes inside a course keep the step */
+}
 function musicTick(){
-  if(muted||!AC||state!=='play') return;
+  if(muted||!AC) return;
+  var mode=desiredMusicMode();
+  if(!mode){
+    if(musicMode){ stopMusicNotes(); musicMode=''; musicStep=0; nextNoteAt=0; }
+    return;
+  }
+  /* Switching screens or worlds restarts the loop cleanly: notes
+     already queued for the old screen are stopped first, so menu
+     and course music can never sound on top of each other. Moving
+     between stage select and the same world's map keeps the mode,
+     so the menu loop continues without a restart. */
+  if(mode!==musicMode){
+    stopMusicNotes(); musicMode=mode; musicStep=0; nextNoteAt=0;
+  }
   if(AC.state!=='running'){ wakeAudio(); return; }
   var now=AC.currentTime;
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
     var i=musicStep%64, d=nextNoteAt-now;
-    var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
-    var mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
-    var bass=inPipeCave?BASS_CAVE:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))));
-    var soft=theme!=='hill';
-    var stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
-    if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
+    var mel,bass,stepDur,melType,melVol,bassVol;
+    if(mode==='opening'){
+      mel=MEL_OPENING; bass=BASS_OPENING; stepDur=0.28;
+      melType='triangle'; melVol=0.04; bassVol=0.045;
+    }else if(mode==='menu-hill'){
+      mel=MEL_MENU_HILL; bass=BASS_MENU_HILL; stepDur=0.24;
+      melType='triangle'; melVol=0.04; bassVol=0.045;
+    }else if(mode==='menu-snow'){
+      mel=MEL_MENU_SNOW; bass=BASS_MENU_SNOW; stepDur=0.32;
+      melType='triangle'; melVol=0.035; bassVol=0.04;
+    }else{
+      var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
+      mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
+      bass=inPipeCave?BASS_CAVE:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))));
+      var soft=theme!=='hill';
+      stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
+      if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
+      melType=soft?'triangle':'square'; melVol=soft?0.045:0.028; bassVol=0.05;
+    }
     /* Keep each note shorter than one step: notes used to ring for
        0.30-0.34s over steps as short as 0.19s, so every note bled
        into the next one and the loop sounded smeared/overlapping. */
     var noteDur=stepDur*0.92;
-    if(mel[i]) tone(mel[i],noteDur,soft?'triangle':'square',soft?0.045:0.028,null,d,true);
-    if(bass[i]) tone(bass[i],noteDur,'triangle',0.05,null,d,true);
+    if(mel[i]) tone(mel[i],noteDur,melType,melVol,null,d,true);
+    if(bass[i]) tone(bass[i],noteDur,'triangle',bassVol,null,d,true);
     musicStep++;
     nextNoteAt+=stepDur;
   }
@@ -1233,6 +1310,7 @@ function musicTick(){
 function toggleMute(){
   muted=!muted;
   stopMusicNotes(); nextNoteAt=0;
+  if(!muted) audio(); /* unmuting by keyboard must also start audio */
   document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
 }
 
@@ -4131,8 +4209,17 @@ function update(dt){
     if(!(loginOv&&loginOv.style.display==='block')){
       openingT+=dt;
       if(openingT>4.6) nextOpeningScene();
+      /* opening music starts on the first tap/key press (browsers
+         block audio before that) and switches cleanly to the menu
+         loop when the opening ends: musicTick stops the queued
+         opening notes before scheduling the menu notes. */
+      if(state==='opening') musicTick();
     }
     return;
+  }
+  if(state==='stage'||state==='title'){
+    var menuLoginOv=document.getElementById('monLoginOverlay');
+    if(!(menuLoginOv&&menuLoginOv.style.display==='block')) musicTick();
   }
   /* spin-block timers: stop and turn solid again after SPIN_DURATION,
      but never re-solidify around the player — keep flipping until the
@@ -7808,6 +7895,7 @@ var OPENING_LINES=[
 ];
 function startOpening(){
   state='opening'; openingScene=0; openingT=0;
+  stopMusicNotes(); musicMode=''; musicStep=0; nextNoteAt=0;
   overlay.classList.remove('stage-mode'); overlay.classList.remove('map-mode');
   clearStageChipPos();
   document.getElementById('panel').style.display='none';
