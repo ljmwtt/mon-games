@@ -6161,13 +6161,14 @@ function drawSnowMap(){
     ctx.restore();
   });
   /* Shiro at, or walking to, the selected node; drawShiro puts the
-     feet centre at tp.x+tp.w/2, so tp.x=sn.x-12 centres him on the
-     road/node x (tp.x=sn.x-46 left him 34px left of the road) */
+     feet centre at tp.x+tp.w/2, so tp.x=sn.x-46 keeps him left of
+     the road/node point sn, as originally, so he never covers
+     the node itself. */
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-12; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -6353,8 +6354,8 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     return [{a:from,c:{x:190,y:180},c2:{x:120,y:300},b:n}];
   }
   if(fromCourse>=4&&toCourse>=4&&fromCourse!==toCourse&&!dest){
-    var pts={4:MAP_NODES_2[0],5:MAP_NODES_2[1],6:MAP_NODES_2[2],
-             7:MAP_NODES_2[3],8:MAP_NODES_2[4]};
+    var pts={4:mapNodePos(4),5:mapNodePos(5),6:mapNodePos(6),
+             7:mapNodePos(7),8:mapNodePos(8)};
     var ctrl={'4-5':{x:248,y:208},'5-4':{x:248,y:208},
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
@@ -6410,8 +6411,19 @@ function mapShiroPos(){
     return {x:endPos.x,y:endPos.y,face:1,walking:false};
   }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  var legs=mapWalk.legs, seg=Math.min(legs.length-1,Math.floor(e*legs.length));
-  var lt=e*legs.length-seg, L=legs[seg];
+  var legs=mapWalk.legs, seg=0, lt=0;
+  if(mapWalk.legLens&&mapWalk.legTotal>0){
+    /* each leg takes time in proportion to its length */
+    var along=e*mapWalk.legTotal;
+    while(seg<legs.length-1&&along>mapWalk.legLens[seg]){
+      along-=mapWalk.legLens[seg]; seg++;
+    }
+    lt=mapWalk.legLens[seg]>0?Math.min(1,along/mapWalk.legLens[seg]):1;
+  }else{
+    seg=Math.min(legs.length-1,Math.floor(e*legs.length));
+    lt=e*legs.length-seg;
+  }
+  var L=legs[seg];
   var x,y,tanX;
   if(L.c2){
     var u=1-lt;
@@ -6428,10 +6440,25 @@ function mapShiroPos(){
 function startMapWalk(from,dest,next,fromCourse){
   var n=dest||mapNodePos(selectedCourse);
   var legs=mapRoadLegs(fromCourse,selectedCourse,from,dest);
-  var dist=0;
-  legs.forEach(function(L){ dist+=Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y); });
+  var legLens=legs.map(function(L){
+    var len=0, px=L.a.x, py=L.a.y;
+    for(var i=1;i<=16;i++){
+      var u=i/16, v=1-u, x, y;
+      if(L.c2){
+        x=v*v*v*L.a.x+3*v*v*u*L.c.x+3*v*u*u*L.c2.x+u*u*u*L.b.x;
+        y=v*v*v*L.a.y+3*v*v*u*L.c.y+3*v*u*u*L.c2.y+u*u*u*L.b.y;
+      }else{
+        x=v*v*L.a.x+2*v*u*L.c.x+u*u*L.b.x;
+        y=v*v*L.a.y+2*v*u*L.c.y+u*u*L.b.y;
+      }
+      len+=Math.hypot(x-px,y-py); px=x; py=y;
+    }
+    return len;
+  });
+  var dist=legLens.reduce(function(a,b){return a+b;},0);
   if(dist<4&&!next){ mapWalk=null; return; }
-  mapWalk={from:{x:from.x,y:from.y},legs:legs,to:selectedCourse,dest:dest||null,next:next||null,
+  mapWalk={from:{x:from.x,y:from.y},legs:legs,legLens:legLens,legTotal:dist,
+           to:selectedCourse,dest:dest||null,next:next||null,
            t0:performance.now(),dur:Math.max(650,Math.min(1500,dist*3.2))};
 }
 /* branch pick on the snow map: from 2-1, up takes the upper road to
