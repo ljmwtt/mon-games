@@ -5659,15 +5659,15 @@ function drawFallsTopMapScenery(alpha){
     circle(cl[0]-24,cl[1]+5,14,'rgba(255,255,255,0.92)');
     R(cl[0]-36,cl[1]+5,72,13,'rgba(255,255,255,0.92)');
   });
-  /* cliff face below the plateau, fall dropping at the left lip */
+  /* cliff face below the plateau, fall dropping at the center */
   ctx.fillStyle='#6e8fb5'; ctx.fillRect(-800,196,2600,420);
   ctx.fillStyle='rgba(70,100,140,0.55)';
   for(var fx2=-160;fx2<760;fx2+=120) ctx.fillRect(fx2,196,34,420);
   var fallGrad=ctx.createLinearGradient(0,196,0,420);
   fallGrad.addColorStop(0,'#e8f6ff'); fallGrad.addColorStop(1,'#8fd0f2');
-  ctx.fillStyle=fallGrad; ctx.fillRect(96,196,120,420);
+  ctx.fillStyle=fallGrad; ctx.fillRect(196,196,120,420);
   ctx.strokeStyle='rgba(110,168,207,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
-  [112,132,152,172,192].forEach(function(fx,i){
+  [212,232,252,272,292].forEach(function(fx,i){
     ctx.beginPath(); ctx.moveTo(fx,200);
     ctx.bezierCurveTo(fx-3,280,fx+3,350,fx+(i%2?4:-4),420); ctx.stroke();
   });
