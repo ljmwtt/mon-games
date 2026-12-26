@@ -7194,6 +7194,9 @@ function selectCourse(i){
        falls are picked with up/down (selectBranch) or by tapping.
        No direct 2-2 <-> 2-3 move. */
     var d0=i-selectedCourse, target=null;
+    /* left from the falls top (2-5, or stopped before the ice wall)
+       goes back down the road, same as pressing down there */
+    if(d0<0&&selectedCourse===8){ selectBranch('down'); return; }
     if(d0>0){
       if(selectedCourse===4&&courseVisible(5)) target=5;
       else if(selectedCourse===5&&courseVisible(7)) target=7;
