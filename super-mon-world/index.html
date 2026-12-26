@@ -6207,6 +6207,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     }
   }
   if(dest&&toCourse===8) return [leg(from,{x:120,y:240},n)]; /* climb up to the wall */
+  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:420,y:90},n)]; /* steep falls climb */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
