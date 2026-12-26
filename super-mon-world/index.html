@@ -7344,6 +7344,74 @@ document.getElementById('downCourse').addEventListener('click',function(){ audio
   if(state==='title') selectBranch('down'); });
 document.getElementById('stageBackBtn').addEventListener('click',function(){ audio();
   if(state==='title') showStageSelect(); });
+/* Road taps: hit-test the same cubic curves the maps draw (sampled
+   along their length, generous radius for dotted roads on phones).
+   Tapping a road walks toward the far end from where Shiro stands;
+   from elsewhere it walks to the nearer end of that road. */
+function roadTapHit(mx,my,curve){
+  var best=1e9, bt=0;
+  for(var i=0;i<=48;i++){
+    var t=i/48, u=1-t;
+    var x=u*u*u*curve[0]+3*u*u*t*curve[2]+3*u*t*t*curve[4]+t*t*t*curve[6];
+    var y=u*u*u*curve[1]+3*u*u*t*curve[3]+3*u*t*t*curve[5]+t*t*t*curve[7];
+    var d=Math.hypot(mx-x,my-y);
+    if(d<best){ best=d; bt=t; }
+  }
+  return best<=26?bt:-1;
+}
+function roadTapDest(seg,t,current){
+  if(seg.a===current) return seg.b;
+  if(seg.b===current) return seg.a;
+  return t<0.5?seg.a:seg.b;
+}
+function goRoadCourse(dest){
+  if(dest==='up'||dest==='down'){ selectBranch(dest); return; }
+  if(dest==='crossPrev'){ selectCourse(selectedCourse-1); return; }
+  if(dest==='crossNext'){ selectCourse(selectedCourse+1); return; }
+  if(!courseVisible(dest)){ sfx('bump'); return; }
+  if(dest===8&&courseLocked(8)){
+    if(selectedCourse===6) walkToIceWall(); else sfx('bump');
+    return;
+  }
+  if(dest===selectedCourse&&!mapStopPos) return;
+  var fp=mapShiroPos(), fc=selectedCourse;
+  mapStopPos=null; selectedCourse=dest;
+  startMapWalk(fp,null,null,fc); refreshMapOverlay();
+}
+function courseRoadSegments(){
+  var segs=[];
+  function add(a,b,x1,y1,c1x,c1y,c2x,c2y,x2,y2){
+    segs.push({a:a,b:b,curve:[x1,y1,c1x,c1y,c2x,c2y,x2,y2]});
+  }
+  if(selectedStage===0){
+    add(0,1,58,146,110,196,130,196,178,136);
+    add(1,2,178,136,228,196,252,196,300,140);
+    add(2,3,300,140,352,196,388,196,432,142);
+    if(save.cleared[3])
+      add(3,'crossNext',448,142,478,196,496,190,516,182);
+  }else if(selectedStage===1){
+    if(mapCloudBlend>0.5){
+      if(save.cleared[6]){
+        add('down',8,110,440,120,300,190,180,222,150);
+        add('down',8,222,150,320,146,400,148,386,150);
+      }
+    }else{
+      /* outside roads are not tappable while the cave map is up */
+      if(mapSceneBlend<=0.5){
+        add('crossPrev',4,-6,206,40,200,64,182,150,168);
+        if(exitOpen('b'))
+          add(4,6,164,142,252,116,330,132,384,148);
+        if(save.cleared[6])
+          add(6,'up',404,134,420,90,422,56,424,28);
+      }
+      if(exitOpen('a'))
+        add(4,5,164,166,238,198,282,196,304,190);
+      if(save.cleared[5]&&mapSceneBlend>0.5)
+        add(5,7,334,192,396,208,436,220,452,214);
+    }
+  }
+  return segs;
+}
 cv.addEventListener('pointerdown',function(e){
   audio();
   if(state==='opening'){ nextOpeningScene(); return; }
@@ -7363,6 +7431,20 @@ cv.addEventListener('pointerdown',function(e){
         break;
       }
     }
+    /* tapping the dotted road between stage spots walks that way */
+    var bestStageT=-1, bestStageSeg=null;
+    for(var ss=0;ss<STAGE_NODES.length-1;ss++){
+      var sa=STAGE_NODES[ss], sb=STAGE_NODES[ss+1];
+      var qx=(sa.x+sb.x)/2, qy=Math.max(sa.y,sb.y)+44;
+      var st=roadTapHit(mx,my,[
+        sa.x,sa.y+20,
+        sa.x+(qx-sa.x)*2/3,(sa.y+20)+(qy-(sa.y+20))*2/3,
+        sb.x+(qx-sb.x)*2/3,(sb.y+20)+(qy-(sb.y+20))*2/3,
+        sb.x,sb.y+20]);
+      if(st>=0){ bestStageT=st; bestStageSeg={a:ss,b:ss+1}; break; }
+    }
+    if(bestStageSeg)
+      selectStage(roadTapDest(bestStageSeg,bestStageT,selectedStage));
     return;
   }
   if(mapView){
@@ -7372,13 +7454,14 @@ cv.addEventListener('pointerdown',function(e){
   /* tapping the upward road above the falls climbs to the top */
   if(selectedStage===1&&selectedCourse===6&&courseVisible(8)&&mapCloudBlend<0.5&&
      mx>360&&mx<480&&my<132){ selectBranch('up'); return; }
-  var nodes=mapNodes(), list3=stageCourses(selectedStage);
+  var nodes=mapNodes(), list3=stageCourses(selectedStage), nodeHit=false;
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
     /* 2-3 and 2-5 share {400,150}: on the falls-top map only the
        2-5 node is tappable, on the snow map only the others —
        otherwise a tap on 2-5 hits 2-3 first and walks back down */
     if(courseVisible(ci)&&((ci===8)===(mapCloudBlend>0.5))&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
+      nodeHit=true;
       if(ci===8&&courseLocked(8)){ /* road blocked by the ice wall */
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
         break;
@@ -7388,6 +7471,21 @@ cv.addEventListener('pointerdown',function(e){
       break;
     }
   }
+  if(nodeHit) return;
+  /* tapping a road (not a node) walks along it: from one end it
+     heads for the other end, including the falls climb, the
+     falls-top return road, and the stage-crossing roads */
+  var roadSegs=courseRoadSegments(), roadSeg=null, roadT=-1;
+  for(var rs=0;rs<roadSegs.length;rs++){
+    var rt=roadTapHit(mx,my,roadSegs[rs].curve);
+    if(rt>=0){
+      /* roadTapHit already enforces the radius; keep the first
+         (nearest roads overlap only beside shared nodes, where
+         either destination is the shared node) */
+      roadSeg=roadSegs[rs]; roadT=rt; break;
+    }
+  }
+  if(roadSeg) goRoadCourse(roadTapDest(roadSeg,roadT,selectedCourse));
 });
 
 /* ---------- responsive fit ---------- */
