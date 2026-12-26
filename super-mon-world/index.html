@@ -2637,10 +2637,12 @@ function updatePlayer(dt){
   }else p.ceilingStick=false;
   p.animT+=dt*(Math.abs(p.vx)>10?(Math.abs(p.vx)/16):0);
   if(courseIdx===8&&!p.onGround&&state==='play'){
-    /* cloud wind: slow gusts push Shiro sideways while airborne;
-       the sign at the start warns about it */
+    /* cloud wind: gusts alternate right and left, pushing Shiro
+       sideways while airborne; the sign at the start warns about it.
+       Peak push is 90px/s, about a third of run speed, so a jump
+       at full gust drifts roughly two tiles. */
     var gust=Math.sin(elapsed*0.55);
-    if(gust>0.25) p.x+=(gust-0.25)*46*dt;
+    if(Math.abs(gust)>0.25) p.x+=Math.sign(gust)*(Math.abs(gust)-0.25)*120*dt;
   }
   for(var li=0;li<lavaPits.length;li++){
     if(p.x+p.w/2>lavaPits[li].x1*TILE&&p.x+p.w/2<(lavaPits[li].x2+1)*TILE&&p.y+p.h>13*TILE+10){
@@ -4190,12 +4192,13 @@ function drawCloudBackground(){
     R(cx-36,cy+4,72,14,'rgba(255,255,255,0.85)');
   }
   var gust=Math.sin(elapsed*0.55);
-  if(gust>0.25){
-    ctx.strokeStyle='rgba(255,255,255,'+(0.25+gust*0.4)+')'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  if(Math.abs(gust)>0.25){
+    var gdir=Math.sign(gust), gstr=Math.abs(gust);
+    ctx.strokeStyle='rgba(255,255,255,'+(0.25+gstr*0.4)+')'; ctx.lineWidth=2.4; ctx.lineCap='round';
     for(var w3=0;w3<6;w3++){
-      var wx=((w3*151+frame*7)%(VW+160)+VW+160)%(VW+160)-80;
+      var wx=((w3*151+frame*7*gdir)%(VW+160)+VW+160)%(VW+160)-80;
       var wy2=52+((w3*67)%170);
-      ctx.beginPath(); ctx.moveTo(wx,wy2); ctx.lineTo(wx+34+gust*30,wy2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(wx,wy2); ctx.lineTo(wx+gdir*(34+gstr*30),wy2); ctx.stroke();
     }
   }
 }
