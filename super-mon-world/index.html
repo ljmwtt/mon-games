@@ -3293,6 +3293,9 @@ function snowBossCollapse(){
   seasonStarFly={sx:b.x+b.w/2,sy:b.y+8,x:b.x+b.w/2,y:b.y+8,t:0,
                  color:stageStarColor(stIdx)};
 }
+/* Boss snowballs roll at half the 2-1 snowball speed: 70 in
+   phase 1, 75 in phase 2, 80 in phase 3, spinning or not. */
+function bossSnowballSpeed(){ return 65+boss.phase*5; }
 function rollBossSnowball(dir,speed){
   var b=boss, cx=b.x+b.w/2, r=32;
   bossSnowballs.push({x:cx+dir*(b.w/2+6)-r,y:GROUND_Y*TILE-r*2,w:r*2,h:r*2,
@@ -3365,13 +3368,13 @@ function updateSnowBoss(dt){
     b.spinAngle+=b.vx*dt/76;
     b.dir=b.spinDir;
     /* keep rolling snowballs both ahead of and behind the spin,
-       faster than the boss itself, so one reaches Shiro first to
-       stomp up and over whichever side Shiro is on */
+       at the same speed as the idle throws, so Shiro can stomp
+       one up and over whichever side Shiro is on */
     b.throwT-=dt;
     if(b.throwT<=0){
       if(bossSnowballs.length<=2){
-        rollBossSnowball(b.spinDir,Math.abs(b.vx)+100);
-        rollBossSnowball(-b.spinDir,Math.abs(b.vx)+100);
+        rollBossSnowball(b.spinDir,bossSnowballSpeed());
+        rollBossSnowball(-b.spinDir,bossSnowballSpeed());
         b.throwT=0.85;
       }else b.throwT=0.25;
     }
@@ -3407,7 +3410,7 @@ function updateSnowBoss(dt){
   }else if(b.mode==='throw'){
     b.dir=pcx<cx?-1:1;
     if(b.t<=0){
-      rollBossSnowball(pcx<cx?-1:1,138+b.phase*22);
+      rollBossSnowball(pcx<cx?-1:1,bossSnowballSpeed());
       b.mode='idle'; b.t=0;
       b.throwT=Math.max(1.5,3.1-b.phase*0.45);
     }
