@@ -5297,7 +5297,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:468,y:62}];
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:150,y:62}];
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -5905,7 +5905,7 @@ function drawSnowMap(){
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
   /* once the falls are cleared, the road climbs up from the 2-3
      node toward the top of the falls (up on the d-pad) */
-  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,408,104,414,84,420,66);
+  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,380,100,300,84,240,76);
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapCloudBlend;
   if(save.cleared[6]){
@@ -5943,12 +5943,12 @@ function drawSnowMap(){
       ctx.beginPath(); ctx.moveTo(qx+it[0]-5,qy+10); ctx.lineTo(qx+it[0],qy+10-it[1]);
       ctx.lineTo(qx+it[0]+5,qy+10); ctx.closePath(); ctx.fill();
     });
-    snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,406,104,412,96,420,108);
+    snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,380,104,320,96,272,108);
     /* past the wall the road continues up to the node; drawn dim
        while the wall still blocks it */
-    snowRoad(!!save.cleared[7],420,108,436,88,448,78,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y+10);
+    snowRoad(!!save.cleared[7],272,108,230,88,196,78,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y+10);
     if(!save.cleared[7]){
-      var bx=440, by=104;
+      var bx=238, by=104;
       /* big ice wall blocking the road to the summit */
       ctx.fillStyle='#9fd4f2';
       ctx.beginPath();
@@ -6993,8 +6993,8 @@ function walkToIceWall(){
      to just before the ice wall there; the 2-5 node itself stays
      out of reach until 2-4 is cleared */
   selectedCourse=8;
-  mapStopPos={x:420,y:108};
-  startMapWalk(fromPos,{x:420,y:108},null,fromCourse);
+  mapStopPos={x:272,y:108};
+  startMapWalk(fromPos,{x:272,y:108},null,fromCourse);
   sfx('bump');
   if(state==='title') refreshMapOverlay();
 }
