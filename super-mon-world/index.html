@@ -5489,8 +5489,13 @@ function drawSnowMap(){
     var locked=courseLocked(i), cleared=!!save.cleared[i];
     if(i===selectedCourse){
       var pulse=21+Math.sin(frame*0.14)*2.5;
-      ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4;
+      ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4; ctx.lineCap='round';
+      /* dotted until every goal of the course is cleared, then solid;
+         2-1 has two goals, the others one */
+      var allGoals=(i===4)?(exitOpen('a')&&exitOpen('b')):cleared;
+      ctx.setLineDash(allGoals?[]:[0.1,7]);
       ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
+      ctx.setLineDash([]);
     }
     circle(n.x,n.y,17,locked?'#9aa3ad':(cleared?'#ffd83d':'#ffffff'));
     ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
