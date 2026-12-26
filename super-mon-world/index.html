@@ -3948,13 +3948,13 @@ function drawLakeBackground(){
   }
 }
 function drawCloudBackground(){
-  /* above the clouds: dawn sky, distant peaks below, drifting
+  /* frozen clouds: cold sky, distant peaks below, ice-crusted
      cloud sea; wind streaks show the gusts */
   var g=ctx.createLinearGradient(0,0,0,VH);
-  g.addColorStop(0,'#7fb0e6'); g.addColorStop(0.55,'#bde0f7'); g.addColorStop(1,'#fdeeda');
+  g.addColorStop(0,'#4a7fc4'); g.addColorStop(0.55,'#9fc8ee'); g.addColorStop(1,'#dff2fc');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-  circle(VW-74,44,24,'rgba(255,236,180,0.95)');
-  circle(VW-74,44,34,'rgba(255,236,180,0.3)');
+  circle(VW-74,44,24,'rgba(240,250,255,0.95)');
+  circle(VW-74,44,38,'rgba(196,233,251,0.35)');
   for(var j=0;j<5;j++){
     var px=((j*263+40-cam.x*0.3)%(VW+360)+VW+360)%(VW+360)-180;
     ctx.fillStyle='rgba(120,160,205,0.55)';
@@ -5204,13 +5204,13 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:452,y:224},{x:468,y:104}];
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:468,y:104}];
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
 var mapCam=null, mapView=null, mapCtlCorner='', mapPlaceSig='';
 var mapSceneBlend=0; /* 0 = outside map, 1 = inside-scene map (e.g. cave) */
-var mapLakeBlend=0, mapCloudBlend=0; /* same, for the lake / cloud maps */
+var mapCloudBlend=0; /* same, for the cloud map */
 function rectsOverlap(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw+8&&ax+aw+8>bx&&ay<by+bh+8&&ay+ah+8>by;
 }
@@ -5404,17 +5404,26 @@ function drawCaveMapScenery(alpha){
   fg.addColorStop(0,'#8fc7e8'); fg.addColorStop(0.25,'#5b93bd'); fg.addColorStop(1,'#2c4f73');
   ctx.fillStyle=fg; ctx.fillRect(-900,196,2800,520);
   R(-900,196,2800,5,'#dff2fc');
-  /* frozen underground lake under the 2-2 node, with cracks */
-  ctx.fillStyle='rgba(159,216,242,0.9)';
-  ctx.beginPath(); ctx.ellipse(336,234,250,40,0,0,6.283); ctx.fill();
-  ctx.fillStyle='rgba(220,243,252,0.85)';
-  ctx.beginPath(); ctx.ellipse(316,228,180,27,0,0,6.283); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
-  [[210,226,300,236,392,224],[262,246,348,238,452,248],[300,218,330,234,318,252]].forEach(function(cr){
+  /* rocky cave floor under the 2-2 node: stone slabs and rubble,
+     no lake here — the lake lies deep past the tunnel */
+  ctx.fillStyle='rgba(44,79,115,0.85)';
+  [[120,232,90,14],[250,244,110,16],[90,256,130,15],[300,262,120,14]].forEach(function(sl){
+    ctx.beginPath(); ctx.ellipse(sl[0],sl[1],sl[2],sl[3],0,0,6.283); ctx.fill();
+  });
+  ctx.strokeStyle='rgba(159,212,242,0.35)'; ctx.lineWidth=2;
+  [[80,228,150,236,220,230],[200,252,280,246,350,254]].forEach(function(cr){
     ctx.beginPath(); ctx.moveTo(cr[0],cr[1]); ctx.lineTo(cr[2],cr[3]); ctx.lineTo(cr[4],cr[5]); ctx.stroke();
   });
-  ctx.strokeStyle='rgba(91,147,189,0.8)';
-  ctx.beginPath(); ctx.ellipse(336,234,250,40,0,0,6.283); ctx.stroke();
+  ctx.fillStyle='#1d3a5f';
+  [[150,214,18],[226,220,13],[96,222,11],[286,212,15]].forEach(function(rb){
+    ctx.beginPath(); ctx.moveTo(rb[0]-rb[2],214); ctx.lineTo(rb[0]-rb[2]/3,214-rb[2]*0.7);
+    ctx.lineTo(rb[0]+rb[2]/2,214-rb[2]*0.5); ctx.lineTo(rb[0]+rb[2],214); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(196,233,251,0.7)';
+    ctx.beginPath(); ctx.moveTo(rb[0]-rb[2]/3,214-rb[2]*0.7);
+    ctx.lineTo(rb[0]+rb[2]/2,214-rb[2]*0.5); ctx.lineTo(rb[0]+rb[2]/4,214-rb[2]*0.28);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#1d3a5f';
+  });
   /* stalagmites rising from the floor */
   ctx.fillStyle='#2c4f73';
   [[-30,44],[76,30],[548,52],[640,34]].forEach(function(sm){
@@ -5459,68 +5468,64 @@ function drawCaveMapScenery(alpha){
   }
   ctx.restore();
 }
-function drawLakeMapScenery(alpha){
-  /* inside the underground lake hall: dark water, ice sheet,
-     the mechanism silhouette at the far end */
-  ctx.save(); ctx.globalAlpha=alpha;
-  var g=ctx.createLinearGradient(0,-40,0,300);
-  g.addColorStop(0,'#0b2140'); g.addColorStop(0.6,'#173d68'); g.addColorStop(1,'#0e2c4e');
-  ctx.fillStyle=g; ctx.fillRect(-800,-200,2600,700);
-  ctx.fillStyle='rgba(10,50,90,0.9)'; ctx.fillRect(-800,238,2600,300);
-  ctx.strokeStyle='rgba(127,212,247,0.55)'; ctx.lineWidth=2;
-  for(var w2=0;w2<10;w2++){
-    var wx=-60+w2*64+(w2%3)*9;
-    ctx.beginPath(); ctx.moveTo(wx,252+(w2%3)*12);
-    ctx.quadraticCurveTo(wx+18,246+(w2%3)*12,wx+36,252+(w2%3)*12); ctx.stroke();
-  }
-  /* ice sheet the road runs on */
-  ctx.fillStyle='#c4e9fb';
-  ctx.beginPath(); ctx.ellipse(452,240,150,20,0,0,6.283); ctx.fill();
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.ellipse(452,234,150,14,0,0,6.283); ctx.fill();
-  ctx.strokeStyle='rgba(90,150,200,0.7)'; ctx.lineWidth=1.8;
-  ctx.beginPath(); ctx.moveTo(360,232); ctx.lineTo(430,238); ctx.lineTo(520,230); ctx.stroke();
-  /* mechanism silhouette */
-  R(512,150,12,84,'#2a4a73'); R(560,150,12,84,'#2a4a73');
-  R(506,138,72,14,'#1d3a5f'); R(506,138,72,4,'#c4e9fb');
-  circle(542,192,30,'#7fd4f7'); circle(542,192,22,'#c4e9fb'); circle(542,192,8,'#2a4a73');
-  for(var k=0;k<30;k++){
-    var cx=-40+((k*89)%620), cy=-10+((k*53)%190);
-    ctx.globalAlpha=alpha*(0.3+0.5*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
-    circle(cx,cy,k%5===0?2.6:1.6,'#c4e9fb');
-  }
-  ctx.restore();
-}
 function drawCloudMapScenery(alpha){
-  /* above the clouds: dawn sky, cloud sea, distant peaks */
+  /* frozen clouds: cold sky, ice-crusted cloud sea, icicles and
+     frost crystals on every bank */
   ctx.save(); ctx.globalAlpha=alpha;
   var g=ctx.createLinearGradient(0,-40,0,300);
-  g.addColorStop(0,'#7fb0e6'); g.addColorStop(0.55,'#bde0f7'); g.addColorStop(1,'#fdeeda');
+  g.addColorStop(0,'#4a7fc4'); g.addColorStop(0.55,'#9fc8ee'); g.addColorStop(1,'#dff2fc');
   ctx.fillStyle=g; ctx.fillRect(-800,-200,2600,700);
-  circle(560,10,26,'rgba(255,236,180,0.95)');
-  circle(560,10,38,'rgba(255,236,180,0.3)');
+  circle(560,10,24,'rgba(240,250,255,0.95)');
+  circle(560,10,40,'rgba(196,233,251,0.35)');
+  circle(560,10,58,'rgba(159,212,247,0.18)');
   for(var j=0;j<5;j++){
     var px=-60+j*150;
-    ctx.fillStyle='rgba(120,160,205,0.5)';
+    ctx.fillStyle='rgba(90,130,185,0.55)';
     ctx.beginPath(); ctx.moveTo(px-80,300); ctx.lineTo(px,196-(j%3)*20);
     ctx.lineTo(px+80,300); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.fillStyle='rgba(255,255,255,0.9)';
     ctx.beginPath(); ctx.moveTo(px-20,220-(j%3)*20); ctx.lineTo(px,196-(j%3)*20);
     ctx.lineTo(px+20,220-(j%3)*20); ctx.lineTo(px,212-(j%3)*20); ctx.closePath(); ctx.fill();
   }
-  ctx.fillStyle='rgba(255,255,255,0.92)';
+  function frozenBank(cx,cy,sc){
+    circle(cx,cy,24*sc,'#eaf6fe');
+    circle(cx+28*sc,cy+5*sc,18*sc,'#eaf6fe');
+    circle(cx-28*sc,cy+6*sc,16*sc,'#eaf6fe');
+    R(cx-42*sc,cy+6*sc,84*sc,18*sc,'#eaf6fe');
+    ctx.fillStyle='rgba(127,184,221,0.55)';
+    ctx.beginPath(); ctx.ellipse(cx,cy+20*sc,42*sc,8*sc,0,0,Math.PI); ctx.fill();
+    ctx.strokeStyle='rgba(90,160,215,0.85)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(cx-36*sc,cy-6*sc);
+    ctx.quadraticCurveTo(cx,cy-16*sc,cx+36*sc,cy-4*sc); ctx.stroke();
+    ctx.strokeStyle='rgba(127,212,247,0.8)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(cx-18*sc,cy-10*sc); ctx.lineTo(cx-4*sc,cy-2*sc);
+    ctx.lineTo(cx+12*sc,cy-9*sc); ctx.stroke();
+    ctx.fillStyle='rgba(159,212,242,0.95)';
+    [[-30,16],[-12,24],[6,18],[24,26],[38,14]].forEach(function(it){
+      var ix=cx+it[0]*sc, iy=cy+22*sc;
+      ctx.beginPath(); ctx.moveTo(ix-4*sc,iy); ctx.lineTo(ix+4*sc,iy);
+      ctx.lineTo(ix,iy+it[1]*sc); ctx.closePath(); ctx.fill();
+    });
+    [[-22,15],[2,20],[24,13]].forEach(function(it){
+      var ix=cx+it[0]*sc, iy=cy-12*sc;
+      ctx.fillStyle='rgba(127,212,247,0.9)';
+      ctx.beginPath(); ctx.moveTo(ix-5*sc,iy); ctx.lineTo(ix,iy-it[1]*sc);
+      ctx.lineTo(ix+5*sc,iy); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.9)';
+      ctx.beginPath(); ctx.moveTo(ix-2*sc,iy); ctx.lineTo(ix,iy-it[1]*sc);
+      ctx.lineTo(ix+1*sc,iy); ctx.closePath(); ctx.fill();
+    });
+  }
   for(var i=0;i<11;i++){
     var cx=-70+i*66+((i*37)%23), cy=238+(i%3)*16;
-    circle(cx,cy,24,'rgba(255,255,255,0.92)');
-    circle(cx+28,cy+5,18,'rgba(255,255,255,0.92)');
-    circle(cx-28,cy+6,16,'rgba(255,255,255,0.92)');
-    R(cx-42,cy+6,84,18,'rgba(255,255,255,0.92)');
+    frozenBank(cx,cy,1);
   }
-  /* the cloud bank the node sits on */
-  circle(468,128,34,'#ffffff'); circle(500,134,26,'#ffffff');
-  circle(436,136,24,'#ffffff'); R(420,132,96,20,'#ffffff');
-  ctx.strokeStyle='rgba(127,184,221,0.7)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(428,126); ctx.lineTo(468,132); ctx.lineTo(508,124); ctx.stroke();
+  frozenBank(468,122,1.35);
+  for(var k=0;k<36;k++){
+    var sx=-40+((k*89)%620), sy=-10+((k*53)%200);
+    ctx.globalAlpha=alpha*(0.35+0.55*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
+    circle(sx,sy,k%5===0?2.6:1.6,'#ffffff');
+  }
   ctx.restore();
 }
 function drawSnowMap(){
@@ -5528,14 +5533,12 @@ function drawSnowMap(){
      the whole map inside; walking back to 2-1 fades back outside.
      The cave is only reachable once the lower exit is open, so the
      appearance rule holds: no lower clear, no cave map at all. */
-  var sceneTarget=(COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cave'&&
-                   courseVisible(selectedCourse))?1:0;
+  /* 2-4 sits inside the cave map past 2-2: selecting it keeps the
+     cave map, there is no separate lake map switch */
+  var sceneTarget=((COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cave')||
+                   selectedCourse===7)&&courseVisible(selectedCourse)?1:0;
   mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
   if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
-  var lakeTarget=(COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='lake'&&
-                   courseVisible(selectedCourse))?1:0;
-  mapLakeBlend+=(lakeTarget-mapLakeBlend)*0.07;
-  if(Math.abs(lakeTarget-mapLakeBlend)<0.012) mapLakeBlend=lakeTarget;
   var cloudTarget=(COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cloud'&&
                    courseVisible(selectedCourse))?1:0;
   mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.07;
@@ -5574,13 +5577,19 @@ function drawSnowMap(){
   ctx.beginPath(); ctx.arc(222,196,20,Math.PI,0); ctx.stroke();
   ctx.fillStyle='#7fb8dd';
   ctx.beginPath(); ctx.moveTo(212,196); ctx.lineTo(212,178); ctx.quadraticCurveTo(222,168,232,178); ctx.lineTo(232,196); ctx.closePath(); ctx.fill();
-  /* frozen lake */
-  ctx.fillStyle='#bde8ff';
-  ctx.beginPath(); ctx.ellipse(330,214,120,16,0,0,6.283); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.ellipse(330,214,120,16,0,0,6.283); ctx.stroke();
-  ctx.strokeStyle='rgba(120,180,220,0.7)';
-  ctx.beginPath(); ctx.moveTo(262,212); ctx.lineTo(310,216); ctx.lineTo(356,210); ctx.stroke();
+  /* snowy ground in front of the cave mouth: drifts and rocks,
+     the lake is deep inside the cave, not out here */
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.ellipse(300,212,86,12,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(392,218,70,10,0,0,6.283); ctx.fill();
+  ctx.fillStyle='#93b1cf';
+  [[268,208,14],[356,210,11],[424,206,13]].forEach(function(rb){
+    ctx.beginPath(); ctx.moveTo(rb[0]-rb[2],212); ctx.lineTo(rb[0]-4,212-rb[2]*0.8);
+    ctx.lineTo(rb[0]+rb[2]/2,212-rb[2]*0.55); ctx.lineTo(rb[0]+rb[2],212); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(rb[0],212-rb[2]*0.72,rb[2]*0.55,3.5,0,Math.PI,0); ctx.fill();
+    ctx.fillStyle='#93b1cf';
+  });
   /* dotted road from the hill side to 2-1, then on into the fog */
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(-6,206);
@@ -5687,7 +5696,6 @@ function drawSnowMap(){
   ctx.beginPath(); ctx.ellipse(350,196,34,8,0,Math.PI,0); ctx.fill();
   }
   if(mapSceneBlend>0.01) drawCaveMapScenery(mapSceneBlend);
-  if(mapLakeBlend>0.01) drawLakeMapScenery(mapLakeBlend);
   if(mapCloudBlend>0.01) drawCloudMapScenery(mapCloudBlend);
   /* roads out of 2-1 do not merge: the lower road (pipe-cave gate)
      leads to the 2-2 cave node and on into the next fog once 2-2 is
@@ -5701,7 +5709,7 @@ function drawSnowMap(){
     ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
     ctx.stroke(); ctx.setLineDash([]);
   }
-  var outsideAlpha=Math.max(0,1-mapSceneBlend-mapLakeBlend-mapCloudBlend);
+  var outsideAlpha=Math.max(0,1-mapSceneBlend-mapCloudBlend);
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
@@ -5710,11 +5718,27 @@ function drawSnowMap(){
        it until the lake mechanism is released (2-4 cleared). The
        node and cloud picture are visible, the road is not passable. */
     snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,430,120,446,112,MAP_NODES_2[4].x-16,MAP_NODES_2[4].y);
-    /* cloud picture behind the 2-5 node */
-    circle(MAP_NODES_2[4].x,MAP_NODES_2[4].y+22,30,'rgba(255,255,255,0.95)');
-    circle(MAP_NODES_2[4].x+28,MAP_NODES_2[4].y+28,22,'rgba(255,255,255,0.95)');
-    circle(MAP_NODES_2[4].x-28,MAP_NODES_2[4].y+28,20,'rgba(255,255,255,0.95)');
-    R(MAP_NODES_2[4].x-42,MAP_NODES_2[4].y+26,84,16,'rgba(255,255,255,0.95)');
+    /* frozen cloud picture behind the 2-5 node */
+    var qx=MAP_NODES_2[4].x, qy=MAP_NODES_2[4].y;
+    circle(qx,qy+22,30,'rgba(234,246,254,0.97)');
+    circle(qx+28,qy+28,22,'rgba(234,246,254,0.97)');
+    circle(qx-28,qy+28,20,'rgba(234,246,254,0.97)');
+    R(qx-42,qy+26,84,16,'rgba(234,246,254,0.97)');
+    ctx.fillStyle='rgba(127,184,221,0.55)';
+    ctx.beginPath(); ctx.ellipse(qx,qy+40,42,8,0,0,Math.PI); ctx.fill();
+    ctx.strokeStyle='rgba(90,160,215,0.85)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(qx-34,qy+14);
+    ctx.quadraticCurveTo(qx,qy+4,qx+34,qy+16); ctx.stroke();
+    ctx.fillStyle='rgba(159,212,242,0.95)';
+    [[-30,15],[-12,22],[6,17],[24,24],[38,13]].forEach(function(it){
+      ctx.beginPath(); ctx.moveTo(qx+it[0]-4,qy+42); ctx.lineTo(qx+it[0]+4,qy+42);
+      ctx.lineTo(qx+it[0],qy+42+it[1]); ctx.closePath(); ctx.fill();
+    });
+    [[-20,14],[4,18],[26,12]].forEach(function(it){
+      ctx.fillStyle='rgba(127,212,247,0.9)';
+      ctx.beginPath(); ctx.moveTo(qx+it[0]-5,qy+10); ctx.lineTo(qx+it[0],qy+10-it[1]);
+      ctx.lineTo(qx+it[0]+5,qy+10); ctx.closePath(); ctx.fill();
+    });
     if(!save.cleared[7]){
       var bx=434, by=118;
       ctx.fillStyle='#9fd4f2';
@@ -5736,9 +5760,30 @@ function drawSnowMap(){
   if(exitOpen('a')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+16,238,198,282,196,
            MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8);
   ctx.restore();
-  ctx.save(); ctx.globalAlpha=Math.max(mapSceneBlend,mapLakeBlend);
-  if(save.cleared[5]) snowRoad(true,MAP_NODES_2[1].x+16,MAP_NODES_2[1].y+10,392,206,424,216,
-           MAP_NODES_2[3].x-16,MAP_NODES_2[3].y);
+  ctx.save(); ctx.globalAlpha=mapSceneBlend;
+  if(save.cleared[5]){
+    snowRoad(true,MAP_NODES_2[1].x+16,MAP_NODES_2[1].y+10,396,208,436,220,
+             MAP_NODES_2[3].x-16,MAP_NODES_2[3].y);
+    /* frozen subterranean lake picture behind the 2-4 node, inside
+       the cave map: ice sheet, dark water, mechanism silhouette */
+    var lx=MAP_NODES_2[3].x, ly=MAP_NODES_2[3].y;
+    ctx.fillStyle='rgba(10,50,90,0.9)';
+    ctx.beginPath(); ctx.ellipse(lx-4,ly+36,56,15,0,0,6.283); ctx.fill();
+    ctx.fillStyle='#c4e9fb';
+    ctx.beginPath(); ctx.ellipse(lx-4,ly+29,50,12,0,0,6.283); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(lx-4,ly+26,50,9,0,0,6.283); ctx.fill();
+    ctx.strokeStyle='rgba(90,150,200,0.8)'; ctx.lineWidth=1.6;
+    ctx.beginPath(); ctx.moveTo(lx-42,ly+26); ctx.lineTo(lx-12,ly+30); ctx.lineTo(lx+26,ly+25); ctx.stroke();
+    R(lx+16,ly-36,7,60,'#2a4a73'); R(lx+34,ly-36,7,60,'#2a4a73');
+    R(lx+12,ly-44,34,9,'#1d3a5f'); R(lx+12,ly-44,34,3,'#c4e9fb');
+    circle(lx+29,ly-10,14,'#7fd4f7'); circle(lx+29,ly-10,10,'#c4e9fb'); circle(lx+29,ly-10,4,'#2a4a73');
+    ctx.fillStyle='rgba(159,212,242,0.9)';
+    [[lx-44,16],[lx-30,22],[lx+18,14]].forEach(function(it){
+      ctx.beginPath(); ctx.moveTo(it[0]-4,ly-38); ctx.lineTo(it[0]+4,ly-38);
+      ctx.lineTo(it[0],ly-38+it[1]); ctx.closePath(); ctx.fill();
+    });
+  }
   ctx.restore();
   /* no fog road beyond 2-4: the lake ends at the mechanism */
   /* node(s) */
@@ -5747,7 +5792,7 @@ function drawSnowMap(){
     if(!courseVisible(i)) return;
     ctx.save();
     ctx.globalAlpha=COURSES[i].mapScene==='cave'?Math.max(mapSceneBlend,outsideAlpha)
-      :COURSES[i].mapScene==='lake'?mapLakeBlend
+      :COURSES[i].mapScene==='lake'?mapSceneBlend
       :COURSES[i].mapScene==='cloud'?Math.max(mapCloudBlend,outsideAlpha)
       :outsideAlpha;
     if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
@@ -5966,7 +6011,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
              7:MAP_NODES_2[3],8:MAP_NODES_2[4]};
     var ctrl={'4-5':{x:248,y:208},'5-4':{x:248,y:208},
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
-              '5-7':{x:392,y:214},'7-5':{x:392,y:214},
+              '5-7':{x:398,y:222},'7-5':{x:398,y:222},
               '6-8':{x:434,y:118},'8-6':{x:434,y:118}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
