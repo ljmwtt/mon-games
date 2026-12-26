@@ -2307,8 +2307,9 @@ function updatePlayer(dt){
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
     else p.vx-=p.vx*Math.min(1,2.2*dt);
     p.vx=clamp(p.vx,-swimCap,swimCap);
+    if(jumpPressed) p.vy=Math.min(p.vy,-320);    /* tap: one swim stroke up, enough to bump a ? block above a shelf */
     if(keys.jump&&(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE))) p.vy=-560;      /* jump out of the water */
-    else if(keys.jump) p.vy-=980*dt;             /* jump: stroke up */
+    else if(keys.jump) p.vy-=980*dt;             /* hold jump: keep stroking up */
     else if(keys.down) p.vy+=760*dt;            /* dive */
     else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
     /* currents: entrance pushes down-right, bottom pushes right,
