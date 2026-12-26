@@ -882,7 +882,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:8,goal:18,checkY:48,checkSpawn:[8,48],leverY:86,spawnX:5,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:8,goal:30,checkY:48,checkSpawn:[8,48],leverY:86,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1843,7 +1843,7 @@ function buildCourse8(){
   /* last shelf before the cave mouth */
   coinRow(5,70,5);
   coinCol(24,75,3);
-  /* deepest cave: the lever at x=18 on the cave floor */
+  /* deepest cave: the lever at the far right end of the cave floor */
   blocks(6,83,'M'); coinRow(24,84,4); walker(27);
   bigCoins=[
     {x:17*TILE+16,y:19*TILE+16,taken:false},
