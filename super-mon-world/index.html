@@ -1944,6 +1944,7 @@ var camLook=1;      /* smoothed facing (-1..1) for dual-forward-focus */
 var camGroundY=null; /* player centre Y when last grounded: platform-snap anchor */
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
 var entryForm='small', entryReserve=null; /* form/reserve at course entry */
+var entryScore=0, entryCoins=0, entryBig=[], attemptCoinLives=0; /* score/coins/big coins at entry */
 var stompChain=0; /* consecutive stomps without landing (SMW point ladder) */
 function chainAward(chain,x,y){
   /* 100,200,400,500,800,1000,2000,4000,8000 then 1UP, as in SMW */
@@ -1996,6 +1997,12 @@ function startCourse(idx,keepSession){
      keeps the current form, which the next entry re-snapshots. */
   entryForm=keepForm; entryReserve=keepReserve;
   if(!keepSession){ score=0; coinCount=0; lives=5; keepReserve=null; }
+  /* snapshot score/coins/big coins too: quitting to the map without
+     clearing restores exactly these, so coins (and big coins) picked
+     up inside an unfinished course do not carry over. Clearing keeps
+     them, and the next entry re-snapshots. */
+  entryScore=score; entryCoins=coinCount;
+  entryBig=courseBigTaken(idx).slice(); attemptCoinLives=0;
   buildLevel();
   reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
   newlyStar=false; seasonStarFly=null;
@@ -2141,7 +2148,7 @@ function hitBlock(tx,ty){
   }
 }
 function checkCoinLife(){
-  if(coinCount>=100){ coinCount-=100; lives++; sfx('oneup');
+  if(coinCount>=100){ coinCount-=100; lives++; attemptCoinLives++; sfx('oneup');
     floats.push({x:player.x+12,y:player.y-14,text:'1UP!',t:0}); }
 }
 function dropReserve(){
@@ -7318,9 +7325,15 @@ function togglePause(){
 }
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
-  score=0; coinCount=0;
-  /* quitting mid-course restores the form and reserve stock held
-     when the course was entered; lives carry over as before */
+  /* quitting mid-course (no goal) restores the form, reserve stock,
+     score, coins and big coins held when the course was entered, so
+     nothing picked up inside carries over; lives carry over as
+     before, except a 1UP earned from coins inside is undone with
+     the coins that earned it */
+  score=entryScore; coinCount=entryCoins;
+  if(!save.big||typeof save.big!=='object') save.big={};
+  save.big[courseIdx]=entryBig.slice();
+  lives=Math.max(0,lives-attemptCoinLives); attemptCoinLives=0;
   if(player) setForm(player,entryForm||'small');
   reserve=entryReserve||null;
   showMap(courseIdx,'keep');
