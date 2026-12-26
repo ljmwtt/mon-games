@@ -7147,7 +7147,7 @@ function showFinishOverlay(){
   releaseAllFingers();itemBuffer=null;
   $("finishRank").textContent=rankLabel(playerFinishRank);
   $("finishTime").textContent=settings.lang==="en"
-    ?"Time "+fmtTime(playerFinishTime)+" / "+karts.length+" racers"
+    ?"Time "+fmtTime(playerFinishTime)+" / "+karts.length+(karts.length===1?" racer":" racers")
     :"タイム "+fmtTime(playerFinishTime)+" ／ 全"+karts.length+"人中";
   var fb=$("finishBest");
   if(playerBestInfo){
