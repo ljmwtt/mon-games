@@ -6233,12 +6233,6 @@ function beginCourseMap(){
       xOff+=pan*Math.max(0,(495-viewW*0.70)-baseX);
     }
     var baseY=clamp(fy-viewH/2,Math.min(0,(288-viewH)/2),Math.max(0,288-viewH));
-    /* The road to the spatial rift climbs far above the 512x288
-       scene (the tear centre is at y=-390): once Shiro is up that
-       road, let the camera follow him into the sky instead of
-       stopping at the scene's top edge, or the rift would sit
-       off-screen. Normal map positions keep the old clamp. */
-    if(fy<120) baseY=Math.min(baseY,fy-viewH*0.45);
     return {
       x:baseX+xOff,
       y:baseY
@@ -6571,15 +6565,10 @@ function drawFallsTopMapScenery(alpha){
      from the 2-6 node. Node and tap positions are unchanged;
      only the scenery and the drawn descent road move. */
   ctx.save(); ctx.globalAlpha=alpha; ctx.setLineDash([]);
-  /* sky reaches far above the scene: the road to the spatial rift
-     climbs to y=-390 and the camera follows, so the sky's top edge
-     must stay off-screen up there (stops keep the old colours at
-     the old heights) */
-  var g=ctx.createLinearGradient(0,-700,0,300);
-  g.addColorStop(0,'#2c5a9e'); g.addColorStop(0.62,'#3f74bd');
-  g.addColorStop(0.83,'#8fc0ec');
+  var g=ctx.createLinearGradient(0,-40,0,300);
+  g.addColorStop(0,'#5488c8'); g.addColorStop(0.5,'#8fc0ec');
   g.addColorStop(1,'#e3f3fd');
-  ctx.fillStyle=g; ctx.fillRect(-800,-900,2600,1440);
+  ctx.fillStyle=g; ctx.fillRect(-800,-500,2600,1040);
   circle(72,-34,20,'rgba(240,250,255,0.95)');
   circle(72,-34,34,'rgba(196,233,251,0.32)');
   circle(72,-34,50,'rgba(159,212,247,0.16)');
@@ -6598,8 +6587,7 @@ function drawFallsTopMapScenery(alpha){
     ctx.closePath(); ctx.fill();
   });
   /* small drifting clouds */
-  [[205,-6],[300,14],[585,-2],[655,34],[150,26],
-   [190,-150],[500,-210],[150,-320],[540,-360],[250,-470]] /* clouds along the long road up to the rift */.forEach(function(cl){
+  [[205,-6],[300,14],[585,-2],[655,34],[150,26]].forEach(function(cl){
     ctx.fillStyle='rgba(255,255,255,0.92)';
     ctx.beginPath(); ctx.ellipse(cl[0],cl[1],27,10,0,0,6.283); ctx.fill();
     circle(cl[0]-11,cl[1]-6,12,'rgba(255,255,255,0.92)');
@@ -6740,7 +6728,7 @@ function drawFallsTopMapScenery(alpha){
      place (the road up from 2-5, drawn in drawSnowMap), but not
      a course -- no course node or number. Entry is locked for now. */
   (function(){
-    var rx=330, ry=-390, pulse=0.5+0.5*Math.sin(frame*0.045);
+    var rx=330, ry=42, pulse=0.5+0.5*Math.sin(frame*0.045);
     var hw=13+3.5*pulse, hh=42+3*Math.sin(frame*0.03+1.2);
     /* faint violet halo where the air is warped */
     var halo=ctx.createRadialGradient(rx,ry,4,rx,ry,74);
@@ -7056,7 +7044,7 @@ function drawSnowMap(){
        roads. */
     if(riftOpen())
       snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,
-               385,-20,345,-240,RIFT_POS.x,RIFT_POS.y+8);
+               385,108,352,88,RIFT_POS.x,RIFT_POS.y+8);
     if(save.cleared[9])
       snowRoad(true,MAP_NODES_2[5].x+10,MAP_NODES_2[5].y+6,545,175,558,260,548,400); /* descend the right face */
     if(!save.cleared[7]){
@@ -7338,9 +7326,8 @@ var mapStopPos=null; /* standing just before the ice wall to 2-5 */
    cannot step inside yet. */
 var mapRift=false;
 var RIFT_ENTRY_LOCKED=true; /* flip to false when the inside is ready */
-var RIFT_POS={x:330,y:-360}; /* standing point in front of the tear (centre 330,-390):
-   the tear centre sits 540 above the 2-5 node (y=150), five times
-   the 108 it sat above it before */
+var RIFT_POS={x:330,y:72}; /* standing point in front of the tear (centre 330,42),
+   upper-left of the 2-5 node */
 var riftT=0, riftX=256, riftFace=1;
 /* the road to the rift opens with the 2-5 high-cloud goal */
 function riftOpen(){ return exitOpen('b',8); }
@@ -7397,13 +7384,13 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
   if(dest&&toCourse===8&&dest.x===RIFT_POS.x&&dest.y===RIFT_POS.y){
     if(fromCourse===9) return [
       {a:from,c:{x:474,y:148},c2:{x:448,y:146},b:mapNodePos(8)},
-      {a:mapNodePos(8),c:{x:385,y:-20},c2:{x:345,y:-240},b:n}];
-    return [{a:from,c:{x:385,y:-20},c2:{x:345,y:-240},b:n}];
+      {a:mapNodePos(8),c:{x:385,y:108},c2:{x:352,y:88},b:n}];
+    return [{a:from,c:{x:385,y:108},c2:{x:352,y:88},b:n}];
   }
   if(!dest&&fromCourse===8&&from.y===RIFT_POS.y){
-    if(toCourse===8) return [{a:from,c:{x:345,y:-240},c2:{x:385,y:-20},b:n}];
+    if(toCourse===8) return [{a:from,c:{x:352,y:88},c2:{x:385,y:108},b:n}];
     if(toCourse===9) return [
-      {a:from,c:{x:345,y:-240},c2:{x:385,y:-20},b:mapNodePos(8)},
+      {a:from,c:{x:352,y:88},c2:{x:385,y:108},b:mapNodePos(8)},
       {a:mapNodePos(8),c:{x:448,y:146},c2:{x:474,y:148},b:n}];
   }
   /* snow-map branches: Shiro walks the road he picked, and going
@@ -8737,7 +8724,7 @@ function courseRoadSegments(){
       if(save.cleared[6]){
         add('down',8,110,440,120,300,190,180,222,150);
         add('down',8,222,150,320,146,400,148,386,150);
-        if(riftOpen()) add(8,'rift',400,136,385,-20,345,-240,330,-352); /* road up to the rift */
+        if(riftOpen()) add(8,'rift',400,136,385,108,352,88,330,80); /* road up to the rift */
         if(exitOpen('a',8)) add(8,9,414,150,448,146,474,148,481,150);
         if(save.cleared[9]) add(9,10,505,156,545,175,558,260,552,320);
       }
