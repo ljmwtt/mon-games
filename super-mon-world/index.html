@@ -3538,7 +3538,7 @@ function update(dt){
       camGroundY=pcY;
     var anchorY=player.flying?pcY:camGroundY;
     var ty=clamp(anchorY-VH*0.58,-700,ROWS*TILE-VH);
-    if(player.onGround||player.flying||state!=='play')
+    if(player.onGround||player.flying||inLakeWater(player)||state!=='play')
       cam.y+=(ty-cam.y)*Math.min(1,dt*(player.flying?9:6));
     if(player.y-cam.y<18) cam.y=player.y-18;
     if(player.y+player.h-cam.y>VH-32) cam.y=player.y+player.h-(VH-32);
