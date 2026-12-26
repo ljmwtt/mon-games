@@ -5204,7 +5204,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:468,y:104}];
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:416,y:54}];
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -5542,6 +5542,97 @@ function drawCloudMapScenery(alpha){
   }
   ctx.restore();
 }
+function drawFallsTopMapScenery(alpha){
+  /* the top of the frozen falls: frozen source plateau, a tall
+     pillar standing at the top, the frozen cloud bank by its top,
+     and the fall dropping away below the lip */
+  ctx.save(); ctx.globalAlpha=alpha;
+  var g=ctx.createLinearGradient(0,-40,0,300);
+  g.addColorStop(0,'#4a7fc4'); g.addColorStop(0.55,'#9fc8ee'); g.addColorStop(1,'#dff2fc');
+  ctx.fillStyle=g; ctx.fillRect(-800,-200,2600,700);
+  circle(120,6,22,'rgba(240,250,255,0.95)');
+  circle(120,6,36,'rgba(196,233,251,0.35)');
+  for(var j=0;j<5;j++){
+    var px=-40+j*160;
+    ctx.fillStyle='rgba(90,130,185,0.5)';
+    ctx.beginPath(); ctx.moveTo(px-84,220); ctx.lineTo(px,120-(j%3)*22);
+    ctx.lineTo(px+84,220); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.moveTo(px-20,144-(j%3)*22); ctx.lineTo(px,120-(j%3)*22);
+    ctx.lineTo(px+20,144-(j%3)*22); ctx.lineTo(px,136-(j%3)*22); ctx.closePath(); ctx.fill();
+  }
+  /* drifting clouds */
+  [[70,58],[250,34],[560,64]].forEach(function(cl){
+    circle(cl[0],cl[1],20,'rgba(255,255,255,0.92)');
+    circle(cl[0]+24,cl[1]+4,15,'rgba(255,255,255,0.92)');
+    circle(cl[0]-24,cl[1]+5,14,'rgba(255,255,255,0.92)');
+    R(cl[0]-36,cl[1]+5,72,13,'rgba(255,255,255,0.92)');
+  });
+  /* cliff face below the plateau, fall dropping at the left lip */
+  ctx.fillStyle='#6e8fb5'; ctx.fillRect(-800,196,2600,420);
+  ctx.fillStyle='rgba(70,100,140,0.55)';
+  for(var fx2=-160;fx2<760;fx2+=120) ctx.fillRect(fx2,196,34,420);
+  var fallGrad=ctx.createLinearGradient(0,196,0,420);
+  fallGrad.addColorStop(0,'#e8f6ff'); fallGrad.addColorStop(1,'#8fd0f2');
+  ctx.fillStyle=fallGrad; ctx.fillRect(96,196,120,420);
+  ctx.strokeStyle='rgba(110,168,207,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  [112,132,152,172,192].forEach(function(fx,i){
+    ctx.beginPath(); ctx.moveTo(fx,200);
+    ctx.bezierCurveTo(fx-3,280,fx+3,350,fx+(i%2?4:-4),420); ctx.stroke();
+  });
+  /* frozen source plateau */
+  ctx.fillStyle='#dcefff'; ctx.fillRect(-800,184,2600,16);
+  ctx.fillStyle='#ffffff'; ctx.fillRect(-800,184,2600,6);
+  ctx.fillStyle='#bde8ff';
+  ctx.beginPath(); ctx.ellipse(330,192,190,10,0,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(120,180,220,0.7)'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(190,190); ctx.lineTo(300,195); ctx.lineTo(440,189); ctx.stroke();
+  /* snow drifts and pines on the plateau */
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.ellipse(120,188,70,9,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(580,190,86,10,0,0,6.283); ctx.fill();
+  [[210,184,52],[262,184,40],[548,184,46]].forEach(function(pn){
+    R(pn[0]-3,pn[1]-10,6,10,'#5a3a1a');
+    ctx.fillStyle='#1e6b4a';
+    for(var t2=0;t2<3;t2++){
+      var tw=24-t2*6, ty3=pn[1]-8-t2*(pn[2]/3);
+      ctx.beginPath(); ctx.moveTo(pn[0]-tw,ty3); ctx.lineTo(pn[0],ty3-pn[2]/2.4);
+      ctx.lineTo(pn[0]+tw,ty3); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.moveTo(pn[0]-tw*0.5,ty3-pn[2]/5.4);
+      ctx.lineTo(pn[0],ty3-pn[2]/2.4); ctx.lineTo(pn[0]+tw*0.5,ty3-pn[2]/5.4);
+      ctx.lineTo(pn[0],ty3-pn[2]/5.8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#1e6b4a';
+    }
+  });
+  /* the pillar at the top: stone shaft with ice bands, a capital,
+     icicles under it; the 2-5 node sits on the frozen cloud by it */
+  ctx.fillStyle='#5d7ea6'; R(438,178,56,10);
+  ctx.fillStyle='#7d9cbd'; R(446,66,40,116);
+  ctx.fillStyle='#93b1cf'; R(446,66,14,116);
+  ctx.fillStyle='rgba(70,100,140,0.6)'; R(472,66,14,116);
+  ctx.strokeStyle='rgba(90,120,155,0.65)'; ctx.lineWidth=2;
+  [92,118,144,168].forEach(function(py){
+    ctx.beginPath(); ctx.moveTo(446,py); ctx.lineTo(486,py); ctx.stroke();
+  });
+  ctx.fillStyle='rgba(196,233,251,0.85)';
+  [104,132,158].forEach(function(py){ R(446,py,40,5); });
+  ctx.fillStyle='#5d7ea6'; R(438,52,56,14);
+  ctx.fillStyle='#ffffff';
+  ctx.beginPath(); ctx.ellipse(466,52,30,7,0,Math.PI,0); ctx.fill();
+  ctx.fillStyle='rgba(159,212,242,0.95)';
+  [[448,16],[466,22],[484,14]].forEach(function(it){
+    ctx.beginPath(); ctx.moveTo(it[0]-4,66); ctx.lineTo(it[0]+4,66);
+    ctx.lineTo(it[0],66+it[1]); ctx.closePath(); ctx.fill();
+  });
+  circle(466,40,5,'#7fd4f7'); circle(466,40,2.4,'#ffffff');
+  for(var k=0;k<30;k++){
+    var sx=-40+((k*89)%620), sy=-10+((k*53)%190);
+    ctx.globalAlpha=alpha*(0.35+0.55*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
+    circle(sx,sy,k%5===0?2.6:1.6,'#ffffff');
+  }
+  ctx.restore();
+}
 function drawSnowMap(){
   /* selecting a course with an interior mapScene (2-2's cave) fades
      the whole map inside; walking back to 2-1 fades back outside.
@@ -5553,7 +5644,10 @@ function drawSnowMap(){
                    selectedCourse===7)&&courseVisible(selectedCourse)?1:0;
   mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
   if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
-  var cloudTarget=(COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cloud'&&
+  /* selecting 2-3 or 2-5 switches the whole map to the top of
+     the falls, like the cave interior; 2-5's node is up there by
+     the pillar, on the frozen cloud */
+  var cloudTarget=((selectedCourse===6||selectedCourse===8)&&
                    courseVisible(selectedCourse))?1:0;
   mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.07;
   if(Math.abs(cloudTarget-mapCloudBlend)<0.012) mapCloudBlend=cloudTarget;
@@ -5710,7 +5804,7 @@ function drawSnowMap(){
   ctx.beginPath(); ctx.ellipse(350,196,34,8,0,Math.PI,0); ctx.fill();
   }
   if(mapSceneBlend>0.01) drawCaveMapScenery(mapSceneBlend);
-  if(mapCloudBlend>0.01) drawCloudMapScenery(mapCloudBlend);
+  if(mapCloudBlend>0.01) drawFallsTopMapScenery(mapCloudBlend);
   /* roads out of 2-1 do not merge: the lower road (pipe-cave gate)
      leads to the 2-2 cave node and on into the next fog once 2-2 is
      cleared; the upper road (far goal) leads to the 2-3 frozen-falls
@@ -5727,17 +5821,21 @@ function drawSnowMap(){
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha=Math.max(outsideAlpha,mapCloudBlend);
   if(save.cleared[6]){
     /* road from the falls top to the cloud node; an ice wall blocks
        it until the lake mechanism is released (2-4 cleared). The
        node and cloud picture are visible, the road is not passable. */
-    snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,430,120,446,112,MAP_NODES_2[4].x-16,MAP_NODES_2[4].y);
+    snowRoad(true,MAP_NODES_2[2].x,MAP_NODES_2[2].y-18,404,122,412,104,MAP_NODES_2[4].x,MAP_NODES_2[4].y+18);
     /* frozen cloud picture behind the 2-5 node */
     var qx=MAP_NODES_2[4].x, qy=MAP_NODES_2[4].y;
-    circle(qx,qy+22,30,'rgba(234,246,254,0.97)');
-    circle(qx+28,qy+28,22,'rgba(234,246,254,0.97)');
-    circle(qx-28,qy+28,20,'rgba(234,246,254,0.97)');
-    R(qx-42,qy+26,84,16,'rgba(234,246,254,0.97)');
+    circle(qx,qy+22,30,'rgba(196,233,251,0.97)');
+    circle(qx+28,qy+28,22,'rgba(196,233,251,0.97)');
+    circle(qx-28,qy+28,20,'rgba(196,233,251,0.97)');
+    R(qx-42,qy+26,84,16,'rgba(196,233,251,0.97)');
+    ctx.strokeStyle='rgba(90,160,215,0.9)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(qx,qy+22,30,Math.PI*0.95,Math.PI*1.95); ctx.stroke();
     ctx.fillStyle='rgba(127,184,221,0.55)';
     ctx.beginPath(); ctx.ellipse(qx,qy+40,42,8,0,0,Math.PI); ctx.fill();
     ctx.strokeStyle='rgba(90,160,215,0.85)'; ctx.lineWidth=2;
@@ -5754,7 +5852,7 @@ function drawSnowMap(){
       ctx.lineTo(qx+it[0]+5,qy+10); ctx.closePath(); ctx.fill();
     });
     if(!save.cleared[7]){
-      var bx=434, by=118;
+      var bx=408, by=100;
       ctx.fillStyle='#9fd4f2';
       ctx.beginPath();
       ctx.moveTo(bx-10,by+26); ctx.lineTo(bx-6,by-24); ctx.lineTo(bx+2,by-34);
@@ -5786,7 +5884,8 @@ function drawSnowMap(){
     var i=stageCourses(1)[k];
     if(!courseVisible(i)) return;
     ctx.save();
-    ctx.globalAlpha=COURSES[i].mapScene==='cave'?Math.max(mapSceneBlend,outsideAlpha)
+    ctx.globalAlpha=i===6?Math.max(mapCloudBlend,outsideAlpha)
+      :COURSES[i].mapScene==='cave'?Math.max(mapSceneBlend,outsideAlpha)
       :COURSES[i].mapScene==='lake'?mapSceneBlend
       :COURSES[i].mapScene==='cloud'?Math.max(mapCloudBlend,outsideAlpha)
       :outsideAlpha;
@@ -5990,6 +6089,7 @@ function stageNodePos(i){ return STAGE_NODES[i]; }
 var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
 /* course map: Shiro walks the road between course nodes */
 var mapWalk=null; /* {from:{x,y},to:courseIdx,t0:ms,dur:ms} */
+var mapStopPos=null; /* standing just before the ice wall to 2-5 */
 function mapNodePos(ci){
   var list=stageCourses(COURSES[ci].stage-1);
   var nodes=COURSES[ci].stage===2?MAP_NODES_2:MAP_NODES;
@@ -6037,7 +6137,11 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
 }
 function mapShiroPos(){
   var n=mapNodePos(selectedCourse);
-  if(!mapWalk||mapWalk.to!==selectedCourse) return {x:n.x,y:n.y,face:1,walking:false};
+  if(!mapWalk||mapWalk.to!==selectedCourse){
+    if(mapStopPos&&selectedCourse===6)
+      return {x:mapStopPos.x,y:mapStopPos.y,face:1,walking:false};
+    return {x:n.x,y:n.y,face:1,walking:false};
+  }
   var t=(performance.now()-mapWalk.t0)/mapWalk.dur;
   if(t>=1){
     /* stage crossing, phase 2: switch maps and walk in from the edge */
@@ -6075,6 +6179,7 @@ function selectBranch(dir){
   var target=(dir==='up'?6:5);
   if(selectedStage!==1||selectedCourse!==4||!courseVisible(target)){ sfx('bump'); return; }
   var fromPos=mapShiroPos();
+  mapStopPos=null;
   selectedCourse=target;
   startMapWalk(fromPos,null,null,4);
   if(state==='title') refreshMapOverlay();
@@ -6750,6 +6855,16 @@ function showStageSelect(){
   stageCam=null; stageCtlCorner=''; stagePlaceSig='';
   refreshStageOverlay();
 }
+/* 2-5 visible but the ice wall still blocks the road: Shiro walks
+   up to just before the wall and stops there; the node stays out
+   of reach until 2-4 is cleared and the wall is gone */
+function walkToIceWall(){
+  var fromPos=mapShiroPos();
+  mapStopPos={x:405,y:118};
+  startMapWalk(fromPos,{x:405,y:118},null,selectedCourse);
+  sfx('bump');
+  if(state==='title') refreshMapOverlay();
+}
 function selectCourse(i){
   var fromPos=mapShiroPos(), fromCourse=selectedCourse;
   if(selectedStage===1){
@@ -6768,11 +6883,13 @@ function selectCourse(i){
       else if(selectedCourse===8) target=6;
     }
     if(target!==null){
+      mapStopPos=null;
       selectedCourse=target;
       startMapWalk(fromPos,null,null,fromCourse);
       if(state==='title') refreshMapOverlay();
       return;
     }
+    if(d0>0&&selectedCourse===6&&courseVisible(8)&&courseLocked(8)){ walkToIceWall(); return; }
     if(d0>0||selectedCourse!==4){ sfx('bump'); return; }
     /* left from 2-1 falls through to the stage crossing below */
   }
@@ -6935,9 +7052,12 @@ cv.addEventListener('pointerdown',function(e){
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
     if(courseVisible(ci)&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
-      if(ci===8&&courseLocked(8)){ sfx('bump'); break; } /* road blocked by the ice wall */
+      if(ci===8&&courseLocked(8)){ /* road blocked by the ice wall */
+        if(selectedCourse===6) walkToIceWall(); else sfx('bump');
+        break;
+      }
       if(ci===selectedCourse&&!courseLocked(ci)&&!mapShiroPos().walking) startCourse(ci,true);
-      else { var fp=mapShiroPos(), fc=selectedCourse; selectedCourse=ci; startMapWalk(fp,null,null,fc); refreshMapOverlay(); }
+      else { var fp=mapShiroPos(), fc=selectedCourse; mapStopPos=null; selectedCourse=ci; startMapWalk(fp,null,null,fc); refreshMapOverlay(); }
       break;
     }
   }
