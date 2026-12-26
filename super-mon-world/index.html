@@ -2305,7 +2305,7 @@ function updatePlayer(dt){
     p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
     var cDefS=COURSES[courseIdx];
     if(!checkpointHit&&cDefS.checkY!==undefined&&
-       p.y+p.h<=(cDefS.checkY+1)*TILE&&p.y+p.h>=(cDefS.checkY-2)*TILE&&p.x>CHECK_X-3*TILE){
+       p.y+p.h<=(cDefS.checkY+1)*TILE&&p.y+p.h>=(cDefS.checkY-2)*TILE&&Math.abs(p.x+p.w/2-CHECK_X)<TILE){
       checkpointHit=true; sfx('checkpoint');
       floats.push({x:CHECK_X,y:cDefS.checkY*TILE-120,text:'チェックポイント!',t:0});
       burst(CHECK_X,cDefS.checkY*TILE-90,'#a5d6a7',18,170);
@@ -2610,7 +2610,7 @@ function updatePlayer(dt){
   /* checkpoint (x-based normally; height-based on the falls climb) */
   var cDef0=COURSES[courseIdx];
   if(!checkpointHit&&(cDef0.checkY!==undefined
-        ? (p.y+p.h<=(cDef0.checkY+1)*TILE&&p.y+p.h>=(cDef0.checkY-2)*TILE&&p.x>CHECK_X-3*TILE)
+        ? (p.y+p.h<=(cDef0.checkY+1)*TILE&&p.y+p.h>=(cDef0.checkY-2)*TILE&&Math.abs(p.x+p.w/2-CHECK_X)<TILE)
         : p.x+p.w>CHECK_X)){
     checkpointHit=true; sfx('checkpoint');
     var chkGy=cDef0.checkY!==undefined?cDef0.checkY*TILE:GROUND_Y*TILE;
