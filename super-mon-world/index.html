@@ -5913,7 +5913,7 @@ function drawSnowMap(){
       circle(qx+cl[0]+cl[2]*0.8,qy+cl[1]+3,cl[2]*0.65,'rgba(255,255,255,0.92)');
       circle(qx+cl[0]-cl[2]*0.8,qy+cl[1]+4,cl[2]*0.6,'rgba(255,255,255,0.92)');
     });
-    snowRoad(true,20,310,90,260,170,200,222,150);
+    snowRoad(true,60,340,110,280,170,200,222,150);
     /* past the wall the road continues up to the node; drawn dim
        while the wall still blocks it */
     snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
@@ -6259,7 +6259,7 @@ function selectBranch(dir){
      Down from the top returns to the falls. */
   if(dir==='up'&&selectedCourse===6&&courseVisible(8)){
     if(courseLocked(8)){ walkToIceWall(); return; }
-    var fp6={x:20,y:310}; /* climb up from below */
+    var fp6={x:60,y:340}; /* climb up from below */
     mapStopPos=null;
     selectedCourse=8;
     startMapWalk(fp6,null,null,6);
@@ -6271,7 +6271,7 @@ function selectBranch(dir){
     mapStopPos=null;
     /* walk down the road to the bottom left, then come down
        from above the falls on the snow map to 2-3 */
-    startMapWalk(fp8,{x:20,y:310},
+    startMapWalk(fp8,{x:60,y:340},
       {stage:1,course:6,from:{x:424,y:28}},8);
     if(state==='title') refreshMapOverlay();
     return;
@@ -6960,7 +6960,7 @@ function showStageSelect(){
    up to just before the wall and stops there; the node stays out
    of reach until 2-4 is cleared and the wall is gone */
 function walkToIceWall(){
-  var fromPos={x:20,y:310}, fromCourse=selectedCourse;
+  var fromPos={x:60,y:340}, fromCourse=selectedCourse;
   /* the map switches to the top of the falls and Shiro walks up
      to just before the ice wall there; the 2-5 node itself stays
      out of reach until 2-4 is cleared */
