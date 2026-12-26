@@ -2287,6 +2287,15 @@ function updatePlayer(dt){
       vx:(Math.random()-0.5)*14,vy:-46-Math.random()*30,t:0,life:0.9,
       color:'rgba(196,233,251,0.9)',size:2.4});
     p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
+    var cDefS=COURSES[courseIdx];
+    if(!checkpointHit&&cDefS.checkY!==undefined&&
+       p.y+p.h<=(cDefS.checkY+1)*TILE&&p.y+p.h>=(cDefS.checkY-2)*TILE&&p.x>CHECK_X-3*TILE){
+      checkpointHit=true; sfx('checkpoint');
+      floats.push({x:CHECK_X,y:cDefS.checkY*TILE-120,text:'チェックポイント!',t:0});
+      burst(CHECK_X,cDefS.checkY*TILE-90,'#a5d6a7',18,170);
+      if(p.form==='small') setForm(p,'big');
+      addScore(1000);
+    }
     return;
   }
   p.pitch=0;
