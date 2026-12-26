@@ -2272,10 +2272,11 @@ function updatePlayer(dt){
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
     else p.vx-=p.vx*Math.min(1,2.2*dt);
     p.vx=clamp(p.vx,-swimCap,swimCap);
-    if(keys.jump) p.vy-=980*dt;                 /* jump: stroke up */
+    if(keys.jump&&p.y<12.5*TILE) p.vy=-560;      /* jump out of the water */
+    else if(keys.jump) p.vy-=980*dt;             /* jump: stroke up */
     else if(keys.down) p.vy+=760*dt;            /* dive */
     else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
-    p.vy=clamp(p.vy,-215,235);
+    p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
