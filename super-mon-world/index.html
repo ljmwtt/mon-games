@@ -5665,9 +5665,9 @@ function drawFallsTopMapScenery(alpha){
   for(var fx2=-160;fx2<760;fx2+=120) ctx.fillRect(fx2,196,34,420);
   var fallGrad=ctx.createLinearGradient(0,196,0,420);
   fallGrad.addColorStop(0,'#e8f6ff'); fallGrad.addColorStop(1,'#8fd0f2');
-  ctx.fillStyle=fallGrad; ctx.fillRect(196,196,120,420);
+  ctx.fillStyle=fallGrad; ctx.fillRect(76,196,360,420);
   ctx.strokeStyle='rgba(110,168,207,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
-  [212,232,252,272,292].forEach(function(fx,i){
+  [106,146,186,226,266,306,346,386].forEach(function(fx,i){
     ctx.beginPath(); ctx.moveTo(fx,200);
     ctx.bezierCurveTo(fx-3,280,fx+3,350,fx+(i%2?4:-4),420); ctx.stroke();
   });
