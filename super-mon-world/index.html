@@ -1184,8 +1184,8 @@ function ceilPipe(x){ /* 2 tiles wide, hangs from the cave ceiling (row 4):
   set(x,6,'pipeUL'); set(x+1,6,'pipeUR');
   set(x,7,'pipeCL'); set(x+1,7,'pipeCR');
 }
-function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, M qberry (always a berry), R rotating, H hard, = platform */
-  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',M:'qberry',R:'spin',H:'hard','=':'plat',U:'used'};
+function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, M qberry (always a berry), S qstar (star shard), R rotating, H hard, = platform */
+  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',M:'qberry',S:'qstar',R:'spin',H:'hard','=':'plat',U:'used'};
   for(var i=0;i<str.length;i++){ var t=map[str[i]]; if(t) set(x+i,y,t); }
 }
 function stairs(x,n,dir){ for(var i=0;i<n;i++) for(var j=0;j<=i;j++) set(x+dir*i,GROUND_Y-1-j,'hard'); }
@@ -1827,7 +1827,7 @@ var frame=0;
 function newPlayer(x,y){
   return {x:x,y:y,w:24,h:28,vx:0,vy:0,sx:0,sy:0,pMeter:0,takeoffMeter:0,phase:0,phaseT:0,budget:0,prevDir:0,face:1,onGround:false,coyote:0,jbuf:0,
           form:'small', /* small | big | cape */
-          spinning:false,invuln:0,skid:false,crouch:false,gliding:false,flying:0,
+          spinning:false,invuln:0,starT:0,skid:false,crouch:false,gliding:false,flying:0,
           animT:0,dead:false,goalWalk:false};
 }
 function setForm(p,form){
@@ -1899,7 +1899,7 @@ function burst(x,y,color,n,spd){
   }
 }
 function isSolid(t){
-  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='iceblock'||
+  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'||t==='iceblock'||
          t==='used'||t==='hard'||t.indexOf('pipe')===0||
          (t&&t.indexOf('spin')===0&&t==='spin');
 }
@@ -1985,9 +1985,9 @@ function hitBlock(tx,ty){
     coinCount++; addScore(200,tx*TILE+16,ty*TILE-6);
     particles.push({x:tx*TILE+16,y:ty*TILE-10,vx:0,vy:-260,t:0,life:0.45,color:'#ffd83d',size:7,coin:true});
     checkCoinLife();
-  }else if(t==='qpower'||t==='qcape'||t==='qberry'){
+  }else if(t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('sprout');
-    var kind=(t==='qcape')?'feather':(t==='qberry'||player.form==='small')?'berry':'feather';
+    var kind=(t==='qcape')?'feather':t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':'feather';
     items.push({kind:kind,x:tx*TILE+4,y:ty*TILE,w:24,h:24,vx:0,vy:0,state:'rise',t:0,dir:1,onGround:false});
   }else if(t==='brick'){
     if(player.form!=='small'&&!player.spinning){
@@ -2017,7 +2017,10 @@ function gainPower(kind,fromReserve){
      the stock. Otherwise whatever goes into the stock replaces its
      previous contents, even a feather replaced by a mushroom. */
   if(!fromReserve) addScore(1000,player.x+12,player.y-10);
-  if(kind==='berry'){
+  if(kind==='star'){ /* star shard: 10s invincible, never goes to stock */
+    player.starT=10; sfx('bigcoin');
+    floats.push({x:player.x+12,y:player.y-24,text:'ほしのかけら!',t:0});
+  }else if(kind==='berry'){
     if(player.form==='small') setForm(player,'big');
     else if(!fromReserve) reserve='berry';
   }else{ /* feather -> cape (SMW: small goes straight to cape, no super step) */
@@ -2029,7 +2032,7 @@ function gainPower(kind,fromReserve){
   burst(player.x+12,player.y+14,'#fff59d',14,150);
 }
 function hurtPlayer(){
-  if(player.invuln>0||player.dead||state!=='play') return;
+  if(player.invuln>0||player.starT>0||player.dead||state!=='play') return;
   /* damage steps down one form: cape -> big -> small */
   if(player.form==='cape'){ setForm(player,'big'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
   else if(player.form==='big'){ setForm(player,'small'); player.invuln=2; sfx('shrink'); }
@@ -2059,6 +2062,9 @@ function updatePlayer(dt){
   var p=player;
   if(entranceFade>0) entranceFade-=dt;
   if(p.invuln>0) p.invuln-=dt;
+  if(p.starT>0){ p.starT-=dt;
+    if(frame%3===0) particles.push({x:p.x+Math.random()*24,y:p.y+Math.random()*p.h,vx:(Math.random()-0.5)*40,vy:-30-Math.random()*40,t:0,life:0.5,color:['#ffd83d','#ff8a65','#7fd4f7','#ec6ba5'][frame%4],size:3});
+  }
   if(p.goalWalk){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
     moveCollide(p,dt,true); p.animT+=dt*9; return;
@@ -2186,7 +2192,7 @@ function updatePlayer(dt){
     var ftx=Math.floor((p.x+p.w/2+capeSide*30)/TILE);
     var prow=Math.floor((p.y+p.h-1)/TILE);
     [prow-1,prow].forEach(function(ty){ var t=get(ftx,ty);
-      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='spin') hitBlock(ftx,ty); });
+      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'||t==='spin') hitBlock(ftx,ty); });
   }
   if(p.slideT>0)p.slideT--;
   var fwd=dir===p.face&&dir!==0, back=dir===-p.face&&dir!==0;
@@ -2611,6 +2617,8 @@ function updateEnemies(dt){
       burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
     }
     if(!overlap(p,e)) return;
+    if(p.starT>0){ e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
+      burst(e.x+12,e.y+12,'#ffd83d',12,150); return; }
     if(!e.active&&capeSide===0&&!(p.slideT>0)) return;
     /* cape attack / body-press slide defeat enemies on contact */
     if((capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52)||p.slideT>0){
@@ -3127,7 +3135,7 @@ function updateItems(dt){
       /* stays put until taken */
     }else if(it.state==='rise'){
       it.y-=34*dt;
-      if(it.t>0.75){ it.state='walk'; it.vx=(it.kind==='feather'?0:55)*it.dir; }
+      if(it.t>0.75){ it.state='walk'; it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir; }
     }else if(it.kind==='feather'&&it.state==='walk'){
       /* feather drifts down swaying */
       it.vy=Math.min(it.vy+300*dt,55);
@@ -3151,7 +3159,7 @@ function updateItems(dt){
       });
       if(landedTile){
         it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.landed=true;
-        it.vx=(it.kind==='feather'?0:55)*it.dir;
+        it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir;
       }else{
         for(var pi=0;pi<platforms.length;pi++){
           var pl=platforms[pi];
@@ -3159,7 +3167,7 @@ function updateItems(dt){
              prevBottom<=pl.y+14&&it.y+it.h>=pl.y&&it.y+it.h<=pl.y+28){
             it.y=pl.y-it.h; it.vy=0; it.state='walk'; it.landed=true;
             it.standingPlat=pl;
-            it.vx=(it.kind==='feather'?0:55)*it.dir;
+            it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir;
             break;
           }
         }
@@ -3980,7 +3988,7 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+7,sy+13,3,8); ctx.fillRect(sx+23,sy+13,3,8); ctx.fillRect(sx+15,sy+24,3,8);
     R(sx,sy,32,3,'#e89a5a');
     if(th==='snow'||th==='icecave'){ R(sx-1,sy-4,34,6,'#ffffff'); circle(sx+8,sy-4,4,'#ffffff'); circle(sx+23,sy-5,5,'#ffffff'); }
-  }else if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'){
+  }else if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'){
     var pulse=0.5+0.5*Math.sin(frame*0.12+tx);
     R(sx,sy,32,32,'#f6a609');
     R(sx+2,sy+2,28,28,pulse>0.5?'#ffc93c':'#ffb703');
@@ -4136,6 +4144,16 @@ function drawItem(it){
     circle(x+8,y+7,3.5,'#fff'); circle(x+16,y+12,3,'#fff'); circle(x+11,y+15,2.4,'#fff');
     R(x+6,y+18,12,6,'#fff3e0');
     circle(x+9.5,y+21,1.6,'#333'); circle(x+14.5,y+21,1.6,'#333');
+  }else if(it.kind==='star'){ /* star shard */
+    ctx.save(); ctx.translate(x+12,y+12); ctx.rotate(Math.sin(it.t*3)*0.25);
+    ctx.fillStyle='#ffd83d'; ctx.strokeStyle='#e09f2e'; ctx.lineWidth=2;
+    ctx.beginPath();
+    for(var i=0;i<10;i++){ var r=i%2?6:13, a=-Math.PI/2+i*Math.PI/5;
+      var px=Math.cos(a)*r, py=Math.sin(a)*r;
+      if(i===0)ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+    circle(-3,-2,1.8,'#333'); circle(3,-2,1.8,'#333');
+    ctx.restore();
   }else{ /* feather */
     ctx.save(); ctx.translate(x+12,y+12); ctx.rotate(Math.sin(it.t*4)*0.35);
     ctx.fillStyle='#fff8e1';
@@ -4407,7 +4425,15 @@ function drawProjectiles(){
 
 /* シロ: cream plush-like hero with black sunglasses (original art) */
 function drawShiro(p){
-  if(p.invuln>0&&Math.floor(frame/4)%2===0&&state==='play') return; /* blink */
+  if(p.invuln>0&&p.starT<=0&&Math.floor(frame/4)%2===0&&state==='play') return; /* blink */
+  if(p.starT>0&&state==='play'){
+    var gx=p.x-cam.x+p.w/2, gy=p.y-cam.y+p.h/2;
+    ctx.save();
+    ctx.globalAlpha=p.starT<2?(Math.floor(frame/4)%2?0.25:0.6):0.55;
+    circle(gx,gy,(p.form==='small'?24:32)+Math.sin(frame*0.4)*3,
+      ['#ffd83d','#ff8a65','#7fd4f7','#ec6ba5','#43c465'][Math.floor(frame/4)%5]);
+    ctx.restore();
+  }
   var x=p.x-cam.x+p.w/2, y=p.y-cam.y+p.h; /* feet centre */
   var big=p.form!=='small';
   var bodyH=big?30:19, headR=big?14:12.5;
