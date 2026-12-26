@@ -6217,7 +6217,18 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:495,y:182}]; /* 2-7 boss on the ground snow map, at the right edge like 2-6 */
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}]; /* 2-7 boss on the ground snow map, right of the 2-6 slope node */
+/* The 2-6 <-> 2-7 road is one cubic curve shared by the drawn road
+   (falls-top map and ground snow map), Shiro's walking path, and the
+   road tap hit-test, so all three line up. */
+var ROAD_67=[495,150,548,156,584,176,560,182];
+function road67Leg(reverse){
+  return reverse
+    ? {a:{x:ROAD_67[6],y:ROAD_67[7]},c:{x:ROAD_67[4],y:ROAD_67[5]},
+       c2:{x:ROAD_67[2],y:ROAD_67[3]},b:{x:ROAD_67[0],y:ROAD_67[1]}}
+    : {a:{x:ROAD_67[0],y:ROAD_67[1]},c:{x:ROAD_67[2],y:ROAD_67[3]},
+       c2:{x:ROAD_67[4],y:ROAD_67[5]},b:{x:ROAD_67[6],y:ROAD_67[7]}};
+}
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -6247,9 +6258,19 @@ function beginCourseMap(){
          right cliff face and the descent road are drawn out there
          -- so the 2-6 node rests at about 70% of the screen width
          instead. The pan starts a little before 2-5, so the 2-6
-         node is not cut off while standing at 2-5 either. */
+         node is not cut off while standing at 2-5 either. Walking
+         on to the 2-7 node (x=560) pans further the same way, so
+         the 2-7 node and its ring also rest at about 70%. */
       var pan=clamp((fx-380)/115,0,1);
-      xOff+=pan*Math.max(0,(495-viewW*0.70)-baseX);
+      var anchor=Math.max(495,Math.min(fx,560));
+      xOff+=pan*Math.max(0,(anchor-viewW*0.70)-baseX);
+    }
+    if(selectedStage===1&&view.w>view.h&&fx>495){
+      /* Landscape: past the 2-6 node toward 2-7 (x=560), pan right
+         the same way so the 2-7 node and its selection ring stay
+         off the screen's right edge on narrow landscape screens. */
+      var anchorL=Math.min(fx,560);
+      xOff=Math.max(xOff,(anchorL-viewW*0.70)-baseX);
     }
     var baseY=clamp(fy-viewH/2,Math.min(0,(288-viewH)/2),Math.max(0,288-viewH));
     return {
@@ -6874,7 +6895,7 @@ function drawSnowMap(){
   ctx.fillStyle='rgba(127,184,221,0.45)';
   ctx.beginPath(); ctx.moveTo(150,44); ctx.lineTo(294,196); ctx.lineTo(196,196); ctx.closePath(); ctx.fill();
   /* pine forest */
-  [[176,196,64],[216,196,48],[262,196,72],[532,196,54]].forEach(function(pn){
+  [[176,196,64],[216,196,48],[262,196,72],[620,196,54]].forEach(function(pn){
     var px=pn[0],py=pn[1],ph=pn[2];
     R(px-3,py-12,6,12,'#5a3a1a');
     ctx.fillStyle='#1e6b4a';
@@ -7065,7 +7086,8 @@ function drawSnowMap(){
       snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,
                385,108,352,88,RIFT_POS.x,RIFT_POS.y+8);
     if(save.cleared[9])
-      snowRoad(true,MAP_NODES_2[5].x+10,MAP_NODES_2[5].y+6,545,175,558,260,548,400); /* descend the right face */
+      snowRoad(true,ROAD_67[0],ROAD_67[1],ROAD_67[2],ROAD_67[3],
+               ROAD_67[4],ROAD_67[5],ROAD_67[6],ROAD_67[7]); /* descend the right face to 2-7 */
     if(!save.cleared[7]){
       var bx=300, by=146;
       /* big ice wall blocking the road to the summit */
@@ -7099,7 +7121,8 @@ function drawSnowMap(){
      the 2-7 boss node on the snowfield */
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(save.cleared[9])
-    snowRoad(true,486,84,508,118,514,150,MAP_NODES_2[6].x+12,MAP_NODES_2[6].y-12);
+    snowRoad(true,ROAD_67[0],ROAD_67[1],ROAD_67[2],ROAD_67[3],
+             ROAD_67[4],ROAD_67[5],ROAD_67[6],ROAD_67[7]); /* same descent road, ground side */
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]){
@@ -7147,7 +7170,7 @@ function drawSnowMap(){
       circle(n.x,n.y+13,2,'#ffd83d');
     }
     var got=courseBigTaken(i).length;
-    var dotX=Math.min(n.x-24,458); /* 2-6 sits at the cliff edge: keep its dots on the plateau */
+    var dotX=(i===9)?Math.min(n.x-24,458):n.x-24; /* 2-6 sits at the cliff edge: keep its dots on the plateau */
     for(var d=0;d<(COURSES[i].unbuilt?0:5);d++){
       circle(dotX+d*12,n.y+27,4.4,d<got?'#ffd83d':'rgba(255,255,255,0.45)');
       ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
@@ -7432,9 +7455,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
      ground snow map (the map blend follows the selection), and
      climb back up the same road in reverse */
   if(fromCourse===9&&toCourse===10&&!dest)
-    return [{a:from,c:{x:540,y:160},c2:{x:525,y:190},b:n}]; /* out to the right, then down */
+    return [road67Leg(false)]; /* the drawn descent road, exactly */
   if(fromCourse===10&&toCourse===9&&!dest)
-    return [{a:from,c:{x:525,y:190},c2:{x:540,y:160},b:n}];
+    return [road67Leg(true)];
   if(dest&&fromCourse===8&&toCourse===8){
     if(from.x>300) return [
       {a:from,c:{x:400,y:148},c2:{x:320,y:146},b:{x:222,y:150}},
@@ -7467,7 +7490,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       while(c2!==null&&c2!==undefined){ path.unshift(c2); c2=prev[c2]; }
       var legs=[];
       for(var li=0;li+1<path.length;li++){
-        legs.push(leg(li===0?from:pts[path[li]],
+        if(path[li]===9&&path[li+1]===10) legs.push(road67Leg(false));
+        else if(path[li]===10&&path[li+1]===9) legs.push(road67Leg(true));
+        else legs.push(leg(li===0?from:pts[path[li]],
                       ctrl[path[li]+'-'+path[li+1]],
                       pts[path[li+1]]));
       }
@@ -8747,7 +8772,7 @@ function courseRoadSegments(){
         add('down',8,222,150,320,146,400,148,386,150);
         if(riftOpen()) add(8,'rift',400,136,385,108,352,88,330,80); /* road up to the rift */
         if(exitOpen('a',8)) add(8,9,414,150,448,146,474,148,481,150);
-        if(save.cleared[9]) add(9,10,505,156,545,175,558,260,552,320);
+        if(save.cleared[9]) add(9,10,ROAD_67[0],ROAD_67[1],ROAD_67[2],ROAD_67[3],ROAD_67[4],ROAD_67[5],ROAD_67[6],ROAD_67[7]);
       }
     }else{
       /* outside roads are not tappable while the cave map is up */
@@ -8761,7 +8786,7 @@ function courseRoadSegments(){
       if(exitOpen('a'))
         add(4,5,164,166,238,198,282,196,304,190);
       if(save.cleared[9]&&mapSceneBlend<=0.5)
-        add(9,10,486,84,494,118,490,150,480,170);
+        add(9,10,ROAD_67[0],ROAD_67[1],ROAD_67[2],ROAD_67[3],ROAD_67[4],ROAD_67[5],ROAD_67[6],ROAD_67[7]);
       if(save.cleared[5]&&mapSceneBlend>0.5)
         add(5,7,334,192,396,208,436,220,452,214);
     }
