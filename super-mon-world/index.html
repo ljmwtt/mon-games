@@ -5644,7 +5644,7 @@ function drawCloudMapScenery(alpha){
 }
 function drawFallsTopMapScenery(alpha){
   /* the top of the frozen falls: frozen source plateau, a tall
-     pillar standing at the top, the frozen cloud bank by its top,
+     the frozen cloud bank at the top,
      and the fall dropping away below the lip */
   ctx.save(); ctx.globalAlpha=alpha;
   var g=ctx.createLinearGradient(0,-40,0,300);
@@ -5705,27 +5705,6 @@ function drawFallsTopMapScenery(alpha){
       ctx.fillStyle='#1e6b4a';
     }
   });
-  /* the pillar at the top: stone shaft with ice bands, a capital,
-     icicles under it; the 2-5 node sits on the frozen cloud by it */
-  ctx.fillStyle='#5d7ea6'; R(440,178,56,10);
-  ctx.fillStyle='#7d9cbd'; R(448,90,40,92);
-  ctx.fillStyle='#93b1cf'; R(448,90,14,92);
-  ctx.fillStyle='rgba(70,100,140,0.6)'; R(474,90,14,92);
-  ctx.strokeStyle='rgba(90,120,155,0.65)'; ctx.lineWidth=2;
-  [118,144,168].forEach(function(py){
-    ctx.beginPath(); ctx.moveTo(448,py); ctx.lineTo(488,py); ctx.stroke();
-  });
-  ctx.fillStyle='rgba(196,233,251,0.85)';
-  [106,132,158].forEach(function(py){ R(448,py,40,5); });
-  ctx.fillStyle='#5d7ea6'; R(440,76,56,14);
-  ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.ellipse(468,76,30,7,0,Math.PI,0); ctx.fill();
-  ctx.fillStyle='rgba(159,212,242,0.95)';
-  [[450,16],[468,22],[486,14]].forEach(function(it){
-    ctx.beginPath(); ctx.moveTo(it[0]-4,90); ctx.lineTo(it[0]+4,90);
-    ctx.lineTo(it[0],90+it[1]); ctx.closePath(); ctx.fill();
-  });
-  circle(468,64,5,'#7fd4f7'); circle(468,64,2.4,'#ffffff');
   for(var k=0;k<30;k++){
     var sx=-40+((k*89)%620), sy=-10+((k*53)%190);
     ctx.globalAlpha=alpha*(0.35+0.55*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
