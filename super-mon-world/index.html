@@ -1276,6 +1276,12 @@ function mkEnemy(kind,tx){
    of the partner pipe. {x: left tile, top: top row, to: partner} */
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var lakeLeverPulled=false; /* 2-4: the great lever in the deepest cave */
+/* 2-4 gimmicks from map23: a bubble vent on the mound above the
+   row72 shelf (bubbles rise through x~62, rows52-68 and lift
+   Shiro), and a whirlpool where the diagonal channel meets the
+   bottom run (centre tile 75.5,79.5) that swirls Shiro around. */
+var LAKE_BUBBLE_VENT={x:62,y:68};
+var LAKE_WHIRLPOOL={x:75.5,y:79.5,r:3.0};
 /* 2-4 water: a diagonal lake channel at about 50 degrees.
    Centre line runs from the dive hole (x=14,row12) down-right
    (60 tiles across, 72 down, atan(72/60)=50.2deg), then the
@@ -2306,6 +2312,28 @@ function updatePlayer(dt){
     if(p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
     if(p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
     if(p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
+    /* bubble vent: the rising column lifts Shiro and centres him;
+       gentle enough to swim out sideways, capped below jump-out */
+    var pcxT=(p.x+p.w/2)/TILE, pcyT=(p.y+p.h/2)/TILE;
+    if(Math.abs(pcxT-LAKE_BUBBLE_VENT.x)<1.6&&pcyT>LAKE_BUBBLE_VENT.y-11&&pcyT<LAKE_BUBBLE_VENT.y+0.5){
+      p.vy-=1250*dt;
+      p.vx+=(LAKE_BUBBLE_VENT.x-pcxT)*90*dt;
+      if(!keys.jump&&p.vy<-195) p.vy=-195;
+      if(frame%4===0) particles.push({x:LAKE_BUBBLE_VENT.x*TILE+(Math.random()*36-18),
+        y:p.y+p.h,vx:(Math.random()-0.5)*16,vy:-120-Math.random()*70,t:0,life:0.8,
+        color:'rgba(196,233,251,0.95)',size:2.8+Math.random()*2.4});
+    }
+    /* whirlpool: tangential swirl plus a mild inward pull, fading
+       at the rim so swimming (especially spin-swim) escapes it */
+    var wdx=pcxT-LAKE_WHIRLPOOL.x, wdy=pcyT-LAKE_WHIRLPOOL.y;
+    var wdist=Math.sqrt(wdx*wdx+wdy*wdy);
+    if(wdist>0.25&&wdist<LAKE_WHIRLPOOL.r){
+      var wfall=1-wdist/LAKE_WHIRLPOOL.r;
+      var wtan=620*wfall+180, wpull=150*wfall;
+      p.vx+=(-wdy/wdist*wtan-wdx/wdist*wpull)*dt;
+      p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
+      p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
+    }
     p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
@@ -4082,6 +4110,47 @@ function drawLakeWater(){
     var ax=a[0]*TILE-cam.x, ay=a[1]*TILE-cam.y;
     if(ax>-40&&ax<VW&&ay>-40&&ay<VH) ctx.fillText(a[2],ax,ay);
   });
+  /* bubble vent: dark mound with a column of rising outlined
+     bubbles, as drawn in map23 */
+  var ventX=LAKE_BUBBLE_VENT.x*TILE-cam.x, ventY=LAKE_BUBBLE_VENT.y*TILE-cam.y;
+  if(ventX>-90&&ventX<VW+90&&ventY>-40&&ventY<VH+370){ /* column reaches ~330px above mound */
+    ctx.fillStyle='#274b73';
+    ctx.beginPath(); ctx.moveTo(ventX-30,ventY+14);
+    ctx.quadraticCurveTo(ventX,ventY-20,ventX+30,ventY+14);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(196,233,251,0.9)'; ctx.lineWidth=2;
+    for(var bi=0;bi<9;bi++){
+      var rise=((frame*1.7+bi*41)%330);
+      var bx2=ventX+Math.sin(frame*0.07+bi*2.1)*13+((bi%3)-1)*7;
+      var by2=ventY-12-rise;
+      var br=4.5+(bi%3)*2.2+rise*0.006;
+      ctx.globalAlpha=0.35+0.6*(1-rise/330);
+      ctx.beginPath(); ctx.arc(bx2,by2,br,0,6.283); ctx.stroke();
+      ctx.beginPath(); ctx.arc(bx2-br*0.35,by2-br*0.35,br*0.28,0,6.283);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  /* whirlpool: rotating spiral arcs at the bottom-run entrance */
+  var whirlX=LAKE_WHIRLPOOL.x*TILE-cam.x, whirlY=LAKE_WHIRLPOOL.y*TILE-cam.y;
+  if(whirlX>-140&&whirlX<VW+140&&whirlY>-140&&whirlY<VH+140){
+    ctx.strokeStyle='rgba(196,233,251,0.85)'; ctx.lineCap='round';
+    for(var wi2=0;wi2<4;wi2++){
+      var wr=12+wi2*16;
+      var wa=frame*0.045+wi2*1.35;
+      ctx.lineWidth=4.5-wi2*0.7;
+      ctx.globalAlpha=0.95-wi2*0.16;
+      ctx.beginPath(); ctx.arc(whirlX,whirlY,wr,wa,wa+3.9); ctx.stroke();
+      var tipX=whirlX+Math.cos(wa+3.9)*wr, tipY=whirlY+Math.sin(wa+3.9)*wr;
+      var tang=wa+3.9+Math.PI/2;
+      ctx.beginPath();
+      ctx.moveTo(tipX+Math.cos(tang)*13,tipY+Math.sin(tang)*13);
+      ctx.lineTo(tipX+Math.cos(tang+2.55)*11,tipY+Math.sin(tang+2.55)*11);
+      ctx.lineTo(tipX+Math.cos(tang-2.55)*11,tipY+Math.sin(tang-2.55)*11);
+      ctx.closePath(); ctx.fillStyle='rgba(196,233,251,0.85)'; ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
 }
 function drawCloudBackground(){
   /* frozen clouds: cold sky, distant peaks below, ice-crusted
