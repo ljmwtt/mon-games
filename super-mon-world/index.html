@@ -1078,7 +1078,7 @@ document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 
 /* ---------- audio (all original) ---------- */
-var AC=null, muted=false, musicStep=0, nextNoteAt=0;
+var AC=null, muted=false, musicStep=0, nextNoteAt=0, musicNodes=[];
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
   /* iOS leaves the context 'interrupted' (not just 'suspended') after
@@ -1086,19 +1086,32 @@ function audio(){
   if(AC&&AC.state!=='running'){ try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){} }
   return AC;
 }
-/* returning from another app: wake the audio context and restart the
-   music schedule from now, or the loop stays silent */
+/* Stop music notes that are already scheduled ahead of time, so a
+   schedule reset never leaves the old notes sounding under the new
+   ones (that double-scheduling is what made the music overlap). */
+function stopMusicNotes(){
+  musicNodes.forEach(function(o){ try{ o.stop(); }catch(_){} });
+  musicNodes=[];
+}
+/* Returning from another app: wake the audio context. While it is
+   already running (the normal case for every tap during play) do
+   nothing at all: resetting nextNoteAt here used to re-schedule the
+   same steps on top of the notes already queued, so the melody
+   doubled up on every touch. Only a suspended/interrupted context
+   needs a restart, and its queued notes are stopped first. */
 function wakeAudio(){
   if(!AC||muted) return;
+  if(AC.state==='running') return;
+  stopMusicNotes();
   nextNoteAt=0;
-  if(AC.state!=='running'){ try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){} }
+  try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){}
 }
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) wakeAudio(); });
 window.addEventListener('pageshow',wakeAudio);
 window.addEventListener('focus',wakeAudio);
 document.addEventListener('pointerdown',wakeAudio,true);
 document.addEventListener('touchstart',wakeAudio,{capture:true,passive:true});
-function tone(f,dur,type,vol,slideTo,delay){
+function tone(f,dur,type,vol,slideTo,delay,isMusic){
   if(muted||!audio()) return;
   var t=AC.currentTime+(delay||0);
   var o=AC.createOscillator(), g=AC.createGain();
@@ -1107,6 +1120,13 @@ function tone(f,dur,type,vol,slideTo,delay){
   g.gain.setValueAtTime(vol||0.06,t);
   g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
   o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t+dur+0.02);
+  if(isMusic){
+    musicNodes.push(o);
+    o.onended=function(){
+      var k=musicNodes.indexOf(o);
+      if(k>=0) musicNodes.splice(k,1);
+    };
+  }
 }
 function sfx(name){
   if(muted) return;
@@ -1198,16 +1218,21 @@ function musicTick(){
     var mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
     var bass=inPipeCave?BASS_CAVE:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))));
     var soft=theme!=='hill';
-    if(mel[i]) tone(mel[i],soft?0.34:0.2,soft?'triangle':'square',soft?0.045:0.028,null,d);
-    if(bass[i]) tone(bass[i],0.3,'triangle',0.05,null,d);
-    musicStep++;
     var stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
     if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
+    /* Keep each note shorter than one step: notes used to ring for
+       0.30-0.34s over steps as short as 0.19s, so every note bled
+       into the next one and the loop sounded smeared/overlapping. */
+    var noteDur=stepDur*0.92;
+    if(mel[i]) tone(mel[i],noteDur,soft?'triangle':'square',soft?0.045:0.028,null,d,true);
+    if(bass[i]) tone(bass[i],noteDur,'triangle',0.05,null,d,true);
+    musicStep++;
     nextNoteAt+=stepDur;
   }
 }
 function toggleMute(){
   muted=!muted;
+  stopMusicNotes(); nextNoteAt=0;
   document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
 }
 
@@ -2171,7 +2196,7 @@ function startCourse(idx,keepSession){
   if(keepForm!=='small') setForm(player,keepForm);
   beginEntrance();
   cam.x=0; cam.y=ROWS*TILE-VH;
-  state='play'; hideOverlay(); musicStep=0; nextNoteAt=0;
+  state='play'; hideOverlay(); stopMusicNotes(); musicStep=0; nextNoteAt=0;
   sfx('power');
 }
 function respawn(){
@@ -2348,7 +2373,7 @@ function hurtPlayer(){
 }
 function killPlayer(){
   if(player.dead) return;
-  player.dead=true; player.vy=-560; player.vx=0; deadT=0; state='dead'; sfx('die');
+  player.dead=true; player.vy=-560; player.vx=0; deadT=0; state='dead'; stopMusicNotes(); sfx('die');
 }
 
 /* ---------- update ---------- */
@@ -2870,10 +2895,10 @@ function updatePlayer(dt){
   for(var li=0;li<lavaPits.length;li++){
     if(p.x+p.w/2>lavaPits[li].x1*TILE&&p.x+p.w/2<(lavaPits[li].x2+1)*TILE&&p.y+p.h>13*TILE+10){
       burst(p.x+12,13*TILE+8,'#ff7043',22,190);
-      p.dead=true; state='dead'; deadT=0.7; sfx('die'); return;
+      p.dead=true; state='dead'; deadT=0.7; stopMusicNotes(); sfx('die'); return;
     }
   }
-  if(p.y>ROWS*TILE+40){ p.dead=true; state='dead'; deadT=0.6; sfx('die'); }
+  if(p.y>ROWS*TILE+40){ p.dead=true; state='dead'; deadT=0.6; stopMusicNotes(); sfx('die'); }
 
   /* checkpoint (x-based normally; height-based on the falls climb) */
   var cDef0=COURSES[courseIdx];
@@ -2915,7 +2940,7 @@ function updatePlayer(dt){
 
 function clearCourse(secret){
   var p=player;
-  state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0;
+  state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0; stopMusicNotes();
   secretFound=!!secret;
   sfx('goal');
   save.cleared[courseIdx]=true;
@@ -8146,7 +8171,7 @@ function syncReserveBtn(){
 }
 function togglePause(){
   if(entranceLocked()) return;
-  if(state==='play'){ state='pause'; }
+  if(state==='play'){ state='pause'; stopMusicNotes(); nextNoteAt=0; }
   else if(state==='pause'){ state='play'; nextNoteAt=0; }
   document.getElementById('mapBtn').style.display=state==='pause'?'block':'none';
 }
