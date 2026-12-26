@@ -1821,6 +1821,7 @@ function buildCourse8(){
   SIGNS=SIGNS_8;
   /* rock walls both sides, full height */
   for(var y=0;y<ROWS;y++){ set(0,y,'hard'); set(1,y,'hard'); set(34,y,'hard'); set(35,y,'hard'); }
+  shelf(2,33,0); shelf(2,33,1); /* cave ceiling over the shore */
   /* frozen shore with the dive hole (x14-21) */
   shelf(2,13,11); shelf(22,33,11); shelf(2,13,12); shelf(22,33,12);
   /* rock shelves zig-zagging down through the water (rows 12..79) */
@@ -3717,7 +3718,7 @@ function drawIceCaveBackground(){
   if(courseIdx===7){ g.addColorStop(0,'#050d1a'); g.addColorStop(0.6,'#0a1e38'); g.addColorStop(1,'#102a4a'); }
   else{ g.addColorStop(0,'#0a1a33'); g.addColorStop(0.6,'#123058'); g.addColorStop(1,'#1b4470'); }
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-  if(cam.x<420){ /* daylight spilling in from the cave mouth */
+  if(courseIdx!==7&&cam.x<420){ /* daylight spilling in from the cave mouth */
     var lg=ctx.createLinearGradient(0,0,300,0);
     lg.addColorStop(0,'rgba(190,230,255,'+(0.5*(1-cam.x/420))+')');
     lg.addColorStop(1,'rgba(190,230,255,0)');
