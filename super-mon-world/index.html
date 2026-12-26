@@ -1184,8 +1184,8 @@ function ceilPipe(x){ /* 2 tiles wide, hangs from the cave ceiling (row 4):
   set(x,6,'pipeUL'); set(x+1,6,'pipeUR');
   set(x,7,'pipeCL'); set(x+1,7,'pipeCR');
 }
-function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, R rotating, H hard, = platform */
-  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',R:'spin',H:'hard','=':'plat',U:'used'};
+function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, M qberry (always a berry), R rotating, H hard, = platform */
+  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',M:'qberry',R:'spin',H:'hard','=':'plat',U:'used'};
   for(var i=0;i<str.length;i++){ var t=map[str[i]]; if(t) set(x+i,y,t); }
 }
 function stairs(x,n,dir){ for(var i=0;i<n;i++) for(var j=0;j<=i;j++) set(x+dir*i,GROUND_Y-1-j,'hard'); }
@@ -1714,7 +1714,7 @@ function buildCourse7(){
   liftPlat(5,102,91,6.8,Math.PI/2);       /* starts at the bottom */
   /* --- shelf 1 -> shelf 2 --- */
   enemyAt('turtle',20,91);
-  blocks(14,88,'?'); coinRow(12,89,4);
+  blocks(14,88,'M'); coinRow(12,89,4);
   icicle(16,81);                         /* under shelf 2, over shelf 1 */
   coinCol(27,85,4);
   liftPlat(26,91,80,7.2,0.6);
@@ -1740,7 +1740,7 @@ function buildCourse7(){
   liftPlat(5,58,47,7.2,-0.8);
   /* --- shelf 5 -> lift -> former top (rest shelf) --- */
   enemyAt('spike',20,47);
-  blocks(22,44,'?'); coinRow(13,45,4);
+  blocks(22,44,'M'); coinRow(13,45,4);
   icicle(14,37);                         /* under the former top plateau */
   flyer(18,41);
   coinCol(30,41,4);
@@ -1768,7 +1768,7 @@ function buildCourse7(){
   coinCol(31,18,3);
   liftPlat(29,22,14,6.8,0.4);             /* right-side lift to the new upper shelf */
   enemyAt('spike',20,14);
-  blocks(23,11,'?');
+  blocks(23,11,'M');
   flyer(13,11);
   fallPlat(16,12);                        /* optional: jump from it for the big coin */
   icicle(10,9);                           /* under the top shelf, beside the final lift */
@@ -1899,7 +1899,7 @@ function burst(x,y,color,n,spd){
   }
 }
 function isSolid(t){
-  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='iceblock'||
+  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='iceblock'||
          t==='used'||t==='hard'||t.indexOf('pipe')===0||
          (t&&t.indexOf('spin')===0&&t==='spin');
 }
@@ -1985,9 +1985,9 @@ function hitBlock(tx,ty){
     coinCount++; addScore(200,tx*TILE+16,ty*TILE-6);
     particles.push({x:tx*TILE+16,y:ty*TILE-10,vx:0,vy:-260,t:0,life:0.45,color:'#ffd83d',size:7,coin:true});
     checkCoinLife();
-  }else if(t==='qpower'||t==='qcape'){
+  }else if(t==='qpower'||t==='qcape'||t==='qberry'){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('sprout');
-    var kind=(t==='qcape')?'feather':(player.form==='small'?'berry':'feather');
+    var kind=(t==='qcape')?'feather':(t==='qberry'||player.form==='small')?'berry':'feather';
     items.push({kind:kind,x:tx*TILE+4,y:ty*TILE,w:24,h:24,vx:0,vy:0,state:'rise',t:0,dir:1,onGround:false});
   }else if(t==='brick'){
     if(player.form!=='small'&&!player.spinning){
@@ -2186,7 +2186,7 @@ function updatePlayer(dt){
     var ftx=Math.floor((p.x+p.w/2+capeSide*30)/TILE);
     var prow=Math.floor((p.y+p.h-1)/TILE);
     [prow-1,prow].forEach(function(ty){ var t=get(ftx,ty);
-      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='spin') hitBlock(ftx,ty); });
+      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='spin') hitBlock(ftx,ty); });
   }
   if(p.slideT>0)p.slideT--;
   var fwd=dir===p.face&&dir!==0, back=dir===-p.face&&dir!==0;
@@ -3980,7 +3980,7 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+7,sy+13,3,8); ctx.fillRect(sx+23,sy+13,3,8); ctx.fillRect(sx+15,sy+24,3,8);
     R(sx,sy,32,3,'#e89a5a');
     if(th==='snow'||th==='icecave'){ R(sx-1,sy-4,34,6,'#ffffff'); circle(sx+8,sy-4,4,'#ffffff'); circle(sx+23,sy-5,5,'#ffffff'); }
-  }else if(t==='qcoin'||t==='qpower'||t==='qcape'){
+  }else if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'){
     var pulse=0.5+0.5*Math.sin(frame*0.12+tx);
     R(sx,sy,32,32,'#f6a609');
     R(sx+2,sy+2,28,28,pulse>0.5?'#ffc93c':'#ffb703');
