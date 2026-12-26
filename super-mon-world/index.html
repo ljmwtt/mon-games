@@ -4025,7 +4025,7 @@ function drawLakeWater(){
   if(bot<0||top>VH) return;
   var y1=Math.max(0,top), y2=Math.min(VH,bot);
   var depth=clamp(cam.y/(80*TILE),0,1);
-  ctx.fillStyle='rgba(18,80,150,'+(0.30+depth*0.16)+')';
+  ctx.fillStyle='rgba(80,160,220,'+(0.14+depth*0.08)+')';
   ctx.fillRect(2*TILE-cam.x,y1,32*TILE,y2-y1);
   if(top>-4&&top<VH){
     ctx.strokeStyle='rgba(196,233,251,0.9)'; ctx.lineWidth=2.5;
