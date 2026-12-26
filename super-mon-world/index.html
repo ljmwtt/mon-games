@@ -3403,8 +3403,10 @@ function updateSnowBoss(dt){
     if(b.t<=0){ b.mode='idle'; b.t=0; b.spinAngle=0; b.throwT=1.0; }
   }else if(b.mode==='idle'){
     b.dir=pcx<cx?-1:1;
-    /* slow shuffle around its home spot, never leaving the middle */
-    b.x+=(b.homeX+Math.sin(frame*0.008)*36-b.x)*Math.min(1,dt*1.6);
+    /* normally approach Shiro, stopping at a fair distance */
+    var gap=Math.abs(pcx-cx);
+    if(gap>170) b.x+=b.dir*(52+b.phase*10)*dt;
+    b.homeX=b.x;
     b.throwT-=dt;
     if(b.throwT<=0&&bossSnowballs.length===0){
       b.mode='throw'; b.t=0.65; sfx('screech');
