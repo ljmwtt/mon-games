@@ -293,11 +293,11 @@
     <div class="countHead">
       <div class="secLbl" data-i18n="racers">レース人数</div>
       <div class="customRow">
-        <input id="countInput" type="number" min="2" max="225" step="1" value="225" inputmode="numeric" aria-label="人数（2〜225）" data-i18n-aria="countAria">
-        <span data-i18n="countUnit">人（2〜225）</span>
+        <input id="countInput" type="number" min="1" max="225" step="1" value="225" inputmode="numeric" aria-label="人数（1〜225）" data-i18n-aria="countAria">
+        <span data-i18n="countUnit">人（1〜225）</span>
       </div>
     </div>
-    <input id="countRange" type="range" min="2" max="225" step="1" value="225" aria-label="人数スライダー" data-i18n-aria="countSliderAria">
+    <input id="countRange" type="range" min="1" max="225" step="1" value="225" aria-label="人数スライダー" data-i18n-aria="countSliderAria">
     <div class="toggleRow">
       <div><b data-i18n="autoDrift">ドリフト自動</b><small id="driftDesc">ON：カーブで自動ドリフト</small></div>
       <button class="switch on" id="driftSwitch" aria-label="ドリフト自動ON/OFF" data-i18n-aria="autoDriftAria"></button>
@@ -2096,7 +2096,7 @@ var STR={
   ja:{title:"カオスレース",banner:"カオスレース",course:"コース",
     courseCircuit:"サーキット",courseMeadow:"草原",courseBeach:"砂浜",courseCity:"夜の街",courseVenice:"水の都",
     racers:"レース人数",
-    countUnit:"人（2〜225）",countAria:"人数（2〜225）",countSliderAria:"人数スライダー",
+    countUnit:"人（1〜225）",countAria:"人数（1〜225）",countSliderAria:"人数スライダー",
     autoDrift:"ドリフト自動",autoDriftAria:"ドリフト自動ON/OFF",start:"スタート！",
     driftOnDesc:"ON：カーブで自動ドリフト",driftOffDesc:"OFF：ボタンで自分で出す",
     left:"ひだり",right:"みぎ",item:"アイテム",itemBack:"うしろ",drift:"ドリフト",brake:"ブレーキ",accel:"アクセル",
@@ -2133,7 +2133,7 @@ var STR={
   en:{title:"CHAOS RACE",banner:"CHAOS RACE",course:"Course",
     courseCircuit:"Circuit",courseMeadow:"Meadow",courseBeach:"Beach",courseCity:"Night City",courseVenice:"City of Water",
     racers:"Racers",
-    countUnit:"(2–225)",countAria:"Racers (2-225)",countSliderAria:"Racer count slider",
+    countUnit:"(1–225)",countAria:"Racers (1-225)",countSliderAria:"Racer count slider",
     autoDrift:"Auto Drift",autoDriftAria:"Auto drift ON/OFF",start:"START!",
     driftOnDesc:"ON: auto-drifts in corners",driftOffDesc:"OFF: use the drift button",
     left:"LEFT",right:"RIGHT",item:"ITEM",itemBack:"BACK",drift:"DRIFT",brake:"BRAKE",accel:"GAS",
@@ -6311,6 +6311,7 @@ function updateParticles(dt){
    rest. On a guest every non-local kart is a network puppet; on
    the host only the remote humans are. */
 function setupRace(count,humans){
+  count=Math.max(count,humans?humans.length:1);
   // item rows follow the field size; rebuild the course scene if
   // the count changed since the boxes were laid out (menu slider,
   // typed count, or the host's count arriving on a guest)
@@ -7807,13 +7808,13 @@ function setAutoDrift(on){
   btnRects=null;
 }
 // Racer count: slider and number input, kept in sync. Out-of-range
-// numbers clamp to 2-225; an empty/invalid entry reverts to the
+// numbers clamp to 1-225; an empty/invalid entry reverts to the
 // current count. skipPreview defers the menu grid rebuild (used
 // while dragging/typing, see scheduleCountPreview).
 function setCount(n,skipPreview){
   var v=Math.round(n);
   if(!isFinite(v))v=settings.count;
-  settings.count=clamp(v,2,225);
+  settings.count=clamp(v,1,225);
   $("countInput").value=settings.count;
   $("countRange").value=settings.count;
   if(state==="menu"&&!skipPreview&&window.__kartBooted)setupRace(settings.count);
@@ -7842,7 +7843,7 @@ function selectCourse(idx){
 /* ============================ online race ============================
    P2P rooms on top of the solo game. The host creates a room
    and shares a 6-letter code; up to 12 humans join, AI fill the
-   field to the host's chosen racer count (2-225). The host
+   field to the host's chosen racer count (1-225). The host
    simulates the AI, item boxes, projectiles and bananas and
    broadcasts a compact snapshot ~15x/s; every human simulates
    their own kart locally (responsive steering, own collisions with
@@ -9435,7 +9436,7 @@ function netHostStartRace(){
       return {humanIdx:m.humanIdx,peerId:m.peerId,name:m.name,
         isLocal:m.peerId===NET.peer.id};
     });
-  var count=clamp(Math.max(settings.count,humans.length,2),2,225);
+  var count=clamp(Math.max(settings.count,humans.length),1,225);
   setCount(count,true);
   NET.inRace=true;NET.raceHumans=humans;NET.starting=true;
   NET.seq=0;NET.snapTimer=0;NET.statusKey=null;
@@ -9874,7 +9875,7 @@ function netGuestPrepareStart(data){
   NET.boxCooldown={};NET.obsCooldown={};
   if(typeof data.course==="number"&&data.course!==settings.course)
     selectCourse(data.course);
-  setCount(clamp(data.count||settings.count,2,225),true);
+  setCount(clamp(data.count||settings.count,1,225),true);
   setupRace(settings.count,humans);
   netIndexKarts();
   netWakeLockAcquire();
@@ -10897,7 +10898,7 @@ document.querySelectorAll("#courseChips .chip").forEach(function(ch){
 // clamp/rewrite only on commit (blur, Enter, or Start).
 $("countInput").addEventListener("input",function(){
   var v=parseInt($("countInput").value,10);
-  if(isFinite(v)&&v>=2&&v<=225){
+  if(isFinite(v)&&v>=1&&v<=225){
     settings.count=v;
     $("countRange").value=v;
     scheduleCountPreview();
