@@ -6181,7 +6181,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     var ctrl={'4-5':{x:248,y:208},'5-4':{x:248,y:208},
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
-              '6-8':{x:410,y:96},'8-6':{x:410,y:96}};
+              '6-8':{x:240,y:220},'8-6':{x:240,y:220}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
     /* longer trips walk the branch graph back through 2-1 */
@@ -6206,7 +6206,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
-  if(dest&&toCourse===8) return [leg(from,{x:406,y:104},n)]; /* climb up to the wall */
+  if(dest&&toCourse===8) return [leg(from,{x:240,y:220},n)]; /* climb up to the wall */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
@@ -6259,7 +6259,7 @@ function selectBranch(dir){
      Down from the top returns to the falls. */
   if(dir==='up'&&selectedCourse===6&&courseVisible(8)){
     if(courseLocked(8)){ walkToIceWall(); return; }
-    var fp6=mapShiroPos();
+    var fp6={x:256,y:300}; /* climb up from below */
     mapStopPos=null;
     selectedCourse=8;
     startMapWalk(fp6,null,null,6);
@@ -6958,7 +6958,7 @@ function showStageSelect(){
    up to just before the wall and stops there; the node stays out
    of reach until 2-4 is cleared and the wall is gone */
 function walkToIceWall(){
-  var fromPos=mapShiroPos(), fromCourse=selectedCourse;
+  var fromPos={x:256,y:300}, fromCourse=selectedCourse;
   /* the map switches to the top of the falls and Shiro walks up
      to just before the ice wall there; the 2-5 node itself stays
      out of reach until 2-4 is cleared */
