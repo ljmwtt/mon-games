@@ -1955,7 +1955,7 @@ function buildCourse10(){
   coinRow(61,9,4);
   boss={kind:'snowman',x:39*TILE,y:GROUND_Y*TILE-205,w:150,h:205,hp:3,phase:1,
         mode:'wait',t:0,dir:-1,invuln:0,flash:0,shadowX:0,attackCount:0,
-        throwCount:0,defeated:false,vx:0,vy:0,homeX:39*TILE,throwT:1.2,
+        throwCount:0,defeated:false,vx:0,vy:0,homeX:39*TILE,throwT:1.2,gestureT:0,
         spinDir:1,spinAngle:0,spinFrom:0,spinTo:0};
   bigCoins=[
     {x:17*TILE+16,y:5*TILE+16,taken:false},
@@ -3306,6 +3306,7 @@ function rollBossSnowball(dir,speed){
     r:r,dir:dir,vx:dir*speed,vy:0,rot:0});
   sfx('kick');
   burst(cx+dir*(b.w/2+10),GROUND_Y*TILE-20,'#ffffff',12,140);
+  b.gestureT=0.45; /* arm-swing gesture as the snowball leaves */
 }
 function updateBossSnowballs(dt){
   var p=player;
@@ -3351,6 +3352,7 @@ function updateSnowBoss(dt){
   var b=boss, p=player;
   if(b.invuln>0)b.invuln-=dt;
   if(b.flash>0)b.flash-=dt;
+  if(b.gestureT>0)b.gestureT-=dt;
   var cx=b.x+b.w/2, pcx=p.x+p.w/2;
   if(b.mode==='wait'){
     b.dir=pcx<cx?-1:1;
@@ -3480,16 +3482,37 @@ function drawSnowBoss(){
     sway=0;
   }
   ctx.translate(cx+sway,gy); ctx.scale(b.dir*spinScale,1);
-  /* stick arms; the throwing arm rises while a snowball is readied */
+  /* throwing gesture: during the windup (mode 'throw') the front
+     arm pulls back and up holding a growing snowball, the body
+     leans back; on release (gestureT) the arm swings forward and
+     down and the body leans into the throw */
+  var wind=b.mode==='throw'?clamp(1-b.t/0.65,0,1):0;
+  var swing=b.gestureT>0?clamp(1-b.gestureT/0.45,0,1):0;
+  var lean=-0.07*wind+0.12*Math.sin(swing*Math.PI);
+  ctx.rotate(lean);
+  /* stick arms */
   ctx.strokeStyle='#6b4423'; ctx.lineCap='round';
-  var raise=b.mode==='throw'?-46:(b.mode==='hurt'?-30:0);
+  var raise=b.mode==='hurt'?-30:0;
   ctx.lineWidth=7;
   ctx.beginPath(); ctx.moveTo(-58,-96); ctx.lineTo(-112,-138+raise);
   ctx.moveTo(-112,-138+raise); ctx.lineTo(-128,-156+raise);
   ctx.moveTo(-112,-138+raise); ctx.lineTo(-94,-158+raise); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(58,-96); ctx.lineTo(112,-128);
-  ctx.moveTo(112,-128); ctx.lineTo(128,-146);
-  ctx.moveTo(112,-128); ctx.lineTo(94,-148); ctx.stroke();
+  /* front (throwing) arm: rest -> wound back -> swung forward */
+  var hx=112,hy=-128;
+  if(wind>0){ var wk=wind*wind*(3-2*wind); hx=112+(24-112)*wk; hy=-128+(-196+128)*wk; }
+  if(swing>0){ var sk=1-Math.pow(1-swing,2);
+    hx=24+(138-24)*sk; hy=-196+(-58+196)*sk*sk; }
+  ctx.beginPath(); ctx.moveTo(58,-96); ctx.lineTo(hx,hy);
+  ctx.moveTo(hx,hy); ctx.lineTo(hx+16,hy-18);
+  ctx.moveTo(hx,hy); ctx.lineTo(hx-18,hy-20); ctx.stroke();
+  /* snowball held in the hand while winding up */
+  if(wind>0){
+    var hr=8+20*wind;
+    circle(hx,hy-hr*0.5,hr,'#ffffff');
+    circle(hx-hr*0.3,hy-hr*0.8,hr*0.55,'#eaf6ff');
+    ctx.strokeStyle='rgba(140,190,225,0.9)'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.arc(hx,hy-hr*0.5,hr-1.5,0,6.283); ctx.stroke();
+  }
   /* body */
   var bodyC=b.flash>0?'#dff2fc':'#ffffff';
   ctx.fillStyle=bodyC;
@@ -8009,7 +8032,7 @@ window.SHIRO_GAME={
   get snowballs(){return snowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir};});},
   get bossSnowballs(){return bossSnowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir,vx:b.vx};});},
   get secretFound(){return secretFound;},
-  get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated,invuln:boss.invuln||0,vx:boss.vx||0,spinDir:boss.spinDir||0,spinAngle:boss.spinAngle||0}:null;},
+  get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated,invuln:boss.invuln||0,vx:boss.vx||0,spinDir:boss.spinDir||0,spinAngle:boss.spinAngle||0,gestureT:boss.gestureT||0}:null;},
   get projectileCount(){return projectiles.length;},
   get shockwaveCount(){return shockwaves.length;},
   get enemies(){return enemies.map(function(e){return {kind:e.kind,x:e.x,y:e.y,state:e.state,dead:e.dead,active:e.active,mode:e.mode,shadowX:e.shadowX};});},
