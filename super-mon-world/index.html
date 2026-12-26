@@ -1840,12 +1840,16 @@ function buildCourse8(){
   /* entrance chamber top-left (cave ceiling rows0-1 stay rock) */
   carve(2,21,2,10);
   shelf(2,9,11); shelf(2,9,12);       /* frozen shore, spawn side */
-  /* dive hole x10-19 at rows11-12, rock resumes x20+ */
+  /* dive hole x10-19 at rows11-12, rock resumes x20+;
+     carve explicitly: the rock fill otherwise leaves row11
+     solid across the hole and Shiro cannot enter the water */
+  carve(10,19,11,12);
   /* diagonal lake channel, half-width 10 tiles around centre line */
   for(var dy=12;dy<84;dy++){
     var centreX=14+(dy-12)*60/72;
     carve(Math.ceil(centreX-10),Math.floor(centreX+10),dy,dy);
   }
+  shelf(2,9,12); /* shore thickness under spawn, channel carve ate it */
   /* rock shelves along the channel (hard = cave rock look);
      checkpoint shelf row48 centred x44 */
   [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,63,72]].forEach(function(sh){
