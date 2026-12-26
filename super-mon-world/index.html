@@ -1834,6 +1834,12 @@ function buildCourse8(){
   /* diagonal steps from top-left to bottom-right */
   shelf(2,9,20); shelf(6,13,28); shelf(10,17,36); shelf(14,21,44);
   shelf(14,25,52); shelf(18,25,60); shelf(20,25,68); shelf(22,25,74);
+  /* diagonal map: rock fills the corners so the lake channel
+     itself runs from top-left entrance to bottom-right lever */
+  for(var dy=12;dy<80;dy++) for(var dx=2;dx<34;dx++){
+    var centreX=8+(dy-12)*0.26;
+    if(Math.abs(dx-centreX)>11) set(dx,dy,'hard');
+  }
   /* deepest cave to the right of the water: rock partition at
      x26-27 with a swim-through opening at rows 76-79, cave
      ceiling at row 71, floor at row 86 */
