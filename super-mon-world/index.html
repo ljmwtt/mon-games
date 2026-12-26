@@ -888,7 +888,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:8,goal:30,checkY:48,checkSpawn:[8,48],leverY:86,spawnX:5,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:8,goal:30,checkY:48,checkSpawn:[8,48],leverY:80,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1837,6 +1837,7 @@ function buildCourse8(){
      ceiling at row 71, floor at row 86 */
   for(var py=60;py<92;py++){ if(py<76||py>79){ set(26,py,'hard'); set(27,py,'hard'); } }
   shelf(28,33,71);
+  shelf(28,33,80); shelf(28,33,81); /* shore at water-exit height, lever on it */
   ground(2,33,86);
   /* shore: learn the hole, berry before the dive */
   blocks(8,8,'M'); coinRow(4,9,4);
