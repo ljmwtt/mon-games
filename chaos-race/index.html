@@ -2084,6 +2084,14 @@ var ITEMS={
 var ITEM_KEYS=Object.keys(ITEMS);
 
 var settings={count:225,autoDrift:true,lang:"ja",course:0};
+/* Item rows per lap by field size: up to 20 karts matches the
+   original's 3 item spots per lap; 225 keeps 14 rows so the huge
+   field never starves; in between it scales up gradually. */
+function itemRowCount(count){
+  if(count<=20)return 3;
+  if(count>=225)return 14;
+  return 3+Math.round((count-20)*11/205);
+}
 var STR={
   ja:{title:"カオスレース",banner:"カオスレース",course:"コース",
     courseCircuit:"サーキット",courseMeadow:"草原",courseBeach:"砂浜",courseCity:"夜の街",courseVenice:"水の都",
@@ -3280,7 +3288,8 @@ function buildScene(){
   camera=new THREE.PerspectiveCamera(62,window.innerWidth/window.innerHeight,0.1,2400);
   buildCourseScene();
   // item box mesh persists across courses; buildCourseScene refills
-  // the boxes array (same 14 rows x 7 on every course)
+  // the boxes array (rows x 7, row count by field size; capacity is
+  // the 225-kart maximum, boxMesh.count follows boxes.length)
   var boxTex=canvasTex(128,128,function(c,w,h){
     var gr=c.createLinearGradient(0,0,w,h);
     gr.addColorStop(0,"#ff5f6d");gr.addColorStop(0.35,"#ffc371");gr.addColorStop(0.65,"#37e0a0");gr.addColorStop(1,"#4d96ff");
@@ -3291,7 +3300,7 @@ function buildScene(){
     c.fillText("?",w/2,h/2+4);
   });
   boxMesh=new THREE.InstancedMesh(new THREE.BoxGeometry(2.1,2.1,2.1),
-    new THREE.MeshLambertMaterial({map:boxTex,transparent:true,opacity:0.95,emissive:0x333333}),boxes.length);
+    new THREE.MeshLambertMaterial({map:boxTex,transparent:true,opacity:0.95,emissive:0x333333}),98);
   boxMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
   scene.add(boxMesh);
   // blob shadows
@@ -3322,6 +3331,7 @@ function disposeGroup(g){
 function rebuildCourseScene(){
   if(courseGroup){scene.remove(courseGroup);disposeGroup(courseGroup);}
   buildCourseScene();
+  if(boxMesh)boxMesh.count=boxes.length;
   minimapScale=null;minimapBase=null;
 }
 function addClouds(b,theme){
@@ -6043,14 +6053,15 @@ function buildCourseScene(){
   courseGroup.add(postIM);
   }
 
-  // item boxes: 14 rows spread over the lap outside the start zone,
-  // so 225 karts never starve but nobody picks an item up on the
-  // grid itself (the 225-kart grid reaches ~83 units behind the
-  // line; rows keep 110 units clear on both sides of it). A row
+  // item boxes: rows (count by field size, see itemRowCount) spread
+  // over the lap outside the start zone, so nobody picks an item up
+  // on the grid itself (the 225-kart grid reaches ~83 units behind
+  // the line; rows keep 110 units clear on both sides of it). A row
   // that would sit in a jump's flight path shifts past it.
   boxes=[];
-  for(var br=0;br<14;br++){
-    var frac=(110+br*(TRACK.L-220)/13)/TRACK.L;
+  var itemRows=itemRowCount(settings.count);
+  for(var br=0;br<itemRows;br++){
+    var frac=(110+br*(TRACK.L-220)/(itemRows-1))/TRACK.L;
     TRACK.ramps.forEach(function(rp){
       var du=frac-rp[0]; if(du>0.5)du-=1; else if(du<-0.5)du+=1;
       if(du>-0.004&&du<rp[3]+0.02)frac+=rp[3]+0.03-du;
@@ -6300,6 +6311,10 @@ function updateParticles(dt){
    rest. On a guest every non-local kart is a network puppet; on
    the host only the remote humans are. */
 function setupRace(count,humans){
+  // item rows follow the field size; rebuild the course scene if
+  // the count changed since the boxes were laid out (menu slider,
+  // typed count, or the host's count arriving on a guest)
+  if(window.__kartBooted&&boxes.length!==itemRowCount(count)*7)rebuildCourseScene();
   karts=[];projectiles=[];hazards=[];
   boxes.forEach(function(b){b.active=true;b.respawn=0;});
   GIM.obstacles.forEach(function(o){o.disabledUntil=-10;});
@@ -7478,6 +7493,7 @@ function syncVisuals(dt){
       spawnP(player.x,player.y+0.4,player.z,(Math.random()-0.5)*5,2.6,(Math.random()-0.5)*5,0.6,0x7a5a33);
   }
   // item boxes spin/bob
+  boxMesh.count=boxes.length;
   for(var bi=0;bi<boxes.length;bi++){
     var b=boxes[bi],s=b.active?1:0.0001;
     _e.set(raceTime*1.6+b.phase,raceTime*2.3+b.phase,0);_q.setFromEuler(_e);
