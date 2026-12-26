@@ -2277,7 +2277,7 @@ function updatePlayer(dt){
     else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
     p.vy=clamp(p.vy,-215,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
-    p.pitch=clamp(p.vy/420,-0.5,0.65)*p.face;
+    p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
     var swimHit=moveCollide(p,dt,true);
     if(swimHit.up&&swimHit.upTile) hitBlock(swimHit.upTile.x,swimHit.upTile.y);
