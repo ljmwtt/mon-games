@@ -52,7 +52,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 #hudLuna{display:none;color:#c9d8ff}
 #shop{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;z-index:6;width:min(92%,520px);background:rgba(8,12,28,.95);border:3px solid #fff;border-radius:14px;padding:12px 14px;display:none}
 #shopTitle{font-family:'DotGothic16',sans-serif;font-size:19px;color:#ffd75e;margin-bottom:4px}
-#shopMsg{word-break:keep-all;overflow-wrap:anywhere;font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
+#shopMsg{word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
 #shopList{display:grid;gap:8px}
 #shopList button{min-width:0;font-family:inherit;font-weight:800;font-size:min(16px,4.1vw);white-space:nowrap;text-align:left;background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 12px;cursor:pointer}
 #shopList button:disabled{opacity:.45;cursor:default}
@@ -871,6 +871,14 @@ const T={
   kid2:["チビ「噴水に コインを 投げると 願いが かなうんだって！」","チビ「ぼくは 魔王が いなくなるように 願ったよ」"],
   astroAfter:["星読みの翁「ルナと 一緒なら、黒い雲の 先も 読めるはずじゃ」","星読みの翁「北の城へは 星見の塔の 先じゃ。準備を 整えて 行きなされ」"],
   kidDone:["チビ「おばあさんの ブローチ、見つかったんだって！」","チビ「噴水の 願い、かなったのかも。ぼくの 願いも かなうかな」"],
+  kidWish:["チビ「噴水に コイン、投げたんだって！ 願い、かなうといいね」","チビ「ぼくの願いは 魔王が いなくなること。{name}の願いは なあに？」"],
+  fountainTitle:"⛲ ほしぞら噴水",fountainGreet:"星あかりを うつす噴水だ。コインを投げて 願いをかけると、願いが かなうという。",
+  fountainToss:"🪙 コインを投げて願う（1ゴールド）",fountainLook:"✨ 水面をながめる",fountainClose:"もどる",
+  fountainLookMsg:"水面に 星あかりが ゆれている。底には みんなの願いコインが きらきら光っている。",
+  fountainWishes:["🪙 コインが ぽちゃんと 沈んだ。願いが 星に 届きますように。",
+    "🪙 波紋が 星あかりを ゆらした。願いは きっと 届くはず。",
+    "🪙 コインは きらりと光って、底の願いコインの仲間に なった。"],
+  fountainWishLuna:"ルナ「星が ひとつ、瞬いた気がする。きっと 大丈夫だよ」",
   grandma:["おばあさん「宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ」"],
   questAsk:["おばあさん「あら、勇者さん。実は『ほしのブローチ』を 落としてしまって…」","おばあさん「若いころからの 宝物なの。噴水の 北がわで 星を 見ていたときだと 思うの。きらきら 光るはずだから、見つけたら 持ってきておくれ」"],
   questAskLuna:"ルナ「噴水の 北がわね。星の光を 探すのは、わたしの 得意分野だよ！」",
@@ -898,7 +906,8 @@ const T={
   weak:"弱点に あたった！",crit:"会心の 一撃！",dmg:(n,d)=>n+"に "+d+"の ダメージ！",
   hurt:(n,d)=>n+"の こうげき！ {name}は "+d+"の ダメージを うけた！",
   item:"{name}は やくそうを つかった！",heal:d=>"HPが "+d+" かいふくした！",
-  fleeOk:"うまく にげきれた！",fleeNg:"しかし まわりこまれてしまった！",
+  fleeTry:"{name}は にげだした！",fleeOk:"うまく にげきれた！",fleeNg:"しかし まわりこまれてしまった！",
+  fullHp:"{name}の HPは まんたんだ！",
   win:(n,e,g)=>n+"を たおした！ 経験値"+e+"、"+g+"ゴールドを 手に入れた！",
   level:l=>"レベルが "+l+"に あがった！",nomp:"MPが たりない！",noitem:"やくそうが ない！",
   down:"{name}は たおれてしまった…",
@@ -931,6 +940,14 @@ const T={
   kid2:["Chibi: If you toss a coin in the fountain, your wish comes true!","Chibi: I wished for the Demon King to go away."],
   astroAfter:["Stargazer: With Luna beside you, you may read even past the black cloud.","Stargazer: The north castle lies beyond the Stargazing Tower. Prepare well before you go."],
   kidDone:["Chibi: I heard Grandma's brooch was found!","Chibi: Maybe the fountain granted a wish. I hope mine comes true too."],
+  kidWish:["Chibi: I heard you tossed a coin in the fountain! I hope your wish comes true.","Chibi: My wish is for the Demon King to go away. What did you wish for, {name}?"],
+  fountainTitle:"⛲ Starry Fountain",fountainGreet:"A fountain that mirrors the starlight. They say a coin tossed here with a wish will make it come true.",
+  fountainToss:"🪙 Toss a coin and wish (1 gold)",fountainLook:"✨ Gaze at the water",fountainClose:"Step back",
+  fountainLookMsg:"Starlight trembles on the water. At the bottom, everyone's wish coins sparkle.",
+  fountainWishes:["🪙 The coin sank with a soft plip. May the wish reach the stars.",
+    "🪙 Ripples stirred the starlight. The wish is sure to reach them.",
+    "🪙 The coin glinted once, then joined the wish coins at the bottom."],
+  fountainWishLuna:"Luna: I think a star just twinkled. It will be all right.",
   grandma:["Grandma: Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them."],
   questAsk:["Grandma: Oh, hero. The truth is, I have lost my Star Brooch, a treasure I have kept since I was young...","Grandma: I think it fell while I was watching the stars on the north side of the fountain. It should sparkle. If you find it, please bring it back to me."],
   questAskLuna:"Luna: The north side of the fountain, right? Finding starlight is my specialty!",
@@ -958,7 +975,8 @@ const T={
   weak:"It hit a weak point!",crit:"A critical hit!",dmg:(n,d)=>d+" damage to "+n+"!",
   hurt:(n,d)=>n+" attacks! {name} takes "+d+" damage!",
   item:"{name} uses a herb!",heal:d=>"Recovered "+d+" HP!",
-  fleeOk:"Got away safely!",fleeNg:"But it blocked the way!",
+  fleeTry:"{name} tries to run away!",fleeOk:"Got away safely!",fleeNg:"But it blocked the way!",
+  fullHp:"{name}'s HP is already full!",
   win:(n,e,g)=>"Defeated "+n+"! Gained "+e+" EXP and "+g+" gold!",
   level:l=>"Level up! Now level "+l+"!",nomp:"Not enough MP!",noitem:"No herbs left!",
   down:"{name} has fallen...",
@@ -976,7 +994,7 @@ const hero={name:'',lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,he
 function heroName(){return hero.name||T[lang].hero;}
 function fillName(s){return String(s).split('{name}').join(heroName());}
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
-function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',
+function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',wishes:0,
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
 let flags=freshFlags();
 function normalizeFlags(f){
@@ -985,6 +1003,8 @@ function normalizeFlags(f){
   out.chests=f.chests||{};out.equip=f.equip||{};
   /* first subquest (grandma's brooch); old saves start at 'none' */
   if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
+  /* fountain wish coins tossed; old saves start at 0 */
+  out.wishes=(typeof out.wishes==='number'&&out.wishes>0)?Math.floor(out.wishes):0;
   out.luna=Object.assign(base.luna,f.luna||{});
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
@@ -996,6 +1016,11 @@ try{saveData=JSON.parse(localStorage.getItem('ayumon-save-v1'));}catch(e){}
 function save(){
   try{localStorage.setItem('ayumon-save-v1',JSON.stringify({hero,flags,map:curMap,x:player.x,y:player.y}));}catch(e){}
 }
+/* Closing or switching away mid-walk keeps the spot you reached,
+   instead of returning to the last gate or battle. Not saved
+   mid-battle, so a battle is never half-kept. */
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!battle)save();});
+addEventListener('pagehide',()=>{if(started&&!battle)save();});
 function applyLang(){
   document.documentElement.lang=lang;
   $('backLink').textContent=T[lang].back;
@@ -1068,6 +1093,7 @@ const se={
   win(){[72,76,79,84].forEach((n,i)=>tone(n,.28,'triangle',.06,i*.11));},
   level(){[72,74,76,79,84,88].forEach((n,i)=>tone(n,.34,'triangle',.06,i*.1));},
   talk(){tone(81,.07,'sine',.035);},
+  coin(){tone(95,.09,'square',.03);tone(100,.22,'square',.028,.07);},
   step(){tone(50,.05,'triangle',.012);}
 };
 // BGM: gentle loops per scene (midi notes, 0 = rest)
@@ -1341,14 +1367,16 @@ function advanceMsg(){
 // panel on screen or do nothing in the current state. In battle the
 // command menu takes the control zone and is tapped directly, so the
 // pad and A button are hidden (keyboard/gamepad selection still works).
-// A stays for advancing dialogue, and the menu button stays while the
-// menu is open (to close it).
+// A stays for advancing dialogue. The menu button hides while the
+// menu is open: the panel has its own close button, and on short
+// portrait screens the panel used to half-cover the button.
 function syncControls(){
   $('pad').style.visibility=(battle||shopOpen||menuOpen||msgQueue)?'hidden':'visible';
   $('btnA').style.visibility=(battle||shopOpen||menuOpen)?'hidden':'visible';
-  $('btnMenu').style.visibility=(!started||battle||shopOpen||msgQueue)?'hidden':'visible';
+  $('btnMenu').style.visibility=(!started||battle||shopOpen||menuOpen||msgQueue)?'hidden':'visible';
 }
 let shopOpen=null;
+let fountainFx=-1e9,fountainCoin=false; // last coin toss / gaze time, for the ripple; coin arc only for a toss
 function interact(){
   if(!started||battle||shopOpen||menuOpen)return;
   if(msgQueue){advanceMsg();return;}
@@ -1398,6 +1426,7 @@ function interact(){
     let key=(curMap==='town'&&flags.lantern)?n.key+'After':n.key;
     if(n.key==='astro'&&flags.luna.joined)key='astroAfter';
     if(n.key==='kid2'&&flags.subquest==='done')key='kidDone';
+    else if(n.key==='kid2'&&flags.wishes>0)key='kidWish';
     const lines=T[lang][key]||T[lang][n.key];showMsg([lines[n.i%lines.length]]);n.i++;return;
   }
   /* brooch sparkling on the path north of the fountain */
@@ -1415,6 +1444,7 @@ function interact(){
   else if(t==='I')openShop('inn');
   else if(t==='P')openShop('shop');
   else if(t==='L')showMsg([T[lang].lamp]);
+  else if(t==='~'&&curMap==='starry')openShop('fountain'); /* the wishing fountain Chibi talks about */
   else if(t==='N'){
     if(flags.starGate)showMsg([T[lang].townGate]);
     else showMsg(T[lang].gateOpen,()=>{flags.starGate=true;applyStarGate();se.level();save();});
@@ -1439,16 +1469,33 @@ function fadeTo(fn){
   $('fade').style.opacity='1';
   setTimeout(()=>{fn();trail.length=0;snapCam();$('fade').style.opacity='0';},380);
 }
+/* Opening a panel with the A / menu button happens on pointerdown,
+   so the click from releasing that same finger lands on whichever
+   panel button is now under it (often "leave" / "close") and would
+   shut the panel at once. Remember the opening pointer and swallow
+   exactly its release click; a deliberate tap with a new finger,
+   however fast, still works. */
+let lastPointerDown={id:null,at:-1e9},swallowClickPointer=null,swallowClickUntil=0;
+document.addEventListener('pointerdown',e=>{
+  lastPointerDown={id:e.pointerId,at:performance.now()};},true);
+document.addEventListener('click',e=>{
+  if(swallowClickPointer!==null&&e.pointerId===swallowClickPointer&&
+     performance.now()<swallowClickUntil){
+    swallowClickPointer=null;e.stopPropagation();e.preventDefault();}},true);
+function armSwallowReleaseClick(){
+  if(performance.now()-lastPointerDown.at<150){
+    swallowClickPointer=lastPointerDown.id;
+    swallowClickUntil=performance.now()+3000;}}
 // ---- inn / shop ----
 function openShop(type){
-  shopOpen=type;se.talk();renderShop();
+  shopOpen=type;armSwallowReleaseClick();se.talk();renderShop();
   $('shop').style.display='block';syncControls();
 }
 function closeShop(){shopOpen=null;$('shop').style.display='none';syncControls();}
 function renderShop(msg){
   const t=T[lang],list=$('shopList');list.innerHTML='';
-  $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:t.shopTitle;
-  $('shopMsg').textContent=msg||(shopOpen==='inn'?t.innGreet:t.shopGreet);
+  $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:shopOpen==='fountain'?t.fountainTitle:t.shopTitle;
+  $('shopMsg').textContent=msg||(shopOpen==='inn'?t.innGreet:shopOpen==='fountain'?t.fountainGreet:t.shopGreet);
   const add=(label,disabled,fn)=>{const b=document.createElement('button');
     b.textContent=label;b.disabled=!!disabled;b.onclick=fn;list.appendChild(b);};
   if(shopOpen==='inn'){
@@ -1457,6 +1504,15 @@ function renderShop(msg){
       hero.hp=hero.maxhp;hero.mp=hero.maxmp;
       if(flags.luna.joined){flags.luna.hp=flags.luna.maxhp;flags.luna.mp=flags.luna.maxmp;}
       se.heal();updateHud();save();renderShop(t.innDone);});
+  }else if(shopOpen==='fountain'){
+    add(t.fountainToss,hero.gold<1,()=>{
+      if(hero.gold<1)return;hero.gold-=1;flags.wishes++;
+      fountainFx=performance.now();fountainCoin=true;se.coin();updateHud();save();
+      let line=t.fountainWishes[(flags.wishes-1)%t.fountainWishes.length];
+      if(flags.luna.joined&&(flags.wishes===1||flags.wishes%3===0))line+='\n'+t.fountainWishLuna;
+      renderShop(line);});
+    add(t.fountainLook,false,()=>{
+      fountainFx=performance.now();fountainCoin=false;se.talk();renderShop(t.fountainLookMsg);});
   }else{
     add(t.buyHerb,hero.gold<8,()=>{
       if(hero.gold<8)return;hero.gold-=8;hero.herbs++;
@@ -1468,7 +1524,7 @@ function renderShop(msg){
       if(hero.gold<70||flags.equip.cape)return;hero.gold-=70;flags.equip.cape=true;hero.def+=2;
       se.level();updateHud();save();renderShop(t.boughtCape);});
   }
-  add(t.closeShop,false,closeShop);
+  add(shopOpen==='fountain'?t.fountainClose:t.closeShop,false,closeShop);
 }
 // ---- menu (status + herbs outside battle) ----
 let menuOpen=false;
@@ -1522,7 +1578,7 @@ function useHerb(who){
 function toggleMenu(){
   if(menuOpen){menuOpen=false;$('menuPanel').style.display='none';clearDirSources();syncControls();return;}
   if(!started||battle||msgQueue||shopOpen)return;
-  menuOpen=true;clearDirSources();se.talk();renderMenu();
+  menuOpen=true;armSwallowReleaseClick();clearDirSources();se.talk();renderMenu();
   $('menuPanel').style.display='block';$('menuPanel').scrollTop=0;syncControls();
 }
 function checkGate(){
@@ -1757,7 +1813,7 @@ function startBattle(kind){
 function bmsg(s){$('bmsg').textContent=fillName(s);}
 function showMenu(){
   if(!battle)return;
-  battle.phase='menu';battle.sel=0;
+  battle.phase='menu'; /* cursor stays on the last command used this battle */
   $('bmenu').style.display='grid';
   bmsg(lang==='ja'?'{name}は どうする？':'What will {name} do?');
   applyLang();paintMenu();
@@ -1766,7 +1822,7 @@ function paintMenu(){
   document.querySelectorAll('#bmenu button').forEach((b,i)=>{
     b.classList.toggle('sel',battle&&i===battle.sel);
     b.disabled=!battle||battle.phase!=='menu'||
-      (b.dataset.cmd==='spell'&&hero.mp<3)||(b.dataset.cmd==='item'&&hero.herbs<1);
+      (b.dataset.cmd==='spell'&&hero.mp<3)||(b.dataset.cmd==='item'&&(hero.herbs<1||hero.hp>=hero.maxhp));
   });
 }
 const CMDS=['attack','spell','item','flee'];
@@ -1793,12 +1849,15 @@ async function doCmd(cmd){
   battle.phase='busy';$('bmenu').style.display='none';
   const B=battle;
   if(cmd==='flee'){
-    bmsg(T[lang].fleeOk);se.flee();
-    if(Math.random()<.68){await wait(650);endBattle('flee');return;}
+    /* the attempt is announced first, then the result — the result
+       used to overwrite the attempt in the same instant */
+    bmsg(T[lang].fleeTry);se.flee();await wait(620);
+    if(Math.random()<.68){bmsg(T[lang].fleeOk);await wait(650);endBattle('flee');return;}
     bmsg(T[lang].fleeNg);await wait(750);await enemyTurn();return;
   }
   if(cmd==='item'){
     if(hero.herbs<1){bmsg(T[lang].noitem);await wait(700);showMenu();return;}
+    if(hero.hp>=hero.maxhp){bmsg(T[lang].fullHp);await wait(700);showMenu();return;}
     hero.herbs--;const heal=Math.min(18,hero.maxhp-hero.hp);hero.hp+=heal;
     bmsg(T[lang].item+' '+T[lang].heal(heal));se.heal();
     popup(150,250,'+'+heal,'#57e389');burst(150,300,'#57e389',12);updateHud();
@@ -2559,6 +2618,56 @@ function drawBattle(now,dt){
     ctx.strokeText(p.text,p.x,p.y-p.t*52);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y-p.t*52);}
   ctx.globalAlpha=1;B.popups=B.popups.filter(p=>p.t<1.15);
 }
+/* The Starry Town fountain: a stone pillar with a gold star where the
+   four water tiles meet, thin arcs of water, and — for a moment after
+   a coin is tossed or the water is gazed at — a coin arcing in,
+   expanding ripples and rising sparkles. Drawn in world coordinates,
+   sorted with the other map objects so Mon passes in front of it
+   from the south and behind it from the north. */
+function drawFountain(now){
+  const cx=13*TS,cy=9*TS; // centre of the 2x2 water tiles (12..13, 8..9)
+  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(cx,cy+13,17,5,0,0,7);ctx.fill();
+  // water arcs falling from the bowl
+  ctx.strokeStyle='rgba(190,230,255,.75)';ctx.lineWidth=1.8;ctx.lineCap='round';
+  for(const s of[-1,1]){
+    ctx.beginPath();ctx.moveTo(cx+s*4,cy-16);
+    ctx.quadraticCurveTo(cx+s*15,cy-12,cx+s*19,cy+6);ctx.stroke();
+    const ph=((now/620)+(s>0?.5:0))%1;
+    ctx.fillStyle='rgba(220,242,255,.9)';
+    ctx.beginPath();ctx.arc(cx+s*(4+15*ph),cy-16+22*ph*ph,1.7,0,7);ctx.fill();
+  }
+  // pillar and bowl
+  ctx.fillStyle='#8d99ae';ctx.fillRect(cx-4,cy-10,8,22);
+  ctx.fillStyle='#76859c';ctx.fillRect(cx+1,cy-10,3,22);
+  ctx.fillStyle='#a7b4c8';ctx.beginPath();ctx.ellipse(cx,cy+12,13,4,0,0,7);ctx.fill();
+  ctx.fillStyle='#8d99ae';ctx.beginPath();ctx.ellipse(cx,cy-12,11,4.4,0,0,7);ctx.fill();
+  ctx.fillStyle='#4aa3df';ctx.beginPath();ctx.ellipse(cx,cy-13,8.6,3.2,0,0,7);ctx.fill();
+  // gold star spout, gently bobbing
+  const sy=cy-24+Math.sin(now/520)*1.2;
+  ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(cx,sy);
+  ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.6:6.2;
+    ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#c99a2e';ctx.lineWidth=1.1;ctx.stroke();ctx.restore();
+  ctx.fillStyle='rgba(255,240,180,'+(.55+.45*Math.sin(now/380))+')';
+  ctx.beginPath();ctx.arc(cx,sy,1.6,0,7);ctx.fill();
+  // coin toss / gaze ripple
+  const age=now-fountainFx;
+  if(age>=0&&age<1700){
+    const px=player.x*TS,py=player.y*TS-14;
+    if(fountainCoin&&age<620){const k=age/620; // coin arcs from Mon into the water
+      const x=px+(cx-px)*k,y=py+(cy+4-py)*k-Math.sin(k*Math.PI)*34;
+      ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.ellipse(x,y,3.4,3.4*Math.abs(Math.cos(k*9))+.8,0,0,7);ctx.fill();
+      ctx.strokeStyle='#c99a2e';ctx.lineWidth=1;ctx.stroke();}
+    for(let i=0;i<3;i++){const k=(age-420-i*260)/760;
+      if(k<0||k>1)continue;
+      ctx.strokeStyle='rgba(220,242,255,'+(.75*(1-k))+')';ctx.lineWidth=2;
+      ctx.beginPath();ctx.ellipse(cx,cy+5,5+k*24,(5+k*24)*.36,0,0,7);ctx.stroke();}
+    for(let i=0;i<6;i++){const k=(age-380)/1200;
+      if(k<0||k>1)continue;
+      ctx.fillStyle='rgba(255,243,196,'+(1-k)+')';
+      ctx.beginPath();ctx.arc(cx-16+i*6.4+Math.sin(now/300+i)*2,cy+2-k*26,1.7,0,7);ctx.fill();}
+  }
+}
 let last=performance.now(),lastStepBeat=-1;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -2645,6 +2754,7 @@ function loop(now){
     if('#RHDFSGCobT*NLOP I'.replace(' ','').includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS,ty*TS,tx,ty,'object')});
   }
   for(const n of curNpcs())items.push({y:n.y+.45,f:()=>drawBlob(n.x*TS,n.y*TS,n.c,false,n.dir,n.frame,n.key)});
+  if(curMap==='starry')items.push({y:9.4,f:()=>drawFountain(now)});
   if(flags.luna.joined){
     // follower: the point ~0.95 tiles behind Mon along the walked trail
     let fp={x:player.x,y:player.y+.95,dir:'up'},acc=0;
