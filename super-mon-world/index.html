@@ -3298,9 +3298,9 @@ function snowBossCollapse(){
   /* defeating the boss clears the course: no goal gate beyond */
   clearCourse(false);
 }
-/* Boss snowballs roll at half the 2-1 snowball speed: 70 in
-   phase 1, 75 in phase 2, 80 in phase 3, spinning or not. */
-function bossSnowballSpeed(){ return 65+boss.phase*5; }
+/* Boss snowballs roll at speed 110 in every phase,
+   spinning or not. */
+function bossSnowballSpeed(){ return 110; }
 function rollBossSnowball(dir,speed){
   var b=boss, cx=b.x+b.w/2, r=32;
   bossSnowballs.push({x:cx+dir*(b.w/2+6)-r,y:GROUND_Y*TILE-r*2,w:r*2,h:r*2,
@@ -3407,9 +3407,9 @@ function updateSnowBoss(dt){
     if(b.t<=0){ b.mode='idle'; b.t=0; b.spinAngle=0; b.throwT=1.0; }
   }else if(b.mode==='idle'){
     b.dir=pcx<cx?-1:1;
-    /* normally approach Shiro, stopping at a fair distance */
+    /* normally approach Shiro at speed 80, stopping at a fair distance */
     var gap=Math.abs(pcx-cx);
-    if(gap>170) b.x+=b.dir*(52+b.phase*10)*dt;
+    if(gap>170) b.x+=b.dir*80*dt;
     b.homeX=b.x;
     b.throwT-=dt;
     if(b.throwT<=0&&bossSnowballs.length===0){
