@@ -148,6 +148,9 @@ const HAIR_COLORS=['#4a2f1d','#14100c','#8a5a2b','#e8c25a','#e5382b','#3a7bd5','
 const CLOTH_COLORS=['#e8452c','#3a7bd5','#43a047','#f2b705','#8e5bb5','#f27bb5','#17a2a2','#f5f0e0'];
 const SKIN_COLORS=['#ffe3c8','#ffd9ae','#e8b07d','#b97a4a'];
 const app={name:'',hair:0,hairColor:0,clothes:1,skin:1,eyes:0};
+try{const saved=JSON.parse(localStorage.getItem('muse-no-mori-char')||'null');
+ if(saved&&typeof saved==='object'){for(const k of Object.keys(app))if(saved[k]!==undefined)app[k]=saved[k];}}catch(e){}
+function saveChar(){try{localStorage.setItem('muse-no-mori-char',JSON.stringify(app));}catch(e){}}
 let state='create';
 if(typeof THREE==='undefined'){$('loadErr').textContent=T[lang].loadErr;$('loadErr').style.display='block';}
 /* ================= 3D ================= */
@@ -2837,6 +2840,7 @@ function startPlay(){
     return;
   }
   state='play';
+  saveChar();
   ensureAudio();
   refreshPlayerTag();
   $('create').style.display='none';setPadFocus(null);
