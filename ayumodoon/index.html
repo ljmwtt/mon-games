@@ -410,6 +410,8 @@
   #padGyroBtn.unsupported { opacity:.72; }
   #padGyroStatus { margin:-4px 0 12px; font-size:12.5px; line-height:1.55;
     color:#cbd5e1; text-align:center; }
+  #padGyroLive { margin:-6px 0 12px; font-size:12.5px; line-height:1.55;
+    color:#7dd3fc; text-align:center; font-variant-numeric:tabular-nums; min-height:19px; }
   @media (max-height:600px) {
     #sensOverlay .panel { padding:8px 18px 8px; overflow-y:auto; }
     #sensOverlay h2 { font-size:20px; margin-bottom:5px; }
@@ -417,6 +419,7 @@
     .sensHead { margin-bottom:0; font-size:13.5px; line-height:1.25; }
     .sensRow input[type="range"] { height:20px; }
     #padGyroStatus { margin:-1px 0 4px; font-size:11px; line-height:1.35; }
+    #padGyroLive { margin:0 0 4px; font-size:11px; line-height:1.35; min-height:15px; }
     #sensNote { margin-bottom:4px; font-size:11px; line-height:1.35; }
     .sensBtns button { min-height:36px; }
   }
@@ -549,6 +552,7 @@
       <input id="padGyroSensRange" type="range" min="-5" max="5" step="0.5" value="0">
     </div>
     <p id="padGyroStatus" role="status"></p>
+    <p id="padGyroLive" aria-hidden="true"></p>
     <p id="sensNote">設定はこの端末に保存されます。コントローラーはYで開き、十字キー／左スティックで選び、左右で変えられます。</p>
     <div class="sensBtns">
       <button class="ghostBtn" id="sensReset" type="button">標準に戻す</button>
@@ -631,10 +635,12 @@ var STR = {
     padGyroTitle:"コントローラー自体のジャイロを接続",
     padGyroPhone:"スマホではコントローラージャイロは使えません。コントローラーをつなぐと、照準は右スティック上下左右だけになります。",
     padGyroPhonePad:"スマホ＋コントローラー：照準は右スティック上下左右だけです。スマホ本体ジャイロは使いません。Yで視点リセット。",
-    padGyroReady:"コントローラージャイロ：接続済み。右スティック左右＋ジャイロで照準、Yで視点リセット。",
+    padGyroReady:"コントローラージャイロ：接続済み。右スティック左右＋ジャイロで照準、Yで視点リセット。🎮ボタンでオン／オフを切り替えられます。感度画面で動きの数値を確認できます。",
     padGyroWaiting:"コントローラージャイロ：接続待ち。🎮接続を押して、対応コントローラーを選んでください（パソコンのChrome／Edge／Opera）。",
     padGyroNoWebHid:"コントローラージャイロ：このブラウザでは使えません。パソコンのChrome／Edge／Operaで🎮接続を押してください。右スティック照準は使えます。",
-    padGyroError:"コントローラージャイロ：接続できませんでした。ほかのアプリが使用中でないか確かめて、もう一度🎮接続を押してください。",
+    padGyroError:"コントローラージャイロ：信号が届いていません。ほかのアプリが使用中でないか確かめて、🎮ボタンをもう一度押してください。信号が戻れば自動で復帰します。",
+    padGyroConnecting:"コントローラージャイロ：接続中…コントローラーを少し動かしてみてください。",
+    padGyroLive:function(name,yaw,pitch,hz){ return "接続中："+name+"　ヨー "+yaw+"°/s　ピッチ "+pitch+"°/s　"+hz+"Hz"; },
     sensNote:"感度は-5〜5（0.5刻み）で、この端末に保存されます。メニューではYで開き、十字キー／左スティックで選び、左右で変えられます。",
     sensReset:"標準に戻す", sensClose:"閉じる" },
   en:{ tagline:"Turf War",
@@ -686,10 +692,12 @@ var STR = {
     padGyroTitle:"Connect the controller's own gyro",
     padGyroPhone:"Controller gyro is unavailable on a phone. Connect a controller and aim uses only the right stick in all directions.",
     padGyroPhonePad:"Phone + controller: aim uses only the right stick in all directions. The phone gyro is not used. Y resets the view.",
-    padGyroReady:"Controller gyro: connected. Aim with right-stick left/right + gyro; Y resets the view.",
+    padGyroReady:"Controller gyro: connected. Aim with right-stick left/right + gyro; Y resets the view. The 🎮 button toggles it on/off. Live readings are in the sensitivity screen.",
     padGyroWaiting:"Controller gyro: not connected. Press 🎮 Connect and choose a supported controller (Chrome / Edge / Opera on a computer).",
     padGyroNoWebHid:"Controller gyro: unavailable in this browser. Use Chrome / Edge / Opera on a computer and press 🎮 Connect. Right-stick aim still works.",
-    padGyroError:"Controller gyro: could not connect. Check no other app is holding the controller, then press 🎮 Connect again.",
+    padGyroError:"Controller gyro: no signal arriving. Check no other app is holding the controller, then press the 🎮 button again. It recovers automatically when the signal returns.",
+    padGyroConnecting:"Controller gyro: connecting… try moving the controller a little.",
+    padGyroLive:function(name,yaw,pitch,hz){ return "Connected: "+name+"  yaw "+yaw+"°/s  pitch "+pitch+"°/s  "+hz+"Hz"; },
     sensNote:"Sensitivity is -5 to 5 in 0.5 steps, saved on this device. In the menu, open with Y, choose with the D-pad / left stick and change with left / right.",
     sensReset:"Reset", sensClose:"Close" }
 };
@@ -2399,8 +2407,10 @@ function gyroAimActive(){
      vertical axis is handed to that gyro. On a phone with a controller
      this is false: the right stick keeps up/down as well as left/right. */
   if(phonePadStickOnly()) return false;
-  return !!(gyroOn&&((gyroCalibrated&&gyroHasDev)||
-    (typeof padGyroActive!=="undefined"&&padGyroActive)));
+  var padFresh=(typeof padGyroActive!=="undefined"&&padGyroActive&&
+    typeof padGyroLastReportAt!=="undefined"&&
+    performance.now()-padGyroLastReportAt<1500);
+  return !!(gyroOn&&((gyroCalibrated&&gyroHasDev)||padFresh));
 }
 function resetView(){
   if(state!=="playing") return;
@@ -2506,11 +2516,14 @@ var padGyroActive=false, padGyroName="", padGyroYawRate=0, padGyroPitchRate=0;
 var padGyroState=padGyroSupported?"waiting":"unsupported";
 var padGyroDevice=null, padGyroHandler=null, padGyroLastT=0, padGyroCounter=0;
 var padGyroBias={yaw:0,pitch:0};
+var padGyroLastReportAt=0, padGyroReportCount=0, padGyroHz=0, padGyroHzWindowStart=0;
+var padGyroPrevRate=null, padGyroLiveTimer=0;
 var PAD_GYRO_FILTERS=[
   {vendorId:0x054c,productId:0x0ce6},  /* DualSense */
   {vendorId:0x054c,productId:0x0df2},  /* DualSense Edge */
   {vendorId:0x054c,productId:0x05c4},  /* DualShock 4 v1 */
   {vendorId:0x054c,productId:0x09cc},  /* DualShock 4 v2 */
+  {vendorId:0x054c,productId:0x0ba0},  /* DualShock 4 wireless adapter */
   {vendorId:0x057e,productId:0x2006},  /* Joy-Con (L) */
   {vendorId:0x057e,productId:0x2007},  /* Joy-Con (R) */
   {vendorId:0x057e,productId:0x2009}   /* Switch Pro Controller */
@@ -2518,7 +2531,8 @@ var PAD_GYRO_FILTERS=[
 function padGyroKind(device){
   if(!device) return "";
   if(device.vendorId===0x057e) return "nintendo";
-  if(device.productId===0x05c4||device.productId===0x09cc) return "ds4";
+  if(device.productId===0x05c4||device.productId===0x09cc||
+     device.productId===0x0ba0) return "ds4";
   return "dualsense";
 }
 function updatePadGyroUI(){
@@ -2529,6 +2543,7 @@ function updatePadGyroUI(){
     btn.textContent=stickOnly?T("padStickOnly")
       :padGyroState==="ready"?(gyroOn?T("padGyroOn"):T("padGyroOff"))
       :(phoneDevice||padGyroState==="unsupported")?T("padGyroUnsupported"):T("padGyroConnect");
+    btn.setAttribute("aria-label",btn.textContent);
     btn.title=stickOnly?T("stickAimTitle"):T("padGyroTitle");
     btn.classList.toggle("on",padGyroState==="ready"||stickOnly);
     btn.classList.toggle("unsupported",(phoneDevice||padGyroState==="unsupported")&&!stickOnly);
@@ -2538,14 +2553,31 @@ function updatePadGyroUI(){
       :padGyroState==="ready"?T("padGyroReady")
       :phoneDevice?T("padGyroPhone")
       :padGyroState==="unsupported"?T("padGyroNoWebHid")
+      :padGyroState==="connecting"?T("padGyroConnecting")
       :padGyroState==="error"?T("padGyroError"):T("padGyroWaiting");
   }
+  if(typeof renderPadGyroLive==="function") renderPadGyroLive();
   updateGyroBtn();
 }
 function setPadGyroState(next){
   padGyroState=next;
   padGyroActive=(next==="ready");
   updatePadGyroUI();
+  renderPadGyroLive();
+}
+/* Live readout in the sensitivity screen, so a real controller can be
+   checked in the menu: move the pad and yaw/pitch should move with it. */
+function renderPadGyroLive(){
+  var el=document.getElementById("padGyroLive");
+  if(!el) return;
+  var overlay=document.getElementById("sensOverlay");
+  if(!overlay||overlay.hidden||padGyroState!=="ready"){
+    el.textContent=""; return;
+  }
+  function fmt(v){ return (v>0?"+":"")+v.toFixed(1); }
+  el.textContent=T("padGyroLive")(padGyroName||"controller",
+    fmt(padGyroYawRate-padGyroBias.yaw),fmt(padGyroPitchRate-padGyroBias.pitch),
+    Math.round(padGyroHz));
 }
 /* Raw gyro counts -> degrees/second. Sony pads: ~16.384 counts per deg/s.
    Nintendo pads: three IMU samples per 0x30 report, ~14.2842 counts per
@@ -2576,18 +2608,28 @@ function parseNintendoGyro(reportId,data){
 }
 function feedPadGyro(yawDps,pitchDps,dt){
   padGyroYawRate=yawDps; padGyroPitchRate=pitchDps;
-  if(!isFinite(yawDps)||!isFinite(pitchDps)||!(dt>0)) return;
-  /* learn resting bias only while the pad is effectively still */
-  if(Math.abs(yawDps-padGyroBias.yaw)<1.5&&Math.abs(pitchDps-padGyroBias.pitch)<1.5){
-    padGyroBias.yaw+=(yawDps-padGyroBias.yaw)*0.01;
-    padGyroBias.pitch+=(pitchDps-padGyroBias.pitch)*0.01;
+  if(!isFinite(yawDps)||!isFinite(pitchDps)) return;
+  /* Learn the resting bias while the pad is effectively still: rates are
+     small AND steady between reports. The steadiness test lets a pad
+     whose resting offset starts several deg/s from zero still converge,
+     instead of drifting forever outside the old +-1.5 deg/s window.
+     Bias is clamped so a slow constant turn can never be learned away
+     into a large false offset. */
+  var prev=padGyroPrevRate;
+  padGyroPrevRate={yaw:yawDps,pitch:pitchDps};
+  if(prev&&Math.abs(yawDps)<8&&Math.abs(pitchDps)<8&&
+     Math.abs(yawDps-prev.yaw)<0.8&&Math.abs(pitchDps-prev.pitch)<0.8){
+    padGyroBias.yaw=clamp(padGyroBias.yaw+(yawDps-padGyroBias.yaw)*0.02,-6,6);
+    padGyroBias.pitch=clamp(padGyroBias.pitch+(pitchDps-padGyroBias.pitch)*0.02,-6,6);
   }
-  if(state!=="playing"||!gyroOn) return;
+  if(!(dt>0)||state!=="playing"||!gyroOn) return;
   var yaw=yawDps-padGyroBias.yaw, pitch=pitchDps-padGyroBias.pitch;
-  if(Math.abs(yaw)<1.2) yaw=0;
-  if(Math.abs(pitch)<1.2) pitch=0;
+  /* smooth deadzone: subtract it instead of cutting, so aim does not
+     jump by the deadzone size when a slow turn starts */
+  yaw=Math.sign(yaw)*Math.max(0,Math.abs(yaw)-1.0);
+  pitch=Math.sign(pitch)*Math.max(0,Math.abs(pitch)-1.0);
   if(!yaw&&!pitch) return;
-  var k=Math.PI/180*sensMult(padGyroSens)*Math.min(dt,0.05);
+  var k=Math.PI/180*sensMult(padGyroSens)*Math.min(dt,0.08);
   applyCamDelta(yaw*k,pitch*k);
 }
 function padGyroReportLength(device,reportId,fallback){
@@ -2635,10 +2677,20 @@ async function initPadGyroDevice(device){
     try{ await nintendoSubcommand(device,0x03,0x30); }catch(e){} /* full report */
     await delayMs(60);
     try{ await nintendoSubcommand(device,0x40,0x01); }catch(e){} /* IMU on */
+  }else if(kind==="ds4"){
+    /* Reading the calibration feature report switches a Bluetooth
+       DualShock 4 from the short report to the full 0x11 report that
+       carries the gyro. The calibration report id differs by transport
+       (USB 0x02, Bluetooth 0x05 in SDL's PS4 driver), and WebHID does
+       not say which transport this is, so read both; the wrong one
+       simply fails and is ignored. Reading only 0x02 left Bluetooth
+       pads stuck on the short report with no gyro at all. */
+    try{ await device.receiveFeatureReport(0x05); }catch(e){}
+    try{ await device.receiveFeatureReport(0x02); }catch(e){}
   }else{
-    /* Reading the calibration feature report switches Bluetooth Sony pads
-       from the short report to the full report that carries the gyro. */
-    try{ await device.receiveFeatureReport(kind==="ds4"?0x02:0x05); }catch(e){}
+    /* DualSense: calibration feature report 0x05 switches Bluetooth
+       pads from the short report to the full 0x31 gyro report. */
+    try{ await device.receiveFeatureReport(0x05); }catch(e){}
   }
 }
 async function attachPadGyro(device){
@@ -2647,8 +2699,19 @@ async function attachPadGyro(device){
   padGyroDevice=device;
   padGyroName=device.productName||"";
   padGyroBias={yaw:0,pitch:0};
-  padGyroLastT=0;
-  if(!device.opened) await device.open();
+  padGyroPrevRate=null;
+  padGyroLastT=0; padGyroLastReportAt=0;
+  padGyroHz=0; padGyroReportCount=0; padGyroHzWindowStart=performance.now();
+  setPadGyroState("connecting");
+  try{
+    if(!device.opened) await device.open();
+  }catch(e){
+    /* do not leave a half-attached device behind: the next click must
+       be a fresh connect attempt, not a silent detach */
+    if(padGyroDevice===device){ padGyroDevice=null; padGyroName=""; }
+    setPadGyroState("error");
+    throw e;
+  }
   if(padGyroHandler) device.removeEventListener("inputreport",padGyroHandler);
   padGyroHandler=function(event){
     if(padGyroDevice!==device) return;
@@ -2658,10 +2721,21 @@ async function attachPadGyro(device){
       :parseSonyGyro(event.reportId,event.data,kind);
     if(!g) return;
     var now=performance.now();
-    var dt=padGyroLastT?Math.min(0.05,(now-padGyroLastT)/1000):0;
+    var rawDt=padGyroLastT?(now-padGyroLastT)/1000:0;
+    /* after a stall (tab switch, pad sleep) the first report must not
+       integrate the whole gap into one camera jump */
+    var dt=(rawDt>0&&rawDt<=0.25)?rawDt:0;
     padGyroLastT=now;
+    padGyroLastReportAt=now;
+    padGyroReportCount++;
+    if(now-padGyroHzWindowStart>=1000){
+      padGyroHz=padGyroReportCount*1000/(now-padGyroHzWindowStart);
+      padGyroReportCount=0; padGyroHzWindowStart=now;
+      renderPadGyroLive();
+    }
     if(padGyroState!=="ready") setPadGyroState("ready");
     feedPadGyro(g.yaw,g.pitch,dt);
+    if(now-padGyroLiveTimer>250){ padGyroLiveTimer=now; renderPadGyroLive(); }
   };
   device.addEventListener("inputreport",padGyroHandler);
   await initPadGyroDevice(device);
@@ -2673,6 +2747,7 @@ async function detachPadGyro(){
   var device=padGyroDevice;
   padGyroDevice=null; padGyroName="";
   padGyroYawRate=0; padGyroPitchRate=0;
+  padGyroLastReportAt=0; padGyroHz=0; padGyroPrevRate=null;
   if(device&&padGyroHandler){
     try{ device.removeEventListener("inputreport",padGyroHandler); }catch(e){}
   }
@@ -2689,7 +2764,23 @@ async function detachPadGyro(){
       updatePadGyroUI();
       return;
     }
-    if(padGyroDevice){ await detachPadGyro(); return; }
+    if(padGyroDevice&&padGyroState==="ready"){
+      /* the button reads gyro ON/OFF once connected, so it toggles */
+      gyroOn=!gyroOn;
+      requestGyroRecalibrate();
+      updatePadGyroUI();
+      return;
+    }
+    if(padGyroDevice){
+      /* attached but no signal: re-run the device init (for example the
+         Sony calibration read) instead of forcing a disconnect */
+      setPadGyroState("connecting");
+      try{ await initPadGyroDevice(padGyroDevice); }catch(e){}
+      setTimeout(function(){
+        if(padGyroDevice&&padGyroState!=="ready") setPadGyroState("error");
+      },3000);
+      return;
+    }
     try{
       var devices=await navigator.hid.requestDevice({filters:PAD_GYRO_FILTERS});
       if(!devices||!devices.length){ setPadGyroState("waiting"); return; }
@@ -2698,6 +2789,14 @@ async function detachPadGyro(){
       setPadGyroState("error");
     }
   });
+  /* watchdog: a pad that stops sending (sleep, Bluetooth drop without a
+     disconnect event) must not keep the right stick's vertical axis */
+  setInterval(function(){
+    if(padGyroState==="ready"&&padGyroLastReportAt&&
+       performance.now()-padGyroLastReportAt>2500){
+      setPadGyroState("error");
+    }
+  },1000);
   if(padGyroSupported){
     navigator.hid.addEventListener("disconnect",function(event){
       if(padGyroDevice&&event.device===padGyroDevice) detachPadGyro();
@@ -2719,7 +2818,14 @@ window.__padGyroTest={
   parseSonyGyro:parseSonyGyro,
   parseNintendoGyro:parseNintendoGyro,
   feed:feedPadGyro,
-  setState:setPadGyroState
+  setState:setPadGyroState,
+  snapshot:function(){
+    return {state:padGyroState,active:padGyroActive,name:padGyroName,
+      yawRate:padGyroYawRate,pitchRate:padGyroPitchRate,
+      bias:{yaw:padGyroBias.yaw,pitch:padGyroBias.pitch},
+      hz:padGyroHz,gyroOn:gyroOn,
+      lastReportAgeMs:padGyroLastReportAt?performance.now()-padGyroLastReportAt:null};
+  }
 };
 
 /* ================= input ================= */
