@@ -6206,9 +6206,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
-  if(dest&&toCourse===8) return [leg(from,{x:140,y:280},n)]; /* climb up to the wall */
-  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:428,y:70},n)]; /* steep falls climb */
-  if(fromCourse===8&&toCourse===6) return [leg(from,{x:428,y:70},n)]; /* steep falls descent */
+  if(dest&&toCourse===8) return [{a:from,c:{x:120,y:300},c2:{x:190,y:180},b:n}]; /* climb up to the wall */
+  if(dest&&fromCourse===6&&toCourse===6) return [{a:from,c:{x:420,y:90},c2:{x:422,y:56},b:n}]; /* steep falls climb */
+  if(fromCourse===8&&toCourse===6) return [{a:from,c:{x:420,y:90},c2:{x:422,y:56},b:n}]; /* steep falls descent */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
@@ -6236,9 +6236,17 @@ function mapShiroPos(){
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   var legs=mapWalk.legs, seg=Math.min(legs.length-1,Math.floor(e*legs.length));
   var lt=e*legs.length-seg, L=legs[seg];
-  var x=(1-lt)*(1-lt)*L.a.x+2*(1-lt)*lt*L.c.x+lt*lt*L.b.x;
-  var y=(1-lt)*(1-lt)*L.a.y+2*(1-lt)*lt*L.c.y+lt*lt*L.b.y;
-  var tanX=2*(1-lt)*(L.c.x-L.a.x)+2*lt*(L.b.x-L.c.x);
+  var x,y,tanX;
+  if(L.c2){
+    var u=1-lt;
+    x=u*u*u*L.a.x+3*u*u*lt*L.c.x+3*u*lt*lt*L.c2.x+lt*lt*lt*L.b.x;
+    y=u*u*u*L.a.y+3*u*u*lt*L.c.y+3*u*lt*lt*L.c2.y+lt*lt*lt*L.b.y;
+    tanX=3*u*u*(L.c.x-L.a.x)+6*u*lt*(L.c2.x-L.c.x)+3*lt*lt*(L.b.x-L.c2.x);
+  }else{
+    x=(1-lt)*(1-lt)*L.a.x+2*(1-lt)*lt*L.c.x+lt*lt*L.b.x;
+    y=(1-lt)*(1-lt)*L.a.y+2*(1-lt)*lt*L.c.y+lt*lt*L.b.y;
+    tanX=2*(1-lt)*(L.c.x-L.a.x)+2*lt*(L.b.x-L.c.x);
+  }
   return {x:x,y:y,face:tanX>=0?1:-1,walking:true};
 }
 function startMapWalk(from,dest,next,fromCourse){
