@@ -1874,11 +1874,9 @@ function buildCourse8(){
   coinRow(80,78,5); blocks(90,77,'?'); blocks(97,79,'S');
   coinRow(103,79,3); coinCol(105,77,3);
   blocks(117,57,'M'); coinRow(115,36,3); coinRow(115,68,3);
-  /* gimmicks as in map23: fish, urchins, moving platforms, spikes */
+  /* gimmicks: fish, urchins, spikes (no lifts underwater) */
   fish(28,29); fish(65,76);
   enemyAt('spike',41,43); enemyAt('spike',117,75);
-  movingPlat(46,53,'x',4,4,0,5);
-  movingPlat(114,47,'y',6,5,0,6);
   [83,85,87,89,91].forEach(function(sx){ enemyAt('spike',sx,85); });
   bigCoins=[
     {x:20*TILE+16,y:18*TILE+16,taken:false},
