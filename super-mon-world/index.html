@@ -5910,8 +5910,12 @@ function drawSnowMap(){
      node, still locked until that course is built. A road, its
      scenery and its node appear only once that goal is cleared. */
   function snowRoad(open,x1,y1,c1x,c1y,c2x,c2y,x2,y2){
+    ctx.lineCap='round'; ctx.setLineDash([2,15]);
+    ctx.strokeStyle='rgba(90,70,40,0.55)'; ctx.lineWidth=open?14:9;
+    ctx.beginPath(); ctx.moveTo(x1,y1);
+    ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2); ctx.stroke();
     ctx.strokeStyle=open?'#f3d9ae':'rgba(200,215,230,0.55)';
-    ctx.lineWidth=open?11:7; ctx.setLineDash([2,15]);
+    ctx.lineWidth=open?11:7;
     ctx.beginPath(); ctx.moveTo(x1,y1);
     ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
     ctx.stroke(); ctx.setLineDash([]);
@@ -5920,6 +5924,9 @@ function drawSnowMap(){
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
+  /* once the falls are cleared, the road climbs up from the 2-3
+     node toward the top of the falls (up on the d-pad) */
+  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,408,104,414,84,420,66);
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapCloudBlend;
   if(save.cleared[6]){
@@ -5928,7 +5935,6 @@ function drawSnowMap(){
        node and cloud picture live only in the falls-top map,
        never on the outside snow map; the road is not passable
        until the wall is gone. */
-    snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,436,112,450,92,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y+10);
     /* frozen cloud picture behind the 2-5 node */
     var qx=MAP_NODES_2[4].x, qy=MAP_NODES_2[4].y;
     circle(qx,qy+22,30,'rgba(196,233,251,0.97)');
@@ -5952,6 +5958,10 @@ function drawSnowMap(){
       ctx.beginPath(); ctx.moveTo(qx+it[0]-5,qy+10); ctx.lineTo(qx+it[0],qy+10-it[1]);
       ctx.lineTo(qx+it[0]+5,qy+10); ctx.closePath(); ctx.fill();
     });
+    snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,406,104,412,96,420,108);
+    /* past the wall the road continues up to the node; drawn dim
+       while the wall still blocks it */
+    snowRoad(!!save.cleared[7],420,108,436,88,448,78,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y+10);
     if(!save.cleared[7]){
       var bx=440, by=104;
       ctx.fillStyle='#9fd4f2';
@@ -5985,7 +5995,7 @@ function drawSnowMap(){
     var i=stageCourses(1)[k];
     if(!courseVisible(i)) return;
     ctx.save();
-    ctx.globalAlpha=i===6?Math.max(mapCloudBlend,outsideAlpha)
+    ctx.globalAlpha=i===6?outsideAlpha
       :COURSES[i].mapScene==='cave'?Math.max(mapSceneBlend,outsideAlpha)
       :COURSES[i].mapScene==='lake'?mapSceneBlend
       :COURSES[i].mapScene==='cloud'?mapCloudBlend
@@ -6208,7 +6218,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     var ctrl={'4-5':{x:248,y:208},'5-4':{x:248,y:208},
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
-              '6-8':{x:434,y:118},'8-6':{x:434,y:118}};
+              '6-8':{x:410,y:96},'8-6':{x:410,y:96}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
     /* longer trips walk the branch graph back through 2-1 */
@@ -6233,6 +6243,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
+  if(dest&&toCourse===8) return [leg(from,{x:406,y:104},n)]; /* climb up to the wall */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
@@ -6254,7 +6265,8 @@ function mapShiroPos(){
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
     }
-    mapWalk=null; return {x:n.x,y:n.y,face:1,walking:false};
+    var endPos=mapWalk.dest||n; mapWalk=null;
+    return {x:endPos.x,y:endPos.y,face:1,walking:false};
   }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   var legs=mapWalk.legs, seg=Math.min(legs.length-1,Math.floor(e*legs.length));
@@ -6271,14 +6283,36 @@ function startMapWalk(from,dest,next,fromCourse){
   legs.forEach(function(L){ dist+=Math.hypot(L.b.x-L.a.x,L.b.y-L.a.y); });
   if(dist<4&&!next){ mapWalk=null; return; }
   mapWalk={from:{x:from.x,y:from.y},legs:legs,to:selectedCourse,dest:dest||null,next:next||null,
-           t0:performance.now(),dur:Math.max(350,Math.min(1500,dist*3.2))};
+           t0:performance.now(),dur:Math.max(650,Math.min(1500,dist*3.2))};
 }
 /* branch pick on the snow map: from 2-1, up takes the upper road to
    the falls, down takes the lower road to the cave. From either
    branch end there is no sideways move — back through 2-1 first. */
 function selectBranch(dir){
+  if(selectedStage!==1){ sfx('bump'); return; }
+  /* up from the falls (2-3) climbs to the top of the falls: the
+     map switches and Shiro walks up the road to just before the
+     pillar's ice wall, or on to the 2-5 node once 2-4 is cleared.
+     Down from the top returns to the falls. */
+  if(dir==='up'&&selectedCourse===6&&courseVisible(8)){
+    if(courseLocked(8)){ walkToIceWall(); return; }
+    var fp6=mapShiroPos();
+    mapStopPos=null;
+    selectedCourse=8;
+    startMapWalk(fp6,null,null,6);
+    if(state==='title') refreshMapOverlay();
+    return;
+  }
+  if(dir==='down'&&selectedCourse===8){
+    var fp8=mapShiroPos();
+    mapStopPos=null;
+    selectedCourse=6;
+    startMapWalk(fp8,null,null,8);
+    if(state==='title') refreshMapOverlay();
+    return;
+  }
   var target=(dir==='up'?6:5);
-  if(selectedStage!==1||selectedCourse!==4||!courseVisible(target)){ sfx('bump'); return; }
+  if(selectedCourse!==4||!courseVisible(target)){ sfx('bump'); return; }
   var fromPos=mapShiroPos();
   mapStopPos=null;
   selectedCourse=target;
@@ -6966,8 +7000,8 @@ function walkToIceWall(){
      to just before the ice wall there; the 2-5 node itself stays
      out of reach until 2-4 is cleared */
   selectedCourse=8;
-  mapStopPos={x:428,y:122};
-  startMapWalk(fromPos,{x:428,y:122},null,fromCourse);
+  mapStopPos={x:420,y:108};
+  startMapWalk(fromPos,{x:420,y:108},null,fromCourse);
   sfx('bump');
   if(state==='title') refreshMapOverlay();
 }
@@ -6982,11 +7016,9 @@ function selectCourse(i){
     if(d0>0){
       if(selectedCourse===4&&courseVisible(5)) target=5;
       else if(selectedCourse===5&&courseVisible(7)) target=7;
-      else if(selectedCourse===6&&courseVisible(8)&&!courseLocked(8)) target=8;
     }else if(d0<0){
       if(selectedCourse===5||selectedCourse===6) target=4;
       else if(selectedCourse===7) target=5;
-      else if(selectedCourse===8) target=6;
     }
     if(target!==null){
       mapStopPos=null;
@@ -6995,7 +7027,6 @@ function selectCourse(i){
       if(state==='title') refreshMapOverlay();
       return;
     }
-    if(d0>0&&selectedCourse===6&&courseVisible(8)&&courseLocked(8)){ walkToIceWall(); return; }
     if(d0>0||selectedCourse!==4){ sfx('bump'); return; }
     /* left from 2-1 falls through to the stage crossing below */
   }
@@ -7154,6 +7185,9 @@ cv.addEventListener('pointerdown',function(e){
     mx=mapView.camX+(e.clientX-r.left)/mapView.zoom;
     my=mapView.camY+(e.clientY-r.top)/mapView.zoom-34;
   }
+  /* tapping the upward road above the falls climbs to the top */
+  if(selectedStage===1&&selectedCourse===6&&courseVisible(8)&&mapCloudBlend<0.5&&
+     mx>360&&mx<480&&my<132){ selectBranch('up'); return; }
   var nodes=mapNodes(), list3=stageCourses(selectedStage);
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
