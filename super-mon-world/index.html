@@ -1273,8 +1273,12 @@ var lakeLeverPulled=false; /* 2-4: the great lever in the deepest cave */
 /* 2-4 water: the lake fills rows 12..79 between the rock walls;
    below it (rows 80+) is the air-filled deepest cave with the lever */
 function inLakeWater(p){
-  return courseIdx===7&&p.x+p.w/2>2*TILE&&p.x+p.w/2<34*TILE&&
-         p.y+p.h/2>12*TILE&&p.y+p.h/2<80*TILE;
+  if(courseIdx!==7) return false;
+  var cx=p.x+p.w/2, cy=p.y+p.h/2;
+  if(cx<=2*TILE||cy<=12*TILE||cy>=80*TILE) return false;
+  /* deepest cave is to the right of the water: below row 71 the
+     water ends at the rock partition x=26, exit is to the right */
+  return cy>71*TILE?cx<26*TILE:cx<34*TILE;
 }
 function buildLevel(){
   var c=COURSES[courseIdx];
@@ -1821,9 +1825,11 @@ function buildCourse8(){
   shelf(2,13,11); shelf(22,33,11); shelf(2,13,12); shelf(22,33,12);
   /* rock shelves zig-zagging down through the water (rows 12..79) */
   shelf(2,19,24); shelf(16,33,36); shelf(2,19,48); shelf(16,33,60); shelf(2,15,72);
-  /* deepest cave: rock ceiling under the water with the opening
-     on the right, so the water does not float over the cave */
-  shelf(2,27,80); shelf(2,27,81);
+  /* deepest cave to the right of the water: rock partition at
+     x26-27 with a swim-through opening at rows 76-79, cave
+     ceiling at row 71, floor at row 86 */
+  for(var py=60;py<92;py++){ if(py<76||py>79){ set(26,py,'hard'); set(27,py,'hard'); } }
+  shelf(28,33,71);
   ground(2,33,86);
   /* shore: learn the hole, berry before the dive */
   blocks(8,8,'M'); coinRow(4,9,4);
@@ -4029,7 +4035,9 @@ function drawLakeWater(){
   var y1=Math.max(0,top), y2=Math.min(VH,bot);
   var depth=clamp(cam.y/(80*TILE),0,1);
   ctx.fillStyle='rgba(80,160,220,'+(0.14+depth*0.08)+')';
-  ctx.fillRect(2*TILE-cam.x,y1,32*TILE,y2-y1);
+  var midY=71*TILE-cam.y;
+  if(y1<Math.min(y2,midY)) ctx.fillRect(2*TILE-cam.x,y1,32*TILE,Math.min(y2,midY)-y1);
+  if(y2>Math.max(y1,midY)) ctx.fillRect(2*TILE-cam.x,Math.max(y1,midY),24*TILE,y2-Math.max(y1,midY));
   if(top>-4&&top<VH){
     ctx.strokeStyle='rgba(196,233,251,0.9)'; ctx.lineWidth=2.5;
     ctx.beginPath();
