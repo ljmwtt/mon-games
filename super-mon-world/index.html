@@ -912,6 +912,12 @@ var boss=null, projectiles=[], shockwaves=[];
 var SAVE_KEY='super-mon-world-save-v1';
 var save={unlocked:1,cleared:[],big:{},secret:[],stars:[],form:'small',reserve:null};
 try{
+  if(/[?&]debug=world2\b/.test(location.search)){
+    localStorage.setItem(SAVE_KEY,JSON.stringify({unlocked:9,
+      cleared:[true,true,true,true,true,true,true,false,false],
+      big:{},secret:[],stars:[true],form:'small',reserve:null,
+      exits:{4:{a:true,b:true}}}));
+  }
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
     if(parsed&&typeof parsed==='object') save=parsed; }
@@ -5682,7 +5688,7 @@ function drawFallsTopMapScenery(alpha){
   ctx.fillStyle='#ffffff';
   ctx.beginPath(); ctx.ellipse(120,188,70,9,0,0,6.283); ctx.fill();
   ctx.beginPath(); ctx.ellipse(580,190,86,10,0,0,6.283); ctx.fill();
-  [[210,184,52],[262,184,40],[548,184,46]].forEach(function(pn){
+  [[110,184,52],[160,184,40],[548,184,46]].forEach(function(pn){
     R(pn[0]-3,pn[1]-10,6,10,'#5a3a1a');
     ctx.fillStyle='#1e6b4a';
     for(var t2=0;t2<3;t2++){
@@ -5718,7 +5724,7 @@ function drawSnowMap(){
      like the cave interior; 2-3 stays on the snow map. 2-5's node
      is up there by the pillar, on the frozen cloud */
   var cloudTarget=(selectedCourse===8&&courseVisible(selectedCourse))?1:0;
-  mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.07;
+  mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.2;
   if(Math.abs(cloudTarget-mapCloudBlend)<0.012) mapCloudBlend=cloudTarget;
   var mc=beginCourseMap();
   ctx.save(); ctx.translate(0,34);
@@ -5913,7 +5919,7 @@ function drawSnowMap(){
       circle(qx+cl[0]+cl[2]*0.8,qy+cl[1]+3,cl[2]*0.65,'rgba(255,255,255,0.92)');
       circle(qx+cl[0]-cl[2]*0.8,qy+cl[1]+4,cl[2]*0.6,'rgba(255,255,255,0.92)');
     });
-    snowRoad(true,60,340,140,320,200,240,222,150);
+    snowRoad(true,60,340,120,300,180,150,222,150);
     /* past the wall the road continues up to the node; drawn dim
        while the wall still blocks it */
     snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
@@ -6206,9 +6212,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
-  if(dest&&toCourse===8) return [leg(from,{x:170,y:260},n)]; /* climb up to the wall */
-  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:422,y:70},n)]; /* steep falls climb */
-  if(fromCourse===8&&toCourse===6) return [leg(from,{x:422,y:70},n)]; /* steep falls descent */
+  if(dest&&toCourse===8) return [leg(from,{x:150,y:240},n)]; /* climb up to the wall */
+  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:428,y:70},n)]; /* steep falls climb */
+  if(fromCourse===8&&toCourse===6) return [leg(from,{x:428,y:70},n)]; /* steep falls descent */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
@@ -6265,7 +6271,7 @@ function selectBranch(dir){
     var fp6=mapShiroPos();
     var locked=courseLocked(8);
     mapStopPos=locked?{x:222,y:150}:null;
-    startMapWalk(fp6,{x:424,y:28},
+    startMapWalk(fp6,{x:430,y:28},
       {stage:1,course:8,from:{x:60,y:340},fromCourse:6,
        dest:locked?{x:222,y:150}:null},6);
     if(state==='title') refreshMapOverlay();
@@ -6277,7 +6283,7 @@ function selectBranch(dir){
     /* walk down the road to the bottom left, then come down
        from above the falls on the snow map to 2-3 */
     startMapWalk(fp8,{x:60,y:340},
-      {stage:1,course:6,from:{x:424,y:28},fromCourse:8},8);
+      {stage:1,course:6,from:{x:430,y:28},fromCourse:8},8);
     if(state==='title') refreshMapOverlay();
     return;
   }
