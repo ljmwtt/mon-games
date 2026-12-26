@@ -4375,7 +4375,7 @@ function drawCaveBackground(){
     ctx.beginPath(); ctx.moveTo(sx-13,-2); ctx.lineTo(sx,-2); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
   }
   /* glowing crystals + motes */
-  for(var k=0;k<26;k++){
+  for(var k=0;k<14;k++){
     var cx=((k*89+41-cam.x*0.7)%(VW+80)+VW+80)%(VW+80)-40;
     var cy=36+((k*53)%190);
     var tw=0.55+0.45*Math.sin(frame*0.06+k*1.7);
@@ -4771,7 +4771,7 @@ function drawSummitBackground(){
     circle(bx+47,by-14,5,'#ffe8cc');
   }
   /* drifting leaves and feathers */
-  for(var k=0;k<26;k++){
+  for(var k=0;k<14;k++){
     var lx=((k*89+frame*(0.5+(k%3)*0.3)-cam.x*0.5)%(VW+40)+VW+40)%(VW+40)-20;
     var ly=((k*61+frame*(0.7+(k%4)*0.25))%(VH+30)+VH+30)%(VH+30)-15;
     ctx.save(); ctx.translate(lx,ly); ctx.rotate(Math.sin(frame*0.05+k)*0.9);
@@ -6600,112 +6600,175 @@ function drawCloudMapScenery(alpha){
   ctx.restore();
 }
 function drawFallsTopMapScenery(alpha){
-  /* the top of the frozen falls: frozen source plateau, a tall
-     the frozen cloud bank at the top,
-     and the fall dropping away below the lip */
-  ctx.save(); ctx.globalAlpha=alpha;
-  var g=ctx.createLinearGradient(0,-40,0,300);
-  g.addColorStop(0,'#4a7fc4'); g.addColorStop(0.55,'#9fc8ee'); g.addColorStop(1,'#dff2fc');
-  ctx.fillStyle=g; ctx.fillRect(-800,-200,2600,700);
-  circle(120,6,22,'rgba(240,250,255,0.95)');
-  circle(120,6,36,'rgba(196,233,251,0.35)');
-  /* drifting clouds, kept in the sky above the plateau so they
-     never sit behind the nodes or the road */
-  [[40,34],[150,18],[250,44],[340,16],[460,30],[560,52],[640,22],[90,62],[620,86]].forEach(function(cl){
-    circle(cl[0],cl[1],20,'rgba(255,255,255,0.92)');
-    circle(cl[0]+24,cl[1]+4,15,'rgba(255,255,255,0.92)');
-    circle(cl[0]-24,cl[1]+5,14,'rgba(255,255,255,0.92)');
-    R(cl[0]-36,cl[1]+5,72,13,'rgba(255,255,255,0.92)');
+  /* Candidate D, the ridge: a snow crest seen from diagonally
+     above, steep rock faces front and right, one frozen fall on
+     the front face, and the slope road descending the right face
+     from the 2-6 node. Node, hole and tap positions are unchanged;
+     only the scenery and the drawn descent road move. */
+  ctx.save(); ctx.globalAlpha=alpha; ctx.setLineDash([]);
+  var g=ctx.createLinearGradient(0,-80,0,300);
+  g.addColorStop(0,'#3f74bd'); g.addColorStop(0.55,'#8fc0ec');
+  g.addColorStop(1,'#e3f3fd');
+  ctx.fillStyle=g; ctx.fillRect(-800,-220,2600,760);
+  circle(72,-34,20,'rgba(240,250,255,0.95)');
+  circle(72,-34,34,'rgba(196,233,251,0.32)');
+  circle(72,-34,50,'rgba(159,212,247,0.16)');
+  /* distant snowy peaks behind the ridge, left and right */
+  [[85,-38,-90,155,255,155],[645,-22,495,155,795,155]].forEach(function(pk){
+    ctx.fillStyle='rgba(105,150,195,0.8)';
+    ctx.beginPath(); ctx.moveTo(pk[2],pk[3]); ctx.lineTo(pk[0],pk[1]);
+    ctx.lineTo(pk[4],pk[5]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(80,120,165,0.55)';
+    ctx.beginPath(); ctx.moveTo(pk[0],pk[1]); ctx.lineTo(pk[4],pk[5]);
+    ctx.lineTo(pk[0]+42,pk[5]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.95)';
+    ctx.beginPath(); ctx.moveTo(pk[0]-30,pk[1]+34); ctx.lineTo(pk[0],pk[1]);
+    ctx.lineTo(pk[0]+30,pk[1]+34); ctx.lineTo(pk[0]+12,pk[1]+40);
+    ctx.lineTo(pk[0],pk[1]+30); ctx.lineTo(pk[0]-14,pk[1]+42);
+    ctx.closePath(); ctx.fill();
   });
-  /* Seen from about 45 degrees above: the plateau top is a deep
-     surface, but both of its long edges stay nearly level instead
-     of tilting up across the screen. The back edge runs from
-     (-800,88) to the right cliff edge (512,58) and the front lip
-     from (-800,215) to (512,185), so the road at y=150 and the
-     2-5 / 2-6 nodes lie flat on the surface, the dark nest at
-     y=72 rests on the back of the surface, and the cliff face and
-     frozen fall drop from the front lip. Node, road and tap
-     positions are unchanged. */
-  /* cliff face below the front lip */
-  ctx.fillStyle='#6e8fb5';
-  ctx.beginPath(); ctx.moveTo(-800,215); ctx.lineTo(512,185);
-  ctx.lineTo(512,616); ctx.lineTo(-800,616); ctx.closePath(); ctx.fill();
-  /* rock facets on the cliff face, tops following the lip */
-  ctx.fillStyle='rgba(70,100,140,0.32)';
-  for(var fx2=-120;fx2<512;fx2+=128){
-    ctx.beginPath(); ctx.moveTo(fx2,197-fx2*0.023);
-    ctx.lineTo(fx2+40,197-(fx2+40)*0.023);
-    ctx.lineTo(fx2+58,616); ctx.lineTo(fx2-18,616); ctx.closePath(); ctx.fill();
-  }
-  /* the frozen fall, dropping from the front lip and widening
-     only slightly as it comes down */
-  var fallGrad=ctx.createLinearGradient(0,180,0,420);
-  fallGrad.addColorStop(0,'#e8f6ff'); fallGrad.addColorStop(1,'#8fd0f2');
+  /* small drifting clouds, clear of the dark nest */
+  [[205,-6],[300,14],[585,-2],[655,34],[150,26]].forEach(function(cl){
+    ctx.fillStyle='rgba(255,255,255,0.92)';
+    ctx.beginPath(); ctx.ellipse(cl[0],cl[1],27,10,0,0,6.283); ctx.fill();
+    circle(cl[0]-11,cl[1]-6,12,'rgba(255,255,255,0.92)');
+    circle(cl[0]+9,cl[1]-8,14,'rgba(255,255,255,0.92)');
+  });
+  /* ---- front cliff face below the crest's front edge ---- */
+  var cliffGrad=ctx.createLinearGradient(0,185,0,335);
+  cliffGrad.addColorStop(0,'#7d9cbd'); cliffGrad.addColorStop(1,'#47688f');
+  ctx.fillStyle=cliffGrad;
+  ctx.beginPath(); ctx.moveTo(55,185); ctx.lineTo(470,198);
+  ctx.lineTo(470,335); ctx.lineTo(28,335); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(38,66,102,0.22)';
+  ctx.beginPath(); ctx.moveTo(55,185); ctx.lineTo(155,190);
+  ctx.lineTo(122,335); ctx.lineTo(28,335); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.08)';
+  ctx.beginPath(); ctx.moveTo(330,195); ctx.lineTo(470,198);
+  ctx.lineTo(470,335); ctx.lineTo(385,335); ctx.closePath(); ctx.fill();
+  /* ---- right cliff face: the shaded side of the ridge ---- */
+  var eastGrad=ctx.createLinearGradient(470,0,605,0);
+  eastGrad.addColorStop(0,'#5d7ea6'); eastGrad.addColorStop(1,'#33506f');
+  ctx.fillStyle=eastGrad;
+  ctx.beginPath(); ctx.moveTo(505,72); ctx.lineTo(602,118);
+  ctx.lineTo(592,305); ctx.lineTo(470,335); ctx.lineTo(470,198);
+  ctx.lineTo(560,150); ctx.closePath(); ctx.fill();
+  /* pale snow chute down the right face, under the descent road */
+  ctx.fillStyle='rgba(220,243,252,0.9)';
+  ctx.beginPath(); ctx.moveTo(516,152); ctx.lineTo(562,168);
+  ctx.lineTo(566,335); ctx.lineTo(524,335);
+  ctx.quadraticCurveTo(536,240,516,152); ctx.closePath(); ctx.fill();
+  /* rock strata and shelves on both faces */
+  ctx.strokeStyle='rgba(52,82,120,0.45)'; ctx.lineWidth=2;
+  [[232,8],[262,-6],[292,6]].forEach(function(st){
+    ctx.beginPath(); ctx.moveTo(45,st[0]);
+    ctx.quadraticCurveTo(200,st[0]+st[1],330,st[0]-3);
+    ctx.quadraticCurveTo(410,st[0]+st[1],468,st[0]); ctx.stroke();
+  });
+  ctx.strokeStyle='rgba(30,52,80,0.5)';
+  [[498,205,588,218],[492,248,590,260],[486,290,590,300]].forEach(function(st){
+    ctx.beginPath(); ctx.moveTo(st[0],st[1]);
+    ctx.quadraticCurveTo((st[0]+st[2])/2,st[1]+8,st[2],st[3]); ctx.stroke();
+  });
+  [[80,238,46],[368,242,44],[150,282,40],[500,222,38],[498,272,36]].forEach(function(sh){
+    ctx.fillStyle='#5d7ea6';
+    ctx.beginPath(); ctx.moveTo(sh[0],sh[1]); ctx.lineTo(sh[0]+sh[2],sh[1]-5);
+    ctx.lineTo(sh[0]+sh[2]-8,sh[1]+9); ctx.lineTo(sh[0]+5,sh[1]+10);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(sh[0]+sh[2]/2,sh[1]-4,sh[2]/2,5,0,Math.PI,0); ctx.fill();
+  });
+  /* frozen fall on the front face, under the lake */
+  var fallGrad=ctx.createLinearGradient(0,195,0,335);
+  fallGrad.addColorStop(0,'#f2fbff'); fallGrad.addColorStop(0.55,'#bde8ff');
+  fallGrad.addColorStop(1,'#7fc4ee');
   ctx.fillStyle=fallGrad;
-  ctx.beginPath(); ctx.moveTo(84,195); ctx.lineTo(404,188);
-  ctx.lineTo(428,616); ctx.lineTo(60,616); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='rgba(110,168,207,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
-  [112,152,192,232,272,312,352,388].forEach(function(fx,i){
-    var spread=(fx-244)*0.07;
-    ctx.beginPath(); ctx.moveTo(fx,197-fx*0.023);
-    ctx.bezierCurveTo(fx-4+spread*0.3,280,fx+4+spread*0.7,360,
-      fx+(i%2?5:-5)+spread,460); ctx.stroke();
-  });
-  /* icicle teeth hanging from the lip over the fall */
-  ctx.fillStyle='rgba(196,233,251,0.95)';
-  [[120,15],[168,20],[216,14],[264,19],[312,14],[360,18],[396,13]].forEach(function(it){
-    var iy=197-it[0]*0.023;
-    ctx.beginPath(); ctx.moveTo(it[0]-5,iy); ctx.lineTo(it[0]+5,iy);
-    ctx.lineTo(it[0],iy+it[1]); ctx.closePath(); ctx.fill();
-  });
-  /* plateau top surface */
-  var topGrad=ctx.createLinearGradient(0,58,0,215);
-  topGrad.addColorStop(0,'#f4fbff'); topGrad.addColorStop(1,'#b7e2f7');
-  ctx.fillStyle=topGrad;
-  ctx.beginPath(); ctx.moveTo(-800,88); ctx.lineTo(512,58);
-  ctx.lineTo(512,185); ctx.lineTo(-800,215); ctx.closePath(); ctx.fill();
-  /* faint lines running back-to-front across the surface */
-  ctx.strokeStyle='rgba(110,168,207,0.30)'; ctx.lineWidth=1.6;
-  for(var tx=16;tx<512;tx+=72){
-    ctx.beginPath(); ctx.moveTo(tx,70-tx*0.023);
-    ctx.lineTo(tx-34,197-(tx-34)*0.023); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(228,196); ctx.lineTo(312,197);
+  ctx.lineTo(324,335); ctx.lineTo(216,335); ctx.closePath(); ctx.fill();
+  for(var i=1;i<6;i++){
+    var fx=228+84*i/6;
+    ctx.strokeStyle=i%2?'rgba(110,168,207,0.65)':'rgba(255,255,255,0.85)';
+    ctx.lineWidth=i%2?2.2:3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(fx,200);
+    ctx.bezierCurveTo(fx-3,242,fx+3,286,fx+(i%2?4:-4),332); ctx.stroke();
   }
-  /* shading where the top turns down at the right cliff edge */
-  ctx.fillStyle='rgba(127,184,221,0.35)';
-  ctx.beginPath(); ctx.moveTo(480,59); ctx.lineTo(512,58);
-  ctx.lineTo(512,185); ctx.lineTo(480,186); ctx.closePath(); ctx.fill();
-  /* back edge and front lip outlines */
-  ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(-800,132); ctx.lineTo(512,86); ctx.stroke();
-  ctx.strokeStyle='rgba(90,150,200,0.85)'; ctx.lineWidth=2.6;
-  ctx.beginPath(); ctx.moveTo(-800,215); ctx.lineTo(512,185); ctx.stroke();
-  /* frozen lake on the back half of the surface, behind the road */
-  ctx.fillStyle='rgba(189,232,255,0.85)';
-  ctx.beginPath(); ctx.ellipse(246,106,104,17,-0.02,0,6.283); ctx.fill();
-  ctx.strokeStyle='rgba(120,180,220,0.65)'; ctx.lineWidth=1.8;
-  ctx.beginPath(); ctx.moveTo(178,100); ctx.lineTo(246,106); ctx.lineTo(318,102); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(196,114); ctx.lineTo(262,118); ctx.lineTo(322,114); ctx.stroke();
-  /* snow drifts and pines standing on the surface, clear of the road */
+  ctx.fillStyle='rgba(214,242,255,0.97)';
+  for(var j=0;j<5;j++){
+    var ix=240+60*j/4, il=13+((j*7)%9);
+    ctx.beginPath(); ctx.moveTo(ix-5,197); ctx.lineTo(ix+5,197);
+    ctx.lineTo(ix,197+il); ctx.closePath(); ctx.fill();
+  }
+  /* cloud sea swallowing the foot of both faces */
+  for(var ci=0;ci<10;ci++){
+    var ccx=-20+ci*68, ccy=300+((ci*29)%14);
+    ctx.fillStyle='rgba(244,251,255,0.96)';
+    ctx.beginPath(); ctx.ellipse(ccx,ccy,56,19,0,0,6.283); ctx.fill();
+    circle(ccx-23,ccy-7,15,'rgba(244,251,255,0.96)');
+    circle(ccx+17,ccy-9,18,'rgba(255,255,255,0.98)');
+    ctx.fillStyle='rgba(165,205,238,0.45)';
+    ctx.beginPath(); ctx.ellipse(ccx+6,ccy+11,48,9,0,0,Math.PI); ctx.fill();
+  }
+  /* ---- the ridge crest: snow top the road and nodes lie on ---- */
+  var topGrad=ctx.createLinearGradient(0,35,0,205);
+  topGrad.addColorStop(0,'#ffffff'); topGrad.addColorStop(0.55,'#eef8fe');
+  topGrad.addColorStop(1,'#b9e0f6');
+  ctx.fillStyle=topGrad;
+  ctx.beginPath(); ctx.moveTo(55,185); ctx.lineTo(185,72);
+  ctx.lineTo(350,38); ctx.lineTo(505,72); ctx.lineTo(560,150);
+  ctx.lineTo(470,198); ctx.lineTo(150,198); ctx.closePath(); ctx.fill();
+  /* shaded right slope of the crest */
+  ctx.fillStyle='rgba(150,200,238,0.35)';
+  ctx.beginPath(); ctx.moveTo(350,38); ctx.lineTo(505,72);
+  ctx.lineTo(560,150); ctx.lineTo(470,198); ctx.lineTo(408,198);
+  ctx.lineTo(428,92); ctx.closePath(); ctx.fill();
+  /* crest outline, so the ridge reads against sky and cliff */
+  ctx.strokeStyle='rgba(52,82,120,0.55)'; ctx.lineWidth=2.5; ctx.lineJoin='round';
+  ctx.beginPath(); ctx.moveTo(55,185); ctx.lineTo(185,72);
+  ctx.lineTo(350,38); ctx.lineTo(505,72); ctx.lineTo(560,150);
+  ctx.lineTo(470,198); ctx.lineTo(150,198); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(505,72); ctx.lineTo(602,118);
+  ctx.lineTo(592,305); ctx.stroke();
+  /* contour line along the crest */
+  ctx.strokeStyle='rgba(120,180,224,0.5)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(120,168); ctx.lineTo(255,92);
+  ctx.lineTo(420,84); ctx.lineTo(528,142); ctx.stroke();
+  /* frozen lake on the left of the crest */
   ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.ellipse(108,142,62,9,-0.02,0,6.283); ctx.fill();
-  [[92,140,52],[142,134,40]].forEach(function(pn){
-    R(pn[0]-3,pn[1]-10,6,10,'#5a3a1a');
-    ctx.fillStyle='#1e6b4a';
+  ctx.beginPath(); ctx.ellipse(258,112,64,13,-0.02,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(165,222,255,0.95)';
+  ctx.beginPath(); ctx.ellipse(258,111,56,10,-0.02,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(110,175,225,0.7)'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.moveTo(218,107); ctx.lineTo(258,112); ctx.lineTo(300,108); ctx.stroke();
+  /* pines on the left slope, clear of the road */
+  [[138,148,52],[176,134,40]].forEach(function(pn){
+    ctx.fillStyle='rgba(120,180,224,0.45)';
+    ctx.beginPath(); ctx.ellipse(pn[0]+7,pn[1]+2,18,4,0,0,6.283); ctx.fill();
+    R(pn[0]-3,pn[1]-10,6,11,'#5a3a1a');
     for(var t2=0;t2<3;t2++){
-      var tw=24-t2*6, ty3=pn[1]-8-t2*(pn[2]/3);
+      var tw=22-t2*6, ty3=pn[1]-8-t2*(pn[2]/3);
+      ctx.fillStyle='#1e6b4a';
       ctx.beginPath(); ctx.moveTo(pn[0]-tw,ty3); ctx.lineTo(pn[0],ty3-pn[2]/2.4);
       ctx.lineTo(pn[0]+tw,ty3); ctx.closePath(); ctx.fill();
       ctx.fillStyle='#ffffff';
       ctx.beginPath(); ctx.moveTo(pn[0]-tw*0.5,ty3-pn[2]/5.4);
       ctx.lineTo(pn[0],ty3-pn[2]/2.4); ctx.lineTo(pn[0]+tw*0.5,ty3-pn[2]/5.4);
       ctx.lineTo(pn[0],ty3-pn[2]/5.8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='#1e6b4a';
     }
   });
-  for(var k=0;k<30;k++){
-    var sx=-40+((k*89)%620), sy=-10+((k*53)%190);
-    ctx.globalAlpha=alpha*(0.35+0.55*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
-    circle(sx,sy,k%5===0?2.6:1.6,'#ffffff');
+  /* ice crystals on the right shoulder */
+  [[532,132,24],[548,142,16],[518,122,14]].forEach(function(cry){
+    ctx.fillStyle='rgba(127,212,247,0.9)';
+    ctx.beginPath(); ctx.moveTo(cry[0]-6,cry[1]); ctx.lineTo(cry[0],cry[1]-cry[2]);
+    ctx.lineTo(cry[0]+6,cry[1]); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.moveTo(cry[0]-2,cry[1]); ctx.lineTo(cry[0],cry[1]-cry[2]);
+    ctx.lineTo(cry[0]+2,cry[1]); ctx.closePath(); ctx.fill();
+  });
+  /* ice sparkles over the crest */
+  for(var k=0;k<12;k++){
+    var sx=80+((k*83)%430), sy=58+((k*47)%120);
+    ctx.globalAlpha=alpha*(0.18+0.4*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
+    circle(sx,sy,k%5===0?2.4:1.5,'#ffffff');
   }
   ctx.restore();
 }
@@ -6921,28 +6984,12 @@ function drawSnowMap(){
     if(save.cleared[8])
       snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,448,146,474,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
     if(save.cleared[9])
-      snowRoad(true,MAP_NODES_2[5].x+8,MAP_NODES_2[5].y+12,505,210,496,290,488,400);
+      snowRoad(true,MAP_NODES_2[5].x+10,MAP_NODES_2[5].y+6,545,175,558,260,548,400); /* descend the right face */
     /* 2-5 lower goal: a road climbs straight up from the 2-5 node
        to the dark nest above it */
     if(cloudExitOpen('b')){
       snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,386,118,386,96,
                MAP_NODES_2[7].x,MAP_NODES_2[7].y+14);
-      /* the dark nest itself: a dark cloud mass with web strands,
-         hanging above the 2-5 node */
-      var nx2=MAP_NODES_2[7].x, ny2=MAP_NODES_2[7].y;
-      ctx.fillStyle='rgba(24,28,52,0.92)';
-      ctx.beginPath(); ctx.ellipse(nx2,ny2+2,46,24,0,0,6.283); ctx.fill();
-      circle(nx2-34,ny2+8,15,'rgba(24,28,52,0.92)');
-      circle(nx2+34,ny2+8,15,'rgba(24,28,52,0.92)');
-      circle(nx2-18,ny2-14,14,'rgba(35,40,70,0.92)');
-      circle(nx2+18,ny2-14,14,'rgba(35,40,70,0.92)');
-      ctx.strokeStyle='rgba(232,234,246,0.75)'; ctx.lineWidth=1.5;
-      for(var wi3=-2;wi3<=2;wi3++){
-        ctx.beginPath(); ctx.moveTo(nx2+wi3*16,ny2-20);
-        ctx.quadraticCurveTo(nx2+wi3*8,ny2+2,nx2+wi3*16,ny2+22); ctx.stroke();
-      }
-      ctx.beginPath(); ctx.ellipse(nx2,ny2+2,32,15,0,0,6.283); ctx.stroke();
-      ctx.beginPath(); ctx.ellipse(nx2,ny2+2,18,8,0,0,6.283); ctx.stroke();
     }
     if(!save.cleared[7]){
       var bx=300, by=146;
@@ -6998,6 +7045,60 @@ function drawSnowMap(){
       :outsideAlpha;
     if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
     var locked=courseLocked(i), cleared=!!save.cleared[i];
+    if(i===11){
+      /* 2-8 is not a course node: it is the dark hole in the
+         snowfield, seen flat from above. Entering it starts the
+         くらやみのす course inside. */
+      if(i===selectedCourse){
+        var hpulse=30+Math.sin(frame*0.14)*2.5;
+        ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4; ctx.lineCap='round';
+        ctx.setLineDash(cleared?[]:[0.1,7]);
+        ctx.beginPath(); ctx.ellipse(n.x,n.y+6,hpulse,hpulse*0.58,0,0,6.283); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      /* broken snow rim around the hole */
+      ctx.fillStyle='#ffffff';
+      ctx.beginPath(); ctx.ellipse(n.x,n.y+6,31,18,0,0,6.283); ctx.fill();
+      ctx.fillStyle='rgba(140,195,235,0.55)';
+      ctx.beginPath(); ctx.ellipse(n.x,n.y+9,31,15,0,0,Math.PI); ctx.fill();
+      /* the hole: dark mouth with a deeper centre */
+      var holeGrad=ctx.createRadialGradient(n.x,n.y+4,2,n.x,n.y+6,27);
+      holeGrad.addColorStop(0,'#000000');
+      holeGrad.addColorStop(0.65,locked?'#3a4452':'#10142e');
+      holeGrad.addColorStop(1,locked?'#6b7684':'#2b2f52');
+      ctx.fillStyle=holeGrad;
+      ctx.beginPath(); ctx.ellipse(n.x,n.y+6,27,15.5,0,0,6.283); ctx.fill();
+      /* web strands stretched across the mouth */
+      ctx.strokeStyle='rgba(232,234,246,0.75)'; ctx.lineWidth=1.3;
+      for(var wi4=0;wi4<6;wi4++){
+        var wa4=wi4*Math.PI/3+0.4;
+        ctx.beginPath(); ctx.moveTo(n.x,n.y+6);
+        ctx.lineTo(n.x+Math.cos(wa4)*26,n.y+6+Math.sin(wa4)*15); ctx.stroke();
+      }
+      [0.45,0.75].forEach(function(wr2){
+        ctx.beginPath(); ctx.ellipse(n.x,n.y+6,26*wr2,15*wr2,0,0,6.283); ctx.stroke();
+      });
+      /* a spider at the rim */
+      circle(n.x+22,n.y-2,3.6,'#1c1830');
+      circle(n.x+22,n.y-6,2.1,'#1c1830');
+      ctx.strokeStyle='#1c1830'; ctx.lineWidth=1.2;
+      [[-6,-3],[-6,2],[6,-3],[6,2]].forEach(function(lg){
+        ctx.beginPath(); ctx.moveTo(n.x+22,n.y-2);
+        ctx.lineTo(n.x+22+lg[0],n.y-2+lg[1]); ctx.stroke();
+      });
+      if(cleared){
+        circle(n.x+26,n.y-14,8,'#43c465');
+        ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+        ctx.fillText('★',n.x+26,n.y-10);
+      }
+      var gotH=courseBigTaken(i).length;
+      for(var dh=0;dh<5;dh++){
+        circle(n.x-24+dh*12,n.y+32,4.4,dh<gotH?'#ffd83d':'rgba(255,255,255,0.45)');
+        ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
+        ctx.beginPath(); ctx.arc(n.x-24+dh*12,n.y+32,4.4,0,6.283); ctx.stroke();
+      }
+      ctx.restore(); return;
+    }
     if(i===selectedCourse){
       var pulse=21+Math.sin(frame*0.14)*2.5;
       ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4; ctx.lineCap='round';
@@ -7236,9 +7337,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
      ground snow map (the map blend follows the selection), and
      climb back up the same road in reverse */
   if(fromCourse===9&&toCourse===10&&!dest)
-    return [{a:from,c:{x:504,y:168},c2:{x:494,y:176},b:n}];
+    return [{a:from,c:{x:540,y:160},c2:{x:525,y:190},b:n}]; /* out to the right, then down */
   if(fromCourse===10&&toCourse===9&&!dest)
-    return [{a:from,c:{x:494,y:176},c2:{x:504,y:168},b:n}];
+    return [{a:from,c:{x:525,y:190},c2:{x:540,y:160},b:n}];
   if(dest&&fromCourse===8&&toCourse===8){
     if(from.x>300) return [
       {a:from,c:{x:400,y:148},c2:{x:320,y:146},b:{x:222,y:150}},
@@ -7253,7 +7354,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
               '6-8':{x:170,y:260},'8-6':{x:170,y:260},
               '8-9':{x:452,y:146},'9-8':{x:452,y:146},
-              '9-10':{x:500,y:172},'10-9':{x:500,y:172},'8-11':{x:386,y:111},'11-8':{x:386,y:111}};
+              '9-10':{x:532,y:172},'10-9':{x:532,y:172},'8-11':{x:386,y:111},'11-8':{x:386,y:111}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
     /* longer trips walk the branch graph back through 2-1 */
@@ -8396,7 +8497,7 @@ function courseRoadSegments(){
         add('down',8,110,440,120,300,190,180,222,150);
         add('down',8,222,150,320,146,400,148,386,150);
         if(save.cleared[8]) add(8,9,414,150,448,146,474,148,481,150);
-        if(save.cleared[9]) add(9,10,503,162,505,196,498,240,486,300);
+        if(save.cleared[9]) add(9,10,505,156,545,175,558,260,552,320);
         if(cloudExitOpen('b')) add(8,11,400,136,386,118,386,96,400,86);
       }
     }else{
