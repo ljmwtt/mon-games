@@ -1216,12 +1216,22 @@ var BASS_FORT=[73,0,73,0,87,0,73,0,65,0,65,0,73,0,73,0,
                73,0,73,0,87,0,73,0,98,0,98,0,73,0,73,0,
                58,0,58,0,65,0,65,0,55,0,55,0,73,0,73,0,
                65,0,73,0,82,0,73,0,73,0,73,0,0,0,0,0];
-/* Original menu loops, one per world, in the spirit of classic
-   stage/world map music: a sparse call-and-response melody over a
-   simple bass line, kept quieter and slower than course music so
-   choosing a course never feels like the course itself. The hill
-   loop is bright C major; the snow loop answers in a slower,
-   sparser G major. Neither melody is taken from another game. */
+/* Original stage-select loop, separate from both world-map loops:
+   a light F-major picking pattern for choosing a world, before
+   either world's own map music starts. */
+var MEL_STAGE_SELECT=[349,440,523,440, 587,523,440,392, 349,440,523,659, 587,523,440,0,
+                      466,587,698,587, 523,466,440,392, 349,440,523,440, 392,0,0,0,
+                      349,440,523,440, 659,587,523,466, 440,523,587,523, 466,440,392,0,
+                      349,392,440,523, 587,659,698,659, 587,523,466,440, 349,0,0,0];
+var BASS_STAGE_SELECT=[87,0,131,0, 98,0,131,0, 87,0,131,0, 98,0,147,0,
+                       116,0,147,0, 87,0,131,0, 98,0,131,0, 131,0,0,0,
+                       87,0,131,0, 98,0,147,0, 116,0,147,0, 98,0,131,0,
+                       87,0,131,0, 98,0,147,0, 116,0,98,0, 87,0,0,0];
+/* Original world-map loops, one per world, in the spirit of classic
+   map music: a sparse call-and-response melody over a simple bass
+   line, kept quieter and slower than course music. The hill loop
+   is bright C major; the snow loop answers in a slower, sparser
+   G major. Neither melody is taken from another game. */
 var MEL_MENU_HILL=[392,0,330,0,440,0,392,0, 0,0,349,0,294,0,392,0,
                    523,0,494,0,440,0,392,0, 0,0,330,0,294,0,0,0,
                    392,0,440,0,523,0,494,0, 440,0,392,0,349,0,330,0,
@@ -1253,7 +1263,8 @@ var BASS_OPENING=[110,0,0,0,87,0,0,0, 98,0,0,0,82,0,0,0,
                   131,0,0,196,175,0,196,0, 131,0,196,0,131,0,0,0];
 function desiredMusicMode(){
   if(state==='opening') return 'opening';
-  if(state==='stage'||state==='title')
+  if(state==='stage') return 'stage-select';
+  if(state==='title')
     return selectedStage===1?'menu-snow':'menu-hill';
   if(state!=='play') return '';
   return 'course'; /* theme changes inside a course keep the step */
@@ -1266,10 +1277,10 @@ function musicTick(){
     return;
   }
   /* Switching screens or worlds restarts the loop cleanly: notes
-     already queued for the old screen are stopped first, so menu
-     and course music can never sound on top of each other. Moving
-     between stage select and the same world's map keeps the mode,
-     so the menu loop continues without a restart. */
+     already queued for the old screen are stopped first, so stage
+     select, map, and course music can never sound on top of each
+     other. Stage select has its own loop, distinct from both
+     world maps, whichever world the cursor is on. */
   if(mode!==musicMode){
     stopMusicNotes(); musicMode=mode; musicStep=0; nextNoteAt=0;
   }
@@ -1282,6 +1293,9 @@ function musicTick(){
     if(mode==='opening'){
       mel=MEL_OPENING; bass=BASS_OPENING; stepDur=0.28;
       melType='triangle'; melVol=0.04; bassVol=0.045;
+    }else if(mode==='stage-select'){
+      mel=MEL_STAGE_SELECT; bass=BASS_STAGE_SELECT; stepDur=0.22;
+      melType='triangle'; melVol=0.038; bassVol=0.042;
     }else if(mode==='menu-hill'){
       mel=MEL_MENU_HILL; bass=BASS_MENU_HILL; stepDur=0.24;
       melType='triangle'; melVol=0.04; bassVol=0.045;
