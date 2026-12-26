@@ -2279,7 +2279,8 @@ function updatePlayer(dt){
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/420,-0.5,0.65)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
-    moveCollide(p,dt,true);
+    var swimHit=moveCollide(p,dt,true);
+    if(swimHit.up&&swimHit.upTile) hitBlock(swimHit.upTile.x,swimHit.upTile.y);
     p.animT+=dt*(2+Math.abs(p.vx)/40);
     if(frame%9===0) particles.push({x:p.x+12+(Math.random()*16-8),y:p.y+4,
       vx:(Math.random()-0.5)*14,vy:-46-Math.random()*30,t:0,life:0.9,
