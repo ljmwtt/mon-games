@@ -888,7 +888,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:18,goal:30,checkY:48,checkSpawn:[18,48],leverY:80,spawnX:5,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:92,rows:92,groundY:11,check:44,goal:84,checkY:48,checkSpawn:[44,48],leverY:84,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1276,15 +1276,17 @@ function mkEnemy(kind,tx){
    of the partner pipe. {x: left tile, top: top row, to: partner} */
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var lakeLeverPulled=false; /* 2-4: the great lever in the deepest cave */
-/* 2-4 water: the lake fills rows 12..79 between the rock walls;
-   below it (rows 80+) is the air-filled deepest cave with the lever */
+/* 2-4 water: a diagonal lake channel at about 50 degrees.
+   Centre line runs from the dive hole (x=14,row12) to the exit
+   (x=74,row84): 60 tiles across, 72 down, atan(72/60)=50.2deg.
+   Half-width 10 tiles; water ends at the rock partition x=72,
+   beyond which (right) is the air-filled shore with the lever. */
 function inLakeWater(p){
   if(courseIdx!==7) return false;
-  var cx=p.x+p.w/2, cy=p.y+p.h/2;
-  if(cx<=2*TILE||cy<=12*TILE||cy>=80*TILE) return false;
-  /* deepest cave is to the right of the water: below row 71 the
-     water ends at the rock partition x=26, exit is to the right */
-  return cy>71*TILE?cx<26*TILE:cx<34*TILE;
+  var tx=(p.x+p.w/2)/TILE, ty=(p.y+p.h/2)/TILE;
+  if(ty<=12||ty>=84||tx>=72) return false;
+  var centreX=14+(ty-12)*60/72;
+  return Math.abs(tx-centreX)<10;
 }
 function buildLevel(){
   var c=COURSES[courseIdx];
@@ -1819,60 +1821,56 @@ function buildCourse7(){
 }
 
 function buildCourse8(){
-  /* 2-4 frozen subterranean lake: not a run across the ice but a
-     deep dive. From the frozen shore you slip through the hole in
-     the ice and swim down past rock shelves to the deepest cave,
-     where the great lever stands. Pulling it releases the
-     mechanism; there is no road beyond the lake. */
+  /* 2-4 frozen subterranean lake, diagonal at about 50 degrees:
+     entrance shore top-left, dive hole at x10-19, then the lake
+     channel itself runs down-right (centre x=14,row12 to
+     x=74,row84) through cave rock to the bottom-right shore.
+     Swim out to the right through the partition opening
+     (rows80-83) onto the shore at row84, same height as the
+     water exit, where the great lever stands. No falling. */
   SIGNS=SIGNS_8;
-  /* rock walls both sides, full height */
-  for(var y=0;y<ROWS;y++){ set(0,y,'hard'); set(1,y,'hard'); set(34,y,'hard'); set(35,y,'hard'); }
-  shelf(2,33,0); shelf(2,33,1); /* cave ceiling over the shore */
-  /* frozen shore with the dive hole (x14-21) */
-  shelf(2,13,11); shelf(22,33,11); shelf(2,13,12); shelf(22,33,12);
-  /* rock shelves zig-zagging down through the water (rows 12..79) */
-  /* diagonal steps from top-left to bottom-right */
-  shelf(2,9,20); shelf(6,13,28); shelf(10,17,36); shelf(14,21,44);
-  shelf(14,25,52); shelf(18,25,60); shelf(20,25,68); shelf(22,25,74);
-  /* diagonal map: rock fills the corners so the lake channel
-     itself runs from top-left entrance to bottom-right lever */
-  for(var dy=12;dy<80;dy++) for(var dx=2;dx<34;dx++){
-    var centreX=8+(dy-12)*0.26;
-    if(Math.abs(dx-centreX)>11) set(dx,dy,'hard');
+  /* fill everything with cave rock, then carve the diagonal */
+  for(var y=0;y<ROWS;y++) for(var x=0;x<LEVEL_W;x++) set(x,y,'hard');
+  function carve(x1,x2,y1,y2){
+    for(var cy=y1;cy<=y2;cy++) for(var cx=x1;cx<=x2;cx++) delete tiles[key(cx,cy)];
   }
-  /* deepest cave to the right of the water: rock partition at
-     x26-27 with a swim-through opening at rows 76-79, cave
-     ceiling at row 71, floor at row 86 */
-  for(var py=60;py<92;py++){ if(py<76||py>79){ set(26,py,'hard'); set(27,py,'hard'); } }
-  shelf(28,33,71);
-  shelf(28,33,80); shelf(28,33,81); /* shore at water-exit height, lever on it */
-  ground(2,33,86);
-  /* shore: learn the hole, berry before the dive */
-  blocks(8,8,'M'); coinRow(4,9,4);
-  coinCol(17,15,4);
-  /* first shelf: star shard, then down the right side */
-  blocks(6,21,'S'); coinRow(10,22,5);
-  coinCol(27,28,4);
-  /* second shelf */
-  blocks(26,33,'M'); coinRow(20,34,5);
-  coinCol(8,40,4);
-  /* checkpoint shelf (row 48) */
-  blocks(12,45,'?'); coinRow(5,46,4);
-  coinCol(27,52,4);
-  /* fourth shelf */
-  blocks(24,57,'M'); coinRow(18,58,5);
-  coinCol(8,64,4);
-  /* last shelf before the cave mouth */
-  coinRow(5,70,5);
-  coinCol(24,75,3);
-  /* deepest cave: the lever at the far right end of the cave floor */
-  blocks(6,83,'M'); coinRow(24,84,4); walker(27);
+  /* entrance chamber top-left (cave ceiling rows0-1 stay rock) */
+  carve(2,21,2,10);
+  shelf(2,9,11); shelf(2,9,12);       /* frozen shore, spawn side */
+  /* dive hole x10-19 at rows11-12, rock resumes x20+ */
+  /* diagonal lake channel, half-width 10 tiles around centre line */
+  for(var dy=12;dy<84;dy++){
+    var centreX=14+(dy-12)*60/72;
+    carve(Math.ceil(centreX-10),Math.floor(centreX+10),dy,dy);
+  }
+  /* rock shelves along the channel (hard = cave rock look);
+     checkpoint shelf row48 centred x44 */
+  [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,70,72]].forEach(function(sh){
+    for(var sx=sh[0];sx<=sh[1];sx++) set(sx,sh[2],'hard');
+  });
+  /* exit partition x72-73 (already rock) with swim-through
+     opening rows80-83; shore chamber to the right, ceiling row75 */
+  carve(72,73,80,83);
+  carve(74,89,76,83);
+  shelf(74,89,84); shelf(74,89,85);   /* shore at exit height */
+  /* shore: berry before the dive */
+  blocks(6,8,'M'); coinRow(3,9,4);
+  coinCol(14,15,4);
+  /* along the diagonal: star, berry, ? above checkpoint shelf
+     (reachable swimming up into it), berry */
+  blocks(24,21,'S'); coinRow(27,22,5);
+  blocks(34,33,'M'); coinRow(37,34,5);
+  blocks(42,45,'?'); coinRow(44,46,4);
+  blocks(54,57,'M'); coinRow(57,58,5);
+  coinRow(62,69,5);
+  /* shore with the lever at x84 */
+  blocks(77,81,'M'); coinRow(80,82,3); walker(79);
   bigCoins=[
-    {x:17*TILE+16,y:19*TILE+16,taken:false},
-    {x:30*TILE+16,y:30*TILE+16,taken:false},
-    {x:5*TILE+16,y:42*TILE+16,taken:false},
-    {x:30*TILE+16,y:54*TILE+16,taken:false},
-    {x:24*TILE+16,y:77*TILE+16,taken:false}
+    {x:20*TILE+16,y:18*TILE+16,taken:false},
+    {x:32*TILE+16,y:30*TILE+16,taken:false},
+    {x:44*TILE+16,y:42*TILE+16,taken:false},
+    {x:56*TILE+16,y:54*TILE+16,taken:false},
+    {x:66*TILE+16,y:74*TILE+16,taken:false}
   ];
 }
 function buildCourse9(){
@@ -2699,7 +2697,7 @@ function surfaceBelowY(wx,fromY){ /* first floor under a point (shaft shelves) *
 function updateEnemies(dt){
   enemies.forEach(function(e){
     if(e.dead){ if(e.squash>0) e.squash-=dt; return; }
-    if(courseIdx===7&&e.y>12*TILE&&e.y<80*TILE&&e.vy>90) e.vy=90; /* sink slowly underwater */
+    if(courseIdx===7&&e.y>12*TILE&&e.y<84*TILE&&e.vy>90) e.vy=90; /* sink slowly underwater */
     if(!e.active){
       if(e.x<cam.x+VW+40&&e.x>cam.x-80) e.active=true; else return;
     }
@@ -3359,7 +3357,7 @@ function updateItems(dt){
         }
       }
     }else{
-      it.vy=(courseIdx===7&&it.y>12*TILE&&it.y<80*TILE)?Math.min(it.vy+300*dt,70):Math.min(it.vy+1600*dt,560);
+      it.vy=(courseIdx===7&&it.y>12*TILE&&it.y<84*TILE)?Math.min(it.vy+300*dt,70):Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
       if(h.left) it.vx=Math.abs(it.vx)||55;
       if(h.right) it.vx=-(Math.abs(it.vx)||55);
@@ -4044,30 +4042,28 @@ function drawLakeBackground(){
   }
 }
 function drawLakeWater(){
-  /* translucent water over everything between rows 12 and 80,
-     with a bright surface line at the ice hole */
-  var top=12*TILE-cam.y, bot=80*TILE-cam.y;
-  if(bot<0||top>VH) return;
-  var y1=Math.max(0,top), y2=Math.min(VH,bot);
-  var depth=clamp(cam.y/(80*TILE),0,1);
+  /* translucent water in the diagonal channel (about 50deg):
+     one strip per row around the centre line, clipped at the
+     partition x=72, bright surface line at the dive hole */
+  var depth=clamp(cam.y/(84*TILE),0,1);
   ctx.fillStyle='rgba(80,160,220,'+(0.14+depth*0.08)+')';
-  var midY=71*TILE-cam.y;
-  if(y1<Math.min(y2,midY)) ctx.fillRect(2*TILE-cam.x,y1,32*TILE,Math.min(y2,midY)-y1);
-  if(y2>Math.max(y1,midY)) ctx.fillRect(2*TILE-cam.x,Math.max(y1,midY),24*TILE,y2-Math.max(y1,midY));
+  for(var row=12;row<84;row++){
+    var sy=row*TILE-cam.y;
+    if(sy<-TILE||sy>VH) continue;
+    var centreX=14+(row-12)*60/72;
+    var x1=Math.max(centreX-10,0)*TILE-cam.x;
+    var x2=Math.min(centreX+10,72)*TILE-cam.x;
+    if(x2>0&&x1<VW) ctx.fillRect(x1,sy,x2-x1,TILE);
+  }
+  var top=12*TILE-cam.y;
   if(top>-4&&top<VH){
     ctx.strokeStyle='rgba(196,233,251,0.9)'; ctx.lineWidth=2.5;
     ctx.beginPath();
-    for(var wx=14*TILE;wx<=22*TILE;wx+=16){
+    for(var wx=10*TILE;wx<=20*TILE;wx+=16){
       var wy=top+Math.sin(frame*0.12+wx*0.05)*2.5;
-      if(wx===14*TILE) ctx.moveTo(wx-cam.x,wy); else ctx.lineTo(wx-cam.x,wy);
+      if(wx===10*TILE) ctx.moveTo(wx-cam.x,wy); else ctx.lineTo(wx-cam.x,wy);
     }
     ctx.stroke();
-  }
-  /* the underside of the water where it meets the cave air */
-  if(bot>-4&&bot<VH){
-    ctx.strokeStyle='rgba(159,212,242,0.65)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.moveTo(2*TILE-cam.x,bot);
-    ctx.lineTo(34*TILE-cam.x,bot); ctx.stroke();
   }
 }
 function drawCloudBackground(){
@@ -4898,7 +4894,7 @@ var SIGNS_7=[
 ];
 var SIGNS_8=[
   {tx:5,lines:['湖の底へ潜ろう。','ジャンプで泳ぎ上がり、下で潜るよ。']},
-  {tx:13,gy:86,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
+  {tx:80,gy:84,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','落ちても下の雲が受け止めるよ。']}
