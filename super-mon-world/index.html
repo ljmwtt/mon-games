@@ -1252,6 +1252,11 @@ function flyer(tx,ty){ /* bird enemy: sine patrol around its home tile */
   e.y=ty*TILE+3; e.baseX=e.x; e.baseY=e.y; e.t=(tx%7)*0.9;
   enemies.push(e);
 }
+function fish(tx,ty){ /* underwater fish: swims back and forth, tail wagging */
+  var e=mkEnemy('fish',tx);
+  e.y=ty*TILE+3; e.baseX=e.x; e.baseY=e.y; e.t=(tx%7)*0.9;
+  enemies.push(e);
+}
 function diver(tx,ty){ /* diving bird: shadow telegraph, then a swoop at the mark */
   var e=mkEnemy('diver',tx);
   /* home perch: 6 tiles above the surface below
@@ -1870,7 +1875,7 @@ function buildCourse8(){
   coinRow(103,79,3); coinCol(105,77,3);
   blocks(117,57,'M'); coinRow(115,36,3); coinRow(115,68,3);
   /* gimmicks as in map23: fish, urchins, moving platforms, spikes */
-  flyer(28,29); flyer(65,76);
+  fish(28,29); fish(65,76);
   enemyAt('spike',41,43); enemyAt('spike',117,75);
   movingPlat(46,53,'x',4,4,0,5);
   movingPlat(114,47,'y',6,5,0,6);
@@ -2802,6 +2807,15 @@ function updateEnemies(dt){
         e.dir=cx<0?-1:1;
         if(dist<14){ e.mode='perch'; e.t=0; e.cool=1.3; }
       }
+    }else if(e.kind==='fish'){
+      /* swim patrol: horizontal sweep, gentle bob, turn toward Shiro nearby */
+      e.t+=dt;
+      var fnx=e.baseX+Math.sin(e.t*0.7)*3*TILE;
+      if(state==='play'&&player&&Math.abs(player.x-e.x)<4*TILE&&Math.abs(player.y-e.y)<3*TILE)
+        fnx+= (player.x>e.x?1:-1)*TILE*0.6;
+      e.dir=fnx>=e.x?1:-1;
+      e.x=fnx;
+      e.y=e.baseY+Math.sin(e.t*1.8)*10;
     }else if(e.kind==='flyer'){
       /* sine patrol: drifts side to side, bobbing; no gravity */
       e.t+=dt;
@@ -2862,7 +2876,7 @@ function updateEnemies(dt){
       return;
     }
     if(stomping){
-      if(e.kind==='spike'){
+      if(e.kind==='spike'||e.kind==='fish'){
         if(p.spinning){ sfx('kick'); p.vy=-660; p.sy=p.vy/7.5; p.onGround=false; }
         else hurtPlayer();
         return;
@@ -4591,7 +4605,26 @@ function drawEnemy(e){
     circle(x+12,y+8+sh,5,'#1e7a38'); circle(x+12,y+8+sh,2.4,'#a5d6a7');
     return;
   }
-  if(e.kind==='flyer'){ /* round bird: stomp it, mind the side contact */
+  if(e.kind==='fish'){ /* fish: body, tail fin wagging, side fin, no beak/feet */
+    var wag=Math.sin(frame*0.6+e.spin)*4;
+    ctx.fillStyle='#e65100';
+    ctx.beginPath();
+    ctx.moveTo(x+12-e.dir*8,y+13);
+    ctx.lineTo(x+12-e.dir*20,y+6+wag);
+    ctx.lineTo(x+12-e.dir*20,y+20+wag);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#fb8c00';
+    ctx.beginPath(); ctx.ellipse(x+12,y+13,13,9,0,0,6.283); ctx.fill();
+    ctx.fillStyle='#ffe0b2';
+    ctx.beginPath(); ctx.ellipse(x+12+e.dir*3,y+16,8,5,0,0,6.283); ctx.fill();
+    ctx.fillStyle='#e65100';
+    ctx.beginPath(); ctx.ellipse(x+10,y+15,6,3.4,-0.6+wag*0.05,0,6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x+10,y+6,6,3,0.4,0,6.283); ctx.fill();
+    circle(x+12+e.dir*7,y+11,2.6,'#fff');
+    circle(x+12+e.dir*8,y+11,1.4,'#263238');
+    ctx.strokeStyle='#bf360c'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(x+12+e.dir*10,y+15,2.4,0,6.283); ctx.stroke();
+  }else if(e.kind==='flyer'){ /* round bird: stomp it, mind the side contact */
     var flap2=Math.sin(frame*0.55+e.spin)*7;
     /* tail */
     ctx.fillStyle='#1b7f8e';
