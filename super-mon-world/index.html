@@ -7375,7 +7375,10 @@ cv.addEventListener('pointerdown',function(e){
   var nodes=mapNodes(), list3=stageCourses(selectedStage);
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
-    if(courseVisible(ci)&&(ci!==8||mapCloudBlend>0.5)&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
+    /* 2-3 and 2-5 share {400,150}: on the falls-top map only the
+       2-5 node is tappable, on the snow map only the others —
+       otherwise a tap on 2-5 hits 2-3 first and walks back down */
+    if(courseVisible(ci)&&((ci===8)===(mapCloudBlend>0.5))&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
       if(ci===8&&courseLocked(8)){ /* road blocked by the ice wall */
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
         break;
