@@ -2073,7 +2073,7 @@ function buildCourse9(){
   turtle(140); blocks(146,8,'B?B'); flyer(154,7); coinRow(150,9,4);
   coinArc(164,7);
   /* --- goal cloud: two goals on the upper path --- */
-  blocks(158,8,'?');
+  blocks(158,8,'F'); /* cape feather before the goal cloud */
   blocks(169,8,'=='); blocks(172,7,'=='); coinRow(176,8,4); flyer(180,8);
   /* high cloud over the goal cloud, reached up the step blocks
      at x=169 and x=172: its goal gate stands at x=176, before
@@ -6198,7 +6198,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:468,y:182}]; /* 2-7 boss on the ground snow map */
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:495,y:182}]; /* 2-7 boss on the ground snow map, at the right edge like 2-6 */
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -6854,7 +6854,7 @@ function drawSnowMap(){
   ctx.fillStyle='rgba(127,184,221,0.45)';
   ctx.beginPath(); ctx.moveTo(150,44); ctx.lineTo(294,196); ctx.lineTo(196,196); ctx.closePath(); ctx.fill();
   /* pine forest */
-  [[176,196,64],[216,196,48],[262,196,72],[486,196,54]].forEach(function(pn){
+  [[176,196,64],[216,196,48],[262,196,72],[532,196,54]].forEach(function(pn){
     var px=pn[0],py=pn[1],ph=pn[2];
     R(px-3,py-12,6,12,'#5a3a1a');
     ctx.fillStyle='#1e6b4a';
@@ -7079,7 +7079,7 @@ function drawSnowMap(){
      the 2-7 boss node on the snowfield */
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(save.cleared[9])
-    snowRoad(true,486,84,494,118,490,150,MAP_NODES_2[6].x+12,MAP_NODES_2[6].y-12);
+    snowRoad(true,486,84,508,118,514,150,MAP_NODES_2[6].x+12,MAP_NODES_2[6].y-12);
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]){
