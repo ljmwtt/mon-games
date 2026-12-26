@@ -3235,7 +3235,8 @@ function bossCollapse(){
    for a high bounce that reaches the head. Three head stomps
    melt it and open the ice gate to the goal. After each stomp
    the snowman itself spins and rolls sideways across the arena
-   (bouncing off the walls), still rolling snowballs to both
+   until it reaches a wall and stops there, still rolling
+   snowballs to both
    its front and its back so Shiro can ride one up and over
    even at a wall:
    stomping it while it spins only bounces Shiro off, touching
@@ -3260,14 +3261,17 @@ function snowBossHit(){
     floats.push({x:b.x+b.w/2,y:b.y-26,text:'やっつけた！',t:0});
   }else{
     b.phase=4-b.hp; b.attackCount=0;
-    /* spin attack: the snowman rolls sideways toward Shiro for
-       exactly one full turn, faster in the later phase */
+    /* spin attack: the snowman rolls sideways toward Shiro until
+       it reaches the arena wall and stops there, faster in the
+       later phase */
     var dx=(p.x+p.w/2)-(b.x+b.w/2);
     b.spinDir=dx<-20?-1:(dx>20?1:(p.vx<0?-1:1));
     b.dir=b.spinDir;
     b.vx=b.spinDir*(b.phase===2?240:300);
-    b.mode='spin'; b.t=2*Math.PI*76/Math.abs(b.vx); b.throwT=0.35;
-    b.invuln=b.t+0.8; /* covers the spin plus the settle after it */
+    b.mode='spin'; b.t=0; b.throwT=0.35;
+    var wallX=b.spinDir<0?SNOW_ARENA_L+4:SNOW_ARENA_R-b.w-4;
+    /* invulnerable for the whole roll to the wall plus the settle */
+    b.invuln=Math.abs(wallX-b.x)/Math.abs(b.vx)+0.8;
     sfx('screech');
     /* the shake knocks icicles loose over the arena */
     icicles.forEach(function(ic){ if(ic.state==='hang'){ ic.state='shake'; ic.t=0.55; } });
@@ -3381,7 +3385,7 @@ function updateSnowBoss(dt){
     b.dir=pcx<cx?-1:1;
     if(b.t<=0){ b.mode='idle'; b.t=0; }
   }else if(b.mode==='spin'){
-    /* rolling sideways; bounce off the arena walls */
+    /* rolling sideways until the arena wall, where it stops */
     b.x+=b.vx*dt;
     b.spinAngle+=b.vx*dt/76;
     b.dir=b.spinDir;
@@ -3397,18 +3401,19 @@ function updateSnowBoss(dt){
       }else b.throwT=0.25;
     }
     if(frame%4===0) burst(cx-b.spinDir*60,GROUND_Y*TILE-8,'#ffffff',3,90);
+    var hitWall=false;
     if(b.x<=SNOW_ARENA_L+4&&b.spinDir<0){
-      b.x=SNOW_ARENA_L+4; b.spinDir=1; b.vx=Math.abs(b.vx);
-      shake=Math.max(shake,0.18); sfx('kick');
-      burst(b.x+6,GROUND_Y*TILE-40,'#bde8ff',12,150);
+      b.x=SNOW_ARENA_L+4; hitWall=true;
     }else if(b.x>=SNOW_ARENA_R-b.w-4&&b.spinDir>0){
-      b.x=SNOW_ARENA_R-b.w-4; b.spinDir=-1; b.vx=-Math.abs(b.vx);
-      shake=Math.max(shake,0.18); sfx('kick');
-      burst(b.x+b.w-6,GROUND_Y*TILE-40,'#bde8ff',12,150);
+      b.x=SNOW_ARENA_R-b.w-4; hitWall=true;
     }
-    if(b.t<=0){
-      /* settle upright: ease the roll angle to the nearest turn */
-      b.mode='spinend'; b.t=0.35; b.vx=0;
+    if(hitWall){
+      /* stop at the wall and settle upright there: ease the roll
+         angle to the nearest turn, and stay at the wall (the idle
+         shuffle centres on the stop spot, not the arena middle) */
+      shake=Math.max(shake,0.3); sfx('slam');
+      burst(b.spinDir<0?b.x+6:b.x+b.w-6,GROUND_Y*TILE-40,'#bde8ff',16,170);
+      b.mode='spinend'; b.t=0.35; b.vx=0; b.homeX=b.x;
       b.spinFrom=b.spinAngle;
       b.spinTo=Math.round(b.spinAngle/(2*Math.PI))*2*Math.PI;
     }
