@@ -889,7 +889,7 @@ var COURSES=[
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
   {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:156,rows:92,groundY:11,check:44,goal:136,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
-  {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,mapScene:'cloud',timer:240},
+  {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,secret:176,secretY:6,secretBand:true,mapScene:'cloud',timer:240},
   {id:'2-6',name:'こおりのさか',theme:'snow',stage:2,w:196,rows:42,groundY:7,check:98,checkY:20,checkSpawn:[98,20],goal:182,goalY:31,mapScene:'cloud',timer:240},
   {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:72,groundY:11,check:14,goal:64,timer:240,bossCourse:true}
 ];
@@ -945,14 +945,17 @@ if(save.courseLayout!==2){
 if(save.cleared[10]) save.stars[1]=true; /* 2-7 boss already beaten: snow star held */
 if(!save.exits||typeof save.exits!=='object') save.exits={};
 if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
-/* 2-5 has one goal; clearing it opens the 2-6 slope and the road
-   to the spatial rift. */
-if(save.cleared[8]&&!save.exits[8]) save.exits[8]={a:true};
+/* 2-5 has two goals on its upper path: the goal on the goal
+   cloud (exits.a) opens the 2-6 slope, and the goal on the high
+   cloud above it (exits.b) opens the road to the spatial rift.
+   Saves cleared before the split keep both roads. */
+if(save.cleared[8]&&!save.twoGoal25) save.exits[8]={a:true,b:true};
+save.twoGoal25=1;
 function exitOpen(which,course){ return !!(save.exits&&save.exits[course===undefined?4:course]&&save.exits[course===undefined?4:course][which]); }
 function courseLocked(i){
   if(i===7) return !save.cleared[5]; /* 2-4 opens with the 2-2 clear */
   if(i===8) return !(save.cleared[6]&&save.cleared[7]); /* 2-5: falls clear AND lake mechanism released */
-  if(i===9) return !save.cleared[8]; /* 2-6 slope opens with the 2-5 clear */
+  if(i===9) return !exitOpen('a',8); /* 2-6 slope opens with the 2-5 goal-cloud goal */
   if(i===10) return !save.cleared[9]; /* 2-7 boss opens with the slope clear */
   return !!(COURSES[i]&&COURSES[i].unbuilt)||i>=save.unlocked;
 }
@@ -964,7 +967,7 @@ function courseVisible(i){
   if(i===6) return exitOpen('b');
   if(i===7) return !!save.cleared[5];
   if(i===8) return !!save.cleared[6]; /* node and cloud picture show; the road stays blocked until 2-4 is cleared */
-  if(i===9) return !!save.cleared[8]; /* slope node appears past 2-5 once 2-5 is cleared */
+  if(i===9) return exitOpen('a',8); /* slope node appears past 2-5 once its goal-cloud goal is cleared */
   if(i===10) return !!save.cleared[9]; /* boss node on the ground snow map, past the slope */
   return true;
 }
@@ -983,7 +986,7 @@ function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=
   if(exitOpen('b')&&save.unlocked<7) save.unlocked=7;
   if(save.cleared[5]&&save.unlocked<8) save.unlocked=8;
   if(save.cleared[6]&&save.cleared[7]&&save.unlocked<9) save.unlocked=9;
-  if(save.cleared[8]&&save.unlocked<10) save.unlocked=10; /* 2-5 clear opens the 2-6 slope */
+  if(exitOpen('a',8)&&save.unlocked<10) save.unlocked=10; /* 2-5 goal-cloud goal opens the 2-6 slope */
   if(save.cleared[9]&&save.unlocked<11) save.unlocked=11; /* slope clear opens the 2-7 boss */
   STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
 refreshStageOpen();
@@ -2040,9 +2043,11 @@ function buildCourse8(){
 function buildCourse9(){
   /* 2-5 above the clouds, past the frozen falls: frozen cloud
      shelves with gaps and wind gusts that push Shiro while
-     airborne. One goal only, at x=182 on the goal cloud:
-     clearing it opens the 2-6 slope and the road up to the
-     spatial rift. Gaps have no catch-cloud: a miss is a fall. */
+     airborne. Two goals, both on the upper path: the goal at
+     x=182 on the goal cloud opens the 2-6 slope, and the goal
+     at x=176 on the high cloud above it opens the road to the
+     spatial rift. There is no lower path. Gaps have no
+     catch-cloud: a miss is a fall. */
   SIGNS=SIGNS_9;
   ground(0,26);                    /* first cloud bank */
   /* gap 27-30 */ ground(31,58,10);
@@ -2067,9 +2072,15 @@ function buildCourse9(){
   /* --- fourth bank (upper route) --- */
   turtle(140); blocks(146,8,'B?B'); flyer(154,7); coinRow(150,9,4);
   coinArc(164,7);
-  /* --- goal cloud --- */
-  blocks(172,7,'?'); coinRow(176,8,4); flyer(180,6);
-  /* goal gate at x=182 */
+  /* --- goal cloud: two goals on the upper path --- */
+  blocks(158,8,'?');
+  blocks(169,8,'=='); blocks(172,7,'=='); coinRow(176,8,4); flyer(180,8);
+  /* high cloud over the goal cloud, reached up the step blocks
+     at x=169 and x=172: its goal gate stands at x=176, before
+     the goal cloud's gate at x=182, so each route clears
+     through its own gate */
+  shelf(174,190,6); coinRow(174,4,4);
+  /* goal gates at x=176 (high cloud) and x=182 (goal cloud) */
   bigCoins=[
     {x:28*TILE+16,y:6*TILE+16,taken:false},
     {x:61*TILE+16,y:6*TILE+16,taken:false},
@@ -2963,6 +2974,7 @@ function updatePlayer(dt){
      inside the cave still clears */
   if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&
      (cDef.secretY===undefined?p.y+p.h>5*TILE:
+       cDef.secretBand?(p.y+p.h>(cDef.secretY-0.5)*TILE&&p.y+p.h<(cDef.secretY+0.5)*TILE):
        (p.y+p.h>(cDef.secretY-1)*TILE&&p.y+p.h<(cDef.secretY+2)*TILE))){
     clearCourse(true);
   }else if(courseIdx===7&&state==='play'&&!lakeLeverPulled&&p.onGround&&keys.down&&
@@ -2992,17 +3004,20 @@ function clearCourse(secret){
   if(courseIdx===5||courseIdx===6||courseIdx===7||courseIdx===8||courseIdx===9||courseIdx===10){
     /* 2-2 clear reveals 2-4; 2-3 clear reveals the 2-5 node behind
        the blocked road; 2-4 clear releases the mechanism and the
-       road to 2-5 opens; 2-5 clear opens the 2-6 slope node past
-       it; the slope clear opens the 2-7 boss on the ground.
+       road to 2-5 opens; the 2-5 goal-cloud goal opens the 2-6
+       slope node past it; the slope clear opens the 2-7 boss on
+       the ground.
        No road beyond 2-4, and the branches never merge. */
     if(courseIdx===5&&save.unlocked<8){ save.unlocked=8; newlyUnlocked=true; }
     if(courseIdx===7&&save.cleared[6]&&save.unlocked<9){ save.unlocked=9; newlyUnlocked=true; }
     if(courseIdx===8){
-      /* one goal: clearing 2-5 opens the 2-6 slope and the road
-         up to the spatial rift */
+      /* two goals on the upper path: the goal-cloud goal (a)
+         opens the 2-6 slope; the high-cloud goal (b, secret)
+         opens the road to the spatial rift */
       save.exits[8]=save.exits[8]||{};
-      if(!save.exits[8].a){ save.exits[8].a=true; newlyRoad='cloud-a'; }
-      if(save.unlocked<10){ save.unlocked=10; newlyUnlocked=true; }
+      var which8=secret?'b':'a';
+      if(!save.exits[8][which8]){ save.exits[8][which8]=true; newlyRoad='cloud-'+which8; }
+      if(which8==='a'&&save.unlocked<10){ save.unlocked=10; newlyUnlocked=true; }
     }
     if(courseIdx===9&&save.unlocked<11){ save.unlocked=11; newlyUnlocked=true; }
   }else if(courseIdx===4){
@@ -4262,7 +4277,8 @@ function update(dt){
           starCount()+'/10':'')+
         (newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
-         newlyRoad==='cloud-a'?'<br>ゴールでクリア！坂と空間の狭間への道が開いた！':
+         newlyRoad==='cloud-a'?'<br>ゴールでクリア！2-6坂への道が開いた！':
+         newlyRoad==='cloud-b'?'<br>上のゴールでクリア！空間の狭間への道が開いた！':
          newlyUnlocked?'<br>新しいコースが開いた！':'')+
         (courseIdx===3?'<br>ワールド2への道が開いた！':
          (courseIdx===5||courseIdx===6)?'<br>霧の先への道が開いた！':'')+'<br>セーブしますか？',
@@ -5730,7 +5746,7 @@ var SIGNS_8=[
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','雲の切れ目に落ちないようにね。']},
-  {tx:124,gy:10,lines:['雲の切れ目に落ちないようにね。','ゴールで空間の狭間への道が開くよ。']}
+  {tx:124,gy:10,lines:['ゴールは2つあるよ。','右のゴールで坂への道が開くよ。','上の雲のゴールで空間の狭間への道が開くよ。']}
 ];
 var SIGNS_10=[
   {tx:5,gy:7,lines:['坂を滑りおりよう！','左でブレーキ、ジャンプで跳べるよ。']},
@@ -6693,12 +6709,12 @@ function drawFallsTopMapScenery(alpha){
     ctx.beginPath(); ctx.moveTo(cry[0]-2,cry[1]); ctx.lineTo(cry[0],cry[1]-cry[2]);
     ctx.lineTo(cry[0]+2,cry[1]); ctx.closePath(); ctx.fill();
   });
-  /* a spatial rift hovering over the crest above 2-5: a torn seam
+  /* a spatial rift hovering over the crest, upper-left of 2-5: a torn seam
      in the air with darkness and stars showing through. It is a
-     place Shiro can enter (the road up from 2-5, drawn in
-     drawSnowMap), but not a course -- no course node or number. */
+     place (the road up from 2-5, drawn in drawSnowMap), but not
+     a course -- no course node or number. Entry is locked for now. */
   (function(){
-    var rx=400, ry=66, pulse=0.5+0.5*Math.sin(frame*0.045);
+    var rx=330, ry=42, pulse=0.5+0.5*Math.sin(frame*0.045);
     var hw=13+3.5*pulse, hh=42+3*Math.sin(frame*0.03+1.2);
     /* faint violet halo where the air is warped */
     var halo=ctx.createRadialGradient(rx,ry,4,rx,ry,74);
@@ -7002,17 +7018,19 @@ function drawSnowMap(){
        while the wall still blocks it */
     snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
     /* past 2-5 the road runs right to the 2-6 slope node, once
-       2-5 is cleared and the slope node appears; from there the
-       road slides down off the falls top toward the ground */
-    if(save.cleared[8])
+       the 2-5 goal-cloud goal is cleared and the slope node
+       appears; from there the road slides down off the falls top
+       toward the ground */
+    if(exitOpen('a',8))
       snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,448,146,474,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
-    /* the road up from the 2-5 node to the spatial rift: a place
-       Shiro can enter, not a course, so the road ends in front of
-       the tear with no course node. The road appears once 2-5
-       is cleared, like the other branch roads. */
+    /* the road up from the 2-5 node to the spatial rift: a place,
+       not a course, so the road ends in front of the tear with no
+       course node; entry is locked for now. The road appears once
+       the 2-5 high-cloud goal is cleared, like the other branch
+       roads. */
     if(riftOpen())
       snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,
-               392,124,408,112,RIFT_POS.x,RIFT_POS.y+8);
+               372,118,348,96,RIFT_POS.x,RIFT_POS.y+8);
     if(save.cleared[9])
       snowRoad(true,MAP_NODES_2[5].x+10,MAP_NODES_2[5].y+6,545,175,558,260,548,400); /* descend the right face */
     if(!save.cleared[7]){
@@ -7074,7 +7092,7 @@ function drawSnowMap(){
       ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4; ctx.lineCap='round';
       /* dotted until every goal of the course is cleared, then solid;
          2-1 has two goals, the others one */
-      var allGoals=(i===4)?(exitOpen('a')&&exitOpen('b')):cleared;
+      var allGoals=(i===4)?(exitOpen('a')&&exitOpen('b')):(i===8)?(exitOpen('a',8)&&exitOpen('b',8)):cleared;
       ctx.setLineDash(allGoals?[]:[0.1,7]);
       ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
       ctx.setLineDash([]);
@@ -7112,7 +7130,7 @@ function drawSnowMap(){
     ctx.strokeStyle='#ffd83d'; ctx.lineWidth=3.5; ctx.lineCap='round';
     ctx.setLineDash([0.1,8]);
     ctx.beginPath();
-    ctx.ellipse(RIFT_POS.x,66,30*rpulse,54*rpulse,0,0,6.283);
+    ctx.ellipse(RIFT_POS.x,RIFT_POS.y-30,30*rpulse,54*rpulse,0,0,6.283);
     ctx.stroke(); ctx.setLineDash([]);
     ctx.restore();
   }
@@ -7285,17 +7303,19 @@ var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
 /* course map: Shiro walks the road between course nodes */
 var mapWalk=null; /* {from:{x,y},to:courseIdx,t0:ms,dur:ms} */
 var mapStopPos=null; /* standing just before the ice wall to 2-5 */
-/* The spatial rift above 2-5 is a place Shiro can enter, but it is
-   NOT a course: no COURSES entry, no course number, no goal, timer
-   or clear record. On the map it is picked like a destination
-   (mapRift, while selectedCourse stays 8 = 2-5 underneath), a road
-   runs up to it from the 2-5 node, and entering switches to the
-   quiet 'rift' scene; leaving puts Shiro back in front of it. */
+/* The spatial rift upper-left of 2-5 is a place, but it is NOT a course:
+   no COURSES entry, no course number, no goal, timer or clear
+   record. On the map it is picked like a destination (mapRift,
+   while selectedCourse stays 8 = 2-5 underneath) and a road runs
+   up to it from the 2-5 node. Entry is locked for now
+   (RIFT_ENTRY_LOCKED): Shiro can stand in front of the tear, but
+   cannot step inside yet. */
 var mapRift=false;
-var RIFT_POS={x:400,y:96}; /* standing point in front of the tear (centre 400,66) */
+var RIFT_ENTRY_LOCKED=true; /* flip to false when the inside is ready */
+var RIFT_POS={x:330,y:72}; /* standing point in front of the tear (centre 330,42) */
 var riftT=0, riftX=256, riftFace=1;
-/* the road to the rift opens when 2-5 is cleared (its one goal) */
-function riftOpen(){ return !!save.cleared[8]; }
+/* the road to the rift opens with the 2-5 high-cloud goal */
+function riftOpen(){ return exitOpen('b',8); }
 function riftReachable(){ return selectedStage===1&&courseVisible(8)&&!courseLocked(8)&&riftOpen(); }
 function selectRift(){
   if(!riftReachable()){ sfx('bump'); return; }
@@ -7312,6 +7332,10 @@ function leaveRiftPick(){ /* walk back down to the 2-5 node */
   if(state==='title') refreshMapOverlay();
 }
 function enterRift(){
+  /* locked for now: every entry path (up key, enter button, tapping
+     the tear again) funnels through here, so this one guard keeps
+     Shiro outside until RIFT_ENTRY_LOCKED is turned off */
+  if(RIFT_ENTRY_LOCKED){ sfx('bump'); return; }
   if(state!=='title'||mapShiroPos().walking) return;
   state='rift'; riftT=0; riftX=256; riftFace=1;
   clearInput(); stopMusicNotes(); musicMode=''; musicStep=0; nextNoteAt=0;
@@ -7345,13 +7369,13 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
   if(dest&&toCourse===8&&dest.x===RIFT_POS.x&&dest.y===RIFT_POS.y){
     if(fromCourse===9) return [
       {a:from,c:{x:474,y:148},c2:{x:448,y:146},b:mapNodePos(8)},
-      {a:mapNodePos(8),c:{x:392,y:124},c2:{x:408,y:112},b:n}];
-    return [{a:from,c:{x:392,y:124},c2:{x:408,y:112},b:n}];
+      {a:mapNodePos(8),c:{x:372,y:118},c2:{x:348,y:96},b:n}];
+    return [{a:from,c:{x:372,y:118},c2:{x:348,y:96},b:n}];
   }
   if(!dest&&fromCourse===8&&from.y===RIFT_POS.y){
-    if(toCourse===8) return [{a:from,c:{x:408,y:112},c2:{x:392,y:124},b:n}];
+    if(toCourse===8) return [{a:from,c:{x:348,y:96},c2:{x:372,y:118},b:n}];
     if(toCourse===9) return [
-      {a:from,c:{x:408,y:112},c2:{x:392,y:124},b:mapNodePos(8)},
+      {a:from,c:{x:348,y:96},c2:{x:372,y:118},b:mapNodePos(8)},
       {a:mapNodePos(8),c:{x:448,y:146},c2:{x:474,y:148},b:n}];
   }
   /* snow-map branches: Shiro walks the road he picked, and going
@@ -7517,8 +7541,9 @@ function selectBranch(dir){
     return;
   }
   /* up from 2-5 takes the road to the spatial rift above it (a
-     place to enter, not a course); up again, standing in front of
-     the tear, steps inside. Right from 2-5 is still the 2-6 slope. */
+     place, not a course); up again, standing in front of the tear,
+     tries to step inside -- locked for now, so enterRift refuses.
+     Right from 2-5 is still the 2-6 slope. */
   if(dir==='up'&&selectedCourse===8){
     if(mapRift){ if(!mapShiroPos().walking) enterRift(); return; }
     selectRift();
@@ -8143,10 +8168,11 @@ function refreshMapOverlay(){
   var locked=courseLocked(selectedCourse);
   if(mapRift&&selectedCourse===8){
     /* a place, not a course: its own name, and the button says
-       enter, not start -- there is no course to start here */
+       enter (or, while entry is locked, that Shiro cannot enter
+       yet), not start -- there is no course to start here */
     ovTitle.textContent='空間の狭間';
     ovTitle.className='theme-snow';
-    bigBtn.textContent='▶ 入る';
+    bigBtn.textContent=RIFT_ENTRY_LOCKED?'🔒 まだ入れない':'▶ 入る';
   }else{
     ovTitle.textContent=c.name;
     ovTitle.className='theme-'+(['hill','thorn','bird','summit','snow','snow','snow','snow','snow','snow'][selectedCourse]||'hill');
@@ -8569,8 +8595,8 @@ function bigAction(){
     showMap(courseIdx,'saved');
   }else if(state==='cleared'){
     /* after 2-2 stay on its node: 2-3 branches off 2-1, it is not next.
-       After 2-5 stay at 2-5 too: its goal opened both the 2-6 slope
-       road (right) and the road up to the spatial rift. */
+       After 2-5 stay at 2-5 too: either of its two goals opens a
+       road from here (right to the slope, up-left to the rift). */
     showMap(courseIdx===8?8:courseIdx===9?10:(courseIdx>=5?courseIdx:Math.min(courseIdx+1,COURSES.length-1)),'keep');
   }
 }
@@ -8683,8 +8709,8 @@ function courseRoadSegments(){
       if(save.cleared[6]){
         add('down',8,110,440,120,300,190,180,222,150);
         add('down',8,222,150,320,146,400,148,386,150);
-        if(riftOpen()) add(8,'rift',400,136,392,124,408,112,400,104); /* road up to the rift */
-        if(save.cleared[8]) add(8,9,414,150,448,146,474,148,481,150);
+        if(riftOpen()) add(8,'rift',400,136,372,118,348,96,330,80); /* road up to the rift */
+        if(exitOpen('a',8)) add(8,9,414,150,448,146,474,148,481,150);
         if(save.cleared[9]) add(9,10,505,156,545,175,558,260,552,320);
       }
     }else{
@@ -8750,9 +8776,10 @@ cv.addEventListener('pointerdown',function(e){
     my=mapView.camY+(e.clientY-r.top)/mapView.zoom-34;
   }
   /* tapping the spatial rift on the falls-top map picks it (and
-     tapping it again, standing in front of it, steps inside) */
+     tapping it again, standing in front of it, tries to step
+     inside -- locked for now) */
   if(selectedStage===1&&mapCloudBlend>0.5&&
-     Math.abs(mx-RIFT_POS.x)<38&&my>8&&my<112){ selectRift(); return; }
+     Math.abs(mx-RIFT_POS.x)<38&&my>-10&&my<92){ selectRift(); return; }
   /* tapping the upward road above the falls climbs to the top */
   if(selectedStage===1&&selectedCourse===6&&courseVisible(8)&&mapCloudBlend<0.5&&
      mx>360&&mx<480&&my<132){ selectBranch('up'); return; }
@@ -9005,7 +9032,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "空間の狭間": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールで空間の狭間への道が開くよ。": "The goal opens the road to Between Spaces.", "ゴールでクリア！坂と空間の狭間への道が開いた！": "Goal clear! The roads to the slope and Between Spaces are open!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "空間の狭間": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールは2つあるよ。": "There are two goals.", "右のゴールで坂への道が開くよ。": "The goal on the right opens the road to the slope.", "上の雲のゴールで空間の狭間への道が開くよ。": "The goal on the high cloud opens the road to Between Spaces.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！空間の狭間への道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
