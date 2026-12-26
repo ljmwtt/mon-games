@@ -6254,7 +6254,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:468,y:150},{x:468,y:182},{x:468,y:214}]; /* 2-7 boss and 2-8 dark hole, both on the ground snow map */
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:486,y:150},{x:468,y:182},{x:468,y:214}]; /* 2-7 boss and 2-8 dark hole, both on the ground snow map */
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -6878,9 +6878,9 @@ function drawSnowMap(){
        2-5 is cleared and the slope node appears; from there the
        road slides down off the falls top toward the ground */
     if(save.cleared[8])
-      snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,438,146,452,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
+      snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,442,146,466,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
     if(save.cleared[9])
-      snowRoad(true,MAP_NODES_2[5].x+8,MAP_NODES_2[5].y+12,492,196,492,240,486,300);
+      snowRoad(true,MAP_NODES_2[5].x+8,MAP_NODES_2[5].y+12,498,196,496,240,486,300);
     /* 2-5 lower goal: a road drops straight from the 2-5 node
        down toward the dark hole on the ground */
     if(cloudExitOpen('b'))
@@ -7176,9 +7176,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
   /* leaving the falls top: the same road in reverse */
   /* falls top, 2-5 <-> 2-6 slope: the short road to the right */
   if(fromCourse===8&&toCourse===9&&!dest)
-    return [{a:from,c:{x:438,y:146},c2:{x:452,y:148},b:n}];
+    return [{a:from,c:{x:442,y:146},c2:{x:466,y:148},b:n}];
   if(fromCourse===9&&toCourse===8&&!dest)
-    return [{a:from,c:{x:452,y:148},c2:{x:438,y:146},b:n}];
+    return [{a:from,c:{x:466,y:148},c2:{x:442,y:146},b:n}];
   /* 2-5 <-> 2-8 dark hole (lower goal): drop from the cloud
      node straight down to the hole on the ground snow map */
   if(fromCourse===8&&toCourse===11&&!dest)
@@ -7194,9 +7194,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
      ground snow map (the map blend follows the selection), and
      climb back up the same road in reverse */
   if(fromCourse===9&&toCourse===10&&!dest)
-    return [{a:from,c:{x:494,y:190},c2:{x:492,y:150},b:n}];
+    return [{a:from,c:{x:498,y:168},c2:{x:492,y:176},b:n}];
   if(fromCourse===10&&toCourse===9&&!dest)
-    return [{a:from,c:{x:492,y:150},c2:{x:494,y:190},b:n}];
+    return [{a:from,c:{x:492,y:176},c2:{x:498,y:168},b:n}];
   if(dest&&fromCourse===8&&toCourse===8){
     if(from.x>300) return [
       {a:from,c:{x:400,y:148},c2:{x:320,y:146},b:{x:222,y:150}},
@@ -7210,8 +7210,8 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
               '6-8':{x:170,y:260},'8-6':{x:170,y:260},
-              '8-9':{x:434,y:146},'9-8':{x:434,y:146},
-              '9-10':{x:493,y:166},'10-9':{x:493,y:166},'8-11':{x:465,y:196},'11-8':{x:465,y:196},'10-11':{x:494,y:198},'11-10':{x:494,y:198}};
+              '8-9':{x:443,y:146},'9-8':{x:443,y:146},
+              '9-10':{x:495,y:172},'10-9':{x:495,y:172},'8-11':{x:465,y:196},'11-8':{x:465,y:196},'10-11':{x:494,y:198},'11-10':{x:494,y:198}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
     /* longer trips walk the branch graph back through 2-1 */
@@ -8359,8 +8359,8 @@ function courseRoadSegments(){
       if(save.cleared[6]){
         add('down',8,110,440,120,300,190,180,222,150);
         add('down',8,222,150,320,146,400,148,386,150);
-        if(save.cleared[8]) add(8,9,414,150,438,146,452,148,454,150);
-        if(save.cleared[9]) add(9,10,476,162,492,196,492,240,486,300);
+        if(save.cleared[8]) add(8,9,414,150,442,146,466,148,472,150);
+        if(save.cleared[9]) add(9,10,494,162,498,196,496,240,486,300);
         if(cloudExitOpen('b')) add(8,11,410,164,452,196,478,240,486,300);
       }
     }else{
