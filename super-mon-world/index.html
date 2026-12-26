@@ -7799,10 +7799,17 @@ cv.addEventListener('pointerdown',function(e){
   var nodes=mapNodes(), list3=stageCourses(selectedStage), nodeHit=false;
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
-    /* 2-3 and 2-5 share {400,150}: on the falls-top map only the
-       2-5 node is tappable, on the snow map only the others —
-       otherwise a tap on 2-5 hits 2-3 first and walks back down */
-    if(courseVisible(ci)&&(((ci===8||ci===9))===(mapCloudBlend>0.5))&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
+    /* Only nodes drawn on the current map are tappable, matching the
+       node alphas in drawSnowMap: outside = 2-1/2-2/2-3, cave =
+       2-2/2-4, falls top = 2-5/2-6. Without this, the invisible
+       2-4 node answers taps outside, the invisible 2-1/2-3 nodes
+       answer inside the cave, and 2-3 (checked first) steals taps
+       where its box overlaps 2-4's. 2-3 and 2-5 also share
+       {400,150}, so the falls-top/snow split matters there too. */
+    var nodeOnMap=selectedStage!==1||(mapCloudBlend>0.5?(ci===8||ci===9)
+      :mapSceneBlend>0.5?(ci===5||ci===7)
+      :(ci===4||ci===5||ci===6));
+    if(courseVisible(ci)&&nodeOnMap&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
       nodeHit=true;
       if(ci===8&&courseLocked(8)){ /* road blocked by the ice wall */
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
