@@ -6269,8 +6269,10 @@ function selectBranch(dir){
   if(dir==='down'&&selectedCourse===8){
     var fp8=mapShiroPos();
     mapStopPos=null;
-    selectedCourse=6;
-    startMapWalk(fp8,null,null,8);
+    /* walk down the road to the bottom left, then come down
+       from above the falls on the snow map to 2-3 */
+    startMapWalk(fp8,{x:20,y:310},
+      {stage:1,course:6,from:{x:424,y:28}},8);
     if(state==='title') refreshMapOverlay();
     return;
   }
