@@ -889,7 +889,7 @@ var COURSES=[
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
   {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:156,rows:92,groundY:11,check:44,goal:136,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
-  {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,secret:158,secretY:15,mapScene:'cloud',timer:240},
+  {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,mapScene:'cloud',timer:240},
   {id:'2-6',name:'こおりのさか',theme:'snow',stage:2,w:196,rows:42,groundY:7,check:98,checkY:20,checkSpawn:[98,20],goal:182,goalY:31,mapScene:'cloud',timer:240},
   {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:72,groundY:11,check:14,goal:64,timer:240,bossCourse:true}
 ];
@@ -945,12 +945,10 @@ if(save.courseLayout!==2){
 if(save.cleared[10]) save.stars[1]=true; /* 2-7 boss already beaten: snow star held */
 if(!save.exits||typeof save.exits!=='object') save.exits={};
 if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
-/* 2-5 also has two goals: the upper goal (a) opens the 2-6 slope
-   (and on to the 2-7 boss); the lower-cloud goal (b) is the second
-   clear. Old saves that cleared 2-5 took the upper goal. */
+/* 2-5 has one goal; clearing it opens the 2-6 slope and the road
+   to the spatial rift. */
 if(save.cleared[8]&&!save.exits[8]) save.exits[8]={a:true};
 function exitOpen(which,course){ return !!(save.exits&&save.exits[course===undefined?4:course]&&save.exits[course===undefined?4:course][which]); }
-function cloudExitOpen(which){ return exitOpen(which,8); }
 function courseLocked(i){
   if(i===7) return !save.cleared[5]; /* 2-4 opens with the 2-2 clear */
   if(i===8) return !(save.cleared[6]&&save.cleared[7]); /* 2-5: falls clear AND lake mechanism released */
@@ -1025,6 +1023,14 @@ window.addEventListener('keydown',function(e){
   if(state==='opening'){
     if(e.code==='Escape') endOpening();
     else if(e.code==='Enter'||e.code==='Space'||e.code==='ArrowRight') nextOpeningScene();
+    return;
+  }
+  if(state==='rift'){
+    /* inside the spatial rift (a place, not a course): left/right
+       walk, down / Enter / Escape step back out to the map */
+    if(e.code==='Escape'||e.code==='Enter'||e.code==='ArrowDown'||e.code==='KeyS'){ exitRift(); return; }
+    if(KEYMAP[e.code]==='left'||KEYMAP[e.code]==='right') keys[KEYMAP[e.code]]=true;
+    else if(e.code==='KeyM') toggleMute();
     return;
   }
   if(state==='stage'&&(e.code==='ArrowLeft'||e.code==='KeyA')) selectStage(selectedStage-1);
@@ -2034,19 +2040,15 @@ function buildCourse8(){
 function buildCourse9(){
   /* 2-5 above the clouds, past the frozen falls: frozen cloud
      shelves with gaps and wind gusts that push Shiro while
-     airborne. Two goals branch here: the upper route runs over
-     the fourth bank to the goal gate at x=182 (opens the 2-6
-     slope); dropping through the gap after the checkpoint onto
-     the lower cloud runs under the fourth bank to a second goal
-     gate at x=158 (the second clear). Other gaps have no
-     catch-cloud: a miss is a fall. */
+     airborne. One goal only, at x=182 on the goal cloud:
+     clearing it opens the 2-6 slope and the road up to the
+     spatial rift. Gaps have no catch-cloud: a miss is a fall. */
   SIGNS=SIGNS_9;
   ground(0,26);                    /* first cloud bank */
   /* gap 27-30 */ ground(31,58,10);
   /* gap 59-63 */ ground(64,92,11);
   /* gap 93-96 */ ground(97,128,10);  /* checkpoint cloud */
-  /* gap 129-133 */ shelf(134,162,11); /* fourth bank, upper route */
-  ground(129,170,15);              /* lower cloud, secret-goal route */
+  /* gap 129-133 */ shelf(134,162,11); /* fourth bank */
   /* gap 163-166 */ ground(167,195,10); /* goal cloud */
   blocks(28,11,'=='); blocks(60,11,'=='); blocks(94,11,'==');
   blocks(130,11,'=='); blocks(164,11,'==');
@@ -2065,9 +2067,6 @@ function buildCourse9(){
   /* --- fourth bank (upper route) --- */
   turtle(140); blocks(146,8,'B?B'); flyer(154,7); coinRow(150,9,4);
   coinArc(164,7);
-  /* --- lower cloud (secret-goal route under the fourth bank) --- */
-  coinRow(136,13,5); enemyAt('walker',146,15); coinRow(150,13,4);
-  /* secret goal gate at x=158 on the lower cloud */
   /* --- goal cloud --- */
   blocks(172,7,'?'); coinRow(176,8,4); flyer(180,6);
   /* goal gate at x=182 */
@@ -2170,7 +2169,7 @@ function buildCourse11(){
 
 
 /* ---------- game state ---------- */
-var state='stage';           // opening | stage | title(map) | play | dead | clear | over | pause
+var state='stage';           // opening | stage | title(map) | rift(place, not a course) | play | dead | clear | over | pause
 var openingScene=0, openingT=0;
 var OPENING_KEY='super-mon-world-opening-seen-v1';
 function openingEn(){
@@ -2999,11 +2998,10 @@ function clearCourse(secret){
     if(courseIdx===5&&save.unlocked<8){ save.unlocked=8; newlyUnlocked=true; }
     if(courseIdx===7&&save.cleared[6]&&save.unlocked<9){ save.unlocked=9; newlyUnlocked=true; }
     if(courseIdx===8){
-      /* two goals: upper (a) opens the slope, lower (b) is the
-         second clear */
+      /* one goal: clearing 2-5 opens the 2-6 slope and the road
+         up to the spatial rift */
       save.exits[8]=save.exits[8]||{};
-      var cwhich=secret?'b':'a';
-      if(!save.exits[8][cwhich]){ save.exits[8][cwhich]=true; newlyRoad='cloud-'+cwhich; }
+      if(!save.exits[8].a){ save.exits[8].a=true; newlyRoad='cloud-a'; }
       if(save.unlocked<10){ save.unlocked=10; newlyUnlocked=true; }
     }
     if(courseIdx===9&&save.unlocked<11){ save.unlocked=11; newlyUnlocked=true; }
@@ -4173,6 +4171,16 @@ function update(dt){
     }
     return;
   }
+  if(state==='rift'){
+    /* a quiet place between spaces: no timer, enemies, goal or
+       clear -- Shiro just walks the floating shards and leaves */
+    riftT+=dt;
+    if(keys.down){ exitRift(); return; } /* touch down pad steps out */
+    musicTick(); /* desired mode is '' here: menu notes stop */
+    var rdir=(keys.right?1:0)-(keys.left?1:0);
+    if(rdir){ riftFace=rdir; riftX=clamp(riftX+rdir*95*dt,178,334); }
+    return;
+  }
   if(state==='stage'||state==='title'){
     var menuLoginOv=document.getElementById('monLoginOverlay');
     if(!(menuLoginOv&&menuLoginOv.style.display==='block')) musicTick();
@@ -4254,8 +4262,7 @@ function update(dt){
           starCount()+'/10':'')+
         (newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
-         newlyRoad==='cloud-a'?'<br>上のゴールでクリア！坂への道が開いた！':
-         newlyRoad==='cloud-b'?'<br>下のゴールでクリア！':
+         newlyRoad==='cloud-a'?'<br>ゴールでクリア！坂と空間の狭間への道が開いた！':
          newlyUnlocked?'<br>新しいコースが開いた！':'')+
         (courseIdx===3?'<br>ワールド2への道が開いた！':
          (courseIdx===5||courseIdx===6)?'<br>霧の先への道が開いた！':'')+'<br>セーブしますか？',
@@ -5723,7 +5730,7 @@ var SIGNS_8=[
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','雲の切れ目に落ちないようにね。']},
-  {tx:124,gy:10,lines:['下の雲にも道があるよ。','下のゴールもクリアになるよ。']}
+  {tx:124,gy:10,lines:['雲の切れ目に落ちないようにね。','ゴールで空間の狭間への道が開くよ。']}
 ];
 var SIGNS_10=[
   {tx:5,gy:7,lines:['坂を滑りおりよう！','左でブレーキ、ジャンプで跳べるよ。']},
@@ -6686,6 +6693,100 @@ function drawFallsTopMapScenery(alpha){
     ctx.beginPath(); ctx.moveTo(cry[0]-2,cry[1]); ctx.lineTo(cry[0],cry[1]-cry[2]);
     ctx.lineTo(cry[0]+2,cry[1]); ctx.closePath(); ctx.fill();
   });
+  /* a spatial rift hovering over the crest above 2-5: a torn seam
+     in the air with darkness and stars showing through. It is a
+     place Shiro can enter (the road up from 2-5, drawn in
+     drawSnowMap), but not a course -- no course node or number. */
+  (function(){
+    var rx=400, ry=66, pulse=0.5+0.5*Math.sin(frame*0.045);
+    var hw=13+3.5*pulse, hh=42+3*Math.sin(frame*0.03+1.2);
+    /* faint violet halo where the air is warped */
+    var halo=ctx.createRadialGradient(rx,ry,4,rx,ry,74);
+    halo.addColorStop(0,'rgba(88,52,168,'+(0.16+0.07*pulse)+')');
+    halo.addColorStop(0.55,'rgba(64,90,200,0.07)');
+    halo.addColorStop(1,'rgba(64,90,200,0)');
+    ctx.fillStyle=halo;
+    ctx.beginPath(); ctx.ellipse(rx,ry,44,62,0,0,6.283); ctx.fill();
+    /* bent light streaks curving in toward the tear */
+    ctx.lineCap='round';
+    [[-64,-34,-30,-16],[-70,6,-32,2],[-58,42,-27,22],
+     [64,-38,30,-18],[72,2,33,-2],[58,44,27,24]].forEach(function(st,si){
+      ctx.strokeStyle=si%2?'rgba(150,120,255,0.5)':'rgba(120,225,255,0.55)';
+      ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(rx+st[0],ry+st[1]);
+      ctx.quadraticCurveTo(rx+(st[0]+st[2])/2,ry+(st[1]+st[3])/2-7,
+        rx+st[2],ry+st[3]); ctx.stroke();
+    });
+    /* the tear itself: a jagged vertical lens */
+    function tearPath(scale){
+      var pts=[[-0.08,-1],[0.42,-0.72],[0.18,-0.45],[0.72,-0.18],
+        [0.30,0.08],[0.62,0.38],[0.16,0.62],[0.30,0.85],[0,1],
+        [-0.34,0.80],[-0.14,0.55],[-0.66,0.30],[-0.28,0.02],
+        [-0.74,-0.24],[-0.30,-0.50],[-0.48,-0.76]];
+      ctx.beginPath();
+      pts.forEach(function(p,pi){
+        var px=rx+p[0]*hw*scale, py=ry+p[1]*hh*scale;
+        if(pi===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      });
+      ctx.closePath();
+    }
+    /* chromatic fringe: the same tear offset in cyan and violet */
+    ctx.save(); ctx.translate(-2.5,0);
+    tearPath(1.12); ctx.fillStyle='rgba(80,220,255,0.55)'; ctx.fill();
+    ctx.restore();
+    ctx.save(); ctx.translate(2.5,0);
+    tearPath(1.12); ctx.fillStyle='rgba(190,90,255,0.5)'; ctx.fill();
+    ctx.restore();
+    /* darkness inside, with stars that belong to somewhere else */
+    tearPath(1);
+    var inner=ctx.createLinearGradient(rx,ry-hh,rx,ry+hh);
+    inner.addColorStop(0,'#05030f'); inner.addColorStop(0.5,'#160a33');
+    inner.addColorStop(1,'#030208');
+    ctx.fillStyle=inner; ctx.fill();
+    ctx.save(); tearPath(1); ctx.clip();
+    for(var si2=0;si2<26;si2++){
+      var stx=rx-hw+((si2*37)%(hw*2)), sty=ry-hh+((si2*53)%(hh*2));
+      var tw=0.35+0.65*(0.5+0.5*Math.sin(frame*0.09+si2*2.3));
+      ctx.globalAlpha=alpha*tw;
+      circle(stx,sty,si2%6===0?1.9:1.1,si2%4===0?'#bfe9ff':'#ffffff');
+    }
+    /* a slow violet nebula drifting behind the stars */
+    ctx.globalAlpha=alpha*0.5;
+    var neb=ctx.createRadialGradient(rx-4,ry-14+6*Math.sin(frame*0.02),2,
+      rx-4,ry-14+6*Math.sin(frame*0.02),34);
+    neb.addColorStop(0,'rgba(150,80,255,0.55)');
+    neb.addColorStop(1,'rgba(150,80,255,0)');
+    ctx.fillStyle=neb;
+    ctx.beginPath(); ctx.ellipse(rx,ry,20,44,0,0,6.283); ctx.fill();
+    ctx.restore();
+    ctx.globalAlpha=alpha;
+    /* bright torn edge */
+    tearPath(1);
+    ctx.strokeStyle='rgba(225,245,255,'+(0.75+0.25*pulse)+')';
+    ctx.lineWidth=2; ctx.lineJoin='round'; ctx.stroke();
+    tearPath(1.22);
+    ctx.strokeStyle='rgba(140,110,255,0.35)';
+    ctx.lineWidth=1.5; ctx.stroke();
+    /* small shards of space drifting around the seam */
+    [[-34,-40,7],[36,-30,6],[-42,14,5],[44,20,7],[-28,38,5],[30,40,4]]
+    .forEach(function(sh,shi){
+      var bob=Math.sin(frame*0.05+shi*1.9)*3;
+      var shx=rx+sh[0], shy=ry+sh[1]+bob, ss=sh[2];
+      ctx.fillStyle='rgba(18,8,44,0.92)';
+      ctx.beginPath(); ctx.moveTo(shx,shy-ss); ctx.lineTo(shx+ss*0.8,shy+ss*0.4);
+      ctx.lineTo(shx-ss*0.2,shy+ss); ctx.lineTo(shx-ss*0.8,shy-ss*0.2);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(160,225,255,0.85)'; ctx.lineWidth=1.2; ctx.stroke();
+    });
+    /* snow motes spiralling slowly into the tear */
+    for(var mi=0;mi<10;mi++){
+      var ang=frame*0.02+mi*2.4, rad=30+((mi*17)%26);
+      var mx=rx+Math.cos(ang)*rad, my=ry+Math.sin(ang)*rad*1.35;
+      ctx.globalAlpha=alpha*(0.25+0.5*(1-rad/60));
+      circle(mx,my,1.6,'#ffffff');
+    }
+    ctx.globalAlpha=alpha;
+  })();
   /* ice sparkles over the crest */
   for(var k=0;k<12;k++){
     var sx=80+((k*83)%430), sy=58+((k*47)%120);
@@ -6905,6 +7006,13 @@ function drawSnowMap(){
        road slides down off the falls top toward the ground */
     if(save.cleared[8])
       snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,448,146,474,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
+    /* the road up from the 2-5 node to the spatial rift: a place
+       Shiro can enter, not a course, so the road ends in front of
+       the tear with no course node. The road appears once 2-5
+       is cleared, like the other branch roads. */
+    if(riftOpen())
+      snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,
+               392,124,408,112,RIFT_POS.x,RIFT_POS.y+8);
     if(save.cleared[9])
       snowRoad(true,MAP_NODES_2[5].x+10,MAP_NODES_2[5].y+6,545,175,558,260,548,400); /* descend the right face */
     if(!save.cleared[7]){
@@ -6961,12 +7069,12 @@ function drawSnowMap(){
       :outsideAlpha;
     if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
     var locked=courseLocked(i), cleared=!!save.cleared[i];
-    if(i===selectedCourse){
+    if(i===selectedCourse&&!mapRift){
       var pulse=21+Math.sin(frame*0.14)*2.5;
       ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4; ctx.lineCap='round';
       /* dotted until every goal of the course is cleared, then solid;
          2-1 has two goals, the others one */
-      var allGoals=(i===4)?(exitOpen('a')&&exitOpen('b')):(i===8)?(cloudExitOpen('a')&&cloudExitOpen('b')):cleared;
+      var allGoals=(i===4)?(exitOpen('a')&&exitOpen('b')):cleared;
       ctx.setLineDash(allGoals?[]:[0.1,7]);
       ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
       ctx.setLineDash([]);
@@ -6996,6 +7104,18 @@ function drawSnowMap(){
     }
     ctx.restore();
   });
+  /* the picked rift gets a selection ring shaped like the tear,
+     not a course node's circle */
+  if(mapRift&&mapCloudBlend>0.02){
+    ctx.save(); ctx.globalAlpha=mapCloudBlend;
+    var rpulse=1+Math.sin(frame*0.14)*0.05;
+    ctx.strokeStyle='#ffd83d'; ctx.lineWidth=3.5; ctx.lineCap='round';
+    ctx.setLineDash([0.1,8]);
+    ctx.beginPath();
+    ctx.ellipse(RIFT_POS.x,66,30*rpulse,54*rpulse,0,0,6.283);
+    ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
+  }
   /* Shiro at, or walking to, the selected node; drawShiro puts the
      feet centre at tp.x+tp.w/2, so tp.x=sn.x-46 keeps him left of
      the road/node point sn, as originally, so he never covers
@@ -7165,6 +7285,52 @@ var stageWalk=null; /* {from:{x,y},to:index,t0:ms,dur:ms} */
 /* course map: Shiro walks the road between course nodes */
 var mapWalk=null; /* {from:{x,y},to:courseIdx,t0:ms,dur:ms} */
 var mapStopPos=null; /* standing just before the ice wall to 2-5 */
+/* The spatial rift above 2-5 is a place Shiro can enter, but it is
+   NOT a course: no COURSES entry, no course number, no goal, timer
+   or clear record. On the map it is picked like a destination
+   (mapRift, while selectedCourse stays 8 = 2-5 underneath), a road
+   runs up to it from the 2-5 node, and entering switches to the
+   quiet 'rift' scene; leaving puts Shiro back in front of it. */
+var mapRift=false;
+var RIFT_POS={x:400,y:96}; /* standing point in front of the tear (centre 400,66) */
+var riftT=0, riftX=256, riftFace=1;
+/* the road to the rift opens when 2-5 is cleared (its one goal) */
+function riftOpen(){ return !!save.cleared[8]; }
+function riftReachable(){ return selectedStage===1&&courseVisible(8)&&!courseLocked(8)&&riftOpen(); }
+function selectRift(){
+  if(!riftReachable()){ sfx('bump'); return; }
+  if(mapRift&&!mapShiroPos().walking){ enterRift(); return; }
+  var fp=mapShiroPos(), fc=selectedCourse;
+  mapStopPos=null; selectedCourse=8; mapRift=true;
+  startMapWalk(fp,{x:RIFT_POS.x,y:RIFT_POS.y},null,fc);
+  if(state==='title') refreshMapOverlay();
+}
+function leaveRiftPick(){ /* walk back down to the 2-5 node */
+  var fp=mapShiroPos();
+  mapRift=false; mapStopPos=null; selectedCourse=8;
+  startMapWalk(fp,null,null,8);
+  if(state==='title') refreshMapOverlay();
+}
+function enterRift(){
+  if(state!=='title'||mapShiroPos().walking) return;
+  state='rift'; riftT=0; riftX=256; riftFace=1;
+  clearInput(); stopMusicNotes(); musicMode=''; musicStep=0; nextNoteAt=0;
+  sfx('pipe');
+  overlay.classList.add('hidden');
+  /* keep the touch pads: on a phone they are how Shiro walks here
+     (left/right) and steps back out (down) */
+  var ctl=document.getElementById('controls');
+  ctl.style.display=''; ctl.style.visibility='visible';
+  document.getElementById('pauseBtn').style.display='none'; setChrome(false);
+  fit();
+}
+function exitRift(){
+  if(state!=='rift') return;
+  clearInput(); sfx('pipeout');
+  state='title'; selectedStage=1; selectedCourse=8; mapRift=true;
+  mapWalk=null; mapStopPos=null;
+  refreshMapOverlay();
+}
 function mapNodePos(ci){
   var list=stageCourses(COURSES[ci].stage-1);
   var nodes=COURSES[ci].stage===2?MAP_NODES_2:MAP_NODES;
@@ -7173,6 +7339,21 @@ function mapNodePos(ci){
 function mapRoadLegs(fromCourse,toCourse,from,dest){
   var n=dest||mapNodePos(toCourse);
   function leg(a,c,b){ return {a:a,c:c,b:b}; }
+  /* the road up from the 2-5 node to the spatial rift (a place,
+     not a course) and back down; from the 2-6 slope Shiro walks
+     back to the 2-5 node first, then up */
+  if(dest&&toCourse===8&&dest.x===RIFT_POS.x&&dest.y===RIFT_POS.y){
+    if(fromCourse===9) return [
+      {a:from,c:{x:474,y:148},c2:{x:448,y:146},b:mapNodePos(8)},
+      {a:mapNodePos(8),c:{x:392,y:124},c2:{x:408,y:112},b:n}];
+    return [{a:from,c:{x:392,y:124},c2:{x:408,y:112},b:n}];
+  }
+  if(!dest&&fromCourse===8&&from.y===RIFT_POS.y){
+    if(toCourse===8) return [{a:from,c:{x:408,y:112},c2:{x:392,y:124},b:n}];
+    if(toCourse===9) return [
+      {a:from,c:{x:408,y:112},c2:{x:392,y:124},b:mapNodePos(8)},
+      {a:mapNodePos(8),c:{x:448,y:146},c2:{x:474,y:148},b:n}];
+  }
   /* snow-map branches: Shiro walks the road he picked, and going
      between the cave and the falls means walking back through 2-1 —
      there is no direct road between 2-2 and 2-3 */
@@ -7243,6 +7424,8 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
 function mapShiroPos(){
   var n=mapNodePos(selectedCourse);
   if(!mapWalk||mapWalk.to!==selectedCourse){
+    if(mapRift&&selectedCourse===8)
+      return {x:RIFT_POS.x,y:RIFT_POS.y,face:1,walking:false};
     if(mapStopPos&&selectedCourse===8)
       return {x:mapStopPos.x,y:mapStopPos.y,face:1,walking:false};
     return {x:n.x,y:n.y,face:1,walking:false};
@@ -7333,11 +7516,16 @@ function selectBranch(dir){
     if(state==='title') refreshMapOverlay();
     return;
   }
-  /* up or right from 2-5 takes the slope road to 2-6 */
-  if(dir==='up'&&selectedCourse===8&&courseVisible(9)){
-    var fp9=mapShiroPos(); mapStopPos=null; selectedCourse=9;
-    startMapWalk(fp9,null,null,8);
-    if(state==='title') refreshMapOverlay();
+  /* up from 2-5 takes the road to the spatial rift above it (a
+     place to enter, not a course); up again, standing in front of
+     the tear, steps inside. Right from 2-5 is still the 2-6 slope. */
+  if(dir==='up'&&selectedCourse===8){
+    if(mapRift){ if(!mapShiroPos().walking) enterRift(); return; }
+    selectRift();
+    return;
+  }
+  if(dir==='down'&&selectedCourse===8&&mapRift){
+    leaveRiftPick();
     return;
   }
   if(dir==='down'&&selectedCourse===9&&!courseVisible(10)){
@@ -7377,6 +7565,134 @@ function selectBranch(dir){
   selectedCourse=target;
   startMapWalk(fromPos,null,null,4);
   if(state==='title') refreshMapOverlay();
+}
+/* Inside the spatial rift: darkness, stars that belong somewhere
+   else, floating shards of the snow crest, and the tear Shiro came
+   through. A place to stand in, not a course -- nothing to clear,
+   nothing that can hurt him, and the way out is always open. */
+function drawRift(){
+  var w=cv.width, h=cv.height;
+  /* Portrait must not letterbox the rift into a thin strip in the
+     middle of a tall phone screen: the scene is 512 units wide and
+     as tall as the screen needs (vh units), so the tear, shards,
+     name and hint spread over the whole height. Landscape keeps
+     the 512x288 framing. */
+  var portrait=h>w;
+  var sc=portrait?w/512:h/288;
+  var vw=w/sc, vh=h/sc;
+  var ox=(vw-512)/2; /* centre the 512-wide scene in wider views */
+  var tearY=portrait?vh*0.40:118;
+  var feetBase=portrait?vh*0.74:224;
+  var bg=ctx.createLinearGradient(0,0,0,h);
+  bg.addColorStop(0,'#05030f'); bg.addColorStop(0.55,'#160a33');
+  bg.addColorStop(1,'#030208');
+  ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+  ctx.save();
+  ctx.scale(sc,sc); ctx.translate(ox,0);
+  /* violet nebula */
+  [[150,vh*0.28,120],[380,vh*0.66,140],[300,vh*0.2,80],
+   [110,vh*0.85,100],[420,vh*0.12,90]].forEach(function(nb,ni){
+    var ng=ctx.createRadialGradient(nb[0],nb[1],4,nb[0],nb[1],nb[2]);
+    ng.addColorStop(0,ni===1?'rgba(80,60,200,0.35)':'rgba(150,80,255,0.32)');
+    ng.addColorStop(1,'rgba(150,80,255,0)');
+    ctx.fillStyle=ng;
+    ctx.beginPath(); ctx.ellipse(nb[0],nb[1],nb[2],nb[2]*0.62,0,0,6.283); ctx.fill();
+  });
+  /* stars, over the whole screen height in portrait too */
+  for(var si=0;si<140;si++){
+    var sx=((si*97)%vw)-ox, sy=(si*61)%Math.max(288,vh);
+    var tw=0.3+0.7*(0.5+0.5*Math.sin(frame*0.07+si*2.1));
+    ctx.globalAlpha=tw;
+    circle(sx,sy,si%9===0?2:1.1,si%4===0?'#bfe9ff':'#ffffff');
+  }
+  ctx.globalAlpha=1;
+  /* the tear Shiro came through, behind him */
+  (function(){
+    var rx=256, ry=tearY, pulse=0.5+0.5*Math.sin(frame*0.045);
+    var hw=(portrait?26:20)+5*pulse;
+    var hh=(portrait?Math.min(150,vh*0.17):74)+5*Math.sin(frame*0.03+1.2);
+    function tear(scale){
+      var pts=[[-0.08,-1],[0.42,-0.72],[0.18,-0.45],[0.72,-0.18],
+        [0.30,0.08],[0.62,0.38],[0.16,0.62],[0.30,0.85],[0,1],
+        [-0.34,0.80],[-0.14,0.55],[-0.66,0.30],[-0.28,0.02],
+        [-0.74,-0.24],[-0.30,-0.50],[-0.48,-0.76]];
+      ctx.beginPath();
+      pts.forEach(function(p,pi){
+        var px=rx+p[0]*hw*scale, py=ry+p[1]*hh*scale;
+        if(pi===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+      });
+      ctx.closePath();
+    }
+    var halo=ctx.createRadialGradient(rx,ry,6,rx,ry,120);
+    halo.addColorStop(0,'rgba(120,90,255,'+(0.22+0.08*pulse)+')');
+    halo.addColorStop(1,'rgba(120,90,255,0)');
+    ctx.fillStyle=halo;
+    ctx.beginPath(); ctx.ellipse(rx,ry,72,104,0,0,6.283); ctx.fill();
+    ctx.save(); ctx.translate(-3.5,0);
+    tear(1.1); ctx.fillStyle='rgba(80,220,255,0.5)'; ctx.fill(); ctx.restore();
+    ctx.save(); ctx.translate(3.5,0);
+    tear(1.1); ctx.fillStyle='rgba(190,90,255,0.45)'; ctx.fill(); ctx.restore();
+    tear(1);
+    var inner=ctx.createLinearGradient(rx,ry-hh,rx,ry+hh);
+    inner.addColorStop(0,'#0a1c33'); inner.addColorStop(0.6,'#1c3a5e');
+    inner.addColorStop(1,'#eaf6ff'); /* snow light from the crest outside */
+    ctx.fillStyle=inner; ctx.fill();
+    tear(1);
+    ctx.strokeStyle='rgba(225,245,255,'+(0.75+0.25*pulse)+')';
+    ctx.lineWidth=2.2; ctx.lineJoin='round'; ctx.stroke();
+  })();
+  /* floating shards of the crest: snow tops, rock undersides */
+  [[96,feetBase-18,120],[256,feetBase,190],[416,feetBase-18,120],
+   [176,tearY+64,64],[346,tearY+52,56],
+   [120,tearY-110,52],[392,tearY-124,60]]
+  .forEach(function(sh,shi){
+    var bob=Math.sin(frame*0.03+shi*1.7)*3;
+    var cx2=sh[0], topY=sh[1]+bob, half=sh[2]/2;
+    ctx.fillStyle='#47688f';
+    ctx.beginPath(); ctx.moveTo(cx2-half,topY); ctx.lineTo(cx2+half,topY);
+    ctx.lineTo(cx2+half*0.35,topY+34); ctx.lineTo(cx2,topY+52);
+    ctx.lineTo(cx2-half*0.4,topY+30); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(30,52,80,0.45)';
+    ctx.beginPath(); ctx.moveTo(cx2,topY); ctx.lineTo(cx2+half,topY);
+    ctx.lineTo(cx2+half*0.35,topY+34); ctx.lineTo(cx2,topY+52);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(cx2,topY,half,9,0,0,6.283); ctx.fill();
+    ctx.fillStyle='rgba(165,222,255,0.8)';
+    ctx.beginPath(); ctx.ellipse(cx2,topY+2,half*0.72,5.5,0,0,6.283); ctx.fill();
+  });
+  /* snow motes drifting up into the dark */
+  for(var mi=0;mi<30;mi++){
+    var mx=((mi*83+frame*0.35)%vw)-ox;
+    var my=vh-((mi*47+frame*0.55)%Math.max(288,vh));
+    ctx.globalAlpha=0.25+0.45*(0.5+0.5*Math.sin(frame*0.06+mi*1.9));
+    circle(mx,my,1.7,'#ffffff');
+  }
+  ctx.globalAlpha=1;
+  /* Shiro on the middle shard */
+  var feetY=feetBase+Math.sin(frame*0.03+1.7)*3;
+  var keepX=cam.x, keepY=cam.y; cam.x=0; cam.y=0;
+  var tp=newPlayer(0,0);
+  tp.form=(player&&player.form)||'cape';
+  tp.h=tp.form==='small'?28:44; tp.w=24;
+  tp.x=riftX-12; tp.y=feetY-tp.h; tp.face=riftFace;
+  tp.vx=(keys.left||keys.right)?2:0; tp.onGround=true;
+  tp.animT=frame*((keys.left||keys.right)?0.3:0.12);
+  drawShiro(tp);
+  cam.x=keepX; cam.y=keepY;
+  /* name and the way out, in words on the screen itself */
+  ctx.textAlign='center';
+  var titleY=portrait?52:34, hintY=portrait?titleY+36:272;
+  ctx.font='bold '+(portrait?30:21)+'px "Hiragino Maru Gothic ProN",sans-serif';
+  ctx.fillStyle='rgba(0,0,0,0.55)';
+  ctx.fillText(openingEn()?'Between Spaces':'空間の狭間',257,titleY+1);
+  ctx.fillStyle='#f2eaff';
+  ctx.fillText(openingEn()?'Between Spaces':'空間の狭間',256,titleY);
+  ctx.font='bold '+(portrait?17:13)+'px sans-serif';
+  ctx.fillStyle='rgba(230,240,255,0.9)';
+  ctx.fillText(openingEn()?'← → walk   tap / ↓ to step back out'
+                         :'← → あるく　タップ／↓キーで外へ戻る',256,hintY);
+  ctx.restore();
 }
 function stageShiroPos(){
   var n=STAGE_NODES[selectedStage];
@@ -7677,6 +7993,7 @@ function draw(){
   ctx.setTransform(1,0,0,1,0,0);
   ctx.clearRect(0,0,cv.width,cv.height);
   if(state==='opening'){ drawOpening(); return; }
+  if(state==='rift'){ drawRift(); return; }
   if(state==='stage'){ drawStageSelect(); return; }
   if(state==='title'){ drawTitle(); return; }
   if(courseIdx===3&&entrancePhase===1){
@@ -7824,10 +8141,18 @@ function refreshMapOverlay(){
   if(!courseVisible(selectedCourse)) selectedCourse=4;
   var c=COURSES[selectedCourse];
   var locked=courseLocked(selectedCourse);
-  ovTitle.textContent=c.name;
-  ovTitle.className='theme-'+(['hill','thorn','bird','summit','snow','snow','snow','snow','snow','snow'][selectedCourse]||'hill');
+  if(mapRift&&selectedCourse===8){
+    /* a place, not a course: its own name, and the button says
+       enter, not start -- there is no course to start here */
+    ovTitle.textContent='空間の狭間';
+    ovTitle.className='theme-snow';
+    bigBtn.textContent='▶ 入る';
+  }else{
+    ovTitle.textContent=c.name;
+    ovTitle.className='theme-'+(['hill','thorn','bird','summit','snow','snow','snow','snow','snow','snow'][selectedCourse]||'hill');
+    bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
+  }
   ovText.innerHTML=''; ovText.style.display='none';
-  bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   document.getElementById('saveBtn').style.display='none';
   document.getElementById('courseNav').style.display='grid';
   document.getElementById('upCourse').style.display=(selectedStage===1&&exitOpen('b'))?'':'none';
@@ -8101,7 +8426,7 @@ function drawOpening(){
 }
 
 function showStageSelect(){
-  state='stage';
+  state='stage'; mapRift=false;
   stageCam=null; stageCtlCorner=''; stagePlaceSig='';
   refreshStageOverlay();
 }
@@ -8127,6 +8452,18 @@ function selectCourse(i){
        falls are picked with up/down (selectBranch) or by tapping.
        No direct 2-2 <-> 2-3 move. */
     var d0=i-selectedCourse, target=null;
+    /* standing in front of the spatial rift: right walks back down
+       and on to the 2-6 slope, left walks back down to 2-5 */
+    if(mapRift&&selectedCourse===8){
+      if(d0>0&&courseVisible(9)){
+        mapRift=false; mapStopPos=null; selectedCourse=9;
+        startMapWalk(fromPos,null,null,8);
+        if(state==='title') refreshMapOverlay();
+      }else if(d0<0){
+        leaveRiftPick();
+      }else sfx('bump');
+      return;
+    }
     /* left from the falls top (2-5, or stopped before the ice wall)
        goes back down the road, same as pressing down there */
     if(d0<0&&selectedCourse===8){ selectBranch('down'); return; }
@@ -8142,7 +8479,7 @@ function selectCourse(i){
       else if(selectedCourse===10) target=9;
     }
     if(target!==null){
-      mapStopPos=null;
+      mapRift=false; mapStopPos=null;
       selectedCourse=target;
       startMapWalk(fromPos,null,null,fromCourse);
       if(state==='title') refreshMapOverlay();
@@ -8177,12 +8514,13 @@ function selectCourse(i){
   }
   pos=clamp(pos+(delta>0?1:(delta<0?-1:0)),0,list.length-1);
   if(delta===0&&list.indexOf(i)>=0) pos=list.indexOf(i);
+  mapRift=false;
   selectedCourse=list[pos];
   startMapWalk(fromPos,null,null,fromCourse);
   if(state==='title') refreshMapOverlay();
 }
 function showMap(idx,session){
-  mapWalk=null; mapCam=null; mapCtlCorner=''; mapPlaceSig='';
+  mapWalk=null; mapCam=null; mapCtlCorner=''; mapPlaceSig=''; mapRift=false;
   if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
   selectedStage=COURSES[selectedCourse].stage-1;
@@ -8222,13 +8560,18 @@ function bigAction(){
     else sfx('bump');
   }else if(state==='title'){
     if(mapShiroPos().walking) return;
-    if(!courseLocked(selectedCourse)) startCourse(selectedCourse,true);
+    if(mapRift&&selectedCourse===8) enterRift();
+    else if(!courseLocked(selectedCourse)) startCourse(selectedCourse,true);
+  }else if(state==='rift'){
+    exitRift();
   }else if(state==='over'){
     score=0; coinCount=0; lives=5;
     showMap(courseIdx,'saved');
   }else if(state==='cleared'){
-    /* after 2-2 stay on its node: 2-3 branches off 2-1, it is not next */
-    showMap(courseIdx===8?(secretFound?11:9):courseIdx===9?10:(courseIdx>=5?courseIdx:Math.min(courseIdx+1,COURSES.length-1)),'keep');
+    /* after 2-2 stay on its node: 2-3 branches off 2-1, it is not next.
+       After 2-5 stay at 2-5 too: its goal opened both the 2-6 slope
+       road (right) and the road up to the spatial rift. */
+    showMap(courseIdx===8?8:courseIdx===9?10:(courseIdx>=5?courseIdx:Math.min(courseIdx+1,COURSES.length-1)),'keep');
   }
 }
 bigBtn.addEventListener('click',bigAction);
@@ -8274,6 +8617,8 @@ document.getElementById('pauseBtn').addEventListener('click',togglePause);
 function restartGame(){
   audio();
   if(state==='stage'){ if(STAGES[selectedStage].open){ var list2=stageCourses(selectedStage); showMap(list2[0],'keep'); } return; }
+  if(state==='rift'){ exitRift(); return; }
+  if(state==='title'&&mapRift){ bigAction(); return; }
   if(state==='title'&&courseLocked(selectedCourse)) return;
   startCourse(state==='title'?selectedCourse:courseIdx,false);
 }
@@ -8308,6 +8653,7 @@ function roadTapDest(seg,t,current){
   return t<0.5?seg.a:seg.b;
 }
 function goRoadCourse(dest){
+  if(dest==='rift'){ selectRift(); return; }
   if(dest==='up'||dest==='down'){ selectBranch(dest); return; }
   if(dest==='crossPrev'){ selectCourse(selectedCourse-1); return; }
   if(dest==='crossNext'){ selectCourse(selectedCourse+1); return; }
@@ -8316,9 +8662,9 @@ function goRoadCourse(dest){
     if(selectedCourse===6) walkToIceWall(); else sfx('bump');
     return;
   }
-  if(dest===selectedCourse&&!mapStopPos) return;
+  if(dest===selectedCourse&&!mapStopPos&&!mapRift) return;
   var fp=mapShiroPos(), fc=selectedCourse;
-  mapStopPos=null; selectedCourse=dest;
+  mapRift=false; mapStopPos=null; selectedCourse=dest;
   startMapWalk(fp,null,null,fc); refreshMapOverlay();
 }
 function courseRoadSegments(){
@@ -8337,6 +8683,7 @@ function courseRoadSegments(){
       if(save.cleared[6]){
         add('down',8,110,440,120,300,190,180,222,150);
         add('down',8,222,150,320,146,400,148,386,150);
+        if(riftOpen()) add(8,'rift',400,136,392,124,408,112,400,104); /* road up to the rift */
         if(save.cleared[8]) add(8,9,414,150,448,146,474,148,481,150);
         if(save.cleared[9]) add(9,10,505,156,545,175,558,260,552,320);
       }
@@ -8362,6 +8709,7 @@ function courseRoadSegments(){
 cv.addEventListener('pointerdown',function(e){
   audio();
   if(state==='opening'){ nextOpeningScene(); return; }
+  if(state==='rift'){ exitRift(); return; }
   if(state!=='title'&&state!=='stage') return;
   var r=cv.getBoundingClientRect();
   var mx=(e.clientX-r.left)/r.width*VW, my=(e.clientY-r.top)/r.height*VH;
@@ -8401,6 +8749,10 @@ cv.addEventListener('pointerdown',function(e){
     mx=mapView.camX+(e.clientX-r.left)/mapView.zoom;
     my=mapView.camY+(e.clientY-r.top)/mapView.zoom-34;
   }
+  /* tapping the spatial rift on the falls-top map picks it (and
+     tapping it again, standing in front of it, steps inside) */
+  if(selectedStage===1&&mapCloudBlend>0.5&&
+     Math.abs(mx-RIFT_POS.x)<38&&my>8&&my<112){ selectRift(); return; }
   /* tapping the upward road above the falls climbs to the top */
   if(selectedStage===1&&selectedCourse===6&&courseVisible(8)&&mapCloudBlend<0.5&&
      mx>360&&mx<480&&my<132){ selectBranch('up'); return; }
@@ -8424,8 +8776,9 @@ cv.addEventListener('pointerdown',function(e){
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
         break;
       }
-      if(ci===selectedCourse&&!courseLocked(ci)&&!mapShiroPos().walking) startCourse(ci,true);
-      else { var fp=mapShiroPos(), fc=selectedCourse; mapStopPos=null; selectedCourse=ci; startMapWalk(fp,null,null,fc); refreshMapOverlay(); }
+      if(ci===8&&mapRift){ leaveRiftPick(); }
+      else if(ci===selectedCourse&&!courseLocked(ci)&&!mapShiroPos().walking) startCourse(ci,true);
+      else { var fp=mapShiroPos(), fc=selectedCourse; mapRift=false; mapStopPos=null; selectedCourse=ci; startMapWalk(fp,null,null,fc); refreshMapOverlay(); }
       break;
     }
   }
@@ -8450,7 +8803,7 @@ cv.addEventListener('pointerdown',function(e){
 function fit(){
   var stage=document.getElementById('stage');
   var w=stage.clientWidth, h=stage.clientHeight;
-  if(state==='opening'||state==='stage'||state==='title'){
+  if(state==='opening'||state==='stage'||state==='title'||state==='rift'){
     var dpr=Math.min(window.devicePixelRatio||1,2);
     var pw=Math.round(w*dpr), ph=Math.round(h*dpr);
     if(cv.width!==pw||cv.height!==ph){ cv.width=pw; cv.height=ph; }
@@ -8535,6 +8888,8 @@ window.SHIRO_GAME={
   keys:keys,
   get course(){return courseIdx;},
   get selected(){return selectedCourse;},
+  get mapRift(){return mapRift;},
+  get riftX(){return riftX;},
   get unlocked(){return save.unlocked;},
   get cleared(){return save.cleared.slice();},
   get stars(){return save.stars.slice();},
@@ -8650,7 +9005,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "下の雲にも道があるよ。": "There is a path on the lower cloud too.", "下のゴールもクリアになるよ。": "The lower goal clears the course too.", "上のゴールでクリア！坂への道が開いた！": "Upper goal clear! The road to the slope is open!", "下のゴールでクリア！": "Lower goal clear!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "空間の狭間": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールで空間の狭間への道が開くよ。": "The goal opens the road to Between Spaces.", "ゴールでクリア！坂と空間の狭間への道が開いた！": "Goal clear! The roads to the slope and Between Spaces are open!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
