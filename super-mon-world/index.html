@@ -912,12 +912,6 @@ var boss=null, projectiles=[], shockwaves=[];
 var SAVE_KEY='super-mon-world-save-v1';
 var save={unlocked:1,cleared:[],big:{},secret:[],stars:[],form:'small',reserve:null};
 try{
-  if(/[?&]debug=world2\b/.test(location.search)){
-    localStorage.setItem(SAVE_KEY,JSON.stringify({unlocked:9,
-      cleared:[true,true,true,true,true,true,true,false,false],
-      big:{},secret:[],stars:[true],form:'small',reserve:null,
-      exits:{4:{a:true,b:true}}}));
-  }
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
     if(parsed&&typeof parsed==='object') save=parsed; }
