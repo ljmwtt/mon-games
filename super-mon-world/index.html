@@ -888,7 +888,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:92,rows:92,groundY:11,check:44,goal:84,checkY:48,checkSpawn:[44,48],leverY:84,spawnX:5,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:92,rows:92,groundY:11,check:44,goal:86,checkY:48,checkSpawn:[44,48],leverY:68,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1277,14 +1277,17 @@ function mkEnemy(kind,tx){
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var lakeLeverPulled=false; /* 2-4: the great lever in the deepest cave */
 /* 2-4 water: a diagonal lake channel at about 50 degrees.
-   Centre line runs from the dive hole (x=14,row12) to the exit
-   (x=74,row84): 60 tiles across, 72 down, atan(72/60)=50.2deg.
-   Half-width 10 tiles; water ends at the rock partition x=72,
-   beyond which (right) is the air-filled shore with the lever. */
+   Centre line runs from the dive hole (x=14,row12) down-right
+   (60 tiles across, 72 down, atan(72/60)=50.2deg), then the
+   final pool (x64-74) rises to a horizontal, upward-facing
+   surface at row68. Swim up out of that surface onto the
+   upper-right shore (row68), where the lever stands. */
 function inLakeWater(p){
   if(courseIdx!==7) return false;
   var tx=(p.x+p.w/2)/TILE, ty=(p.y+p.h/2)/TILE;
-  if(ty<=12||ty>=84||tx>=72) return false;
+  if(ty<=12||ty>=84) return false;
+  if(tx>=64&&tx<75&&ty>=68) return true; /* final pool */
+  if(tx>=75) return false;
   var centreX=14+(ty-12)*60/72;
   return Math.abs(tx-centreX)<10;
 }
@@ -1823,11 +1826,11 @@ function buildCourse7(){
 function buildCourse8(){
   /* 2-4 frozen subterranean lake, diagonal at about 50 degrees:
      entrance shore top-left, dive hole at x10-19, then the lake
-     channel itself runs down-right (centre x=14,row12 to
-     x=74,row84) through cave rock to the bottom-right shore.
-     Swim out to the right through the partition opening
-     (rows80-83) onto the shore at row84, same height as the
-     water exit, where the great lever stands. No falling. */
+     channel itself runs down-right through cave rock to the
+     final pool at the bottom-right. The pool rises to a
+     horizontal surface at row68 (x64-74): swim up, jump out
+     of the upward-facing surface onto the upper-right shore
+     at row68, where the great lever stands. No falling. */
   SIGNS=SIGNS_8;
   /* fill everything with cave rock, then carve the diagonal */
   for(var y=0;y<ROWS;y++) for(var x=0;x<LEVEL_W;x++) set(x,y,'hard');
@@ -1845,14 +1848,15 @@ function buildCourse8(){
   }
   /* rock shelves along the channel (hard = cave rock look);
      checkpoint shelf row48 centred x44 */
-  [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,70,72]].forEach(function(sh){
+  [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,63,72]].forEach(function(sh){
     for(var sx=sh[0];sx<=sh[1];sx++) set(sx,sh[2],'hard');
   });
-  /* exit partition x72-73 (already rock) with swim-through
-     opening rows80-83; shore chamber to the right, ceiling row75 */
-  carve(72,73,80,83);
-  carve(74,89,76,83);
-  shelf(74,89,84); shelf(74,89,85);   /* shore at exit height */
+  /* final pool: vertical rise x64-74 from the channel bottom
+     to the horizontal surface at row68; air above it */
+  carve(64,74,60,83);
+  /* upper-right shore chamber, floor level with the surface */
+  carve(75,89,60,67);
+  shelf(75,89,68); shelf(75,89,69);   /* shore at surface height */
   /* shore: berry before the dive */
   blocks(6,8,'M'); coinRow(3,9,4);
   coinCol(14,15,4);
@@ -1863,8 +1867,8 @@ function buildCourse8(){
   blocks(42,45,'?'); coinRow(44,46,4);
   blocks(54,57,'M'); coinRow(57,58,5);
   coinRow(62,69,5);
-  /* shore with the lever at x84 */
-  blocks(77,81,'M'); coinRow(80,82,3); walker(79);
+  /* upper-right shore with the lever at x86, row68 */
+  blocks(78,65,'M'); coinRow(81,66,3); enemyAt('walker',80,68);
   bigCoins=[
     {x:20*TILE+16,y:18*TILE+16,taken:false},
     {x:32*TILE+16,y:30*TILE+16,taken:false},
@@ -2294,7 +2298,7 @@ function updatePlayer(dt){
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
     else p.vx-=p.vx*Math.min(1,2.2*dt);
     p.vx=clamp(p.vx,-swimCap,swimCap);
-    if(keys.jump&&p.y<12.5*TILE) p.vy=-560;      /* jump out of the water */
+    if(keys.jump&&(p.y<12.5*TILE||(p.x>62*TILE&&p.y<68.5*TILE&&p.y>60*TILE))) p.vy=-560;      /* jump out of the water */
     else if(keys.jump) p.vy-=980*dt;             /* jump: stroke up */
     else if(keys.down) p.vy+=760*dt;            /* dive */
     else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
@@ -4052,8 +4056,23 @@ function drawLakeWater(){
     if(sy<-TILE||sy>VH) continue;
     var centreX=14+(row-12)*60/72;
     var x1=Math.max(centreX-10,0)*TILE-cam.x;
-    var x2=Math.min(centreX+10,72)*TILE-cam.x;
+    var x2=Math.min(centreX+10,75)*TILE-cam.x;
     if(x2>0&&x1<VW) ctx.fillRect(x1,sy,x2-x1,TILE);
+    if(row>=68){ /* final pool up to the row68 surface */
+      var px1=64*TILE-cam.x, px2=75*TILE-cam.x;
+      if(px2>0&&px1<VW) ctx.fillRect(px1,sy,px2-px1,TILE);
+    }
+  }
+  /* horizontal, upward-facing surface of the final pool */
+  var surfY=68*TILE-cam.y;
+  if(surfY>-4&&surfY<VH){
+    ctx.strokeStyle='rgba(196,233,251,0.95)'; ctx.lineWidth=2.5;
+    ctx.beginPath();
+    for(var fx=64*TILE;fx<=75*TILE;fx+=16){
+      var fy=surfY+Math.sin(frame*0.12+fx*0.05)*2.5;
+      if(fx===64*TILE) ctx.moveTo(fx-cam.x,fy); else ctx.lineTo(fx-cam.x,fy);
+    }
+    ctx.stroke();
   }
   var top=12*TILE-cam.y;
   if(top>-4&&top<VH){
@@ -4894,7 +4913,7 @@ var SIGNS_7=[
 ];
 var SIGNS_8=[
   {tx:5,lines:['湖の底へ潜ろう。','ジャンプで泳ぎ上がり、下で潜るよ。']},
-  {tx:80,gy:84,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
+  {tx:82,gy:68,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','落ちても下の雲が受け止めるよ。']}
