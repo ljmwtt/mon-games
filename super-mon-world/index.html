@@ -8081,7 +8081,8 @@ var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 var prev={};
 function send(code,key,down){
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
-  document.dispatchEvent(e); window.dispatchEvent(e);
+  /* documentからbubblesでwindowのキー処理へ届く。windowへも送ると入力が2回効く。 */
+  document.dispatchEvent(e);
 }
 function poll(){
   requestAnimationFrame(poll);
