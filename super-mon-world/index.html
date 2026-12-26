@@ -888,7 +888,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:132,rows:92,groundY:11,check:44,goal:122,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:156,rows:92,groundY:11,check:44,goal:136,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1286,12 +1286,12 @@ function inLakeWater(p){
   if(courseIdx!==7) return false;
   var tx=(p.x+p.w/2)/TILE, ty=(p.y+p.h/2)/TILE;
   /* vertical shaft on the right: upward-facing surface at row32 */
-  if(tx>=99&&tx<110&&ty>32&&ty<89) return true;
+  if(tx>=113&&tx<122&&ty>32&&ty<86) return true;
   /* bottom run to the right */
-  if(ty>=80&&ty<89&&tx>=50&&tx<110) return true;
-  /* diagonal channel, about 50 degrees */
-  if(ty<=12||ty>=89) return false;
-  var centreX=14+(ty-12)*0.839;
+  if(ty>=76&&ty<86&&tx>=58&&tx<122) return true;
+  /* diagonal channel, about 50 degrees (map23) */
+  if(ty<=12||ty>=86) return false;
+  var centreX=14.5+(ty-12)*0.833;
   return Math.abs(tx-centreX)<10;
 }
 function buildLevel(){
@@ -1827,55 +1827,53 @@ function buildCourse7(){
 }
 
 function buildCourse8(){
-  /* 2-4 map design: entrance top-left, diagonal lake channel
-     about 50 degrees to the bottom, right along the bottom,
-     up the vertical shaft on the right, out of the upward-
-     facing surface at row32, right along the shore to the
-     lever in the upper right. Gimmicks, coins and blocks are
-     scattered along the route; coins do not overlap. */
+  /* 2-4 = map23: 156x92, entrance top-left, ~50deg diagonal
+     lake, bottom run right, vertical shaft x113-121 up to the
+     row32 surface, ice shore x122-142, lever x136. */
   SIGNS=SIGNS_8;
   for(var y=0;y<ROWS;y++) for(var x=0;x<LEVEL_W;x++) set(x,y,'hard');
   function carve(x1,x2,y1,y2){
     for(var cy=y1;cy<=y2;cy++) for(var cx=x1;cx<=x2;cx++) delete tiles[key(cx,cy)];
   }
   carve(2,21,2,10);                    /* entrance chamber */
-  shelf(2,9,11); shelf(2,9,12);        /* shore */
-  carve(10,19,11,12);                  /* dive hole, open */
-  for(var dy=12;dy<89;dy++){           /* diagonal channel */
-    var centreX=14+(dy-12)*0.839;
-    carve(Math.ceil(centreX-10),Math.floor(centreX+10),dy,dy);
+  shelf(2,9,11); set(2,12,'ground'); set(3,12,'ground');
+  for(var dy=12;dy<86;dy++){           /* diagonal channel */
+    var centreX=14.5+(dy-12)*0.833;
+    carve(Math.ceil(centreX-10.5),Math.floor(centreX+9.5),dy,dy);
   }
-  shelf(2,9,12);
-  carve(50,109,80,88);                 /* bottom run right */
-  carve(99,109,32,88);                 /* vertical shaft */
-  carve(99,130,24,31);                 /* air over surface/shore */
-  shelf(110,130,32); shelf(110,130,33);/* shore, lever on it */
+  shelf(2,9,11); set(2,12,'ground'); set(3,12,'ground');
+  carve(67,121,76,79);                 /* bottom run right */
+  carve(61,121,80,80); carve(62,121,81,81);
+  carve(63,121,82,82); carve(64,121,83,83);
+  carve(74,121,84,85);
+  carve(113,121,32,85);                /* vertical shaft */
+  carve(113,155,24,31);                /* air over surface/shore */
+  shelf(122,142,32); shelf(122,142,33); /* ice shore, lever on it */
   [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,70,72]].forEach(function(sh){
     for(var sx=sh[0];sx<=sh[1];sx++) set(sx,sh[2],'hard');
   });
-  /* blocks and coins along the diagonal (no coin overlap) */
+  /* blocks and coins as in map23 (no coin overlap) */
   blocks(6,8,'M'); coinRow(3,9,3);
-  blocks(24,21,'S'); coinRow(27,20,4);
-  blocks(34,33,'M'); coinRow(37,32,4);
+  blocks(24,21,'S'); blocks(28,21,'?'); coinRow(20,17,5);
+  blocks(34,33,'M'); blocks(37,36,'M'); coinRow(38,34,5);
   blocks(42,45,'?'); coinRow(40,44,3);
-  blocks(54,57,'M'); coinRow(57,56,4);
-  blocks(64,69,'S'); coinRow(67,68,4);
-  coinRow(78,84,5); blocks(86,82,'?'); coinRow(90,84,4);
-  blocks(103,64,'M'); coinRow(101,50,4); coinRow(101,38,4);
-  blocks(114,28,'M'); coinRow(117,29,3);
-  /* gimmicks: fish, urchins, moving platforms, bottom spikes */
-  flyer(28,30); flyer(62,76);
-  enemyAt('spike',44,43); enemyAt('spike',104,80);
-  movingPlat(52,54,'x',4,4,0,3);
-  movingPlat(102,58,'y',6,5,0,3);
-  enemyAt('spike',80,89); enemyAt('spike',82,89); enemyAt('spike',84,89);
-  enemyAt('walker',116,32);
+  blocks(53,58,'M'); coinRow(56,57,5);
+  blocks(58,63,'S'); coinRow(63,62,3);
+  coinRow(80,78,5); blocks(90,77,'?'); blocks(97,79,'S');
+  coinRow(103,79,3); coinCol(105,77,3);
+  blocks(117,57,'M'); coinRow(115,36,3); coinRow(115,68,3);
+  /* gimmicks as in map23: fish, urchins, moving platforms, spikes */
+  flyer(28,29); flyer(65,76);
+  enemyAt('spike',41,43); enemyAt('spike',117,75);
+  movingPlat(46,53,'x',4,4,0,5);
+  movingPlat(114,47,'y',6,5,0,6);
+  [83,85,87,89,91].forEach(function(sx){ enemyAt('spike',sx,85); });
   bigCoins=[
     {x:20*TILE+16,y:18*TILE+16,taken:false},
     {x:32*TILE+16,y:30*TILE+16,taken:false},
     {x:44*TILE+16,y:42*TILE+16,taken:false},
     {x:56*TILE+16,y:54*TILE+16,taken:false},
-    {x:104*TILE+16,y:72*TILE+16,taken:false}
+    {x:66*TILE+16,y:74*TILE+16,taken:false}
   ];
 }
 function buildCourse9(){
@@ -2299,15 +2297,15 @@ function updatePlayer(dt){
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
     else p.vx-=p.vx*Math.min(1,2.2*dt);
     p.vx=clamp(p.vx,-swimCap,swimCap);
-    if(keys.jump&&(p.y<12.5*TILE||(p.x>98*TILE&&p.x<110*TILE&&p.y<32.5*TILE&&p.y>24*TILE))) p.vy=-560;      /* jump out of the water */
+    if(keys.jump&&(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE))) p.vy=-560;      /* jump out of the water */
     else if(keys.jump) p.vy-=980*dt;             /* jump: stroke up */
     else if(keys.down) p.vy+=760*dt;            /* dive */
     else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
     /* currents: entrance pushes down-right, bottom pushes right,
        shaft pushes up toward the surface */
     if(p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
-    if(p.y>80*TILE&&p.x>70*TILE&&p.x<99*TILE) p.vx+=110*dt;
-    if(p.x>=99*TILE&&p.x<110*TILE&&p.y>40*TILE) p.vy-=150*dt;
+    if(p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
+    if(p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
     p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
@@ -4054,19 +4052,19 @@ function drawLakeBackground(){
 function drawLakeWater(){
   var depth=clamp(cam.y/(84*TILE),0,1);
   ctx.fillStyle='rgba(80,160,220,'+(0.14+depth*0.08)+')';
-  for(var row=12;row<89;row++){
+  for(var row=12;row<86;row++){
     var sy=row*TILE-cam.y;
     if(sy<-TILE||sy>VH) continue;
-    var centreX=14+(row-12)*0.839;
+    var centreX=14.5+(row-12)*0.833;
     var x1=Math.max(centreX-10,0)*TILE-cam.x, x2=(centreX+10)*TILE-cam.x;
     if(x2>0&&x1<VW) ctx.fillRect(x1,sy,x2-x1,TILE);
-    if(row>=80){ var bx1=50*TILE-cam.x,bx2=110*TILE-cam.x;
+    if(row>=76){ var bx1=(row>=84?74:58)*TILE-cam.x,bx2=122*TILE-cam.x;
       if(bx2>0&&bx1<VW) ctx.fillRect(bx1,sy,bx2-bx1,TILE); }
-    if(row>32){ var sx1=99*TILE-cam.x,sx2=110*TILE-cam.x;
+    if(row>32){ var sx1=113*TILE-cam.x,sx2=122*TILE-cam.x;
       if(sx2>0&&sx1<VW) ctx.fillRect(sx1,sy,sx2-sx1,TILE); }
   }
   /* upward-facing surfaces: entrance row12, shaft row32 */
-  [[10,20,12],[99,110,32]].forEach(function(sf){
+  [[10,25,12],[113,122,32]].forEach(function(sf){
     var top=sf[2]*TILE-cam.y;
     if(top<=-4||top>=VH) return;
     ctx.strokeStyle='rgba(196,233,251,0.95)'; ctx.lineWidth=2.5;
@@ -4080,7 +4078,7 @@ function drawLakeWater(){
   /* current arrows: entrance down-right, bottom right, shaft up */
   ctx.fillStyle='rgba(196,233,251,0.55)';
   ctx.font='bold 22px sans-serif';
-  [[16,17,'\u21d8'],[92,85,'\u21d2'],[103,70,'\u21d1']].forEach(function(a){
+  [[16,17,'\u21d8'],[100,80,'\u21d2'],[117,65,'\u21d1']].forEach(function(a){
     var ax=a[0]*TILE-cam.x, ay=a[1]*TILE-cam.y;
     if(ax>-40&&ax<VW&&ay>-40&&ay<VH) ctx.fillText(a[2],ax,ay);
   });
@@ -4913,7 +4911,7 @@ var SIGNS_7=[
 ];
 var SIGNS_8=[
   {tx:5,lines:['湖の底へ潜ろう。','ジャンプで泳ぎ上がり、下で潜るよ。']},
-  {tx:116,gy:32,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
+  {tx:130,gy:32,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','落ちても下の雲が受け止めるよ。']}
