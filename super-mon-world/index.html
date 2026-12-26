@@ -6175,6 +6175,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
   /* snow-map branches: Shiro walks the road he picked, and going
      between the cave and the falls means walking back through 2-1 —
      there is no direct road between 2-2 and 2-3 */
+  if(fromCourse===8&&toCourse===6) return [{a:from,c:{x:422,y:56},c2:{x:420,y:90},b:n}]; /* steep falls descent, climb road reversed */
   if(fromCourse>=4&&toCourse>=4&&fromCourse!==toCourse&&!dest){
     var pts={4:MAP_NODES_2[0],5:MAP_NODES_2[1],6:MAP_NODES_2[2],
              7:MAP_NODES_2[3],8:MAP_NODES_2[4]};
@@ -6208,7 +6209,6 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
   }
   if(dest&&toCourse===8) return [{a:from,c:{x:120,y:300},c2:{x:190,y:180},b:n}]; /* climb up to the wall */
   if(dest&&fromCourse===6&&toCourse===6) return [{a:from,c:{x:420,y:90},c2:{x:422,y:56},b:n}]; /* steep falls climb */
-  if(fromCourse===8&&toCourse===6) return [{a:from,c:{x:420,y:90},c2:{x:422,y:56},b:n}]; /* steep falls descent */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
