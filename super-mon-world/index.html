@@ -6224,7 +6224,7 @@ function mapShiroPos(){
       var nx=mapWalk.next;
       selectedStage=nx.stage; selectedCourse=nx.course;
       mapCam=null; mapCtlCorner=''; mapPlaceSig='';
-      startMapWalk(nx.from);
+      startMapWalk(nx.from,nx.dest||null,null,nx.fromCourse);
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
     }
@@ -6258,11 +6258,14 @@ function selectBranch(dir){
      pillar's ice wall, or on to the 2-5 node once 2-4 is cleared.
      Down from the top returns to the falls. */
   if(dir==='up'&&selectedCourse===6&&courseVisible(8)){
-    if(courseLocked(8)){ walkToIceWall(); return; }
-    var fp6={x:60,y:340}; /* climb up from below */
-    mapStopPos=null;
-    selectedCourse=8;
-    startMapWalk(fp6,null,null,6);
+    /* climbing scene: first climb the frozen falls on the snow
+       map, then climb in from the bottom left of the top map */
+    var fp6=mapShiroPos();
+    var locked=courseLocked(8);
+    mapStopPos=locked?{x:222,y:150}:null;
+    startMapWalk(fp6,{x:424,y:28},
+      {stage:1,course:8,from:{x:60,y:340},fromCourse:6,
+       dest:locked?{x:222,y:150}:null},6);
     if(state==='title') refreshMapOverlay();
     return;
   }
