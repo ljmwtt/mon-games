@@ -5662,7 +5662,7 @@ function drawFallsTopMapScenery(alpha){
     ctx.lineTo(px+20,144-(j%3)*22); ctx.lineTo(px,136-(j%3)*22); ctx.closePath(); ctx.fill();
   }
   /* drifting clouds */
-  [[70,58],[250,34],[560,64]].forEach(function(cl){
+  [[40,40],[120,84],[190,30],[250,70],[320,42],[390,88],[460,28],[530,66],[600,36],[90,128],[210,118],[350,128],[500,120],[620,104]].forEach(function(cl){
     circle(cl[0],cl[1],20,'rgba(255,255,255,0.92)');
     circle(cl[0]+24,cl[1]+4,15,'rgba(255,255,255,0.92)');
     circle(cl[0]-24,cl[1]+5,14,'rgba(255,255,255,0.92)');
