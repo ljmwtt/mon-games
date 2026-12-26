@@ -882,7 +882,7 @@ var COURSES=[
   {id:'2-1',name:'ゆきのやま',theme:'snow',stage:2,w:283,check:104,goal:213,secret:269},
   {id:'2-2',name:'こおりのどうくつ',theme:'icecave',stage:2,w:210,check:104,goal:194,mapScene:'cave'},
   {id:'2-3',name:'こおりのたき',theme:'snow',stage:2,w:36,rows:106,groundY:102,check:26,goal:17,checkY:69,checkSpawn:[30,69],goalY:8,spawnX:3,timer:300},
-  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:196,check:96,goal:182,mapScene:'lake',timer:240},
+  {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:36,rows:92,groundY:11,check:8,goal:18,checkY:48,checkSpawn:[8,48],leverY:86,spawnX:5,timer:240},
   {id:'2-5',name:'こごえたくも',theme:'snow',stage:2,w:196,groundY:10,check:96,goal:182,mapScene:'cloud',timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
@@ -1101,6 +1101,8 @@ function sfx(name){
   else if(name==='creak'){ tone(180,0.18,'sawtooth',0.025,120); tone(240,0.12,'sawtooth',0.018,170,null,0.07); }
   else if(name==='skid') tone(900,0.09,'sawtooth',0.018,500);
   else if(name==='hurry'){ [784,784,784,1047].forEach(function(f,i){tone(f,0.14,'square',0.06,null,i*0.13);}); }
+  else if(name==='lever'){ tone(160,0.35,'sawtooth',0.06,70); tone(90,0.5,'square',0.06,45,null,0.18); [1047,1319,1568].forEach(function(f,i){tone(f,0.2,'square',0.05,null,0.3+i*0.09);}); }
+  else if(name==='rumble'){ [55,49,62,44,58,41].forEach(function(f,i){tone(f,0.7,'sawtooth',0.085,f*0.8,i*0.28);}); tone(36,2.2,'sine',0.1,28,0.1); }
   else if(name==='summon'){ tone(1568,0.16,'square',0.045,2093); tone(1568,0.16,'square',0.045,2093,0.2); }
 }
 /* original cheerful loop (C major, composed for this game) */
@@ -1267,6 +1269,13 @@ function mkEnemy(kind,tx){
 /* warp pipes: stand on top and press down to sink in and come out
    of the partner pipe. {x: left tile, top: top row, to: partner} */
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
+var lakeLeverPulled=false; /* 2-4: the great lever in the deepest cave */
+/* 2-4 water: the lake fills rows 12..79 between the rock walls;
+   below it (rows 80+) is the air-filled deepest cave with the lever */
+function inLakeWater(p){
+  return courseIdx===7&&p.x+p.w/2>2*TILE&&p.x+p.w/2<34*TILE&&
+         p.y+p.h/2>12*TILE&&p.y+p.h/2<80*TILE;
+}
 function buildLevel(){
   var c=COURSES[courseIdx];
   LEVEL_W=c.w; theme=c.theme; CHECK_X=c.check*TILE; GOAL_X=c.goal*TILE;
@@ -1274,7 +1283,7 @@ function buildLevel(){
   tiles={}; coins=[]; bigCoins=[]; enemies=[]; items=[]; particles=[]; floats=[];
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
-  warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0;
+  warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0; lakeLeverPulled=false;
   boss=null; projectiles=[]; shockwaves=[];
   if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else buildCourse1();
   /* ground enemies stand on the surface of their column (terraces and
@@ -1800,48 +1809,46 @@ function buildCourse7(){
 }
 
 function buildCourse8(){
-  /* 2-4 frozen underground lake, past the 2-2 cave: unlike the cave
-     maze this is one wide open lake hall — a long slippery ice sheet,
-     cracking ice floes over dark water, a lower shore route under
-     the ice, and at the far end the great ice mechanism. Releasing
-     it is the goal; there is no road beyond the lake. */
+  /* 2-4 frozen subterranean lake: not a run across the ice but a
+     deep dive. From the frozen shore you slip through the hole in
+     the ice and swim down past rock shelves to the deepest cave,
+     where the great lever stands. Pulling it releases the
+     mechanism; there is no road beyond the lake. */
   SIGNS=SIGNS_8;
-  ground(0,34);                 /* shore and the first ice sheet */
-  /* water 35-38, cracking floe */ ground(39,72);
-  /* water 73-76 */ ground(77,118);   /* checkpoint, enemy shore */
-  /* water 119-124, floes */ ground(125,160);
-  /* water 161-164 */ ground(165,195); /* mechanism hall, goal */
-  /* --- shore: learn the long slide --- */
-  blocks(8,8,'M'); coinRow(12,9,5); walker(20);
-  blocks(24,7,'==='); coinRow(24,6,3);
-  fallPlat(35,10); coinArc(36,8);
-  /* --- wide ice sheet: star shard before the enemy pack --- */
-  blocks(44,8,'S'); coinRow(48,9,6);
-  walker(56); spike(61); turtle(66); icicle(58); icicle(69);
-  blocks(52,5,'P');
-  /* --- lower shore under the ice: optional coin route --- */
-  ground(78,92,13); coinRow(80,12,6);
-  blocks(84,8,'?'); walker(88);
-  fallPlat(73,10); coinArc(74,8);
-  /* --- checkpoint (x=96) and the long shore --- */
-  blocks(100,8,'M'); coinRow(104,9,5); spike(110); walker(114);
-  blocks(106,5,'?');
-  /* --- cracking floes over dark water --- */
-  fallPlat(119,10); movingPlat(122,9,'y',1.2,3.4,0.5);
-  coinRow(119,6,6);
-  /* --- far shore: last pack, star shard already spent or saved --- */
-  walker(130); turtle(136); spike(142); icicle(139); icicle(148);
-  blocks(146,8,'B?B'); coinRow(150,9,5);
-  fallPlat(161,10); coinArc(162,8);
-  /* --- mechanism hall: the great ice gear and the goal gate --- */
-  blocks(170,8,'M'); coinRow(174,9,4); walker(176);
-  /* goal gate at x=182, just past the mechanism */
+  /* rock walls both sides, full height */
+  for(var y=0;y<ROWS;y++){ set(0,y,'hard'); set(1,y,'hard'); set(34,y,'hard'); set(35,y,'hard'); }
+  /* frozen shore with the dive hole (x14-21) */
+  shelf(2,13,11); shelf(22,33,11); shelf(2,13,12); shelf(22,33,12);
+  /* rock shelves zig-zagging down through the water (rows 12..79) */
+  shelf(2,19,24); shelf(16,33,36); shelf(2,19,48); shelf(16,33,60); shelf(2,15,72);
+  /* deepest cave: air pocket under the water, floor at row 86 */
+  ground(2,33,86);
+  /* shore: learn the hole, berry before the dive */
+  blocks(8,8,'M'); coinRow(4,9,4);
+  coinCol(17,15,4);
+  /* first shelf: star shard, then down the right side */
+  blocks(6,21,'S'); coinRow(10,22,5);
+  coinCol(27,28,4);
+  /* second shelf */
+  blocks(26,33,'M'); coinRow(20,34,5);
+  coinCol(8,40,4);
+  /* checkpoint shelf (row 48) */
+  blocks(12,45,'?'); coinRow(5,46,4);
+  coinCol(27,52,4);
+  /* fourth shelf */
+  blocks(24,57,'M'); coinRow(18,58,5);
+  coinCol(8,64,4);
+  /* last shelf before the cave mouth */
+  coinRow(5,70,5);
+  coinCol(24,75,3);
+  /* deepest cave: the lever at x=18 on the cave floor */
+  blocks(6,83,'M'); coinRow(24,84,4); walker(27);
   bigCoins=[
-    {x:25*TILE+16,y:5*TILE+16,taken:false},
-    {x:36*TILE+16,y:6*TILE+16,taken:false},
-    {x:86*TILE+16,y:11*TILE+16,taken:false},
-    {x:122*TILE+16,y:5*TILE+16,taken:false},
-    {x:162*TILE+16,y:6*TILE+16,taken:false}
+    {x:17*TILE+16,y:19*TILE+16,taken:false},
+    {x:30*TILE+16,y:30*TILE+16,taken:false},
+    {x:5*TILE+16,y:42*TILE+16,taken:false},
+    {x:30*TILE+16,y:54*TILE+16,taken:false},
+    {x:24*TILE+16,y:77*TILE+16,taken:false}
   ];
 }
 function buildCourse9(){
@@ -2257,6 +2264,30 @@ function updatePlayer(dt){
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
   var dir=(keys.right?1:0)-(keys.left?1:0);
   p.crouch=keys.down&&p.onGround;
+  if(inLakeWater(p)&&state==='play'){
+    /* swimming: left/right swim, jump strokes upward, down dives;
+       gentle buoyancy and drag, no cape flight underwater */
+    p.flying=0; p.spinning=false; p.crouch=false;
+    var swimCap=(keys.run||keys.spin)?235:140; /* spin: fast swim */
+    if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
+    else p.vx-=p.vx*Math.min(1,2.2*dt);
+    p.vx=clamp(p.vx,-swimCap,swimCap);
+    if(keys.jump) p.vy-=980*dt;                 /* jump: stroke up */
+    else if(keys.down) p.vy+=760*dt;            /* dive */
+    else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
+    p.vy=clamp(p.vy,-215,235);
+    p.sx=p.vx/7.5; p.sy=p.vy/7.5;
+    p.pitch=clamp(p.vy/420,-0.5,0.65)*p.face;
+    jumpPressed=false; spinPressed=false; runPressed=false;
+    moveCollide(p,dt,true);
+    p.animT+=dt*(2+Math.abs(p.vx)/40);
+    if(frame%9===0) particles.push({x:p.x+12+(Math.random()*16-8),y:p.y+4,
+      vx:(Math.random()-0.5)*14,vy:-46-Math.random()*30,t:0,life:0.9,
+      color:'rgba(196,233,251,0.9)',size:2.4});
+    p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
+    return;
+  }
+  p.pitch=0;
   /* ===== SMW cape flight, frame-based (60fps fixed step) =====
      Units: original subpixels/frame (16 subpx = 1 original px, tile 16px).
      This game: tile 32px = 2x scale, so px/s = subpx/frame * (60/16) * 2
@@ -2567,7 +2598,17 @@ function updatePlayer(dt){
      inside the cave still clears */
   if(state==='play'&&cDef.secret&&p.x+p.w>cDef.secret*TILE&&p.x<(cDef.secret+5)*TILE&&p.y+p.h>5*TILE){
     clearCourse(true);
-  }else if(p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
+  }else if(courseIdx===7&&state==='play'&&!lakeLeverPulled&&p.onGround&&keys.down&&
+           Math.abs(p.x+p.w/2-GOAL_X)<44&&Math.abs(p.y+p.h-(COURSES[7].leverY)*TILE)<10){
+    /* 2-4 has no goal gate: pulling the great lever at the far end
+       of the lake releases the mechanism and clears the course */
+    lakeLeverPulled=true; sfx('lever'); sfx('rumble');
+    shake=Math.max(shake,2.4); /* the whole lake trembles */
+    burst(GOAL_X,COURSES[7].leverY*TILE-90,'#7fd4f7',34,240);
+    burst(GOAL_X,COURSES[7].leverY*TILE-40,'#ffffff',22,180);
+    floats.push({x:GOAL_X,y:COURSES[7].leverY*TILE-150,text:'仕掛けが解除された！',t:0});
+    clearCourse(false);
+  }else if(courseIdx!==7&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
            (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
     /* x<229: the pipe cave appended past the far goal must not
        trip the far-goal tape by being to its right */
@@ -2604,7 +2645,7 @@ function clearCourse(secret){
   var bonus=Math.max(0,Math.floor(timeLeft))*18; /* per real second left (was x10 per 0.55s count) */
   addScore(bonus+1000);
   var gx=secret?COURSES[courseIdx].secret*TILE:GOAL_X;
-  var gyGoal=COURSES[courseIdx].goalY!==undefined?COURSES[courseIdx].goalY*TILE:GROUND_Y*TILE;
+  var gyGoal=COURSES[courseIdx].leverY!==undefined?COURSES[courseIdx].leverY*TILE:(COURSES[courseIdx].goalY!==undefined?COURSES[courseIdx].goalY*TILE:GROUND_Y*TILE);
   burst(gx,gyGoal-110,'#ffd83d',30,220);
   burst(gx,gyGoal-70,secret?'#81d4fa':'#f48fb1',24,190);
 }
@@ -3437,6 +3478,16 @@ function update(dt){
     }
   }else if(state==='clear'){
     clearT+=dt;
+    if(courseIdx===7&&clearT<2.4){
+      /* bubbles rush up through the whole lake as it trembles */
+      shake=Math.max(shake,0.55);
+      for(var bb=0;bb<7;bb++) particles.push({
+        x:(3+Math.random()*30)*TILE, y:(14+Math.random()*64)*TILE,
+        vx:(Math.random()-0.5)*36, vy:-150-Math.random()*190,
+        t:0, life:1.4+Math.random(), color:'rgba(220,243,252,0.95)',
+        size:2.5+Math.random()*4});
+      if(frame%16===0) sfx('crack');
+    }
     updatePlatforms(dt);
     updatePlayer(dt);
     if(frame%14===0) burst(player.x+12+ (Math.random()*70-35),player.y-30-Math.random()*40,
@@ -3471,7 +3522,7 @@ function update(dt){
     var tx=clamp(player.x+player.w/2-VW*(0.5-camLook*0.08),0,LEVEL_W*TILE-VW);
     cam.x+=(tx-cam.x)*Math.min(1,dt*9);
     var pcY=player.y+player.h/2;
-    if(player.onGround||state!=='play'||camGroundY===null||Math.abs(camGroundY-pcY)>VH)
+    if(player.onGround||inLakeWater(player)||state!=='play'||camGroundY===null||Math.abs(camGroundY-pcY)>VH)
       camGroundY=pcY;
     var anchorY=player.flying?pcY:camGroundY;
     var ty=clamp(anchorY-VH*0.58,-700,ROWS*TILE-VH);
@@ -3918,33 +3969,66 @@ function drawSummitBackground(){
   }
 }
 function drawLakeBackground(){
-  /* one wide underground lake hall: dark water below the ice,
-     a pale glow from the far mechanism, no cave maze pillars */
+  /* the deep lake: pale ice light at the shore, darker and colder
+     the deeper you dive, then the still air of the deepest cave */
+  var depth=clamp(cam.y/(80*TILE),0,1);
+  var top=[11,33,64], bot=[4,14,34];
+  function mix(a,b,t){ return Math.round(a+(b-a)*t); }
   var g=ctx.createLinearGradient(0,0,0,VH);
-  g.addColorStop(0,'#0b2140'); g.addColorStop(0.55,'#173d68'); g.addColorStop(1,'#0e2c4e');
+  g.addColorStop(0,'rgb('+mix(top[0],bot[0],depth)+','+mix(top[1],bot[1],depth)+','+mix(top[2],bot[2],depth)+')');
+  g.addColorStop(1,'rgb('+mix(23,7,depth)+','+mix(61,22,depth)+','+mix(104,48,depth)+')');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-  R(0,0,VW,12,'#0a1c36');
-  for(var j=0;j<10;j++){
-    var sx=((j*149+23-cam.x*0.5)%(VW+160)+VW+160)%(VW+160)-80;
-    var len=12+((j*37)%15);
-    ctx.fillStyle='rgba(159,212,242,0.4)';
-    ctx.beginPath(); ctx.moveTo(sx-7,0); ctx.lineTo(sx+7,0); ctx.lineTo(sx,len); ctx.closePath(); ctx.fill();
+  /* light rays from the ice hole, fading with depth */
+  if(depth<0.75){
+    ctx.fillStyle='rgba(159,212,242,'+(0.10*(1-depth/0.75))+')';
+    for(var r2=0;r2<4;r2++){
+      var rx=150+r2*70-cam.x*0.4;
+      ctx.beginPath(); ctx.moveTo(rx,-10); ctx.lineTo(rx+34,-10);
+      ctx.lineTo(rx+86,VH); ctx.lineTo(rx+30,VH); ctx.closePath(); ctx.fill();
+    }
   }
-  /* dark water band under the ice line */
-  var wy=GROUND_Y*TILE-cam.y+26;
-  ctx.fillStyle='rgba(10,50,90,0.85)'; ctx.fillRect(0,wy,VW,VH-wy);
-  ctx.strokeStyle='rgba(127,212,247,0.5)'; ctx.lineWidth=2;
-  for(var w2=0;w2<8;w2++){
-    var wx=((w2*131+frame*0.4-cam.x*0.8)%(VW+120)+VW+120)%(VW+120)-60;
-    ctx.beginPath(); ctx.moveTo(wx,wy+10+(w2%3)*9);
-    ctx.quadraticCurveTo(wx+16,wy+5+(w2%3)*9,wx+32,wy+10+(w2%3)*9); ctx.stroke();
-  }
-  for(var k=0;k<26;k++){
+  /* drifting motes and rising bubbles */
+  for(var k=0;k<30;k++){
     var cx=((k*97+41-cam.x*0.7)%(VW+80)+VW+80)%(VW+80)-40;
-    var cy=34+((k*59)%170);
-    ctx.globalAlpha=0.25+0.4*(0.5+0.5*Math.sin(frame*0.06+k*1.7));
+    var cy=((k*59-frame*(0.4+(k%3)*0.25))%(VH+30)+VH+30)%(VH+30)-15;
+    ctx.globalAlpha=0.2+0.35*(0.5+0.5*Math.sin(frame*0.06+k*1.7));
     circle(cx,cy,k%5===0?2.6:1.6,'#c4e9fb');
     ctx.globalAlpha=1;
+  }
+  /* glow crystals on the cave walls at depth */
+  if(depth>0.45){
+    for(var j=0;j<8;j++){
+      var gx=(j%2?VW-26:26)+((j*37)%13)-6;
+      var gy2=((j*83-cam.y*0.85)%(VH+60)+VH+60)%(VH+60)-30;
+      ctx.globalAlpha=0.5+0.3*Math.sin(frame*0.08+j);
+      circle(gx,gy2,4,'#7ef0d4'); circle(gx,gy2,9,'rgba(126,240,212,0.25)');
+      ctx.globalAlpha=1;
+    }
+  }
+}
+function drawLakeWater(){
+  /* translucent water over everything between rows 12 and 80,
+     with a bright surface line at the ice hole */
+  var top=12*TILE-cam.y, bot=80*TILE-cam.y;
+  if(bot<0||top>VH) return;
+  var y1=Math.max(0,top), y2=Math.min(VH,bot);
+  var depth=clamp(cam.y/(80*TILE),0,1);
+  ctx.fillStyle='rgba(18,80,150,'+(0.30+depth*0.16)+')';
+  ctx.fillRect(2*TILE-cam.x,y1,32*TILE,y2-y1);
+  if(top>-4&&top<VH){
+    ctx.strokeStyle='rgba(196,233,251,0.9)'; ctx.lineWidth=2.5;
+    ctx.beginPath();
+    for(var wx=14*TILE;wx<=22*TILE;wx+=16){
+      var wy=top+Math.sin(frame*0.12+wx*0.05)*2.5;
+      if(wx===14*TILE) ctx.moveTo(wx-cam.x,wy); else ctx.lineTo(wx-cam.x,wy);
+    }
+    ctx.stroke();
+  }
+  /* the underside of the water where it meets the cave air */
+  if(bot>-4&&bot<VH){
+    ctx.strokeStyle='rgba(159,212,242,0.65)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(2*TILE-cam.x,bot);
+    ctx.lineTo(34*TILE-cam.x,bot); ctx.stroke();
   }
 }
 function drawCloudBackground(){
@@ -4768,8 +4852,8 @@ var SIGNS_7=[
   {tx:24,gy:69,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
 ];
 var SIGNS_8=[
-  {tx:5,lines:['湖の氷はよくすべるよ。','割れる氷は早めに渡ろう。']},
-  {tx:168,lines:['奥の仕掛けを解除しよう。','それがこの湖のゴールだよ。']}
+  {tx:5,lines:['湖の底へ潜ろう。','ジャンプで泳ぎ上がり、下で潜るよ。']},
+  {tx:13,gy:86,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
 ];
 var SIGNS_9=[
   {tx:5,lines:['風が吹くと体が流されるよ。','落ちても下の雲が受け止めるよ。']}
@@ -4982,28 +5066,37 @@ function drawPlatforms(){
     R(x+16,y+5,5,3,'#39477a'); R(x+42,y+5,5,3,'#39477a');
   });
 }
-function drawLakeMechanism(){
-  /* the great ice mechanism at the far end of the lake: a frozen
-     gear wheel in a stone frame. Passing it into the goal gate is
-     releasing it; it turns slowly once the course is cleared. */
-  var x=GOAL_X-3.2*TILE-cam.x, gy=GROUND_Y*TILE-cam.y;
+function drawLakeLever(){
+  /* the great lever at the far end of the lake: no goal gate here.
+     Stand in front of it and press down to pull it; the arm falls,
+     the ice cracks with light, and the mechanism is released. */
+  var x=GOAL_X-cam.x, gy=COURSES[7].leverY*TILE-cam.y;
   if(x<-160||x>VW+160) return;
-  R(x-52,gy-118,14,118,'#3d5a80'); R(x+38,gy-118,14,118,'#3d5a80');
-  R(x-58,gy-130,116,16,'#2a4a73');
-  R(x-58,gy-130,116,5,'#c4e9fb');
-  var rot=(state==='clear'||state==='cleared')?frame*0.02:0.35;
-  ctx.save(); ctx.translate(x,gy-62); ctx.rotate(rot);
-  ctx.fillStyle='#7fd4f7';
-  for(var i=0;i<8;i++){
-    ctx.save(); ctx.rotate(i*Math.PI/4);
-    R(-7,-52,14,20,'#7fd4f7'); R(-7,-52,14,6,'#e8f6ff');
-    ctx.restore();
+  /* stone base and slot */
+  R(x-46,gy-26,92,26,'#3d5a80'); R(x-46,gy-26,92,6,'#c4e9fb');
+  R(x-54,gy-8,108,8,'#2a4a73');
+  ctx.strokeStyle='rgba(20,40,70,0.8)'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(x,gy-26,34,Math.PI,0); ctx.stroke();
+  /* pivot housing */
+  circle(x,gy-30,17,'#2a4a73'); circle(x,gy-30,11,'#7fd4f7');
+  /* arm: upright before the pull, fallen after it */
+  var pull=lakeLeverPulled?Math.min(1,clearT*2.2):0;
+  var ang=-0.32+pull*1.85; /* from leaning back to thrown forward */
+  var tipX=x+Math.sin(ang)*104, tipY=gy-30-Math.cos(ang)*104;
+  ctx.strokeStyle='#5b6b8c'; ctx.lineWidth=11; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x,gy-30); ctx.lineTo(tipX,tipY); ctx.stroke();
+  ctx.strokeStyle='#9fd4f2'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(x,gy-30); ctx.lineTo(tipX,tipY); ctx.stroke();
+  /* frozen knob */
+  circle(tipX,tipY,15,'#7fd4f7'); circle(tipX-4,tipY-4,6,'#e8f6ff');
+  ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.arc(tipX,tipY,15,0,6.283); ctx.stroke();
+  circle(x,gy-30,5,'#ffd83d');
+  if(lakeLeverPulled){
+    /* light spilling from the slot as the ice releases */
+    ctx.globalAlpha=0.35+0.2*Math.sin(frame*0.3);
+    circle(x,gy-34,44,'#bdeaff'); ctx.globalAlpha=1;
   }
-  circle(0,0,38,'#9fd4f2'); circle(0,0,30,'#c4e9fb'); circle(0,0,12,'#2a4a73');
-  circle(0,0,6,'#ffd83d');
-  ctx.restore();
-  ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(x,gy-62,38,0,6.283); ctx.stroke();
 }
 function drawGate(xWorld,isGoal,active,gyRow,ballColor){
   var x=xWorld-cam.x, gy=(gyRow!==undefined?gyRow:GROUND_Y)*TILE-cam.y;
@@ -5828,11 +5921,13 @@ function drawSnowMap(){
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
            MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
   ctx.restore();
-  ctx.save(); ctx.globalAlpha=Math.max(outsideAlpha,mapCloudBlend);
+  ctx.save(); ctx.globalAlpha=mapCloudBlend;
   if(save.cleared[6]){
     /* road from the falls top to the cloud node; an ice wall blocks
        it until the lake mechanism is released (2-4 cleared). The
-       node and cloud picture are visible, the road is not passable. */
+       node and cloud picture live only in the falls-top map,
+       never on the outside snow map; the road is not passable
+       until the wall is gone. */
     snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,436,112,450,92,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y+10);
     /* frozen cloud picture behind the 2-5 node */
     var qx=MAP_NODES_2[4].x, qy=MAP_NODES_2[4].y;
@@ -5893,7 +5988,7 @@ function drawSnowMap(){
     ctx.globalAlpha=i===6?Math.max(mapCloudBlend,outsideAlpha)
       :COURSES[i].mapScene==='cave'?Math.max(mapSceneBlend,outsideAlpha)
       :COURSES[i].mapScene==='lake'?mapSceneBlend
-      :COURSES[i].mapScene==='cloud'?Math.max(mapCloudBlend,outsideAlpha)
+      :COURSES[i].mapScene==='cloud'?mapCloudBlend
       :outsideAlpha;
     if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
     var locked=courseLocked(i), cleared=!!save.cleared[i];
@@ -6144,7 +6239,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
 function mapShiroPos(){
   var n=mapNodePos(selectedCourse);
   if(!mapWalk||mapWalk.to!==selectedCourse){
-    if(mapStopPos&&selectedCourse===6)
+    if(mapStopPos&&selectedCourse===8)
       return {x:mapStopPos.x,y:mapStopPos.y,face:1,walking:false};
     return {x:n.x,y:n.y,face:1,walking:false};
   }
@@ -6476,8 +6571,8 @@ function draw(){
     drawGate(COURSES[courseIdx].secret*TILE,true,false,undefined,'#a5d6a7');
   drawSnowballs();
   drawIcicles();
-  if(courseIdx===7) drawLakeMechanism();
-  drawGate(GOAL_X,true,false,COURSES[courseIdx].goalY);
+  if(courseIdx===7) drawLakeLever();
+  else drawGate(GOAL_X,true,false,COURSES[courseIdx].goalY);
   coins.forEach(function(c){
     if(c.taken) return;
     var x=c.x-cam.x,y=c.y-cam.y;
@@ -6533,6 +6628,7 @@ function draw(){
     circle(pt.x-cam.x,pt.y-cam.y,pt.size,pt.color);
     ctx.globalAlpha=1;
   });
+  if(courseIdx===7) drawLakeWater();
   floats.forEach(function(f){
     ctx.font='bold 13px "Hiragino Maru Gothic ProN",sans-serif'; ctx.textAlign='center';
     ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillText(f.text,f.x-cam.x+1.5,f.y-cam.y+1.5);
@@ -6865,9 +6961,13 @@ function showStageSelect(){
    up to just before the wall and stops there; the node stays out
    of reach until 2-4 is cleared and the wall is gone */
 function walkToIceWall(){
-  var fromPos=mapShiroPos();
+  var fromPos=mapShiroPos(), fromCourse=selectedCourse;
+  /* the map switches to the top of the falls and Shiro walks up
+     to just before the ice wall there; the 2-5 node itself stays
+     out of reach until 2-4 is cleared */
+  selectedCourse=8;
   mapStopPos={x:428,y:122};
-  startMapWalk(fromPos,{x:428,y:122},null,selectedCourse);
+  startMapWalk(fromPos,{x:428,y:122},null,fromCourse);
   sfx('bump');
   if(state==='title') refreshMapOverlay();
 }
@@ -7057,7 +7157,7 @@ cv.addEventListener('pointerdown',function(e){
   var nodes=mapNodes(), list3=stageCourses(selectedStage);
   for(var i=0;i<nodes.length;i++){
     var n=nodes[i], ci=list3[i];
-    if(courseVisible(ci)&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
+    if(courseVisible(ci)&&(ci!==8||mapCloudBlend>0.5)&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
       if(ci===8&&courseLocked(8)){ /* road blocked by the ice wall */
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
         break;
@@ -7272,7 +7372,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえたくも": "Frozen Clouds", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の氷はよくすべるよ。": "The lake ice is very slippery.", "割れる氷は早めに渡ろう。": "Cross cracking ice quickly.", "奥の仕掛けを解除しよう。": "Release the mechanism at the far end.", "それがこの湖のゴールだよ。": "That is the goal of this lake.", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "落ちても下の雲が受け止めるよ。": "A lower cloud catches your fall.", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえたくも": "Frozen Clouds", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "落ちても下の雲が受け止めるよ。": "A lower cloud catches your fall.", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
