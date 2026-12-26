@@ -142,6 +142,8 @@
   .ghostBtn{width:100%;min-height:50px;margin-top:10px;border:3px solid #123a8f;border-radius:14px;background:#fff;color:#123a8f;font-size:17px;font-weight:900;cursor:pointer;font-family:inherit}
   #finishRank{font-size:clamp(52px,15vw,86px);font-weight:900;font-style:italic;color:#e60012;text-shadow:3px 3px 0 #ffd400;line-height:1}
   #finishTime{font-size:21px;font-weight:900;color:#123a8f;margin:8px 0}
+  #bestLine{font-weight:900;color:#123a8f;text-align:left;margin:2px 0 0;font-size:15px}
+  #finishBest{font-size:19px;font-weight:900;color:#e60012;margin:2px 0}
   #topList{text-align:left;margin:12px auto 0;max-width:340px;font-weight:800;color:#234;font-size:16px;line-height:1.7}
   #topList .me{color:#e60012}
   #langToggle{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;background:rgba(10,30,70,.55);border:2px solid rgba(255,255,255,.85);border-radius:999px;overflow:hidden;z-index:11}
@@ -298,6 +300,7 @@
       </div>
     </div>
     <input id="countRange" type="range" min="1" max="225" step="1" value="225" aria-label="人数スライダー" data-i18n-aria="countSliderAria">
+    <div id="bestLine" class="hidden"></div>
     <div class="toggleRow">
       <div><b data-i18n="autoDrift">ドリフト自動</b><small id="driftDesc">ON：カーブで自動ドリフト</small></div>
       <button class="switch on" id="driftSwitch" aria-label="ドリフト自動ON/OFF" data-i18n-aria="autoDriftAria"></button>
@@ -329,6 +332,7 @@
     <div class="subtitle" style="margin-bottom:2px" data-i18n="finishHead">ゴール！ あなたの順位は…</div>
     <div id="finishRank">1位</div>
     <div id="finishTime"></div>
+    <div id="finishBest" class="hidden"></div>
     <div id="topList"></div>
     <button id="againBtn" data-i18n="again">もう1回レース！</button>
     <button class="ghostBtn" id="toMenuBtn" data-i18n="changeCount">人数を変える</button>
@@ -2092,6 +2096,42 @@ function itemRowCount(count){
   if(count>=225)return 14;
   return 3+Math.round((count-20)*11/205);
 }
+/* Solo (1-racer) best time per course, kept on this device only.
+   The 1-racer field is a time attack, so the finish time is worth
+   remembering; races with rivals or online do not touch it. */
+var BEST_KEY="chaos-race-best-v1";
+function loadBestTimes(){
+  try{
+    var o=JSON.parse(localStorage.getItem(BEST_KEY));
+    return o&&typeof o==="object"?o:{};
+  }catch(e){return {};}
+}
+function bestTimeFor(course){
+  var v=loadBestTimes()[course];
+  return isFinite(v)&&v>0?v:null;
+}
+function recordBestTime(course,t){
+  var all=loadBestTimes(),prev=isFinite(all[course])&&all[course]>0?all[course]:null;
+  var updated=prev===null||t<prev;
+  if(updated){
+    all[course]=t;
+    try{localStorage.setItem(BEST_KEY,JSON.stringify(all));}catch(e){}
+  }
+  return {prev:prev,best:updated?t:prev,updated:updated};
+}
+function courseName(idx){
+  return T(["courseCircuit","courseMeadow","courseBeach","courseCity","courseVenice"][idx]);
+}
+function updateBestLine(){
+  var el=$("bestLine");
+  if(!el)return;
+  if(settings.count!==1){el.classList.add("hidden");return;}
+  var b=bestTimeFor(settings.course);
+  el.textContent=settings.lang==="en"
+    ?"🏁 Solo best ("+courseName(settings.course)+"): "+(b===null?"--:--.--":fmtTime(b))
+    :"🏁 1人ベストタイム（"+courseName(settings.course)+"）："+(b===null?"--:--.--":fmtTime(b));
+  el.classList.remove("hidden");
+}
 var STR={
   ja:{title:"カオスレース",banner:"カオスレース",course:"コース",
     courseCircuit:"サーキット",courseMeadow:"草原",courseBeach:"砂浜",courseCity:"夜の街",courseVenice:"水の都",
@@ -2203,6 +2243,7 @@ function applyLang(lang){
     bannerTexRef.needsUpdate=true;
   }
   if(player)updateItemSlot();
+  updateBestLine();
   var ci=$("netCodeInput"); if(ci)ci.placeholder=T("netCodePlaceholder");
   var dd=$("driftDesc"); if(dd)dd.textContent=T(settings.autoDrift?"driftOnDesc":"driftOffDesc");
   if(typeof netRenderLobby==="function")netRenderLobby();
@@ -2211,7 +2252,7 @@ function applyLang(lang){
 }
 var state="menu"; // menu | countdown | race | finished | paused
 var pausedFrom="race";
-var karts=[],aiKarts=[],player=null,raceTime=0,countdownT=0,finishTimer=-1,playerFinishTime=0,playerFinishRank=0;
+var karts=[],aiKarts=[],player=null,raceTime=0,countdownT=0,finishTimer=-1,playerFinishTime=0,playerFinishRank=0,playerBestInfo=null;
 var projectiles=[],hazards=[],boxes=[];
 var thunderReadyAt=0,blueReadyAt=0,rankTimer=0,msgTimer=0,subTimer=0,shake=0,camH=0,menuAngle=0,menuConfettiT=0,lastRankShown=0,rankPop=0,rankPopCd=0;
 var playerLapShown=1,lastCountBeep=9,rouletteTickT=0;
@@ -6320,7 +6361,7 @@ function setupRace(count,humans){
   boxes.forEach(function(b){b.active=true;b.respawn=0;});
   GIM.obstacles.forEach(function(o){o.disabledUntil=-10;});
   GIM_TIME=0;
-  raceTime=0;finishTimer=-1;playerLapShown=1;thunderReadyAt=0;blueReadyAt=0;
+  raceTime=0;finishTimer=-1;playerLapShown=1;thunderReadyAt=0;blueReadyAt=0;playerBestInfo=null;
   steerHoldDir=0;steerHoldT=0;shake=0;
   var humanCount=humans?humans.length:1;
   var slotHuman={};
@@ -6431,7 +6472,7 @@ function rollItem(k){
     banana:15-10*r, banana3:7+5*r, shell:17-9*r, red:9+13*r,
     bomb:7+9*r, gaburi:8+8*r,
     blue:k.rank>1?(r>0.18?3+11*r:0.8):0,
-    thunder:r>0.25?1.5+10*r:0.4,
+    thunder:n>1?(r>0.25?1.5+10*r:0.4):0, // solo: nobody to shrink
     rocket:r>0.35?16*(r-0.32):0.2
   };
   var total=0,key;
@@ -7091,6 +7132,8 @@ function onPlayerFinish(){
   state="finished";
   stopRaceMusic(); // fanfare takes over from the race tune
   playerFinishTime=raceTime;
+  playerBestInfo=(karts.length===1&&!NET.inRace)
+    ?recordBestTime(settings.course,playerFinishTime):null;
   updateRanks();
   playerFinishRank=player.rank;
   finishTimer=1.5;
@@ -7106,6 +7149,17 @@ function showFinishOverlay(){
   $("finishTime").textContent=settings.lang==="en"
     ?"Time "+fmtTime(playerFinishTime)+" / "+karts.length+" racers"
     :"タイム "+fmtTime(playerFinishTime)+" ／ 全"+karts.length+"人中";
+  var fb=$("finishBest");
+  if(playerBestInfo){
+    fb.textContent=settings.lang==="en"
+      ?(playerBestInfo.updated
+        ?"🏁 New solo best! "+fmtTime(playerBestInfo.best)+(playerBestInfo.prev!==null?" (was "+fmtTime(playerBestInfo.prev)+")":"")
+        :"🏁 Solo best: "+fmtTime(playerBestInfo.best))
+      :(playerBestInfo.updated
+        ?"🏁 1人ベストタイム更新！ "+fmtTime(playerBestInfo.best)+(playerBestInfo.prev!==null?"（前回 "+fmtTime(playerBestInfo.prev)+"）":"")
+        :"🏁 1人ベストタイム："+fmtTime(playerBestInfo.best));
+    fb.classList.remove("hidden");
+  }else fb.classList.add("hidden");
   var sorted=updateRanks();
   var html="";
   sorted.slice(0,10).forEach(function(k,i){
@@ -7817,6 +7871,7 @@ function setCount(n,skipPreview){
   settings.count=clamp(v,1,225);
   $("countInput").value=settings.count;
   $("countRange").value=settings.count;
+  updateBestLine();
   if(state==="menu"&&!skipPreview&&window.__kartBooted)setupRace(settings.count);
   if(NET.mode==="host")netBroadcastLobby();
 }
@@ -7829,6 +7884,7 @@ function scheduleCountPreview(){
 }
 function selectCourse(idx){
   settings.course=idx;
+  updateBestLine();
   document.querySelectorAll("#courseChips .chip").forEach(function(ch){
     ch.classList.toggle("sel",parseInt(ch.dataset.course,10)===idx);
   });
@@ -10901,6 +10957,7 @@ $("countInput").addEventListener("input",function(){
   if(isFinite(v)&&v>=1&&v<=225){
     settings.count=v;
     $("countRange").value=v;
+    updateBestLine();
     scheduleCountPreview();
   }
 });
