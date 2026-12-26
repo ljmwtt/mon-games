@@ -5204,7 +5204,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:416,y:54}];
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:468,y:62}];
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
 function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
@@ -5223,8 +5223,9 @@ function beginCourseMap(){
   var viewW=view.w/zoom, viewH=view.h/zoom;
   var sn=mapShiroPos();
   function camTarget(fx,fy){
+    var xOff=(selectedStage===1&&view.w>view.h)?36:0;
     return {
-      x:clamp(fx-viewW/2,Math.min(0,(512-viewW)/2),Math.max(0,512-viewW)),
+      x:clamp(fx-viewW/2,Math.min(0,(512-viewW)/2),Math.max(0,512-viewW))+xOff,
       y:clamp(fy-viewH/2,Math.min(0,(288-viewH)/2),Math.max(0,288-viewH))
     };
   }
@@ -5283,11 +5284,17 @@ function placeCourseButtons(view,zoom,tx,ty){
   var shx=sx-64, shy=sy-60, shw=88, shh=88;
   function hitsShiro(x,y,w,h){return rectsOverlap(x,y,w,h,shx,shy,shw,shh);}
   var placed=[];
+  var util=document.getElementById('util');
+  if(util){
+    var ur=util.getBoundingClientRect();
+    if(ur.width>0) placed.push({x:ur.left-rect.left,y:ur.top-rect.top,w:ur.width,h:ur.height});
+  }
   function choose(fixed,alts,w,h){
     var spots=[fixed];
     if(hitsShiro(fixed.x,fixed.y,w,h)) spots=alts.concat([fixed]);
     for(var i=0;i<spots.length;i++){
-      var sp=spots[i];
+      var sp={x:clamp(spots[i].x,margin,Math.max(margin,view.w-margin-w)),
+              y:clamp(spots[i].y,10,Math.max(10,view.h-bottomGap-h))};
       if(hitsShiro(sp.x,sp.y,w,h)) continue;
       var clash=false;
       for(var j=0;j<placed.length;j++){
@@ -5607,25 +5614,25 @@ function drawFallsTopMapScenery(alpha){
   });
   /* the pillar at the top: stone shaft with ice bands, a capital,
      icicles under it; the 2-5 node sits on the frozen cloud by it */
-  ctx.fillStyle='#5d7ea6'; R(438,178,56,10);
-  ctx.fillStyle='#7d9cbd'; R(446,66,40,116);
-  ctx.fillStyle='#93b1cf'; R(446,66,14,116);
-  ctx.fillStyle='rgba(70,100,140,0.6)'; R(472,66,14,116);
+  ctx.fillStyle='#5d7ea6'; R(440,178,56,10);
+  ctx.fillStyle='#7d9cbd'; R(448,90,40,92);
+  ctx.fillStyle='#93b1cf'; R(448,90,14,92);
+  ctx.fillStyle='rgba(70,100,140,0.6)'; R(474,90,14,92);
   ctx.strokeStyle='rgba(90,120,155,0.65)'; ctx.lineWidth=2;
-  [92,118,144,168].forEach(function(py){
-    ctx.beginPath(); ctx.moveTo(446,py); ctx.lineTo(486,py); ctx.stroke();
+  [118,144,168].forEach(function(py){
+    ctx.beginPath(); ctx.moveTo(448,py); ctx.lineTo(488,py); ctx.stroke();
   });
   ctx.fillStyle='rgba(196,233,251,0.85)';
-  [104,132,158].forEach(function(py){ R(446,py,40,5); });
-  ctx.fillStyle='#5d7ea6'; R(438,52,56,14);
+  [106,132,158].forEach(function(py){ R(448,py,40,5); });
+  ctx.fillStyle='#5d7ea6'; R(440,76,56,14);
   ctx.fillStyle='#ffffff';
-  ctx.beginPath(); ctx.ellipse(466,52,30,7,0,Math.PI,0); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(468,76,30,7,0,Math.PI,0); ctx.fill();
   ctx.fillStyle='rgba(159,212,242,0.95)';
-  [[448,16],[466,22],[484,14]].forEach(function(it){
-    ctx.beginPath(); ctx.moveTo(it[0]-4,66); ctx.lineTo(it[0]+4,66);
-    ctx.lineTo(it[0],66+it[1]); ctx.closePath(); ctx.fill();
+  [[450,16],[468,22],[486,14]].forEach(function(it){
+    ctx.beginPath(); ctx.moveTo(it[0]-4,90); ctx.lineTo(it[0]+4,90);
+    ctx.lineTo(it[0],90+it[1]); ctx.closePath(); ctx.fill();
   });
-  circle(466,40,5,'#7fd4f7'); circle(466,40,2.4,'#ffffff');
+  circle(468,64,5,'#7fd4f7'); circle(468,64,2.4,'#ffffff');
   for(var k=0;k<30;k++){
     var sx=-40+((k*89)%620), sy=-10+((k*53)%190);
     ctx.globalAlpha=alpha*(0.35+0.55*(0.5+0.5*Math.sin(frame*0.06+k*1.7)));
@@ -5644,11 +5651,10 @@ function drawSnowMap(){
                    selectedCourse===7)&&courseVisible(selectedCourse)?1:0;
   mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
   if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
-  /* selecting 2-3 or 2-5 switches the whole map to the top of
-     the falls, like the cave interior; 2-5's node is up there by
-     the pillar, on the frozen cloud */
-  var cloudTarget=((selectedCourse===6||selectedCourse===8)&&
-                   courseVisible(selectedCourse))?1:0;
+  /* selecting 2-5 switches the whole map to the top of the falls,
+     like the cave interior; 2-3 stays on the snow map. 2-5's node
+     is up there by the pillar, on the frozen cloud */
+  var cloudTarget=(selectedCourse===8&&courseVisible(selectedCourse))?1:0;
   mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.07;
   if(Math.abs(cloudTarget-mapCloudBlend)<0.012) mapCloudBlend=cloudTarget;
   var mc=beginCourseMap();
@@ -5827,7 +5833,7 @@ function drawSnowMap(){
     /* road from the falls top to the cloud node; an ice wall blocks
        it until the lake mechanism is released (2-4 cleared). The
        node and cloud picture are visible, the road is not passable. */
-    snowRoad(true,MAP_NODES_2[2].x,MAP_NODES_2[2].y-18,404,122,412,104,MAP_NODES_2[4].x,MAP_NODES_2[4].y+18);
+    snowRoad(true,MAP_NODES_2[2].x+16,MAP_NODES_2[2].y-6,436,112,450,92,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y+10);
     /* frozen cloud picture behind the 2-5 node */
     var qx=MAP_NODES_2[4].x, qy=MAP_NODES_2[4].y;
     circle(qx,qy+22,30,'rgba(196,233,251,0.97)');
@@ -5852,7 +5858,7 @@ function drawSnowMap(){
       ctx.lineTo(qx+it[0]+5,qy+10); ctx.closePath(); ctx.fill();
     });
     if(!save.cleared[7]){
-      var bx=408, by=100;
+      var bx=440, by=104;
       ctx.fillStyle='#9fd4f2';
       ctx.beginPath();
       ctx.moveTo(bx-10,by+26); ctx.lineTo(bx-6,by-24); ctx.lineTo(bx+2,by-34);
@@ -6860,8 +6866,8 @@ function showStageSelect(){
    of reach until 2-4 is cleared and the wall is gone */
 function walkToIceWall(){
   var fromPos=mapShiroPos();
-  mapStopPos={x:405,y:118};
-  startMapWalk(fromPos,{x:405,y:118},null,selectedCourse);
+  mapStopPos={x:428,y:122};
+  startMapWalk(fromPos,{x:428,y:122},null,selectedCourse);
   sfx('bump');
   if(state==='title') refreshMapOverlay();
 }
