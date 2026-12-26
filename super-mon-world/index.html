@@ -6181,7 +6181,7 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     var ctrl={'4-5':{x:248,y:208},'5-4':{x:248,y:208},
               '4-6':{x:274,y:118},'6-4':{x:274,y:118},
               '5-7':{x:398,y:222},'7-5':{x:398,y:222},
-              '6-8':{x:120,y:240},'8-6':{x:120,y:240}};
+              '6-8':{x:170,y:260},'8-6':{x:170,y:260}};
     if(ctrl[fromCourse+'-'+toCourse])
       return [leg(from,ctrl[fromCourse+'-'+toCourse],n)];
     /* longer trips walk the branch graph back through 2-1 */
@@ -6206,9 +6206,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
-  if(dest&&toCourse===8) return [leg(from,{x:120,y:240},n)]; /* climb up to the wall */
-  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:420,y:90},n)]; /* steep falls climb */
-  if(fromCourse===8&&toCourse===6) return [leg(from,{x:420,y:90},n)]; /* steep falls descent */
+  if(dest&&toCourse===8) return [leg(from,{x:170,y:260},n)]; /* climb up to the wall */
+  if(dest&&fromCourse===6&&toCourse===6) return [leg(from,{x:422,y:70},n)]; /* steep falls climb */
+  if(fromCourse===8&&toCourse===6) return [leg(from,{x:422,y:70},n)]; /* steep falls descent */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
   return [leg(from,{x:cx,y:cy},n)];
 }
