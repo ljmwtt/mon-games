@@ -1089,6 +1089,8 @@ function sfx(name){
   else if(name==='pipeout') tone(240,0.35,'square',0.05,760);
   else if(name==='crack'){ tone(2100,0.07,'square',0.035,1200); tone(1600,0.09,'square',0.03,800,null,0.05); }
   else if(name==='creak'){ tone(180,0.18,'sawtooth',0.025,120); tone(240,0.12,'sawtooth',0.018,170,null,0.07); }
+  else if(name==='skid') tone(900,0.09,'sawtooth',0.018,500);
+  else if(name==='hurry'){ [784,784,784,1047].forEach(function(f,i){tone(f,0.14,'square',0.06,null,i*0.13);}); }
   else if(name==='summon'){ tone(1568,0.16,'square',0.045,2093); tone(1568,0.16,'square',0.045,2093,0.2); }
 }
 /* original cheerful loop (C major, composed for this game) */
@@ -1148,7 +1150,10 @@ function musicTick(){
     var soft=theme!=='hill';
     if(mel[i]) tone(mel[i],soft?0.34:0.2,soft?'triangle':'square',soft?0.045:0.028,null,d);
     if(bass[i]) tone(bass[i],0.3,'triangle',0.05,null,d);
-    musicStep++; nextNoteAt+=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
+    musicStep++;
+    var stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
+    if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
+    nextNoteAt+=stepDur;
   }
 }
 function toggleMute(){
@@ -2268,6 +2273,7 @@ function updatePlayer(dt){
       if(p.onGround&&Math.sign(p.sx)!==0&&Math.sign(p.sx)!==dir&&Math.abs(p.sx)>(slippery?10:16)){
         p.skid=true;p.sx+=dir*(slippery?(theme==='icecave'?1.5:1.1):4);
         if(frame%4===0)particles.push({x:p.x+12,y:p.y+p.h-2,vx:-p.vx*0.25,vy:-30,t:0,life:0.35,color:'#ffffff',size:3});
+        if(frame%12===0)sfx('skid');
       }else{
         var al=p.sx*dir;
         if(al<target)al+=(slippery?0.55:1.5); else al-=(slippery?0.4:1);
@@ -2508,6 +2514,16 @@ function updateEnemies(dt){
     if(e.state==='shell'){
       e.vx=0; e.vy=Math.min(e.vy+1800*dt,620);
       moveCollide(e,dt,false);
+      /* a resting shell is not forever: it shakes as a warning,
+         then the turtle climbs back out and walks again. Reviving
+         waits while Shiro overlaps it, so it never pops up inside
+         him and hurts him without a visible cause */
+      e.shellT=(e.shellT||0)+dt;
+      if(e.shellT>=9&&!(player&&overlap(player,e))){
+        e.state='walk'; e.h=26; e.y-=6; e.shellT=0;
+        e.dir=(player&&player.x<e.x)?1:-1;
+        sfx('sprout'); burst(e.x+12,e.y+10,'#a5d6a7',8,110);
+      }
     }else if(e.state==='shellmove'){
       e.vy=Math.min(e.vy+1800*dt,620);
       var h=moveCollide(e,dt,false);
@@ -2622,8 +2638,12 @@ function updateEnemies(dt){
         else hurtPlayer();
         return;
       }
-      if(e.kind==='turtle'&&e.state==='walk'&&!p.spinning){
-        e.state='shell'; e.h=20; e.y+=6; e.vx=0; sfx('stomp');
+      if(e.kind==='turtle'&&(e.state==='walk'||e.state==='shellmove')&&!p.spinning){
+        /* stomping a sliding shell stops it where it is; the
+           turtle inside only dies to a spin jump or a shell hit */
+        e.state='shell'; e.shellT=0;
+        if(e.h!==20){ e.h=20; e.y+=6; }
+        e.vx=0; sfx('stomp');
         chainAward(stompChain,e.x+12,e.y-4); stompChain++;
       }else{
         e.dead=true; e.squash=0.45; sfx('stomp');
@@ -3283,7 +3303,7 @@ function update(dt){
       /* the clock counts real seconds: 1 count = 1.0s, and the
          remainder carries over so frame drops cannot drift it */
       timerAcc+=dt;
-      while(timerAcc>=1){ timerAcc-=1; timeLeft--; if(timeLeft===60) sfx('bump');
+      while(timerAcc>=1){ timerAcc-=1; timeLeft--; if(timeLeft===60) sfx('hurry');
         if(timeLeft<=0){ timeLeft=0; killPlayer(); break; } }
     }
     updatePlatforms(dt);
@@ -4139,6 +4159,8 @@ function drawEnemy(e){
   var step=Math.sin(e.spin)*3;
   if(e.state==='shell'||e.state==='shellmove'){
     var sh=e.state==='shellmove'?Math.sin(frame*0.9)*1.5:0;
+    var wakeShake=(e.state==='shell'&&(e.shellT||0)>=7.5)?Math.sin(frame*1.6)*2:0;
+    x+=wakeShake;
     ctx.fillStyle='#2e9e4f'; ctx.beginPath(); ctx.ellipse(x+12,y+13+sh,13,9,0,Math.PI,0); ctx.fill();
     R(x-1,y+12+sh,26,7,'#43c465'); R(x-1,y+17+sh,26,3,'#fff3d6');
     circle(x+12,y+8+sh,5,'#1e7a38'); circle(x+12,y+8+sh,2.4,'#a5d6a7');
@@ -4558,7 +4580,12 @@ function drawSignMessage(){
   if(state!=='play'||entranceT>0) return; /* no sign talk during entrance */
   var s=activeSign();
   if(!s) return;
-  var bw=Math.min(VW-24,452), bh=s.lines.length*21+20;
+  /* hug the longest line: a one-line hint must not hide the
+     ground (and whatever is walking on it) across the screen */
+  ctx.font='bold 15px "Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif';
+  var longest=0;
+  s.lines.forEach(function(line){ longest=Math.max(longest,ctx.measureText(line).width); });
+  var bw=Math.min(VW-24,Math.max(220,longest+40)), bh=s.lines.length*21+20;
   var bx=(VW-bw)/2, by=VH-bh-12;
   ctx.fillStyle='rgba(0,0,0,0.86)';
   ctx.beginPath();
@@ -4858,10 +4885,11 @@ function drawHUD(){
   /* coins */
   drawCoinShape(102,20,9,0);
   text('× '+coinCount,114,27,16,'#ffe082');
-  /* big coins */
+  /* big coins: second row after SCORE, so a two-digit coin count
+     never runs under them and they stay clear of the reserve box */
   for(var i=0;i<5;i++){
     ctx.globalAlpha=i<bigGot?1:0.32;
-    drawCoinShape(VW<512?20+i*18:148+i*18,VW<512?48:20,8,i);
+    drawCoinShape(158+i*18,52,8,i);
     ctx.globalAlpha=1;
   }
   /* reserve box — this frame is itself the stock button (tap to drop) */
@@ -4880,8 +4908,24 @@ function drawHUD(){
     drawItem(fake);
   }
   /* score + timer (second row, clear of the utility buttons) */
-  text('SCORE '+String(score).padStart(6,'0'),14,VW<512?82:58,15);
+  text('SCORE '+String(score).padStart(6,'0'),14,58,15);
   text('TIME '+String(Math.max(0,timeLeft)),VW/2,78,15,timeLeft<=60?'#ff8a65':'#fff','center');
+  /* P-meter: sprint charge at a glance (full = arms out, cape
+     takeoff ready). Track stays faint so the HUD does not jump */
+  if(player){
+    var pm=clamp((player.pMeter||0)/112,0,1);
+    text('P',146,71,11,pm>=1?'#ffd83d':'rgba(255,255,255,0.75)');
+    ctx.fillStyle='rgba(10,30,60,0.45)';
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(158,64,56,7,3.5);else ctx.rect(158,64,56,7);
+    ctx.fill();
+    if(pm>0){
+      ctx.fillStyle=pm>=1?(Math.floor(frame/6)%2?'#ffd83d':'#fff3bf'):'#ffb300';
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(158,64,Math.max(7,56*pm),7,3.5);else ctx.rect(158,64,56*pm,7);
+      ctx.fill();
+    }
+  }
   text('WORLD '+COURSES[courseIdx].id,14,VH-10,12,'rgba(255,255,255,0.95)');
   /* boss name + remaining hits (feathers), below the reserve frame */
   if(boss&&boss.mode!=='wait'&&!boss.defeated){
@@ -6700,6 +6744,8 @@ function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
   return s; }
 var origFill=CanvasRenderingContext2D.prototype.fillText;
 CanvasRenderingContext2D.prototype.fillText=function(t,x,y,m){ return origFill.call(this,tr(String(t)),x,y,m); };
+var origMeasure=CanvasRenderingContext2D.prototype.measureText;
+CanvasRenderingContext2D.prototype.measureText=function(t){ return origMeasure.call(this,tr(String(t))); };
 function apply(){
   document.title=tr(document.title);
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
