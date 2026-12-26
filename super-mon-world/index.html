@@ -3337,7 +3337,7 @@ function updateItems(dt){
         }
       }
     }else{
-      it.vy=Math.min(it.vy+1600*dt,560);
+      it.vy=(courseIdx===7&&it.y>12*TILE&&it.y<80*TILE)?Math.min(it.vy+300*dt,70):Math.min(it.vy+1600*dt,560);
       var h=moveCollide(it,dt,false);
       if(h.left) it.vx=Math.abs(it.vx)||55;
       if(h.right) it.vx=-(Math.abs(it.vx)||55);
