@@ -1955,7 +1955,8 @@ function buildCourse10(){
   coinRow(61,9,4);
   boss={kind:'snowman',x:39*TILE,y:GROUND_Y*TILE-205,w:150,h:205,hp:3,phase:1,
         mode:'wait',t:0,dir:-1,invuln:0,flash:0,shadowX:0,attackCount:0,
-        throwCount:0,defeated:false,vx:0,vy:0,homeX:39*TILE,throwT:1.2};
+        throwCount:0,defeated:false,vx:0,vy:0,homeX:39*TILE,throwT:1.2,
+        spinDir:1,spinAngle:0,spinFrom:0,spinTo:0};
   bigCoins=[
     {x:17*TILE+16,y:5*TILE+16,taken:false},
     {x:31*TILE+16,y:3*TILE+16,taken:false},
@@ -3232,7 +3233,10 @@ function bossCollapse(){
    No platforms: the boss rolls big snowballs along the flat
    frozen cloud. Land on a snowball to ride it, then jump off it
    for a high bounce that reaches the head. Three head stomps
-   melt it and open the ice gate to the goal. Wind gusts (the
+   melt it and open the ice gate to the goal. After each stomp
+   the snowman itself spins and rolls sideways across the arena
+   (bouncing off the walls): stomping it while it spins only
+   bounces Shiro off, touching its side hurts. Wind gusts (the
    2-5 wind) push Shiro while airborne; icicles fall from the
    clouds overhead. */
 var SNOW_ARENA_L=21*TILE, SNOW_ARENA_R=58*TILE;
@@ -3253,12 +3257,18 @@ function snowBossHit(){
     floats.push({x:b.x+b.w/2,y:b.y-26,text:'やっつけた！',t:0});
   }else{
     b.phase=4-b.hp; b.attackCount=0;
-    b.mode='hurt'; b.t=1.0; b.throwT=1.1;
+    /* spin attack: the snowman rolls sideways toward Shiro for
+       exactly one full turn, faster in the later phase */
+    var dx=(p.x+p.w/2)-(b.x+b.w/2);
+    b.spinDir=dx<-20?-1:(dx>20?1:(p.vx<0?-1:1));
+    b.dir=b.spinDir;
+    b.vx=b.spinDir*(b.phase===2?240:300);
+    b.mode='spin'; b.t=2*Math.PI*76/Math.abs(b.vx); b.throwT=1.0;
+    b.invuln=b.t+0.8; /* covers the spin plus the settle after it */
     sfx('screech');
     /* the shake knocks icicles loose over the arena */
     icicles.forEach(function(ic){ if(ic.state==='hang'){ ic.state='shake'; ic.t=0.55; } });
-    floats.push({x:b.x+b.w/2,y:b.y-26,
-      text:b.phase===2?'雪玉が速くなる！':'風とつららに気をつけて！',t:0});
+    floats.push({x:b.x+b.w/2,y:b.y-26,text:'回転してくる！',t:0});
   }
 }
 function snowBossCollapse(){
@@ -3360,6 +3370,31 @@ function updateSnowBoss(dt){
   if(b.mode==='intro'||b.mode==='hurt'){
     b.dir=pcx<cx?-1:1;
     if(b.t<=0){ b.mode='idle'; b.t=0; }
+  }else if(b.mode==='spin'){
+    /* rolling sideways; bounce off the arena walls */
+    b.x+=b.vx*dt;
+    b.spinAngle+=b.vx*dt/76;
+    b.dir=b.spinDir;
+    if(frame%4===0) burst(cx-b.spinDir*60,GROUND_Y*TILE-8,'#ffffff',3,90);
+    if(b.x<=SNOW_ARENA_L+4&&b.spinDir<0){
+      b.x=SNOW_ARENA_L+4; b.spinDir=1; b.vx=Math.abs(b.vx);
+      shake=Math.max(shake,0.18); sfx('kick');
+      burst(b.x+6,GROUND_Y*TILE-40,'#bde8ff',12,150);
+    }else if(b.x>=SNOW_ARENA_R-b.w-4&&b.spinDir>0){
+      b.x=SNOW_ARENA_R-b.w-4; b.spinDir=-1; b.vx=-Math.abs(b.vx);
+      shake=Math.max(shake,0.18); sfx('kick');
+      burst(b.x+b.w-6,GROUND_Y*TILE-40,'#bde8ff',12,150);
+    }
+    if(b.t<=0){
+      /* settle upright: ease the roll angle to the nearest turn */
+      b.mode='spinend'; b.t=0.35; b.vx=0;
+      b.spinFrom=b.spinAngle;
+      b.spinTo=Math.round(b.spinAngle/(2*Math.PI))*2*Math.PI;
+    }
+  }else if(b.mode==='spinend'){
+    var k=clamp(1-b.t/0.35,0,1);
+    b.spinAngle=b.spinFrom+(b.spinTo-b.spinFrom)*(k*k*(3-2*k));
+    if(b.t<=0){ b.mode='idle'; b.t=0; b.spinAngle=0; b.throwT=1.0; }
   }else if(b.mode==='idle'){
     b.dir=pcx<cx?-1:1;
     /* slow shuffle around its home spot, never leaving the middle */
@@ -3385,21 +3420,42 @@ function updateSnowBoss(dt){
     if(b.t<=-1.7&&!b.defeated) snowBossCollapse();
   }
   b.x=clamp(b.x,SNOW_ARENA_L+4,SNOW_ARENA_R-b.w-4);
-  /* player vs boss: only the head is the weak point */
+  /* player vs boss: only the head is the weak point. While the
+     boss spins (or is otherwise invulnerable) a stomp from above
+     still bounces Shiro off with no damage either way; Shiro
+     must never fall through the head into the body. Side contact
+     hurts even while the boss spins. */
   if(state==='play'&&!p.dead&&b.mode!=='defeated'&&b.mode!=='intro'){
     var headCx=cx, headCy=b.y+62, headR=62;
-    var dx=pcx-headCx, dy=(p.y+p.h)-headCy;
-    var inHead=Math.abs(dx)<headR+10&&p.y+p.h>b.y-6&&p.y<headCy+headR;
-    var bodyDx=(pcx-cx)/82, bodyDy=((p.y+p.h/2)-(GROUND_Y*TILE-62))/68;
-    var inBody=bodyDx*bodyDx+bodyDy*bodyDy<1&&p.y+p.h>GROUND_Y*TILE-128;
-    if(inHead&&p.vy>40&&(p.y+p.h-b.y)<44){
-      if(b.invuln<=0) snowBossHit();
-    }else if(inHead||inBody){
-      if(b.invuln<=0){
-        hurtPlayer();
-        p.vx=(pcx<cx?-1:1)*240; p.sx=p.vx/7.5;
+    var dx=pcx-headCx, feet=p.y+p.h, gy=GROUND_Y*TILE;
+    var inHead=Math.abs(dx)<headR+10&&feet>b.y-6&&p.y<headCy+headR;
+    var bodyDx=(pcx-cx)/82, bodyDy=((p.y+p.h/2)-(gy-62))/68;
+    var inBody=bodyDx*bodyDx+bodyDy*bodyDy<1&&feet>gy-128;
+    var spinning=(b.mode==='spin'||b.mode==='spinend');
+    /* top surface under Shiro: head top, or the body dome while spinning */
+    var surfY=b.y;
+    if(Math.abs(dx)>=headR&&Math.abs(dx)<76)
+      surfY=gy-62-62*Math.sqrt(1-(dx/76)*(dx/76));
+    var onTop=Math.abs(dx)<82&&feet>b.y-10&&feet<gy-64;
+    if(p.vy>40&&onTop&&(inHead||spinning)){
+      if(!spinning&&b.invuln<=0&&inHead&&(feet-b.y)<52){
+        snowBossHit();
+      }else{
+        /* bounce off the spinning / invulnerable boss, no damage */
+        p.y=surfY-p.h+2;
+        p.vy=p.spinning?-720:-640; p.sy=p.vy/7.5; p.onGround=false;
         p.ridingSnowball=null;
+        sfx('stomp');
+        burst(pcx,surfY+6,'#ffffff',10,130);
       }
+    }else if(onTop&&p.vy<-120&&(feet-b.y)<76){
+      /* rising off the head after a bounce: not a side hit */
+      if(feet>surfY+2) p.y=surfY-p.h+2;
+    }else if(inHead||inBody){
+      hurtPlayer();
+      p.vx=(pcx<cx?-1:1)*240; p.sx=p.vx/7.5;
+      p.vy=Math.min(p.vy,-220); p.sy=p.vy/7.5; p.onGround=false;
+      p.ridingSnowball=null;
     }
   }
 }
@@ -3408,7 +3464,13 @@ function drawSnowBoss(){
   var cx=x+b.w/2, gy=GROUND_Y*TILE-cam.y;
   var melt=b.mode==='defeated'?clamp(1+b.t/1.7,0.25,1):1;
   var sway=b.mode==='hurt'?Math.sin(frame*0.7)*4:Math.sin(frame*0.03)*2;
-  ctx.save(); ctx.translate(cx+sway,gy); ctx.scale(b.dir,1);
+  ctx.save();
+  if(b.mode==='spin'||b.mode==='spinend'){
+    /* roll around the snowman's centre while it spins sideways */
+    ctx.translate(cx,gy-100); ctx.rotate(b.spinAngle||0);
+    ctx.translate(-cx,-(gy-100)); sway=0;
+  }
+  ctx.translate(cx+sway,gy); ctx.scale(b.dir,1);
   /* stick arms; the throwing arm rises while a snowball is readied */
   ctx.strokeStyle='#6b4423'; ctx.lineCap='round';
   var raise=b.mode==='throw'?-46:(b.mode==='hurt'?-30:0);
@@ -5321,7 +5383,7 @@ var SIGNS_9=[
 ];
 var SIGNS_10=[
   {tx:5,lines:['雪玉に乗ってジャンプ！','高く跳んで頭を3回踏もう。']},
-  {tx:16,lines:['風とつららに気をつけて。']}
+  {tx:16,lines:['風とつららに気をつけて。','踏んだら回転してくるよ！']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -7937,7 +7999,7 @@ window.SHIRO_GAME={
   get snowballs(){return snowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir};});},
   get bossSnowballs(){return bossSnowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir,vx:b.vx};});},
   get secretFound(){return secretFound;},
-  get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated}:null;},
+  get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated,invuln:boss.invuln||0,vx:boss.vx||0,spinDir:boss.spinDir||0,spinAngle:boss.spinAngle||0}:null;},
   get projectileCount(){return projectiles.length;},
   get shockwaveCount(){return shockwaves.length;},
   get enemies(){return enemies.map(function(e){return {kind:e.kind,x:e.x,y:e.y,state:e.state,dead:e.dead,active:e.active,mode:e.mode,shadowX:e.shadowX};});},
@@ -8041,7 +8103,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえたくも": "Frozen Clouds", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉に乗ってジャンプ！": "Ride a snowball and jump!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒してゴールを目指そう！": "Beat the boss and reach the goal!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえたくも": "Frozen Clouds", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉に乗ってジャンプ！": "Ride a snowball and jump!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
