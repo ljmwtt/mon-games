@@ -6160,12 +6160,14 @@ function drawSnowMap(){
     }
     ctx.restore();
   });
-  /* Shiro at, or walking to, the selected node */
+  /* Shiro at, or walking to, the selected node; drawShiro puts the
+     feet centre at tp.x+tp.w/2, so tp.x=sn.x-12 centres him on the
+     road/node x (tp.x=sn.x-46 left him 34px left of the road) */
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-12; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -6337,6 +6339,19 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
      between the cave and the falls means walking back through 2-1 —
      there is no direct road between 2-2 and 2-3 */
   if(fromCourse===8&&toCourse===6) return [{a:from,c:{x:422,y:56},c2:{x:420,y:90},b:n}]; /* steep falls descent, climb road reversed */
+  /* falls top, ice wall gone: walk the drawn road exactly — up the
+     reverse-curve road to {222,150}, then right past where the wall
+     stood to the 2-5 node (same cubics as snowRoad in drawSnowMap) */
+  if(fromCourse===6&&toCourse===8&&!dest) return [
+    {a:from,c:{x:120,y:300},c2:{x:190,y:180},b:{x:222,y:150}},
+    {a:{x:222,y:150},c:{x:320,y:146},c2:{x:400,y:148},b:n}];
+  /* leaving the falls top: the same road in reverse */
+  if(dest&&fromCourse===8&&toCourse===8){
+    if(from.x>300) return [
+      {a:from,c:{x:400,y:148},c2:{x:320,y:146},b:{x:222,y:150}},
+      {a:{x:222,y:150},c:{x:190,y:180},c2:{x:120,y:300},b:n}];
+    return [{a:from,c:{x:190,y:180},c2:{x:120,y:300},b:n}];
+  }
   if(fromCourse>=4&&toCourse>=4&&fromCourse!==toCourse&&!dest){
     var pts={4:MAP_NODES_2[0],5:MAP_NODES_2[1],6:MAP_NODES_2[2],
              7:MAP_NODES_2[3],8:MAP_NODES_2[4]};
