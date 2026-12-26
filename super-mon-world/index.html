@@ -2675,6 +2675,7 @@ function surfaceBelowY(wx,fromY){ /* first floor under a point (shaft shelves) *
 function updateEnemies(dt){
   enemies.forEach(function(e){
     if(e.dead){ if(e.squash>0) e.squash-=dt; return; }
+    if(courseIdx===7&&e.y>12*TILE&&e.y<80*TILE&&e.vy>90) e.vy=90; /* sink slowly underwater */
     if(!e.active){
       if(e.x<cam.x+VW+40&&e.x>cam.x-80) e.active=true; else return;
     }
