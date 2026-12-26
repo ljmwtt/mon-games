@@ -7767,7 +7767,10 @@ cv.addEventListener('pointerdown',function(e){
       if(Math.abs(mx-sr.x)<44&&Math.abs(my-sr.y)<44){
         if(si===selectedStage&&STAGES[si].open&&!stageWalk){ var l4=stageCourses(si); var pk=l4[0]; l4.forEach(function(ci){ if(!courseLocked(ci)&&courseVisible(ci)) pk=ci; }); showMap(pk,'keep'); }
         else selectStage(si);
-        break;
+        /* a node tap must not also fall through to the road tap
+           below: the road beside the node would move the stage
+           selection after showMap, mixing the two maps */
+        return;
       }
     }
     /* tapping the dotted road between stage spots walks that way */
