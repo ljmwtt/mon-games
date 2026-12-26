@@ -3260,12 +3260,13 @@ function snowBossHit(){
   }else{
     b.phase=4-b.hp; b.attackCount=0;
     /* spin attack: the snowman rolls sideways toward Shiro until
-       it reaches the arena wall and stops there, faster in the
-       later phase */
+       it reaches the arena wall and stops there, at half the
+       former roll speed (120, then 150 in the later phase) so
+       Shiro has time to get out of the way */
     var dx=(p.x+p.w/2)-(b.x+b.w/2);
     b.spinDir=dx<-20?-1:(dx>20?1:(p.vx<0?-1:1));
     b.dir=b.spinDir;
-    b.vx=b.spinDir*(b.phase===2?240:300);
+    b.vx=b.spinDir*(b.phase===2?120:150);
     b.mode='spin'; b.t=0; b.throwT=0.35;
     var wallX=b.spinDir<0?SNOW_ARENA_L+4:SNOW_ARENA_R-b.w-4;
     /* invulnerable for the whole roll to the wall plus the settle */
