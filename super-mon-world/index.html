@@ -5913,12 +5913,12 @@ function drawSnowMap(){
       circle(qx+cl[0]+cl[2]*0.8,qy+cl[1]+3,cl[2]*0.65,'rgba(255,255,255,0.92)');
       circle(qx+cl[0]-cl[2]*0.8,qy+cl[1]+4,cl[2]*0.6,'rgba(255,255,255,0.92)');
     });
-    snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,410,138,416,146,420,150);
+    snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,360,142,300,148,222,150);
     /* past the wall the road continues up to the node; drawn dim
        while the wall still blocks it */
-    snowRoad(!!save.cleared[7],420,150,436,146,448,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
+    snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
     if(!save.cleared[7]){
-      var bx=440, by=146;
+      var bx=256, by=146;
       /* big ice wall blocking the road to the summit */
       ctx.fillStyle='#9fd4f2';
       ctx.beginPath();
@@ -6963,8 +6963,8 @@ function walkToIceWall(){
      to just before the ice wall there; the 2-5 node itself stays
      out of reach until 2-4 is cleared */
   selectedCourse=8;
-  mapStopPos={x:420,y:150};
-  startMapWalk(fromPos,{x:420,y:150},null,fromCourse);
+  mapStopPos={x:222,y:150};
+  startMapWalk(fromPos,{x:222,y:150},null,fromCourse);
   sfx('bump');
   if(state==='title') refreshMapOverlay();
 }
