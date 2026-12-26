@@ -52,7 +52,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated;background
 #hudLuna{display:none;color:#c9d8ff}
 #shop{position:absolute;left:50%;transform:translateX(-50%);bottom:3%;z-index:6;width:min(92%,520px);background:rgba(8,12,28,.95);border:3px solid #fff;border-radius:14px;padding:12px 14px;display:none}
 #shopTitle{font-family:'DotGothic16',sans-serif;font-size:19px;color:#ffd75e;margin-bottom:4px}
-#shopMsg{word-break:keep-all;overflow-wrap:anywhere;white-space:pre-line;font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
+#shopMsg{word-break:keep-all;overflow-wrap:anywhere;font-weight:700;line-height:1.45;min-height:24px;margin-bottom:8px}
 #shopList{display:grid;gap:8px}
 #shopList button{min-width:0;font-family:inherit;font-weight:800;font-size:min(16px,4.1vw);white-space:nowrap;text-align:left;background:#1b2a47;color:#fff;border:2px solid #8aa3c7;border-radius:10px;padding:9px 12px;cursor:pointer}
 #shopList button:disabled{opacity:.45;cursor:default}
@@ -867,18 +867,10 @@ const T={
   starSign:"『ほしぞら町』　宿屋と 道具屋、星見の塔がある町",
   gateOpen:["門の向こうから 声がした。「だれだい？ …ランタンの光？ もんのまちの 長老の使いか！」","門番「魔物が増えて 門を閉めていたんだ。勇者さま、ほしぞら町へ ようこそ！」","ほしぞら町の門が 開いた！"],
   lunaJoin:["ルナ「あ、サングラスの勇者さん！ わたしは ルナ。星見の塔で 星を 読んでるの」","ルナ「黒い雲が 星を隠してから、町のみんな 不安なの。魔王が 町の宝を うばったって 本当？」","ルナ「わたしの星の魔法、きっと役に立つよ。一緒に 北の城へ 行かせて！」","⭐ ルナが 仲間に なった！ 戦闘で 星の魔法と 回復で 助けてくれる。"],
-  astro:["星読みの翁「星が 隠れてから、夜空の道しるべが 見えんのじゃ」","星読みの翁「ルナは よく当たる星読みじゃ。あの子を 連れて行きなされ」"],
+  astro:["星読みの翁「星が 隠れてから、夜空の道しるべが 見えんのじゃ」","星読みの翁「町の北、ほしくず街道の先の 星見台跡に、星図のかけらが 眠っておる」","星読みの翁「ルナは よく当たる星読みじゃ。あの子を 連れて行きなされ」"],
   kid2:["チビ「噴水に コインを 投げると 願いが かなうんだって！」","チビ「ぼくは 魔王が いなくなるように 願ったよ」"],
   astroAfter:["星読みの翁「ルナと 一緒なら、黒い雲の 先も 読めるはずじゃ」","星読みの翁「北の城へは 星見の塔の 先じゃ。準備を 整えて 行きなされ」"],
   kidDone:["チビ「おばあさんの ブローチ、見つかったんだって！」","チビ「噴水の 願い、かなったのかも。ぼくの 願いも かなうかな」"],
-  kidWish:["チビ「噴水に コイン、投げたんだって！ 願い、かなうといいね」","チビ「ぼくの願いは 魔王が いなくなること。{name}の願いは なあに？」"],
-  fountainTitle:"⛲ ほしぞら噴水",fountainGreet:"星あかりを うつす噴水だ。コインを投げて 願いをかけると、願いが かなうという。",
-  fountainToss:"🪙 コインを投げて願う（1ゴールド）",fountainLook:"✨ 水面をながめる",fountainClose:"もどる",
-  fountainLookMsg:"水面に 星あかりが ゆれている。底には みんなの願いコインが きらきら光っている。",
-  fountainWishes:["🪙 コインが ぽちゃんと 沈んだ。願いが 星に 届きますように。",
-    "🪙 波紋が 星あかりを ゆらした。願いは きっと 届くはず。",
-    "🪙 コインは きらりと光って、底の願いコインの仲間に なった。"],
-  fountainWishLuna:"ルナ「星が ひとつ、瞬いた気がする。きっと 大丈夫だよ」",
   grandma:["おばあさん「宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ」"],
   questAsk:["おばあさん「あら、勇者さん。実は『ほしのブローチ』を 落としてしまって…」","おばあさん「若いころからの 宝物なの。噴水の 北がわで 星を 見ていたときだと 思うの。きらきら 光るはずだから、見つけたら 持ってきておくれ」"],
   questAskLuna:"ルナ「噴水の 北がわね。星の光を 探すのは、わたしの 得意分野だよ！」",
@@ -888,10 +880,19 @@ const T={
   questFoundLuna:"ルナ「あった！ おばあさんの 宝物だね。届けに 行こう」",
   questFoundSolo:"おばあさんに 届けよう。",
   questThanks:["おばあさん「まあ、ブローチ！ ありがとう、勇者さん。若いころ、星見の塔で もらった 宝物なの」","おばあさん「これは お礼だよ。旅の 足しに しておくれ」","💰 20ゴールドと 🌿 やくそう2つを もらった！"],
-  questDone:["おばあさん「ブローチ、大事にするね。宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ。無理しないでね」"],
+  questDone:["おばあさん「ブローチ、大事にするね。宿屋で 休めば、傷も魔力も すっかり 回復するよ」","おばあさん「北の街道の オオカミとフクロウは、光の魔法が 弱点だよ」","おばあさん「道具屋の 腕輪とマントは、一度買えば ずっと使えるよ。無理しないでね」"],
   questMenuActive:"📌 おつかい: 噴水の北で ブローチ探し",
   questMenuFound:"📌 おつかい: ブローチを 届ける",
   lamp:"星型の街灯が、やさしく 町を照らしている。",
+  roadSign:"『ほしくず街道』　北：星見台跡　南：ほしぞら町",
+  ruinsSign:"『わすれられた星見台』　星図のかけらを 守る者が 眠る",
+  mural:"壁画だ。星々と、北の城へ 続く道が 描かれている。星図の一部らしい。",
+  guardian:["石像の目が 光った！「星図を 守る者なり。勇者よ、力を 示せ」","ルナ「{name}、来るよ！ 光の魔法が 弱点のはず！」"],
+  guardianQuiet:"守護者は 静かに 眠り、北の部屋への道が 開いている。",
+  chartGet:["守護者は 砕けて、光の粒に なった…。北の部屋への道が 開いた！","🗺 星図のかけらを 手に入れた！ 北の城への道が 描かれている。","ルナ「やった！ 星読みの翁に 見せに行こう！」"],
+  astroChart:["星読みの翁「おお、星図のかけらじゃ！ これで北の城への道が 読める」","星読みの翁「ルナよ、星の加護を 授けよう。もんにも 薬草を 持たせる」","⭐ ルナのMPが 4 あがった！ 🌿 やくそうを 2つ もらった！"],
+  astroChartDone:["星読みの翁「星図の道は、星見台跡の 北へ 続いておる」","星読みの翁「支度を整えてから 進むのじゃぞ」"],
+  chestCape:"宝箱を あけた！ 🧣 ほしのマントを 手に入れた！ ぼうぎょが 3 あがった！",
   innTitle:"🛏 ほしぞら宿屋",innGreet:"宿屋「一泊 10ゴールドで、HPとMPが 全回復するよ。泊まるかい？」",
   innStay:"🛏 泊まる（10ゴールド）",innDone:"ぐっすり 眠った！ HPとMPが 全回復した！",
   shopTitle:"🌿 ほしぞら道具屋",shopGreet:"道具屋「いらっしゃい！ 旅の支度は できてるかい？」",
@@ -906,13 +907,12 @@ const T={
   weak:"弱点に あたった！",crit:"会心の 一撃！",dmg:(n,d)=>n+"に "+d+"の ダメージ！",
   hurt:(n,d)=>n+"の こうげき！ {name}は "+d+"の ダメージを うけた！",
   item:"{name}は やくそうを つかった！",heal:d=>"HPが "+d+" かいふくした！",
-  fleeTry:"{name}は にげだした！",fleeOk:"うまく にげきれた！",fleeNg:"しかし まわりこまれてしまった！",
-  fullHp:"{name}の HPは まんたんだ！",
+  fleeOk:"うまく にげきれた！",fleeNg:"しかし まわりこまれてしまった！",
   win:(n,e,g)=>n+"を たおした！ 経験値"+e+"、"+g+"ゴールドを 手に入れた！",
   level:l=>"レベルが "+l+"に あがった！",nomp:"MPが たりない！",noitem:"やくそうが ない！",
   down:"{name}は たおれてしまった…",
   cmd:{attack:"⚔ たたかう",spell:"✨ ひかり",item:"🌿 やくそう",flee:"💨 にげる"},
-  enemies:{purun:"ぷるん",toge:"トゲネズミ",kino:"きのこぼうや",bat:"くらやみコウモリ",rock:"いわこぞう"}},
+  enemies:{purun:"ぷるん",toge:"トゲネズミ",kino:"きのこぼうや",bat:"くらやみコウモリ",rock:"いわこぞう",wolf:"よるのオオカミ",owl:"ほしふりフクロウ",golem:"ほしよみゴーレム"}},
  en:{back:"‹ MON-GAMES",name:"AYUMON QUEST",sub:"~ The Hero in Sunglasses ~",start:"▶ START QUEST",cont:"▶ CONTINUE",newg:"NEW GAME",hero:"MON",
   intro:["This is Mon Town. One day, a black cloud covered the peaceful town...","Elder: {name}. The Demon King in the north castle stole our treasure, the Shining Sunglasses.","Elder: Leave by the north gate, cross the field and the cave, and head for the castle. First, test your strength in the field."],
   elder:["Elder: The north gate leads to the field. Monsters lurk in the tall grass.","Elder: I gave you the spell Hikari and some herbs. Do not push yourself.","Elder: No hero wears sunglasses like you do."],
@@ -936,18 +936,10 @@ const T={
   starSign:"\"Starry Town\"  Inn, item shop, and the Stargazing Tower",
   gateOpen:["A voice calls from beyond the gate. \"Who goes there? ...A lantern? You must be the Elder's messenger from Mon Town!\"","Gatekeeper: Monsters have grown bold, so we shut the gate. Welcome to Starry Town, hero!","The gate of Starry Town opened!"],
   lunaJoin:["Luna: Oh! The hero in sunglasses! I'm Luna. I read the stars at the Stargazing Tower.","Luna: Ever since the black cloud hid the stars, everyone in town is afraid. Is it true the Demon King stole your town's treasure?","Luna: My star magic will surely help. Let me come with you to the north castle!","⭐ Luna joined the party! She helps in battle with star magic and healing."],
-  astro:["Stargazer: Since the stars were hidden, the night sky shows no road signs.","Stargazer: Luna reads the stars true. Take her with you."],
+  astro:["Stargazer: Since the stars were hidden, the night sky shows no road signs.","Stargazer: North of town, past Starfall Road, a star chart fragment sleeps in the old observatory.","Stargazer: Luna reads the stars true. Take her with you."],
   kid2:["Chibi: If you toss a coin in the fountain, your wish comes true!","Chibi: I wished for the Demon King to go away."],
   astroAfter:["Stargazer: With Luna beside you, you may read even past the black cloud.","Stargazer: The north castle lies beyond the Stargazing Tower. Prepare well before you go."],
   kidDone:["Chibi: I heard Grandma's brooch was found!","Chibi: Maybe the fountain granted a wish. I hope mine comes true too."],
-  kidWish:["Chibi: I heard you tossed a coin in the fountain! I hope your wish comes true.","Chibi: My wish is for the Demon King to go away. What did you wish for, {name}?"],
-  fountainTitle:"⛲ Starry Fountain",fountainGreet:"A fountain that mirrors the starlight. They say a coin tossed here with a wish will make it come true.",
-  fountainToss:"🪙 Toss a coin and wish (1 gold)",fountainLook:"✨ Gaze at the water",fountainClose:"Step back",
-  fountainLookMsg:"Starlight trembles on the water. At the bottom, everyone's wish coins sparkle.",
-  fountainWishes:["🪙 The coin sank with a soft plip. May the wish reach the stars.",
-    "🪙 Ripples stirred the starlight. The wish is sure to reach them.",
-    "🪙 The coin glinted once, then joined the wish coins at the bottom."],
-  fountainWishLuna:"Luna: I think a star just twinkled. It will be all right.",
   grandma:["Grandma: Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them."],
   questAsk:["Grandma: Oh, hero. The truth is, I have lost my Star Brooch, a treasure I have kept since I was young...","Grandma: I think it fell while I was watching the stars on the north side of the fountain. It should sparkle. If you find it, please bring it back to me."],
   questAskLuna:"Luna: The north side of the fountain, right? Finding starlight is my specialty!",
@@ -957,10 +949,19 @@ const T={
   questFoundLuna:"Luna: There it is! Grandma's treasure. Let's take it back to her.",
   questFoundSolo:"Take it back to Grandma.",
   questThanks:["Grandma: Oh, my brooch! Thank you, hero. I received it at the Stargazing Tower when I was young.","Grandma: This is for you. Put it toward your journey.","Got 💰 20 gold and 🌿 2 herbs!"],
-  questDone:["Grandma: I will treasure this brooch. Rest at the inn and your wounds and magic will fully recover.","Grandma: The shop's bracelet and cape last forever once you buy them. Take care out there."],
+  questDone:["Grandma: I will treasure this brooch. Rest at the inn and your wounds and magic will fully recover.","Grandma: The wolves and owls on the north road are weak to light magic.","Grandma: The shop's bracelet and cape last forever once you buy them. Take care out there."],
   questMenuActive:"📌 Errand: Find the Star Brooch north of the fountain",
   questMenuFound:"📌 Errand: Return the brooch to Grandma",
   lamp:"A star-shaped lamp gently lights the town.",
+  roadSign:"\"Starfall Road\"  North: Old Observatory  South: Starry Town",
+  ruinsSign:"\"Forgotten Observatory\"  A guardian sleeps over the star chart",
+  mural:"A mural of the stars and a road leading to the north castle. Part of the star chart.",
+  guardian:["The statue's eyes flare! \"I guard the star chart. Hero, show me your strength.\"","Luna: Here it comes, {name}! Light magic should be its weakness!"],
+  guardianQuiet:"The guardian sleeps quietly, and the way to the north chamber stands open.",
+  chartGet:["The guardian crumbles into motes of light... The way to the north chamber is open!","🗺 Got the Star Chart Fragment! It shows the road to the north castle.","Luna: We did it! Let's show the Stargazer!"],
+  astroChart:["Stargazer: Oh! The star chart fragment! Now I can read the road to the north castle.","Stargazer: Luna, receive the stars' blessing. And herbs for you, Mon.","⭐ Luna's MP rose by 4! Got 2 🌿 herbs!"],
+  astroChartDone:["Stargazer: The chart's road runs north beyond the old observatory.","Stargazer: Prepare well before you go."],
+  chestCape:"Opened the chest! Got the 🧣 Star Cape! Defense rose by 3!",
   innTitle:"🛏 Starry Inn",innGreet:"Innkeeper: 10 gold a night, and HP and MP fully recover. Stay with us?",
   innStay:"🛏 Stay the night (10 gold)",innDone:"You slept soundly! HP and MP fully recovered!",
   shopTitle:"🌿 Starry Item Shop",shopGreet:"Shopkeeper: Welcome! Ready for the road ahead?",
@@ -975,13 +976,12 @@ const T={
   weak:"It hit a weak point!",crit:"A critical hit!",dmg:(n,d)=>d+" damage to "+n+"!",
   hurt:(n,d)=>n+" attacks! {name} takes "+d+" damage!",
   item:"{name} uses a herb!",heal:d=>"Recovered "+d+" HP!",
-  fleeTry:"{name} tries to run away!",fleeOk:"Got away safely!",fleeNg:"But it blocked the way!",
-  fullHp:"{name}'s HP is already full!",
+  fleeOk:"Got away safely!",fleeNg:"But it blocked the way!",
   win:(n,e,g)=>"Defeated "+n+"! Gained "+e+" EXP and "+g+" gold!",
   level:l=>"Level up! Now level "+l+"!",nomp:"Not enough MP!",noitem:"No herbs left!",
   down:"{name} has fallen...",
   cmd:{attack:"⚔ FIGHT",spell:"✨ HIKARI",item:"🌿 HERB",flee:"💨 RUN"},
-  enemies:{purun:"Purun",toge:"Thornmouse",kino:"Mushroom Boy",bat:"Dark Bat",rock:"Rocky"}}
+  enemies:{purun:"Purun",toge:"Thornmouse",kino:"Mushroom Boy",bat:"Dark Bat",rock:"Rocky",wolf:"Night Wolf",owl:"Star Owl",golem:"Star Golem"}}
 };
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
@@ -994,7 +994,7 @@ const hero={name:'',lv:1,exp:0,hp:24,maxhp:24,mp:6,maxmp:6,atk:8,def:4,gold:0,he
 function heroName(){return hero.name||T[lang].hero;}
 function fillName(s){return String(s).split('{name}').join(heroName());}
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
-function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',wishes:0,
+function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',starChart:false,chartReported:false,guardianDown:false,
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
 let flags=freshFlags();
 function normalizeFlags(f){
@@ -1003,8 +1003,6 @@ function normalizeFlags(f){
   out.chests=f.chests||{};out.equip=f.equip||{};
   /* first subquest (grandma's brooch); old saves start at 'none' */
   if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
-  /* fountain wish coins tossed; old saves start at 0 */
-  out.wishes=(typeof out.wishes==='number'&&out.wishes>0)?Math.floor(out.wishes):0;
   out.luna=Object.assign(base.luna,f.luna||{});
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
@@ -1016,11 +1014,6 @@ try{saveData=JSON.parse(localStorage.getItem('ayumon-save-v1'));}catch(e){}
 function save(){
   try{localStorage.setItem('ayumon-save-v1',JSON.stringify({hero,flags,map:curMap,x:player.x,y:player.y}));}catch(e){}
 }
-/* Closing or switching away mid-walk keeps the spot you reached,
-   instead of returning to the last gate or battle. Not saved
-   mid-battle, so a battle is never half-kept. */
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!battle)save();});
-addEventListener('pagehide',()=>{if(started&&!battle)save();});
 function applyLang(){
   document.documentElement.lang=lang;
   $('backLink').textContent=T[lang].back;
@@ -1093,7 +1086,6 @@ const se={
   win(){[72,76,79,84].forEach((n,i)=>tone(n,.28,'triangle',.06,i*.11));},
   level(){[72,74,76,79,84,88].forEach((n,i)=>tone(n,.34,'triangle',.06,i*.1));},
   talk(){tone(81,.07,'sine',.035);},
-  coin(){tone(95,.09,'square',.03);tone(100,.22,'square',.028,.07);},
   step(){tone(50,.05,'triangle',.012);}
 };
 // BGM: gentle loops per scene (midi notes, 0 = rest)
@@ -1103,6 +1095,8 @@ const SONGS={
   cave:{tempo:430,notes:[57,0,0,60,0,0,64,0,0,62,0,0,59,0,0,0,55,0,0,59,0,0,62,0,0,60,0,0,57,0,0,0]},
   highland:{tempo:360,notes:[69,0,72,0,76,0,72,0,74,0,71,0,69,0,0,0,67,0,71,0,74,0,71,0,69,0,64,0,0,0,0,0]},
   starry:{tempo:380,notes:[84,0,79,0,81,0,76,0,79,0,74,0,76,0,0,0,81,0,84,0,88,0,84,0,81,0,79,0,0,0,0,0]},
+  road:{tempo:400,notes:[76,0,0,79,0,84,0,79,0,0,81,0,79,0,76,0,74,0,0,76,0,79,0,0,72,0,0,0,0,0,0,0]},
+  ruins:{tempo:460,notes:[62,0,0,65,0,0,69,0,0,67,0,0,64,0,0,0,60,0,0,64,0,0,67,0,0,65,0,0,62,0,0,0]},
   battle:{tempo:190,notes:[57,57,60,57,62,60,57,0,55,55,59,55,64,62,59,0,57,57,60,57,65,64,62,60,59,0,57,0,0,0,0,0]}
 };
 let songName=null,songStep=0,songNext=0,audioRetryAt=0;
@@ -1253,13 +1247,13 @@ const HIGHLAND=[
 "###########CC#############",
 ];
 const STARRY=[
-"##########OOOOOO##########",
-"#....,,...HHHHHH...,,....#",
-"#.........HHDHHH.........#",
-"#.RRRRR...======...RRRRR.#",
-"#.RHHHR...======...RHHHR.#",
-"#.HHIHH...======...HHPHH.#",
-"#....,....======....,....#",
+"##########OOOOOO#######GG#",
+"#....,,...HHHHHH...,,..==#",
+"#.........HHDHHH......==.#",
+"#.RRRRR...======..RRRRR==#",
+"#.RHHHR...======..RHHHR==#",
+"#.HHIHH...======..HHPHH==#",
+"#....,....======....,.==.#",
 "#..L......======......L..#",
 "#......FF.==~~==.FF......#",
 "#......FF.==~~==.FF......#",
@@ -1272,10 +1266,52 @@ const STARRY=[
 "#.....,,....==....,,.....#",
 "############GG############"
 ];
-const MAPS={town:TOWN,field:FIELD,cave:CAVE,highland:HIGHLAND,starry:STARRY};
+const ROAD=[
+"############UU############",
+"#...........==...........#",
+"#.www.,.....==.....www...#",
+"#.www...o...==..bb.www.L.#",
+"#.www.......==.....www...#",
+"#...........==..o........#",
+"#.....~~....==......b....#",
+"#...b.~~....==...........#",
+"#.L...~~....==.,.........#",
+"#...........==....wwww...#",
+"#..wwww.....==....wwww...#",
+"#..wwww.....==....wwww...#",
+"#..wwww..b..==...~~......#",
+"#...........==...~~......#",
+"#....o......==......,....#",
+"#...........=============#",
+"#..,....ob..=====b=======#",
+"#.........S............==#",
+"#......................==#",
+"#######################GG#"
+];
+const RUINS=[
+"########################",
+"#....J...*....*....J...#",
+"#.T.....M......M.......#",
+"#....................*.#",
+"###########A############",
+"#....#............#....#",
+"#....#.*..........#.~..#",
+"#..~.#..J......J....~..#",
+"#..~..............#....#",
+"#....#...######...#....#",
+"#....#............#....#",
+"#.*..#.................#",
+"#.......J......J..#....#",
+"#...............*......#",
+"#....................T.#",
+"#.S....................#",
+"#......................#",
+"###########VV###########"
+];
+const MAPS={town:TOWN,field:FIELD,cave:CAVE,highland:HIGHLAND,starry:STARRY,road:ROAD,ruins:RUINS};
 let curMap='town';
 const TS=32;
-const solid=new Set(['#','R','H','D','~','F','S','o','T','*','N','I','P','L','O']);
+const solid=new Set(['#','R','H','D','~','F','S','o','T','*','N','I','P','L','O','A','M','J']);
 const npcs=[
  {x:11.5,y:6.5,hx:11.5,hy:6.5,tx:11.5,ty:6.5,wait:2,dir:'down',frame:0,c:'#8a6fd6',key:'elder',i:0},
  {x:6.5,y:8.5,hx:6.5,hy:8.5,tx:6.5,ty:8.5,wait:1,dir:'down',frame:0,c:'#ff8fb3',key:'girl',i:0},
@@ -1326,7 +1362,11 @@ function tileAt(x,y){const m=mapRows(),tx=Math.floor(x),ty=Math.floor(y);
   if(tx<0||ty<0||tx>=m[0].length||ty>=m.length)return '#';return m[ty][tx];}
 function blocked(x,y){
   const r=.32;
-  for(const[dx,dy]of[[-r,-r],[r,-r],[-r,r],[r,r]])if(solid.has(tileAt(x+dx,y+dy)))return true;
+  for(const[dx,dy]of[[-r,-r],[r,-r],[-r,r],[r,r]]){
+    const t=tileAt(x+dx,y+dy);
+    // the defeated guardian crumbles aside: the north chamber opens
+    if(solid.has(t)&&!(t==='A'&&flags.guardianDown))return true;
+  }
   for(const n of curNpcs())if(Math.abs(n.x-x)<.7&&Math.abs(n.y-y)<.7)return true;
   return false;
 }
@@ -1367,16 +1407,14 @@ function advanceMsg(){
 // panel on screen or do nothing in the current state. In battle the
 // command menu takes the control zone and is tapped directly, so the
 // pad and A button are hidden (keyboard/gamepad selection still works).
-// A stays for advancing dialogue. The menu button hides while the
-// menu is open: the panel has its own close button, and on short
-// portrait screens the panel used to half-cover the button.
+// A stays for advancing dialogue, and the menu button stays while the
+// menu is open (to close it).
 function syncControls(){
   $('pad').style.visibility=(battle||shopOpen||menuOpen||msgQueue)?'hidden':'visible';
   $('btnA').style.visibility=(battle||shopOpen||menuOpen)?'hidden':'visible';
-  $('btnMenu').style.visibility=(!started||battle||shopOpen||menuOpen||msgQueue)?'hidden':'visible';
+  $('btnMenu').style.visibility=(!started||battle||shopOpen||msgQueue)?'hidden':'visible';
 }
 let shopOpen=null;
-let fountainFx=-1e9,fountainCoin=false; // last coin toss / gaze time, for the ripple; coin arc only for a toss
 function interact(){
   if(!started||battle||shopOpen||menuOpen)return;
   if(msgQueue){advanceMsg();return;}
@@ -1402,6 +1440,11 @@ function interact(){
         updateHud();se.level();save();
       });return;
     }
+    if(n.key==='astro'&&flags.starChart&&!flags.chartReported){
+      flags.chartReported=true;hero.herbs+=2;
+      if(flags.luna.joined){flags.luna.maxmp+=4;flags.luna.mp=flags.luna.maxmp;}
+      updateHud();showMsg(T[lang].astroChart,()=>{se.level();save();});return;
+    }
     if(n.key==='inn'){openShop('inn');return;}
     if(n.key==='shop'){openShop('shop');return;}
     if(n.key==='grandma'){
@@ -1424,9 +1467,9 @@ function interact(){
       showMsg([t.questDone[n.i%t.questDone.length]]);n.i++;return;
     }
     let key=(curMap==='town'&&flags.lantern)?n.key+'After':n.key;
-    if(n.key==='astro'&&flags.luna.joined)key='astroAfter';
+    if(n.key==='astro'&&flags.chartReported)key='astroChartDone';
+    else if(n.key==='astro'&&flags.luna.joined)key='astroAfter';
     if(n.key==='kid2'&&flags.subquest==='done')key='kidDone';
-    else if(n.key==='kid2'&&flags.wishes>0)key='kidWish';
     const lines=T[lang][key]||T[lang][n.key];showMsg([lines[n.i%lines.length]]);n.i++;return;
   }
   /* brooch sparkling on the path north of the fountain */
@@ -1439,24 +1482,29 @@ function interact(){
     return;
   }
   const t=tileAt(fx,fy);
-  if(t==='S')showMsg([curMap==='town'?T[lang].sign:curMap==='cave'?T[lang].csign:curMap==='highland'?T[lang].hsign:curMap==='starry'?T[lang].starSign:T[lang].fsign]);
+  if(t==='S')showMsg([curMap==='town'?T[lang].sign:curMap==='cave'?T[lang].csign:curMap==='highland'?T[lang].hsign:curMap==='starry'?T[lang].starSign:curMap==='road'?T[lang].roadSign:curMap==='ruins'?T[lang].ruinsSign:T[lang].fsign]);
   else if(t==='D')showMsg([T[lang].door]);
   else if(t==='I')openShop('inn');
   else if(t==='P')openShop('shop');
   else if(t==='L')showMsg([T[lang].lamp]);
-  else if(t==='~'&&curMap==='starry')openShop('fountain'); /* the wishing fountain Chibi talks about */
   else if(t==='N'){
     if(flags.starGate)showMsg([T[lang].townGate]);
     else showMsg(T[lang].gateOpen,()=>{flags.starGate=true;applyStarGate();se.level();save();});
   }
   else if(t==='*')showMsg([T[lang].crystal]);
+  else if(t==='M')showMsg([T[lang].mural]);
+  else if(t==='A'){
+    if(flags.guardianDown)showMsg([T[lang].guardianQuiet]);
+    else showMsg(T[lang].guardian,()=>startBattle('golem',{boss:true}));
+  }
   else if(t==='C'&&!flags.lantern)showMsg([T[lang].cave]);
   else if(t==='T'){
     const id=Math.floor(fx)+','+Math.floor(fy);
     if(flags.chests[id]){showMsg([T[lang].chestEmpty]);return;}
     flags.chests[id]=true;se.level();
-    // west chest: herbs / north-east chest: bracelet (atk+3) / others: gold
-    if(Math.floor(fy)<3){hero.atk+=3;showMsg([T[lang].chestBracelet]);}
+    // cave NE chest: bracelet (atk+3) / ruins north chest: star cape (def+3) / others: herbs
+    if(curMap==='ruins'&&Math.floor(fy)<3){hero.def+=3;flags.equip.starCape=true;showMsg([T[lang].chestCape]);}
+    else if(Math.floor(fy)<3){hero.atk+=3;showMsg([T[lang].chestBracelet]);}
     else{hero.herbs+=2;showMsg([T[lang].chestHerb]);}
     updateHud();save();
   }
@@ -1469,33 +1517,16 @@ function fadeTo(fn){
   $('fade').style.opacity='1';
   setTimeout(()=>{fn();trail.length=0;snapCam();$('fade').style.opacity='0';},380);
 }
-/* Opening a panel with the A / menu button happens on pointerdown,
-   so the click from releasing that same finger lands on whichever
-   panel button is now under it (often "leave" / "close") and would
-   shut the panel at once. Remember the opening pointer and swallow
-   exactly its release click; a deliberate tap with a new finger,
-   however fast, still works. */
-let lastPointerDown={id:null,at:-1e9},swallowClickPointer=null,swallowClickUntil=0;
-document.addEventListener('pointerdown',e=>{
-  lastPointerDown={id:e.pointerId,at:performance.now()};},true);
-document.addEventListener('click',e=>{
-  if(swallowClickPointer!==null&&e.pointerId===swallowClickPointer&&
-     performance.now()<swallowClickUntil){
-    swallowClickPointer=null;e.stopPropagation();e.preventDefault();}},true);
-function armSwallowReleaseClick(){
-  if(performance.now()-lastPointerDown.at<150){
-    swallowClickPointer=lastPointerDown.id;
-    swallowClickUntil=performance.now()+3000;}}
 // ---- inn / shop ----
 function openShop(type){
-  shopOpen=type;armSwallowReleaseClick();se.talk();renderShop();
+  shopOpen=type;se.talk();renderShop();
   $('shop').style.display='block';syncControls();
 }
 function closeShop(){shopOpen=null;$('shop').style.display='none';syncControls();}
 function renderShop(msg){
   const t=T[lang],list=$('shopList');list.innerHTML='';
-  $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:shopOpen==='fountain'?t.fountainTitle:t.shopTitle;
-  $('shopMsg').textContent=msg||(shopOpen==='inn'?t.innGreet:shopOpen==='fountain'?t.fountainGreet:t.shopGreet);
+  $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:t.shopTitle;
+  $('shopMsg').textContent=msg||(shopOpen==='inn'?t.innGreet:t.shopGreet);
   const add=(label,disabled,fn)=>{const b=document.createElement('button');
     b.textContent=label;b.disabled=!!disabled;b.onclick=fn;list.appendChild(b);};
   if(shopOpen==='inn'){
@@ -1504,15 +1535,6 @@ function renderShop(msg){
       hero.hp=hero.maxhp;hero.mp=hero.maxmp;
       if(flags.luna.joined){flags.luna.hp=flags.luna.maxhp;flags.luna.mp=flags.luna.maxmp;}
       se.heal();updateHud();save();renderShop(t.innDone);});
-  }else if(shopOpen==='fountain'){
-    add(t.fountainToss,hero.gold<1,()=>{
-      if(hero.gold<1)return;hero.gold-=1;flags.wishes++;
-      fountainFx=performance.now();fountainCoin=true;se.coin();updateHud();save();
-      let line=t.fountainWishes[(flags.wishes-1)%t.fountainWishes.length];
-      if(flags.luna.joined&&(flags.wishes===1||flags.wishes%3===0))line+='\n'+t.fountainWishLuna;
-      renderShop(line);});
-    add(t.fountainLook,false,()=>{
-      fountainFx=performance.now();fountainCoin=false;se.talk();renderShop(t.fountainLookMsg);});
   }else{
     add(t.buyHerb,hero.gold<8,()=>{
       if(hero.gold<8)return;hero.gold-=8;hero.herbs++;
@@ -1524,14 +1546,16 @@ function renderShop(msg){
       if(hero.gold<70||flags.equip.cape)return;hero.gold-=70;flags.equip.cape=true;hero.def+=2;
       se.level();updateHud();save();renderShop(t.boughtCape);});
   }
-  add(shopOpen==='fountain'?t.fountainClose:t.closeShop,false,closeShop);
+  add(t.closeShop,false,closeShop);
 }
 // ---- menu (status + herbs outside battle) ----
 let menuOpen=false;
 function objectiveText(){
   const ja=lang==='ja',L=flags.luna;
   if(!flags.lantern)return ja?'長老に 話しかけよう':'Talk to the Elder';
-  if(L.joined)return ja?'ほしぞら町の 北、星見の塔の先へ 進もう':'Head north, past the Stargazing Tower';
+  if(flags.chartReported)return ja?'ほしぞら町で 支度を整えよう':'Prepare in Starry Town for the road north';
+  if(flags.starChart)return ja?'星図のかけらを 星読みの翁に 見せよう':'Show the star chart fragment to the Stargazer';
+  if(L.joined)return ja?'北のほしくず街道から 星見台跡へ。星図のかけらを 手に入れよう':'North on Starfall Road to the old observatory: find the star chart';
   if(flags.visitedStarry||flags.starGate||curMap==='starry')
     return ja?'噴水の前にいる ルナに 話しかけよう':'Talk to Luna by the fountain';
   return ja?'洞窟を ぬけて 北の ほしぞら町へ 向かおう':'Through the cave, north to Starry Town';
@@ -1549,6 +1573,8 @@ function renderMenu(msg){
   if(flags.chests['21,1'])eq.push(ja?'✨ひかりのうでわ':'✨ Bracelet of Light');
   if(flags.equip.brace)eq.push(ja?'💪てつのうでわ':'💪 Iron Bracelet');
   if(flags.equip.cape)eq.push(ja?'🧣まもりのマント':'🧣 Guardian Cape');
+  if(flags.equip.starCape)eq.push(ja?'🧣ほしのマント':'🧣 Star Cape');
+  if(flags.starChart)eq.push(ja?'🗺星図のかけら':'🗺 Star Chart Fragment');
   lines.push((ja?'そうび: ':'Gear: ')+(eq.length?eq.join('　'):(ja?'なし':'none')));
   $('menuStats').textContent=lines.join('\n');
   $('menuGoal').textContent=(ja?'🎯 もくてき: ':'🎯 Goal: ')+objectiveText();
@@ -1578,7 +1604,7 @@ function useHerb(who){
 function toggleMenu(){
   if(menuOpen){menuOpen=false;$('menuPanel').style.display='none';clearDirSources();syncControls();return;}
   if(!started||battle||msgQueue||shopOpen)return;
-  menuOpen=true;armSwallowReleaseClick();clearDirSources();se.talk();renderMenu();
+  menuOpen=true;clearDirSources();se.talk();renderMenu();
   $('menuPanel').style.display='block';$('menuPanel').scrollTop=0;syncControls();
 }
 function checkGate(){
@@ -1589,7 +1615,15 @@ function checkGate(){
     if(curMap==='town')fadeTo(()=>{curMap='field';player.x=12.5;player.y=16.4;player.dir='up';save();});
     else if(curMap==='field')fadeTo(()=>{curMap='town';flags.lastTown='town';player.x=10.5;player.y=1.6;player.dir='down';save();});
     else if(curMap==='highland')fadeTo(()=>{curMap='starry';flags.lastTown='starry';flags.visitedStarry=true;player.x=12.5;player.y=16.4;player.dir='up';save();});
+    else if(curMap==='starry'&&player.y<2)fadeTo(()=>{curMap='road';player.x=23.5;player.y=17.6;player.dir='up';save();});
     else if(curMap==='starry')fadeTo(()=>{curMap='highland';player.x=12.5;player.y=2.6;player.dir='down';save();});
+    else if(curMap==='road')fadeTo(()=>{curMap='starry';flags.lastTown='starry';flags.visitedStarry=true;player.x=23.5;player.y=1.6;player.dir='down';save();});
+  }else if(t==='U'){ // old observatory entrance
+    transitCd=1.2;grace=Math.max(grace,2);
+    fadeTo(()=>{curMap='ruins';player.x=11.5;player.y=15.6;player.dir='up';save();});
+  }else if(t==='V'){ // ruins exit -> road
+    transitCd=1.2;grace=Math.max(grace,2);
+    fadeTo(()=>{curMap='road';player.x=12.5;player.y=1.7;player.dir='down';save();});
   }else if(t==='C'){
     if(!flags.lantern){ // dark: step back out and explain
       transitCd=1.2;player.y+=curMap==='field'?.9:-.9;showMsg([T[lang].cave]);return;
@@ -1776,9 +1810,15 @@ const ENEMIES={
   toge:{hp:18,atk:8,def:2,exp:10,gold:8,weak:null},
   kino:{hp:22,atk:9,def:3,exp:15,gold:12,weak:'spell'},
   bat:{hp:16,atk:10,def:1,exp:14,gold:9,weak:'spell'},
-  rock:{hp:30,atk:11,def:7,exp:22,gold:16,weak:'spell'}
+  rock:{hp:30,atk:11,def:7,exp:22,gold:16,weak:'spell'},
+  wolf:{hp:34,atk:13,def:3,exp:30,gold:22,weak:'spell'},
+  owl:{hp:28,atk:12,def:2,exp:26,gold:20,weak:'spell'},
+  golem:{hp:85,atk:14,def:6,exp:80,gold:120,weak:'spell'}
 };
 function pickEnemy(){
+  if(curMap==='ruins'){const r=Math.random();return r<.35?'owl':r<.65?'bat':r<.85?'wolf':'rock';}
+  if(curMap==='road'){const north=1-player.y/mapRows().length,r=Math.random();
+    if(r<.25+north*.25)return'wolf';if(r<.6)return'owl';return Math.random()<.5?'kino':'bat';}
   if(curMap==='cave')return Math.random()<.55?'bat':'rock';
   if(curMap==='highland'){const r=Math.random();return r<.35?'bat':r<.65?'rock':'kino';}
   const north=1-player.y/mapRows().length; // 0 south .. 1 north
@@ -1788,19 +1828,19 @@ function pickEnemy(){
   return'purun';
 }
 function maybeEncounter(moved){
-  if(!['field','cave','highland'].includes(curMap)||battle||msgQueue||menuOpen||shopOpen)return;
+  if(!['field','cave','highland','road','ruins'].includes(curMap)||battle||msgQueue||menuOpen||shopOpen)return;
   if(grace>0){grace-=moved;return;}
   stepAcc+=moved;
   if(stepAcc<.9)return;
   stepAcc=0;
   const t=tileAt(player.x,player.y);
-  const rate=curMap==='cave'?.065:t==='w'?.24:t==='='?0:.045;
+  const rate=(curMap==='cave'||curMap==='ruins')?.065:t==='w'?.24:t==='='?0:.045;
   if(Math.random()<rate)startBattle(pickEnemy());
 }
-function startBattle(kind){
+function startBattle(kind,opts){
   const base=ENEMIES[kind];
   const scale=1+Math.max(0,hero.lv-1)*.12;
-  battle={kind,map:curMap,name:T[lang].enemies[kind],hp:Math.round(base.hp*scale),maxhp:Math.round(base.hp*scale),
+  battle={kind,map:curMap,boss:!!(opts&&opts.boss),name:T[lang].enemies[kind],hp:Math.round(base.hp*scale),maxhp:Math.round(base.hp*scale),
     atk:base.atk+Math.floor((hero.lv-1)/2),def:base.def,exp:base.exp,gold:base.gold,weak:base.weak,
     phase:'intro',sel:0,t:0,shake:0,flash:0,lunge:0,heroLunge:0,heroFlash:0,lunaLunge:0,lunaFlash:0,dead:0,popups:[],fx:[]};
   hudSpot='tr';$('hud').style.left='';$('hud').style.right='';$('hud').style.top='';
@@ -1813,7 +1853,7 @@ function startBattle(kind){
 function bmsg(s){$('bmsg').textContent=fillName(s);}
 function showMenu(){
   if(!battle)return;
-  battle.phase='menu'; /* cursor stays on the last command used this battle */
+  battle.phase='menu';battle.sel=0;
   $('bmenu').style.display='grid';
   bmsg(lang==='ja'?'{name}は どうする？':'What will {name} do?');
   applyLang();paintMenu();
@@ -1822,7 +1862,7 @@ function paintMenu(){
   document.querySelectorAll('#bmenu button').forEach((b,i)=>{
     b.classList.toggle('sel',battle&&i===battle.sel);
     b.disabled=!battle||battle.phase!=='menu'||
-      (b.dataset.cmd==='spell'&&hero.mp<3)||(b.dataset.cmd==='item'&&(hero.herbs<1||hero.hp>=hero.maxhp));
+      (b.dataset.cmd==='spell'&&hero.mp<3)||(b.dataset.cmd==='item'&&hero.herbs<1);
   });
 }
 const CMDS=['attack','spell','item','flee'];
@@ -1849,15 +1889,12 @@ async function doCmd(cmd){
   battle.phase='busy';$('bmenu').style.display='none';
   const B=battle;
   if(cmd==='flee'){
-    /* the attempt is announced first, then the result — the result
-       used to overwrite the attempt in the same instant */
-    bmsg(T[lang].fleeTry);se.flee();await wait(620);
-    if(Math.random()<.68){bmsg(T[lang].fleeOk);await wait(650);endBattle('flee');return;}
+    bmsg(T[lang].fleeOk);se.flee();
+    if(Math.random()<.68){await wait(650);endBattle('flee');return;}
     bmsg(T[lang].fleeNg);await wait(750);await enemyTurn();return;
   }
   if(cmd==='item'){
     if(hero.herbs<1){bmsg(T[lang].noitem);await wait(700);showMenu();return;}
-    if(hero.hp>=hero.maxhp){bmsg(T[lang].fullHp);await wait(700);showMenu();return;}
     hero.herbs--;const heal=Math.min(18,hero.maxhp-hero.hp);hero.hp+=heal;
     bmsg(T[lang].item+' '+T[lang].heal(heal));se.heal();
     popup(150,250,'+'+heal,'#57e389');burst(150,300,'#57e389',12);updateHud();
@@ -1969,7 +2006,12 @@ async function victory(){
       await wait(1150);
     }
   }
+  const wasBoss=B.boss;
   endBattle('win');
+  if(wasBoss&&!flags.guardianDown){
+    flags.guardianDown=true;flags.starChart=true;save();
+    showMsg(T[lang].chartGet,()=>{se.level();save();});
+  }
 }
 async function defeat(){
   bmsg(T[lang].down);tone(50,.8,'sawtooth',.05);tone(45,1,'sawtooth',.05,.3);
@@ -2010,15 +2052,25 @@ function rnd(x,y){let n=(x*374761393+y*668265263)^0x5bf03635;n=(n^(n>>13))*12741
 function drawTile(t,px,py,tx,ty,layer){
   const ground=layer!=='object',object=layer!=='ground';
   const now=performance.now();
-  if(curMap==='cave'){
+  if(curMap==='cave'||curMap==='ruins'){
     if(ground){
-      // stone floor
-      ctx.fillStyle=(tx+ty)%2?'#696053':'#655a4f';ctx.fillRect(px,py,TS,TS);
+      // stone floor (ruins: blue-grey flagstones; the north chamber is a
+      // raised dais in paler stone, the central aisle carries a star inlay)
+      const dais=curMap==='ruins'&&ty<4;
+      ctx.fillStyle=curMap==='ruins'?(dais?((tx+ty)%2?'#6d7092':'#646786'):((tx+ty)%2?'#5d5f78':'#565873'))
+        :((tx+ty)%2?'#696053':'#655a4f');ctx.fillRect(px,py,TS,TS);
+      if(curMap==='ruins'&&tx===11&&ty>=5){
+        ctx.fillStyle='rgba(201,168,106,.5)';ctx.fillRect(px+1,py,2,TS);ctx.fillRect(px+TS-3,py,2,TS);
+        if(ty%2===1){const gl=.55+.45*Math.sin(now/520+ty);
+          ctx.fillStyle='rgba(255,215,94,'+gl+')';ctx.save();ctx.translate(px+16,py+16);ctx.rotate(now/3200+ty);
+          ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.4:5.6;
+            ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}}
+      if(dais&&ty===3){ctx.fillStyle='rgba(201,168,106,.65)';ctx.fillRect(px,py+TS-3,TS,3);}
       ctx.strokeStyle='rgba(38,30,24,.35)';ctx.lineWidth=1.2;
       ctx.beginPath();ctx.moveTo(px,py+TS-.6);ctx.lineTo(px+TS,py+TS-.6);ctx.stroke();
       for(let i=0;i<3;i++){ctx.fillStyle='rgba(190,180,220,'+(.10+rnd(tx+i,ty)*.12)+')';
         ctx.beginPath();ctx.ellipse(px+6+rnd(tx*3+i,ty)*20,py+6+rnd(tx,ty*3+i)*20,2.6,1.6,0,0,7);ctx.fill();}
-      if(rnd(tx*11,ty*7)>.82){ // glowing mushrooms
+      if(curMap==='cave'&&rnd(tx*11,ty*7)>.82){ // glowing mushrooms (cave only)
         for(let i=0;i<3;i++){const mx=px+7+rnd(tx+i*5,ty)*18,my=py+22+rnd(tx,ty+i*5)*6;
           ctx.fillStyle='#d8ccff';ctx.fillRect(mx-1,my-4,2,4);
           const gl=.6+.4*Math.sin(now/500+tx+i);
@@ -2030,12 +2082,24 @@ function drawTile(t,px,py,tx,ty,layer){
         ctx.fillStyle=g;ctx.fillRect(px+1,py+1,TS-2,TS-2);
         ctx.strokeStyle='rgba(190,230,255,.8)';ctx.lineWidth=1.8;ctx.beginPath();
         const o=(now/800+tx*.6+ty)%1;ctx.arc(px+9+o*12,py+12,4,Math.PI,0);ctx.arc(px+23-o*9,py+23,4,Math.PI,0);ctx.stroke();}
-      if(t==='E'||t==='X'){ // daylight shaft at the exits
+      if(t==='E'||t==='X'||t==='V'){ // daylight shaft at the exits
         const g=ctx.createRadialGradient(px+16,py+16,2,px+16,py+16,30);
         g.addColorStop(0,'rgba(255,244,190,.72)');g.addColorStop(1,'rgba(255,244,190,0)');
         ctx.fillStyle=g;ctx.fillRect(px-14,py-14,TS+28,TS+28);}
     }
-    if(object&&t==='#'){ // rock wall: cliff face where floor lies below
+    if(object&&t==='#'&&curMap==='ruins'){ // dressed stone wall of the observatory
+      const face=tileAt(tx,ty+1)!=='#'&&tileAt(tx,ty+1)!=='A';
+      ctx.fillStyle=face?'#5a6084':'#363b58';ctx.fillRect(px,py,TS,TS);
+      ctx.fillStyle='rgba(255,255,255,.16)';ctx.fillRect(px,py,TS,3); // cap stone
+      ctx.strokeStyle='rgba(24,26,48,.55)';ctx.lineWidth=1.4;ctx.beginPath();
+      for(let i=1;i<4;i++){ctx.moveTo(px,py+i*8);ctx.lineTo(px+TS,py+i*8);} // block courses
+      const off=(ty%2)*16; // staggered vertical joints
+      for(let i=0;i<3;i++){const jx=px+((i*16+off)%32);
+        ctx.moveTo(jx,py+((i+(ty%2))%3)*8);ctx.lineTo(jx,py+((i+(ty%2))%3)*8+8);}
+      ctx.stroke();
+      if(face){ctx.fillStyle='rgba(201,168,106,.8)';ctx.fillRect(px,py+5,TS,2); // gold trim
+        ctx.fillStyle='rgba(0,0,0,.32)';ctx.fillRect(px,py+TS-4,TS,4);}}
+    if(object&&t==='#'&&curMap!=='ruins'){ // rock wall: cliff face where floor lies below
       const face=tileAt(tx,ty+1)!=='#';
       ctx.fillStyle=face?'#4e4666':'#2c2840';ctx.fillRect(px,py,TS,TS);
       ctx.fillStyle='rgba(255,255,255,.10)';ctx.fillRect(px,py,TS,3);
@@ -2082,13 +2146,78 @@ function drawTile(t,px,py,tx,ty,layer){
       ctx.moveTo(px+10,py+12);ctx.lineTo(px+22,py+12);ctx.moveTo(px+10,py+18);ctx.lineTo(px+19,py+18);ctx.stroke();
       ctx.fillStyle='rgba(125,211,252,.9)';ctx.beginPath();ctx.arc(px+16,py+7,2,0,7);ctx.fill();
     }
+    if(object&&t==='J'){ // observatory pillar: capital, fluted shaft, plinth
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(px+16,py+29,13,3.6,0,0,7);ctx.fill();
+      ctx.fillStyle='#6e7694';ctx.fillRect(px+5,py+25,22,5);
+      ctx.fillStyle='#7d86a8';ctx.fillRect(px+9,py-4,14,30);
+      ctx.fillStyle='#98a2c2';ctx.fillRect(px+9,py-4,5,30);
+      ctx.strokeStyle='rgba(40,46,80,.5)';ctx.lineWidth=1.2;ctx.beginPath();
+      ctx.moveTo(px+14.5,py-3);ctx.lineTo(px+14.5,py+25);ctx.moveTo(px+18.5,py-3);ctx.lineTo(px+18.5,py+25);ctx.stroke();
+      ctx.fillStyle='#8a94b8';ctx.fillRect(px+6,py-10,20,6);
+      ctx.fillStyle='rgba(201,168,106,.9)';ctx.fillRect(px+6,py-4,20,2);
+      const gl=.55+.45*Math.sin(now/520+tx+ty);
+      ctx.fillStyle='rgba(255,215,94,'+gl+')';ctx.beginPath();ctx.arc(px+16,py-7,2.2,0,7);ctx.fill();}
+    if(object&&t==='M'){ // star-chart mural
+      ctx.fillStyle='#3d3a63';ctx.fillRect(px,py,TS,TS);
+      ctx.strokeStyle='#c9a86a';ctx.lineWidth=2;ctx.strokeRect(px+2.5,py+2.5,TS-5,TS-5);
+      ctx.strokeStyle='rgba(165,200,255,.85)';ctx.lineWidth=1.3;ctx.beginPath();
+      const pts=[[8,22],[13,13],[19,17],[24,8]];
+      pts.forEach(([mx,my],i)=>{i?ctx.lineTo(px+mx,py+my):ctx.moveTo(px+mx,py+my);});ctx.stroke();
+      for(const[mx,my]of pts){const gl=.6+.4*Math.sin(now/480+mx+ty);
+        ctx.fillStyle='rgba(255,230,150,'+gl+')';ctx.beginPath();ctx.arc(px+mx,py+my,2.4,0,7);ctx.fill();}
+      ctx.fillStyle='rgba(255,255,255,.75)';
+      for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(px+5+rnd(tx+i,ty)*22,py+5+rnd(tx,ty+i)*22,1.1,0,7);ctx.fill();}
+    }
+    if(object&&t==='A'&&flags.guardianDown){ // crumbled guardian: open passage
+      const g=ctx.createRadialGradient(px+16,py+16,2,px+16,py+16,34);
+      g.addColorStop(0,'rgba(255,236,180,.5)');g.addColorStop(1,'rgba(255,236,180,0)');
+      ctx.fillStyle=g;ctx.fillRect(px-18,py-18,TS+36,TS+36);
+      ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(px+16,py+29,14,3.6,0,0,7);ctx.fill();
+      ctx.fillStyle='#6e7694';ctx.fillRect(px+1,py+23,11,7);ctx.fillRect(px+20,py+23,11,7); // split plinth
+      ctx.fillStyle='#7d86a8';
+      ctx.beginPath();ctx.moveTo(px+2,py+23);ctx.lineTo(px+6,py+13);ctx.lineTo(px+11,py+23);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(px+21,py+23);ctx.lineTo(px+26,py+15);ctx.lineTo(px+30,py+23);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#8a94b8';ctx.beginPath();ctx.ellipse(px+25,py+27,6,4.6,.5,0,7);ctx.fill(); // fallen head
+      ctx.fillStyle='rgba(125,230,252,.35)';
+      ctx.beginPath();ctx.arc(px+23,py+26,1.4,0,7);ctx.arc(px+27.5,py+28,1.4,0,7);ctx.fill();
+      ctx.fillStyle='#98a2c2';
+      for(let i=0;i<5;i++){ctx.beginPath();
+        ctx.ellipse(px+5+rnd(tx+i,ty)*22,py+27+rnd(tx,ty+i)*4,2.6,1.7,0,0,7);ctx.fill();}
+      const gl=.5+.5*Math.sin(now/600);
+      ctx.fillStyle='rgba(255,215,94,'+(.35+.4*gl)+')';
+      ctx.beginPath();ctx.arc(px+16,py+12+Math.sin(now/700)*2,2.4,0,7);ctx.fill();}
+    if(object&&t==='A'&&!flags.guardianDown){ // guardian statue blocking the north chamber
+      const awake=true;
+      ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(px+16,py+29,13,3.6,0,0,7);ctx.fill();
+      ctx.fillStyle='#6e7694';ctx.fillRect(px+5,py+24,22,6); // plinth
+      ctx.fillStyle='#7d86a8';ctx.beginPath();
+      ctx.moveTo(px+8,py+25);ctx.lineTo(px+10,py+8);ctx.lineTo(px+22,py+8);ctx.lineTo(px+24,py+25);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#98a2c2';ctx.beginPath();ctx.moveTo(px+10,py+8);ctx.lineTo(px+16,py+8);ctx.lineTo(px+15,py+25);ctx.lineTo(px+8,py+25);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(px+16,py+17);ctx.rotate(now/1600);
+      ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.4:5.6;
+        ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();
+      ctx.fillStyle='#8a94b8';ctx.beginPath();ctx.ellipse(px+16,py+4,8.5,7,0,0,7);ctx.fill();
+      ctx.fillStyle='#5d6688';ctx.beginPath();ctx.moveTo(px+8,py+1);ctx.lineTo(px+16,py-9);ctx.lineTo(px+24,py+1);ctx.closePath();ctx.fill();
+      const gl=awake?.65+.35*Math.sin(now/300):.18;
+      ctx.fillStyle='rgba(125,230,252,'+gl+')';
+      ctx.beginPath();ctx.arc(px+12.6,py+4,1.9,0,7);ctx.arc(px+19.4,py+4,1.9,0,7);ctx.fill();
+      ctx.strokeStyle='rgba(40,46,80,.65)';ctx.lineWidth=1.4;ctx.beginPath();
+      ctx.moveTo(px+11,py+21);ctx.lineTo(px+14,py+25);ctx.moveTo(px+21,py+12);ctx.lineTo(px+19,py+17);ctx.stroke();
+    }
     return;
   }
   if(ground){
-    ctx.fillStyle=curMap==='starry'?((tx+ty)%2?'#2d5a52':'#2b574f'):curMap==='highland'?((tx+ty)%2?'#427755':'#3f7352'):((tx+ty)%2?'#79c05e':'#74ba59');ctx.fillRect(px,py,TS,TS);
+    ctx.fillStyle=curMap==='road'?((tx+ty)%2?'#2e5a50':'#2b554b'):curMap==='starry'?((tx+ty)%2?'#2d5a52':'#2b574f'):curMap==='highland'?((tx+ty)%2?'#427755':'#3f7352'):((tx+ty)%2?'#79c05e':'#74ba59');ctx.fillRect(px,py,TS,TS);
     ctx.strokeStyle='rgba(46,125,59,.35)';ctx.lineWidth=1.4;
     for(let i=0;i<3;i++){const gx=px+4+rnd(tx*7+i,ty*3)*24,gy=py+8+rnd(tx*3,ty*7+i)*20;
       ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx-2,gy-4);ctx.moveTo(gx+3,gy);ctx.lineTo(gx+5,gy-4);ctx.stroke();}
+    if(curMap==='road'&&t==='.'&&rnd(tx*13,ty*17)>.78){ // fallen-star flowers
+      for(let i=0;i<3;i++){const fx=px+7+rnd(tx+i*7,ty)*18,fy=py+9+rnd(tx,ty+i*7)*16,
+        gl=.55+.45*Math.sin(now/480+tx*2+i);
+        ctx.strokeStyle='#2e7d5b';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(fx,fy+5);ctx.lineTo(fx,fy);ctx.stroke();
+        ctx.fillStyle='rgba(255,215,94,'+gl+')';ctx.save();ctx.translate(fx,fy-2);ctx.rotate(now/2600+i);
+        ctx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?2.1:4.8;
+          ctx[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}}
     if(t===','){for(let i=0;i<6;i++){const fx=px+4+rnd(tx*9+i,ty)*24,fy=py+4+rnd(tx,ty*9+i)*24;
       ctx.strokeStyle='#2e7d3b';ctx.beginPath();ctx.moveTo(fx,fy+3);ctx.lineTo(fx,fy);ctx.stroke();
       ctx.fillStyle=['#fff','#ffd75e','#ff9ecb'][i%3];for(let p=0;p<4;p++){ctx.beginPath();ctx.arc(fx+Math.cos(p*1.57)*2.2,fy+Math.sin(p*1.57)*2.2,1.9,0,7);ctx.fill();}
@@ -2101,19 +2230,38 @@ function drawTile(t,px,py,tx,ty,layer){
         ctx.beginPath();ctx.moveTo(gx,py+TS-2);ctx.quadraticCurveTo(gx+sw*.4,py+TS-h*.6,gx+sw,py+TS-h);ctx.stroke();
         if(i%3===0){ctx.fillStyle='#e8d5a4';ctx.beginPath();ctx.ellipse(gx+sw,py+TS-h,2,3.4,sw*.1,0,7);ctx.fill();}
       }}
-    if(t==='='){ctx.fillStyle=curMap==='starry'?'#b9aed6':curMap==='highland'?'#bfa87e':'#e8d5a4';ctx.fillRect(px,py,TS,TS);
-      ctx.fillStyle=curMap==='starry'?'#a99cc9':'#d9c28a';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(px+5+rnd(tx+i*3,ty)*22,py+5+rnd(tx,ty+i*3)*22,4.5,3,0,0,7);ctx.fill();}
+    if(t==='='){ctx.fillStyle=(curMap==='starry'||curMap==='road')?'#b9aed6':curMap==='highland'?'#bfa87e':'#e8d5a4';ctx.fillRect(px,py,TS,TS);
+      ctx.fillStyle=(curMap==='starry'||curMap==='road')?'#a99cc9':'#d9c28a';for(let i=0;i<5;i++){ctx.beginPath();ctx.ellipse(px+5+rnd(tx+i*3,ty)*22,py+5+rnd(tx,ty+i*3)*22,4.5,3,0,0,7);ctx.fill();}
       ctx.fillStyle='rgba(160,130,80,.5)';
       if(tileAt(tx,ty-1)!=='='&&tileAt(tx,ty-1)!=='G')ctx.fillRect(px,py,TS,3);
       if(tileAt(tx,ty+1)!=='='&&tileAt(tx,ty+1)!=='G')ctx.fillRect(px,py+TS-3,TS,3);
       if(tileAt(tx-1,ty)!=='=')ctx.fillRect(px,py,3,TS);
       if(tileAt(tx+1,ty)!=='=')ctx.fillRect(px+TS-3,py,3,TS);}
-    if(t==='~'){ctx.fillStyle='#e8d5a4';ctx.fillRect(px,py,TS,TS);
-      ctx.fillStyle='#4aa3df';ctx.fillRect(px+2,py+2,TS-4,TS-4);
-      const g=ctx.createLinearGradient(px,py,px,py+TS);g.addColorStop(0,'rgba(255,255,255,.28)');g.addColorStop(1,'rgba(0,60,140,.22)');
-      ctx.fillStyle=g;ctx.fillRect(px+2,py+2,TS-4,TS-4);
-      ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2;ctx.beginPath();
-      const o=(now/700+tx*.7+ty)%1;ctx.arc(px+8+o*14,py+11,4,Math.PI,0);ctx.arc(px+22-o*10,py+23,4,Math.PI,0);ctx.stroke();
+    if(t==='~'){
+      // one body of water: sandy shore only where land meets it, outer
+      // corners rounded, no per-tile gradient banding or repeated ripples,
+      // so a pond no longer reads as a grid of blue windows
+      const wl=tileAt(tx-1,ty)!=='~',wr=tileAt(tx+1,ty)!=='~',
+        wt=tileAt(tx,ty-1)!=='~',wb=tileAt(tx,ty+1)!=='~';
+      if(curMap==='starry'){ // fountain basin keeps its stone frame
+        ctx.fillStyle='#4aa3df';ctx.fillRect(px,py,TS,TS);
+        ctx.fillStyle='rgba(255,255,255,.14)';ctx.fillRect(px,py,TS,TS/2);
+      }else{
+        ctx.fillStyle='#d9c28a';ctx.fillRect(px,py,TS,TS); // shore
+        const ix=wl?3.4:0,iy=wt?3.4:0,iw=TS-(wl?3.4:0)-(wr?3.4:0),ih=TS-(wt?3.4:0)-(wb?3.4:0);
+        ctx.fillStyle=curMap==='road'?'#2e6ea8':'#4aa3df';
+        ctx.beginPath();ctx.roundRect(px+ix,py+iy,iw,ih,
+          [(wl&&wt)?13:0,(wr&&wt)?13:0,(wr&&wb)?13:0,(wl&&wb)?13:0]);ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.6)';ctx.lineWidth=1.6;ctx.beginPath();
+        if(wl&&!wt&&!wb){ctx.moveTo(px+5,py);ctx.lineTo(px+5,py+TS);}
+        if(wr&&!wt&&!wb){ctx.moveTo(px+TS-5,py);ctx.lineTo(px+TS-5,py+TS);}
+        if(wt&&!wl&&!wr){ctx.moveTo(px,py+5);ctx.lineTo(px+TS,py+5);}
+        if(wb&&!wl&&!wr){ctx.moveTo(px,py+TS-5);ctx.lineTo(px+TS,py+TS-5);}
+        ctx.stroke();}
+      if(rnd(tx*3,ty*5)>.42){ // one drifting ripple on some tiles only
+        ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=2;ctx.beginPath();
+        const o=(now/900+tx*.37+ty*.53)%1,rx=px+8+rnd(tx,ty)*14,ry=py+9+rnd(ty,tx)*14;
+        ctx.arc(rx+o*6,ry,3.6,Math.PI,0);ctx.stroke();}
       if(rnd(tx,ty+Math.floor(now/900))>.93){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(px+6+rnd(tx,ty)*20,py+6+rnd(ty,tx)*20,1.6,0,7);ctx.fill();}
       if(curMap==='starry'){ctx.strokeStyle='#8d99ae';ctx.lineWidth=3;ctx.strokeRect(px+1.5,py+1.5,TS-3,TS-3);
         ctx.fillStyle='rgba(255,235,150,'+(.5+.5*Math.sin(now/400+tx*2+ty))+')';
@@ -2124,8 +2272,8 @@ function drawTile(t,px,py,tx,ty,layer){
   if(object&&t==='#'){ctx.fillStyle='rgba(0,0,0,.20)';ctx.beginPath();ctx.ellipse(px+19,py+28,14,4.5,0,0,7);ctx.fill();
     ctx.fillStyle='#6b4a2b';ctx.fillRect(px+13,py+19,6,11);ctx.fillStyle='#54381f';ctx.fillRect(px+16,py+19,3,11);
     const sway=Math.sin(now/900+tx*1.7+ty)*1.1;
-    ctx.fillStyle=curMap==='highland'?'#1d5138':'#256b33';ctx.beginPath();ctx.arc(px+16+sway,py+15,14.5,0,7);ctx.fill();
-    ctx.fillStyle=curMap==='highland'?'#276847':'#2e8a42';ctx.beginPath();ctx.arc(px+10+sway,py+11,9,0,7);ctx.arc(px+22+sway,py+10,8,0,7);ctx.fill();
+    ctx.fillStyle=(curMap==='highland'||curMap==='road')?'#1d5138':'#256b33';ctx.beginPath();ctx.arc(px+16+sway,py+15,14.5,0,7);ctx.fill();
+    ctx.fillStyle=(curMap==='highland'||curMap==='road')?'#276847':'#2e8a42';ctx.beginPath();ctx.arc(px+10+sway,py+11,9,0,7);ctx.arc(px+22+sway,py+10,8,0,7);ctx.fill();
     ctx.fillStyle='#43b35c';ctx.beginPath();ctx.arc(px+13+sway,py+7,6,0,7);ctx.arc(px+20+sway,py+14,5,0,7);ctx.fill();
     if(rnd(tx*3,ty*5)>.55){ctx.fillStyle='#e8452c';for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(px+9+rnd(tx+i,ty)*15+sway,py+9+rnd(tx,ty+i)*13,2,0,7);ctx.fill();}}}
   if(object&&(t==='R'||t==='H'||t==='D')){
@@ -2238,6 +2386,23 @@ function drawTile(t,px,py,tx,ty,layer){
     const gl=.5+.5*Math.sin(now/500+tx);
     ctx.fillStyle='rgba(125,211,252,'+(.25+.45*gl)+')';
     ctx.beginPath();ctx.arc(px+12,py+17,1.7,0,7);ctx.arc(px+20,py+17,1.7,0,7);ctx.fill();}
+  if(object&&t==='U'){ // ruined observatory facade
+    ctx.fillStyle='#5d6688';ctx.fillRect(px,py-2,TS,TS+2);
+    ctx.fillStyle='#4a5170';for(let i=0;i<4;i++)ctx.fillRect(px,py+3+i*9,TS,2.4);
+    ctx.fillStyle='#7d86a8';ctx.beginPath();ctx.arc(px+16,py+6,16,Math.PI,0);ctx.fill();
+    ctx.fillStyle='#98a2c2';ctx.beginPath();ctx.arc(px+10,py+1,9,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#39415e';ctx.lineWidth=2;ctx.beginPath();
+    ctx.moveTo(px+7,py-6);ctx.lineTo(px+10,py+5);ctx.lineTo(px+7,py+14);ctx.stroke();
+    ctx.fillStyle='#0a0e24';ctx.beginPath();ctx.moveTo(px+6,py+TS);ctx.lineTo(px+6,py+14);
+    ctx.quadraticCurveTo(px+16,py+4,px+26,py+14);ctx.lineTo(px+26,py+TS);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(px+16,py-1);ctx.rotate(now/2000+tx);
+    ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.2:5.2;
+      ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();
+    const gl=.5+.5*Math.sin(now/520+tx);
+    ctx.fillStyle='rgba(165,200,255,'+(.3+.5*gl)+')';
+    ctx.beginPath();ctx.arc(px+12,py+16,1.6,0,7);ctx.arc(px+20,py+16,1.6,0,7);ctx.fill();
+    ctx.fillStyle='#43b35c';ctx.beginPath();ctx.ellipse(px+4,py+2,4,2.4,-.5,0,7);ctx.fill();
+  }
 }
 function drawBlob(x,y,color,hero,dir,frame,kind){
   const bob=frame?Math.abs(Math.sin(frame))*-1.6:Math.sin(performance.now()/700+x)*.5;
@@ -2471,6 +2636,165 @@ function drawEnemy(kind,x,y,now,flash,dead){
     for(const tx of[-11,-2,7]){ctx.beginPath();ctx.moveTo(tx,15);ctx.lineTo(tx+7,15);ctx.lineTo(tx+3.5,25);ctx.closePath();ctx.fill();}
     ctx.fillStyle='#43b35c';ctx.beginPath();ctx.ellipse(-40,-30,12,6,-.5,0,7);ctx.fill();
     ctx.fillStyle='#ff9ecb';ctx.beginPath();ctx.arc(-44,-36,4,0,7);ctx.fill();
+  }else if(kind==='wolf'){
+    ctx.translate(0,bob*.35);
+    // tail
+    ctx.strokeStyle=F('#4a5578');ctx.lineWidth=15;ctx.lineCap='round';
+    const wag=Math.sin(now/180)*10;
+    ctx.beginPath();ctx.moveTo(48,34);ctx.quadraticCurveTo(84,18,88,-16+wag);ctx.stroke();
+    ctx.strokeStyle=F('#8a94b8');ctx.lineWidth=8;
+    ctx.beginPath();ctx.moveTo(84,2);ctx.quadraticCurveTo(88,-8,88,-16+wag);ctx.stroke();
+    // legs
+    ctx.fillStyle=F('#39415e');
+    for(const[lx,ph]of[[-38,0],[-16,1],[26,1],[46,0]]){
+      const sw=Math.sin(now/200+ph*Math.PI)*7;
+      ctx.beginPath();ctx.ellipse(lx+sw*.4,66,9,24,sw*.012,0,7);ctx.fill();
+      ctx.beginPath();ctx.ellipse(lx+sw,88,11,6,0,0,7);ctx.fill();}
+    // body
+    const g=ctx.createLinearGradient(0,-34,0,58);
+    g.addColorStop(0,F('#5d6a94'));g.addColorStop(.6,F('#46527a'));g.addColorStop(1,F('#39415e'));
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(4,16,62,40,-.06,0,7);ctx.fill();
+    ctx.fillStyle=F('#aeb9d4');ctx.beginPath();ctx.ellipse(-2,40,44,20,-.05,0,7);ctx.fill();
+    // back fur spikes + star spots
+    ctx.fillStyle=F('#39415e');
+    for(let i=0;i<7;i++){const sx=-44+i*16,sy=-16-Math.sin(i/6*Math.PI)*14;
+      ctx.beginPath();ctx.moveTo(sx,sy+12);ctx.lineTo(sx+8,sy-8);ctx.lineTo(sx+16,sy+12);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='rgba(255,230,150,.9)';
+    for(const[sx,sy]of[[-26,2],[8,-8],[34,8]]){ctx.save();ctx.translate(sx,sy);ctx.rotate(now/1400+sx);
+      ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2:4.6;
+        ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}
+    // head (facing left, toward the party)
+    ctx.fillStyle=F('#4a5578');
+    ctx.beginPath();ctx.moveTo(-58,-22);ctx.lineTo(-70,-58);ctx.lineTo(-40,-38);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(-34,-34);ctx.lineTo(-30,-66);ctx.lineTo(-12,-40);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffb3c8';
+    ctx.beginPath();ctx.moveTo(-56,-30);ctx.lineTo(-63,-50);ctx.lineTo(-45,-37);ctx.closePath();ctx.fill();
+    const hg=ctx.createRadialGradient(-58,-18,6,-44,2,52);
+    hg.addColorStop(0,F('#6e7cab'));hg.addColorStop(1,F('#46527a'));
+    ctx.fillStyle=hg;ctx.beginPath();ctx.ellipse(-44,-4,36,34,0,0,7);ctx.fill();
+    ctx.fillStyle=F('#d7deef');ctx.beginPath();ctx.ellipse(-66,16,24,17,-.25,0,7);ctx.fill(); // muzzle
+    ctx.fillStyle='#1c2438';ctx.beginPath();ctx.ellipse(-87,8,8,6.4,-.3,0,7);ctx.fill(); // nose
+    ctx.fillStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.ellipse(-90,5.4,2.6,1.8,-.3,0,7);ctx.fill();
+    ctx.strokeStyle='#1c2438';ctx.lineWidth=3.6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(-84,20);ctx.quadraticCurveTo(-66,30,-50,24);ctx.stroke();
+    ctx.fillStyle='#fff';
+    ctx.beginPath();ctx.moveTo(-76,24);ctx.lineTo(-68,25);ctx.lineTo(-72,37);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(-58,27);ctx.lineTo(-51,26);ctx.lineTo(-55,36);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.ellipse(-56,-14,7.4,8.6,0,0,7);ctx.fill();
+    ctx.fillStyle='#1c2438';ctx.beginPath();ctx.ellipse(-57,-14,3.2,5.6,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-59,-18,1.8,0,7);ctx.fill();
+    ctx.strokeStyle='#2b3350';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(-68,-28);ctx.lineTo(-46,-21);ctx.stroke();
+    ctx.fillStyle='rgba(255,150,170,.55)';ctx.beginPath();ctx.arc(-34,12,8,0,7);ctx.fill();
+  }else if(kind==='owl'){
+    ctx.translate(0,bob*.7);
+    const flap=Math.sin(now/160)*.4;
+    for(const side of[-1,1]){ // wings
+      ctx.save();ctx.scale(side,1);ctx.rotate(-.25-flap*.55);
+      const g=ctx.createLinearGradient(0,0,84,52);
+      g.addColorStop(0,F('#7a5aa8'));g.addColorStop(1,F('#4a3573'));
+      ctx.fillStyle=g;ctx.beginPath();
+      ctx.moveTo(14,-14);ctx.quadraticCurveTo(58,-34,86,-8);
+      ctx.quadraticCurveTo(66,4,74,24);ctx.quadraticCurveTo(54,14,48,34);
+      ctx.quadraticCurveTo(34,20,24,36);ctx.quadraticCurveTo(14,18,12,6);
+      ctx.closePath();ctx.fill();
+      ctx.fillStyle='rgba(255,230,150,.85)';
+      for(const[sx,sy]of[[44,2],[62,12],[34,20]]){ctx.beginPath();ctx.arc(sx,sy,2.6,0,7);ctx.fill();}
+      ctx.restore();}
+    // tail feathers
+    ctx.fillStyle=F('#4a3573');
+    for(let i=-1;i<=1;i++){ctx.save();ctx.translate(i*15,72);ctx.rotate(i*.24);
+      ctx.beginPath();ctx.ellipse(0,12,8,18,0,0,7);ctx.fill();ctx.restore();}
+    // body
+    const g=ctx.createRadialGradient(-14,-30,8,0,16,76);
+    g.addColorStop(0,F('#9a7ac8'));g.addColorStop(.6,F('#6d4fa8'));g.addColorStop(1,F('#4a3573'));
+    ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(0,14,46,62,0,0,7);ctx.fill();
+    ctx.fillStyle=F('#e9defc');ctx.beginPath();ctx.ellipse(0,38,30,36,0,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(109,79,168,.55)';ctx.lineWidth=2.6;
+    for(let r=0;r<3;r++)for(let i=-1;i<=1;i++){ctx.beginPath();
+      ctx.arc(i*17,26+r*17,7,.15*Math.PI,.85*Math.PI);ctx.stroke();}
+    // ear tufts
+    ctx.fillStyle=F('#4a3573');
+    ctx.beginPath();ctx.moveTo(-38,-34);ctx.lineTo(-48,-70);ctx.lineTo(-18,-48);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(38,-34);ctx.lineTo(48,-70);ctx.lineTo(18,-48);ctx.closePath();ctx.fill();
+    // face discs + eyes
+    ctx.fillStyle=F('#f4ecff');
+    ctx.beginPath();ctx.ellipse(-19,-22,21,23,0,0,7);ctx.ellipse(19,-22,21,23,0,0,7);ctx.fill();
+    const blink=(now%3400)<130?.12:1;
+    for(const ex of[-19,19]){
+      ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.ellipse(ex,-22,11,11*blink,0,0,7);ctx.fill();
+      if(blink>.5){ctx.fillStyle='#241536';ctx.beginPath();ctx.arc(ex,-22,5.6,0,7);ctx.fill();
+        ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ex-2,-25,2,0,7);ctx.fill();}}
+    ctx.fillStyle=F('#ff9a3a');ctx.beginPath();
+    ctx.moveTo(-8,-8);ctx.lineTo(8,-8);ctx.lineTo(0,5);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(255,150,170,.7)';ctx.beginPath();ctx.arc(-36,-4,7.5,0,7);ctx.arc(36,-4,7.5,0,7);ctx.fill();
+    // star crest + feet
+    ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(0,-56);ctx.rotate(now/1100);
+    ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?3.4:8;
+      ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();
+    ctx.strokeStyle=F('#ff9a3a');ctx.lineWidth=4.4;ctx.lineCap='round';
+    for(const fx of[-18,18])for(let i=-1;i<=1;i++){ctx.beginPath();
+      ctx.moveTo(fx,74);ctx.lineTo(fx+i*9,86);ctx.stroke();}
+  }else if(kind==='golem'){
+    ctx.translate(0,Math.abs(bob)*.22);
+    // arms (big stone fists)
+    ctx.fillStyle=F('#5d6688');
+    ctx.beginPath();ctx.ellipse(-66,26,19,38,.3,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(66,26,19,38,-.3,0,7);ctx.fill();
+    ctx.fillStyle=F('#4a5170');
+    ctx.beginPath();ctx.arc(-78,64,19,0,7);ctx.arc(78,64,19,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(20,26,48,.6)';ctx.lineWidth=3;
+    for(const fx of[-78,78])for(let i=-1;i<=1;i++){ctx.beginPath();
+      ctx.moveTo(fx+i*11,52);ctx.lineTo(fx+i*11,72);ctx.stroke();}
+    // legs / plinth feet
+    ctx.fillStyle=F('#4a5170');ctx.fillRect(-46,62,34,26);ctx.fillRect(12,62,34,26);
+    ctx.fillStyle=F('#39415e');ctx.fillRect(-52,84,46,9);ctx.fillRect(6,84,46,9);
+    // torso
+    const g=ctx.createLinearGradient(0,-52,0,72);
+    g.addColorStop(0,F('#8a94b8'));g.addColorStop(.55,F('#6e7694'));g.addColorStop(1,F('#525b7d'));
+    ctx.fillStyle=g;ctx.beginPath();
+    ctx.moveTo(-50,68);ctx.lineTo(-56,-16);ctx.lineTo(-34,-46);ctx.lineTo(34,-46);
+    ctx.lineTo(56,-16);ctx.lineTo(50,68);ctx.closePath();ctx.fill();
+    ctx.fillStyle=F('#a8b2d0');ctx.beginPath();
+    ctx.moveTo(-34,-46);ctx.lineTo(-6,-46);ctx.lineTo(-12,68);ctx.lineTo(-50,68);ctx.lineTo(-56,-16);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='rgba(30,38,66,.55)';ctx.lineWidth=3;ctx.beginPath();
+    ctx.moveTo(-44,20);ctx.lineTo(-24,34);ctx.lineTo(-32,54);
+    ctx.moveTo(42,8);ctx.lineTo(26,26);ctx.lineTo(38,46);ctx.stroke();
+    // glowing star core
+    const pulse=.75+.25*Math.sin(now/260);
+    const cg=ctx.createRadialGradient(0,16,2,0,16,40);
+    cg.addColorStop(0,'rgba(255,240,180,'+(.85*pulse)+')');cg.addColorStop(1,'rgba(255,200,80,0)');
+    ctx.fillStyle=cg;ctx.beginPath();ctx.arc(0,16,40,0,7);ctx.fill();
+    ctx.fillStyle=F('#ffd75e');ctx.save();ctx.translate(0,16);ctx.rotate(now/900);
+    ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?8:19;
+      ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();
+    ctx.fillStyle='#fff3c4';ctx.beginPath();ctx.arc(0,16,5,0,7);ctx.fill();
+    // shoulder crystals
+    for(const side of[-1,1]){
+      ctx.fillStyle=F('#38b6e8');ctx.beginPath();
+      ctx.moveTo(side*44,-38);ctx.lineTo(side*58,-72);ctx.lineTo(side*66,-34);ctx.closePath();ctx.fill();
+      ctx.fillStyle=F('#a78bfa');ctx.beginPath();
+      ctx.moveTo(side*58,-34);ctx.lineTo(side*74,-56);ctx.lineTo(side*76,-28);ctx.closePath();ctx.fill();}
+    // head with observatory dome helm
+    ctx.fillStyle=F('#7d86a8');ctx.beginPath();ctx.ellipse(0,-62,27,24,0,0,7);ctx.fill();
+    ctx.fillStyle=F('#98a2c2');ctx.beginPath();ctx.arc(0,-72,29,Math.PI,0);ctx.fill();
+    ctx.fillStyle=F('#b9cbf0');ctx.beginPath();ctx.arc(-11,-82,15,Math.PI,0);ctx.fill();
+    ctx.strokeStyle='#2b3350';ctx.lineWidth=6;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(10,-88);ctx.lineTo(38,-116);ctx.stroke();
+    ctx.strokeStyle=F('#8fa8d8');ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(10,-88);ctx.lineTo(38,-116);ctx.stroke();
+    ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.arc(40,-118,4.4,0,7);ctx.fill();
+    const gl=.7+.3*Math.sin(now/300);
+    ctx.fillStyle='rgba(125,230,252,'+gl+')';
+    ctx.beginPath();ctx.ellipse(-11,-60,5.4,7,0,0,7);ctx.ellipse(11,-60,5.4,7,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(-13,-63,1.8,0,7);ctx.arc(9,-63,1.8,0,7);ctx.fill();
+    ctx.strokeStyle='#39415e';ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(-20,-74);ctx.lineTo(-4,-68);ctx.moveTo(20,-74);ctx.lineTo(4,-68);ctx.stroke();
+    ctx.fillStyle='#2b3350';ctx.beginPath();ctx.ellipse(0,-42,13,6.4,0,0,7);ctx.fill();
+    ctx.fillStyle='#fff';
+    for(const tx of[-8,0,8]){ctx.beginPath();ctx.moveTo(tx-3.4,-47);ctx.lineTo(tx+3.4,-47);ctx.lineTo(tx,-39);ctx.closePath();ctx.fill();}
+    ctx.fillStyle='#43b35c';ctx.beginPath();ctx.ellipse(-46,-40,11,5.4,-.5,0,7);ctx.fill();
+    ctx.fillStyle='#ff9ecb';ctx.beginPath();ctx.arc(-50,-46,3.8,0,7);ctx.fill();
   }else{ // kino
     ctx.translate(0,bob*.6);
     ctx.fillStyle=F('#f6e8c8');ctx.beginPath();
@@ -2501,7 +2825,45 @@ function drawEnemy(kind,x,y,now,flash,dead){
 function drawBattle(now,dt){
   const B=battle;
   const sky=ctx.createLinearGradient(0,0,0,VH);
-  if(B.map==='cave'){
+  if(B.map==='ruins'){ // built observatory: pillars, star-chart mural, flagstones
+    sky.addColorStop(0,'#1b1e3a');sky.addColorStop(.62,'#333763');sky.addColorStop(.63,'#565873');sky.addColorStop(1,'#3d405c');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
+    // star-chart mural across the back wall
+    ctx.fillStyle='#2c2f55';ctx.fillRect(70,26,VW-140,VH*.34);
+    ctx.save();ctx.beginPath();ctx.rect(70,26,VW-140,VH*.34);ctx.clip();
+    // astrolabe rings behind the constellation
+    ctx.strokeStyle='rgba(201,168,106,.55)';ctx.lineWidth=2;
+    for(const rr of[0.16,0.26,0.36]){ctx.beginPath();
+      ctx.ellipse(VW/2,26+VH*.17,(VW-140)*rr,VH*.34*rr*1.9,0,0,7);ctx.stroke();}
+    ctx.beginPath();ctx.moveTo(70,26+VH*.17);ctx.lineTo(VW-70,26+VH*.17);ctx.stroke();
+    const pts=[[0.2,0.62],[0.3,0.5],[0.38,0.6],[0.47,0.42],[0.58,0.5],[0.68,0.34],[0.79,0.44]];
+    ctx.strokeStyle='rgba(165,200,255,.8)';ctx.lineWidth=2;ctx.beginPath();
+    pts.forEach(([fx,fy],i)=>{const x=70+(VW-140)*fx,y=26+VH*.34*fy;
+      i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.stroke();
+    for(const[fx,fy]of pts){const x=70+(VW-140)*fx,y=26+VH*.34*fy,
+        gl=.6+.4*Math.sin(now/480+fx*9);
+      ctx.fillStyle='rgba(255,230,150,'+gl+')';ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fill();}
+    for(let i=0;i<40;i++){ctx.fillStyle='rgba(255,255,255,'+(.3+.6*Math.abs(Math.sin(now/700+i*1.6)))+')';
+      ctx.fillRect(78+rnd(i,71)*(VW-156),34+rnd(71,i)*(VH*.34-16),2,2);}
+    ctx.restore();
+    ctx.strokeStyle='#c9a86a';ctx.lineWidth=3;ctx.strokeRect(70,26,VW-140,VH*.34);
+    // pillars either side
+    for(const px2 of[18,VW-58]){
+      ctx.fillStyle='#4a5170';ctx.fillRect(px2,0,40,VH*.635);
+      ctx.fillStyle='#5d6688';ctx.fillRect(px2,0,13,VH*.635);
+      ctx.strokeStyle='rgba(24,26,48,.6)';ctx.lineWidth=2;ctx.beginPath();
+      ctx.moveTo(px2+20,0);ctx.lineTo(px2+20,VH*.635);ctx.moveTo(px2+31,0);ctx.lineTo(px2+31,VH*.635);ctx.stroke();
+      ctx.fillStyle='#6e7694';ctx.fillRect(px2-4,VH*.635-26,48,26);
+      ctx.fillStyle='rgba(201,168,106,.9)';ctx.fillRect(px2-4,VH*.635-30,48,4);}
+    // flagstone joints on the floor
+    ctx.strokeStyle='rgba(24,26,48,.5)';ctx.lineWidth=2;ctx.beginPath();
+    for(let i=1;i<4;i++){const y=VH*.635+ i*(VH*.365/4);ctx.moveTo(0,y);ctx.lineTo(VW,y);}
+    for(let i=0;i<9;i++){const x=i*(VW/8)+((i%2)*22);ctx.moveTo(x,VH*.635);ctx.lineTo(x-26,VH);}
+    ctx.stroke();
+    const lg=ctx.createRadialGradient(150,VH*.62,10,150,VH*.62,240); // lantern glow
+    lg.addColorStop(0,'rgba(255,205,110,.3)');lg.addColorStop(1,'rgba(255,205,110,0)');
+    ctx.fillStyle=lg;ctx.fillRect(0,0,VW,VH);
+  }else if(B.map==='cave'){
     sky.addColorStop(0,'#17142a');sky.addColorStop(.62,'#2c2745');sky.addColorStop(.63,'#4a4358');sky.addColorStop(1,'#332e47');
     ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
     ctx.fillStyle='#241f3a'; // stalactites
@@ -2517,6 +2879,21 @@ function drawBattle(now,dt){
     const lg=ctx.createRadialGradient(150,VH*.62,10,150,VH*.62,240); // lantern glow
     lg.addColorStop(0,'rgba(255,205,110,.34)');lg.addColorStop(1,'rgba(255,205,110,0)');
     ctx.fillStyle=lg;ctx.fillRect(0,0,VW,VH);
+  }else if(B.map==='road'){
+    sky.addColorStop(0,'#141c46');sky.addColorStop(.5,'#2c3a72');sky.addColorStop(.62,'#3d5a6e');sky.addColorStop(.63,'#2e5a50');sky.addColorStop(1,'#1e4038');
+    ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
+    for(let i=0;i<70;i++){const sx=rnd(i,37)*VW,sy=rnd(37,i)*VH*.42;
+      ctx.fillStyle='rgba(255,255,255,'+(.3+.7*Math.abs(Math.sin(now/650+i*1.9)))+')';ctx.fillRect(sx,sy,2.2,2.2);}
+    ctx.fillStyle='#f6e8c8';ctx.beginPath();ctx.arc(VW-92,62,27,0,7);ctx.fill();
+    ctx.fillStyle='rgba(240,220,170,.55)';ctx.beginPath();ctx.arc(VW-102,54,6,0,7);ctx.arc(VW-84,72,4.5,0,7);ctx.fill();
+    ctx.fillStyle='#1d3a34'; // pine silhouettes
+    for(let i=0;i<8;i++){const tx2=18+i*86+rnd(i,43)*30,th=64+rnd(43,i)*54;
+      ctx.beginPath();ctx.moveTo(tx2,VH*.635);ctx.lineTo(tx2+17,VH*.635-th);ctx.lineTo(tx2+34,VH*.635);ctx.closePath();ctx.fill();
+      ctx.beginPath();ctx.moveTo(tx2+5,VH*.635-th*.42);ctx.lineTo(tx2+17,VH*.635-th*1.22);ctx.lineTo(tx2+29,VH*.635-th*.42);ctx.closePath();ctx.fill();}
+    for(let i=0;i<12;i++){ // fireflies
+      const fx2=40+((i*149+Math.sin(now/1200+i*2)*42)%560),fy2=VH*.5+((i*61)%Math.max(80,VH*.3))+Math.cos(now/1000+i)*16;
+      ctx.fillStyle='rgba(255,235,150,'+(.3+.7*Math.abs(Math.sin(now/580+i*1.4)))+')';
+      ctx.beginPath();ctx.arc(fx2,fy2,2.4,0,7);ctx.fill();}
   }else if(B.map==='highland'){
     sky.addColorStop(0,'#2b3a6e');sky.addColorStop(.5,'#7a5a9e');sky.addColorStop(.62,'#e88a5a');sky.addColorStop(.63,'#47855f');sky.addColorStop(1,'#2f5c40');
     ctx.fillStyle=sky;ctx.fillRect(0,0,VW,VH);
@@ -2543,7 +2920,12 @@ function drawBattle(now,dt){
   // ground detail so the lower half does not look empty above the UI
   for(let i=0;i<34;i++){
     const gx=rnd(i,53)*VW,gy=VH*.64+rnd(53,i)*VH*.33;
-    if(B.map==='cave'){
+    if(B.map==='ruins'){
+      if(i%4===0){const gl=.5+.5*Math.sin(now/540+i);
+        ctx.fillStyle='rgba(255,215,94,'+(.35+.45*gl)+')';ctx.save();ctx.translate(gx,gy);ctx.rotate(now/3000+i);
+        ctx.beginPath();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,r=k%2?3:7;
+          ctx[k?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();ctx.restore();}
+    }else if(B.map==='cave'){
       ctx.fillStyle='rgba(190,180,220,'+(.10+rnd(i,59)*.12)+')';
       ctx.beginPath();ctx.ellipse(gx,gy,7+rnd(59,i)*13,3+rnd(i,61)*4,0,0,7);ctx.fill();
       if(i%5===0){ctx.fillStyle='rgba(125,211,252,.75)';
@@ -2618,56 +3000,6 @@ function drawBattle(now,dt){
     ctx.strokeText(p.text,p.x,p.y-p.t*52);ctx.fillStyle=p.color;ctx.fillText(p.text,p.x,p.y-p.t*52);}
   ctx.globalAlpha=1;B.popups=B.popups.filter(p=>p.t<1.15);
 }
-/* The Starry Town fountain: a stone pillar with a gold star where the
-   four water tiles meet, thin arcs of water, and — for a moment after
-   a coin is tossed or the water is gazed at — a coin arcing in,
-   expanding ripples and rising sparkles. Drawn in world coordinates,
-   sorted with the other map objects so Mon passes in front of it
-   from the south and behind it from the north. */
-function drawFountain(now){
-  const cx=13*TS,cy=9*TS; // centre of the 2x2 water tiles (12..13, 8..9)
-  ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(cx,cy+13,17,5,0,0,7);ctx.fill();
-  // water arcs falling from the bowl
-  ctx.strokeStyle='rgba(190,230,255,.75)';ctx.lineWidth=1.8;ctx.lineCap='round';
-  for(const s of[-1,1]){
-    ctx.beginPath();ctx.moveTo(cx+s*4,cy-16);
-    ctx.quadraticCurveTo(cx+s*15,cy-12,cx+s*19,cy+6);ctx.stroke();
-    const ph=((now/620)+(s>0?.5:0))%1;
-    ctx.fillStyle='rgba(220,242,255,.9)';
-    ctx.beginPath();ctx.arc(cx+s*(4+15*ph),cy-16+22*ph*ph,1.7,0,7);ctx.fill();
-  }
-  // pillar and bowl
-  ctx.fillStyle='#8d99ae';ctx.fillRect(cx-4,cy-10,8,22);
-  ctx.fillStyle='#76859c';ctx.fillRect(cx+1,cy-10,3,22);
-  ctx.fillStyle='#a7b4c8';ctx.beginPath();ctx.ellipse(cx,cy+12,13,4,0,0,7);ctx.fill();
-  ctx.fillStyle='#8d99ae';ctx.beginPath();ctx.ellipse(cx,cy-12,11,4.4,0,0,7);ctx.fill();
-  ctx.fillStyle='#4aa3df';ctx.beginPath();ctx.ellipse(cx,cy-13,8.6,3.2,0,0,7);ctx.fill();
-  // gold star spout, gently bobbing
-  const sy=cy-24+Math.sin(now/520)*1.2;
-  ctx.fillStyle='#ffd75e';ctx.save();ctx.translate(cx,sy);
-  ctx.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,r=i%2?2.6:6.2;
-    ctx[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();
-  ctx.strokeStyle='#c99a2e';ctx.lineWidth=1.1;ctx.stroke();ctx.restore();
-  ctx.fillStyle='rgba(255,240,180,'+(.55+.45*Math.sin(now/380))+')';
-  ctx.beginPath();ctx.arc(cx,sy,1.6,0,7);ctx.fill();
-  // coin toss / gaze ripple
-  const age=now-fountainFx;
-  if(age>=0&&age<1700){
-    const px=player.x*TS,py=player.y*TS-14;
-    if(fountainCoin&&age<620){const k=age/620; // coin arcs from Mon into the water
-      const x=px+(cx-px)*k,y=py+(cy+4-py)*k-Math.sin(k*Math.PI)*34;
-      ctx.fillStyle='#ffd75e';ctx.beginPath();ctx.ellipse(x,y,3.4,3.4*Math.abs(Math.cos(k*9))+.8,0,0,7);ctx.fill();
-      ctx.strokeStyle='#c99a2e';ctx.lineWidth=1;ctx.stroke();}
-    for(let i=0;i<3;i++){const k=(age-420-i*260)/760;
-      if(k<0||k>1)continue;
-      ctx.strokeStyle='rgba(220,242,255,'+(.75*(1-k))+')';ctx.lineWidth=2;
-      ctx.beginPath();ctx.ellipse(cx,cy+5,5+k*24,(5+k*24)*.36,0,0,7);ctx.stroke();}
-    for(let i=0;i<6;i++){const k=(age-380)/1200;
-      if(k<0||k>1)continue;
-      ctx.fillStyle='rgba(255,243,196,'+(1-k)+')';
-      ctx.beginPath();ctx.arc(cx-16+i*6.4+Math.sin(now/300+i)*2,cy+2-k*26,1.7,0,7);ctx.fill();}
-  }
-}
 let last=performance.now(),lastStepBeat=-1;
 function loop(now){
   const dt=Math.min(.05,(now-last)/1000);last=now;
@@ -2739,7 +3071,7 @@ function loop(now){
   }else{ hudSpot='tr'; $('hud').style.left=''; $('hud').style.right=''; $('hud').style.top=''; }
   // base fill so a map smaller than the view (centred) shows no gaps;
   // then draw the world zoomed. Screen-space overlays below stay unzoomed.
-  ctx.fillStyle=curMap==='cave'?'#241f33':curMap==='starry'?'#2b574f':
+  ctx.fillStyle=(curMap==='cave'||curMap==='ruins')?'#241f33':(curMap==='starry'||curMap==='road')?'#2b574f':
     curMap==='highland'?'#3f7352':'#74ba59';
   ctx.fillRect(0,0,VW,VH);
   ctx.save();ctx.scale(ZOOM,ZOOM);ctx.translate(-camX,-camY);
@@ -2751,16 +3083,15 @@ function loop(now){
   const items=[];
   for(let ty=ty0;ty<=ty1;ty++)for(let tx=tx0;tx<=tx1;tx++){
     const t=m[ty][tx];
-    if('#RHDFSGCobT*NLOP I'.replace(' ','').includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS,ty*TS,tx,ty,'object')});
+    if('#RHDFSGCobT*NLOPIUAMJ'.includes(t))items.push({y:ty+1,f:()=>drawTile(t,tx*TS,ty*TS,tx,ty,'object')});
   }
   for(const n of curNpcs())items.push({y:n.y+.45,f:()=>drawBlob(n.x*TS,n.y*TS,n.c,false,n.dir,n.frame,n.key)});
-  if(curMap==='starry')items.push({y:9.4,f:()=>drawFountain(now)});
   if(flags.luna.joined){
-    // follower: the point ~0.95 tiles behind Mon along the walked trail
-    let fp={x:player.x,y:player.y+.95,dir:'up'},acc=0;
+    // follower: the point ~1.3 tiles behind Mon along the walked trail
+    let fp={x:player.x,y:player.y+1.28,dir:'up'},acc=0;
     for(let i=trail.length-1;i>0;i--){
       acc+=Math.hypot(trail[i].x-trail[i-1].x,trail[i].y-trail[i-1].y);
-      if(acc>=.95){fp=trail[i-1];break;}
+      if(acc>=1.28){fp=trail[i-1];break;}
       fp=trail[0];
     }
     const fdir=fp.dir||'up',fframe=player.moving?player.frame:0;
@@ -2769,7 +3100,7 @@ function loop(now){
   items.push({y:player.y+.45,f:()=>{
     const sx=player.x*TS,sy=player.y*TS;
     drawBlob(sx,sy,'#ffffff',true,player.dir,player.moving?player.frame:0);
-    if(flags.lantern&&(curMap==='cave')){ // lantern in hand, swinging
+    if(flags.lantern&&(curMap==='cave'||curMap==='ruins')){ // lantern in hand, swinging
       const sw=Math.sin(now/300+(player.moving?player.frame:0))*2.4;
       const lx=sx+(player.dir==='left'?-15:15)+sw,ly=sy+8+Math.abs(Math.sin(now/300))*1.6;
       ctx.strokeStyle='#7a4a24';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(lx,ly-9);ctx.lineTo(lx,ly-5);ctx.stroke();
@@ -2807,7 +3138,7 @@ function loop(now){
       ctx.textAlign='center';ctx.fillText('!',gx,gy+4.4);}
   }
   ctx.restore();
-  if(curMap==='cave'){
+  if(curMap==='cave'||curMap==='ruins'){
     // lantern darkness: warm pool of light around Mon, flickering
     const flick=1+Math.sin(now/140)*.018+Math.sin(now/47)*.012;
     const LR=VH>600?.79:1; // keep the dark edge inside the taller portrait view
@@ -2836,7 +3167,7 @@ function loop(now){
     const vg=ctx.createRadialGradient(VW/2,VH/2-15,190,VW/2,VH/2,Math.max(VW,VH)*.73);
     vg.addColorStop(0,'rgba(255,190,140,.06)');vg.addColorStop(1,'rgba(10,12,44,.34)');
     ctx.fillStyle=vg;ctx.fillRect(0,0,VW,VH);
-  }else if(curMap==='starry'){
+  }else if(curMap==='starry'||curMap==='road'){
     const dg=ctx.createLinearGradient(0,0,0,VH);
     dg.addColorStop(0,'rgba(16,20,64,.46)');dg.addColorStop(.6,'rgba(40,36,96,.26)');dg.addColorStop(1,'rgba(10,14,48,.38)');
     ctx.fillStyle=dg;ctx.fillRect(0,0,VW,VH);
@@ -2865,6 +3196,7 @@ applyLang();
 window.__mon={player,hero,npcs,get flags(){return flags;},get battle(){return battle;},get map(){return curMap;},
   startBattle,startGame,doCmd,interact,advanceMsg,tileAt,blocked,openShop,closeShop,curNpcs,get shopOpen(){return shopOpen;},
   toggleMenu,useHerb,objectiveText,syncControls,cam,get ZOOM(){return ZOOM;},get VW(){return VW;},get VH(){return VH;},get menuOpen(){return menuOpen;},
+  maps:MAPS,enemyDefs:ENEMIES,checkGate,
   setMap(m,x,y){curMap=m;player.x=x;player.y=y;snapCam();}};
 requestAnimationFrame(loop);
 </script>
