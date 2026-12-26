@@ -1861,6 +1861,7 @@ function buildCourse8(){
   carve(113,121,32,85);                /* vertical shaft */
   carve(113,155,24,31);                /* air over surface/shore */
   shelf(122,142,32); shelf(122,142,33); /* ice shore, lever on it */
+  for(var wy=24;wy<=33;wy++){ set(143,wy,'hard'); set(144,wy,'hard'); } /* wall at right end of shore */
   [[20,32,24],[30,42,36],[38,50,48],[48,60,60],[58,70,72]].forEach(function(sh){
     for(var sx=sh[0];sx<=sh[1];sx++) set(sx,sh[2],'hard');
   });
