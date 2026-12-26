@@ -5460,6 +5460,20 @@ function drawCaveMapScenery(alpha){
     ctx.beginPath(); ctx.moveTo(it[0]-5,it[1]); ctx.lineTo(it[0]+5,it[1]);
     ctx.lineTo(it[0],it[1]+it[2]); ctx.closePath(); ctx.fill();
   });
+  /* the big frozen lake deep in the cave: this is 2-4 itself.
+     It appears only once 2-2 is cleared, with the road and node. */
+  if(save.cleared[5]){
+    ctx.fillStyle='rgba(159,216,242,0.92)';
+    ctx.beginPath(); ctx.ellipse(470,240,235,44,0,0,6.283); ctx.fill();
+    ctx.fillStyle='rgba(220,243,252,0.88)';
+    ctx.beginPath(); ctx.ellipse(448,233,180,30,0,0,6.283); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2;
+    [[300,232,400,242,520,230],[360,254,470,246,600,256],[420,222,452,240,438,262]].forEach(function(cr){
+      ctx.beginPath(); ctx.moveTo(cr[0],cr[1]); ctx.lineTo(cr[2],cr[3]); ctx.lineTo(cr[4],cr[5]); ctx.stroke();
+    });
+    ctx.strokeStyle='rgba(91,147,189,0.85)';
+    ctx.beginPath(); ctx.ellipse(470,240,235,44,0,0,6.283); ctx.stroke();
+  }
   /* drifting ice sparkles */
   ctx.fillStyle='rgba(220,243,252,0.75)';
   for(var sp=0;sp<42;sp++){
@@ -5764,25 +5778,6 @@ function drawSnowMap(){
   if(save.cleared[5]){
     snowRoad(true,MAP_NODES_2[1].x+16,MAP_NODES_2[1].y+10,396,208,436,220,
              MAP_NODES_2[3].x-16,MAP_NODES_2[3].y);
-    /* frozen subterranean lake picture behind the 2-4 node, inside
-       the cave map: ice sheet, dark water, mechanism silhouette */
-    var lx=MAP_NODES_2[3].x, ly=MAP_NODES_2[3].y;
-    ctx.fillStyle='rgba(10,50,90,0.9)';
-    ctx.beginPath(); ctx.ellipse(lx-4,ly+36,56,15,0,0,6.283); ctx.fill();
-    ctx.fillStyle='#c4e9fb';
-    ctx.beginPath(); ctx.ellipse(lx-4,ly+29,50,12,0,0,6.283); ctx.fill();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath(); ctx.ellipse(lx-4,ly+26,50,9,0,0,6.283); ctx.fill();
-    ctx.strokeStyle='rgba(90,150,200,0.8)'; ctx.lineWidth=1.6;
-    ctx.beginPath(); ctx.moveTo(lx-42,ly+26); ctx.lineTo(lx-12,ly+30); ctx.lineTo(lx+26,ly+25); ctx.stroke();
-    R(lx+16,ly-36,7,60,'#2a4a73'); R(lx+34,ly-36,7,60,'#2a4a73');
-    R(lx+12,ly-44,34,9,'#1d3a5f'); R(lx+12,ly-44,34,3,'#c4e9fb');
-    circle(lx+29,ly-10,14,'#7fd4f7'); circle(lx+29,ly-10,10,'#c4e9fb'); circle(lx+29,ly-10,4,'#2a4a73');
-    ctx.fillStyle='rgba(159,212,242,0.9)';
-    [[lx-44,16],[lx-30,22],[lx+18,14]].forEach(function(it){
-      ctx.beginPath(); ctx.moveTo(it[0]-4,ly-38); ctx.lineTo(it[0]+4,ly-38);
-      ctx.lineTo(it[0],ly-38+it[1]); ctx.closePath(); ctx.fill();
-    });
   }
   ctx.restore();
   /* no fog road beyond 2-4: the lake ends at the mechanism */
