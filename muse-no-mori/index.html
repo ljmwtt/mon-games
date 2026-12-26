@@ -73,6 +73,11 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
 }
 #tapHint{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;display:none;pointer-events:none;background:rgba(255,251,235,.94);border:3px solid #8a5a2b;border-radius:22px;padding:7px 18px;font-weight:900;font-size:15px;line-height:1.4;text-align:center;color:#5b3a17;box-shadow:0 4px 14px rgba(40,60,20,.35);width:max-content;max-width:min(92vw,640px);transition:opacity .6s}
 @media(max-width:480px){#tapHint{font-size:13.5px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}}
+#talkPrompt{position:absolute;left:50%;bottom:calc(74px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:none;background:#43a047;color:#fff;border:3px solid #2e6b30;border-radius:999px;padding:10px 22px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer;box-shadow:0 4px 14px rgba(40,60,20,.4);touch-action:manipulation}
+#talkBox{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:6;display:none;width:min(92vw,560px);background:rgba(255,251,235,.97);border:3px solid #8a5a2b;border-radius:20px;padding:26px 18px 14px;color:#5b3a17;box-shadow:0 6px 18px rgba(40,60,20,.4);cursor:pointer;touch-action:manipulation}
+#talkName{position:absolute;top:-14px;left:16px;background:#8a5a2b;color:#fff8e6;border-radius:999px;padding:3px 14px;font-weight:900;font-size:14px}
+#talkText{font-weight:800;font-size:17px;line-height:1.55;min-height:52px}
+#talkNext{text-align:right;font-weight:900;color:#8a5a2b}
 #leaveOv{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px}
 #leaveCard{background:#fffbeb;color:#33402a;border:4px solid #8a5a2b;border-radius:22px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
 #leaveCard h2{margin:0 0 16px;font-size:20px}
@@ -98,6 +103,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:4px solid #43a0
   <div id="gl"></div>
   <div id="namePlate"></div>
   <div id="tapHint"></div>
+  <button id="talkPrompt" type="button"></button>
+  <div id="talkBox"><div id="talkName"></div><div id="talkText"></div><div id="talkNext">▼</div></div>
   <div id="create">
     <div id="createCard">
       <h1 id="createTitle">みゅーずのもり</h1>
@@ -128,12 +135,12 @@ const T={
    name:"なまえ",namePh:"なまえを 入れてね",hair:"かみがた",hairColor:"かみの色",clothes:"ふくの色",skin:"はだの色",eyes:"目の形",
    hairStyles:["ショート","ロング","おだんご","ツンツン"],eyeStyles:["まる","にっこり","ねむい","ほし"],
    hall:"やくば",shop:"おみせ",stage:"ステージ",mayor:"村長",umi:"うみ・店長",shiro:"シロ",cant:"そこへは 行けないよ",
-   leaveT:"むらを 出て 戻る？",stay:"つづける",go:"出て戻る",loadErr:"読み込めませんでした。通信を確認して開き直してください。",nameErr:"なまえを 入れてね",hint:"行きたい 方向を 押し続けてね。遠くを押すと 走るよ。離すと 止まるよ"},
+   leaveT:"むらを 出て 戻る？",stay:"つづける",go:"出て戻る",loadErr:"読み込めませんでした。通信を確認して開き直してください。",nameErr:"なまえを 入れてね",hint:"行きたい 方向を 押し続けてね。住民に 近づくと はなせるよ",talkTo:n=>n+"に はなす"},
  en:{back:"‹ MON-GAMES",title:"MUSE NO MORI",sub:"Create yourself",start:"Go to the village",
    name:"Name",namePh:"Enter your name",hair:"Hair style",hairColor:"Hair color",clothes:"Clothes color",skin:"Skin color",eyes:"Eyes",
    hairStyles:["Short","Long","Bun","Spiky"],eyeStyles:["Round","Smile","Sleepy","Star"],
    hall:"Town Hall",shop:"Shop",stage:"Stage",mayor:"Mayor",umi:"Umi · Shop",shiro:"Shiro",cant:"Can't reach there",
-   leaveT:"Leave the village?",stay:"Keep walking",go:"Leave",loadErr:"Could not load. Check your connection and reopen.",nameErr:"Please enter your name",hint:"Hold in the direction to walk. Hold farther to run. Release to stop"}
+   leaveT:"Leave the village?",stay:"Keep walking",go:"Leave",loadErr:"Could not load. Check your connection and reopen.",nameErr:"Please enter your name",hint:"Hold in the direction to walk. Get close to a villager to talk",talkTo:n=>"Talk to "+n}
 };
 let lang='ja';
 try{const q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ja')lang=q;else if(localStorage.getItem('mon-lang')==='en')lang='en';}catch(e){}
@@ -2080,6 +2087,109 @@ function addSwatches(label,colors,key){
   row.appendChild(btns);optsEl.appendChild(row);
 }
 
+
+/* ---------- 住民と話す ---------- */
+const TALK={
+ ja:{mayor:[[ "おお、{name}か。みゅーずのもりへ ようこそ。","わしが 村長じゃ。やくばは ここ、広場の噴水が 村の まんなかじゃよ。"],
+   ["北の崖には 滝があってのう。西の池では 蓮の花が 咲いとる。","南へ行けば 海じゃ。砂浜で 貝がらを 拾えるかもしれん。"],
+   ["時計塔の 時計は 本物の 時間を さしとるんじゃ。","村のみんなと 話して 回るのも 楽しいぞ。"]],
+  umi:[["いらっしゃい、{name}！ わたしは うみ。おみせの 店長だよ。","今日は まだ 品ぞろえ中だけど、村を ゆっくり 見てってね。"],
+   ["ステージの シロの 歌、聞いた？ ギターが 上手なんだ。","広場の ベンチで 休むと 噴水の 音が 気持ちいいよ。"],
+   ["池の 桟橋から 水面を 見ると キラキラして きれいだよ。","また 来てね、{name}！"]],
+  shiro:[["やっほー、{name}！ シロだよ。ステージで 歌ってるんだ。","もりの 風が 気持ちよくて、つい 鼻歌が 出ちゃう。"],
+   ["♪ みゅーずの もりに 朝が来た ♪","次は もっと 大きな ライブに したいな。"],
+   ["蝶々が 花の まわりを ひらひら 飛んでるの、見た？","{name}も 一緒に 歌おうよ！"]]},
+ en:{mayor:[["Oh, {name}! Welcome to Muse no Mori.","I'm the Mayor. This is Town Hall, and the plaza fountain is the heart of the village."],
+   ["There's a waterfall by the north cliff, and lotus flowers bloom in the west pond.","Head south and you'll reach the sea. You might find shells on the beach."],
+   ["The clock tower tells the real time, you know.","Going around talking to everyone is fun too."]],
+  umi:[["Welcome, {name}! I'm Umi, the shopkeeper.","We're still stocking up today, but take your time looking around."],
+   ["Have you heard Shiro sing on stage? Great on guitar.","Rest on a plaza bench and listen to the fountain. It's lovely."],
+   ["The pond sparkles when you look from the pier.","Come again, {name}!"]],
+  shiro:[["Hey, {name}! I'm Shiro. I sing here on stage.","The forest breeze feels so good, I start humming."],
+   ["♪ Morning has come to Muse no Mori ♪","I want to do an even bigger live show next time."],
+   ["Did you see the butterflies around the flowers?","Sing along with me, {name}!"]]}
+};
+const talkState={npc:null,lines:[],idx:0,shown:0,timer:null,counts:{},suppressDash:false};
+function npcList(){return[
+ {id:'mayor',obj:grandpa,r:3.4,freq:240},
+ {id:'umi',obj:umi,r:3.4,freq:420},
+ {id:'shiro',obj:shiro,r:4.8,freq:660}].filter(n=>n.obj);}
+function nearestNpc(){
+ if(state!=='play')return null;
+ let best=null,bd=1e9;
+ for(const n of npcList()){
+  const d=Math.hypot(player.x-n.obj.position.x,player.z-n.obj.position.z);
+  if(d<n.r&&d<bd){bd=d;best=n;}
+ }
+ return best;
+}
+function talkBlip(freq){
+ if(!audioCtx||audioCtx.state!=='running')return;
+ const t=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();
+ o.type='sine';o.frequency.setValueAtTime(freq,t);
+ o.frequency.exponentialRampToValueAtTime(freq*1.15,t+0.07);
+ g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.04,t+0.015);
+ g.gain.exponentialRampToValueAtTime(0.0001,t+0.09);
+ o.connect(g);g.connect(audioMaster);o.start(t);o.stop(t+0.1);
+}
+function currentTalkLine(){
+ const raw=talkState.lines[talkState.idx]||'';
+ return raw.replaceAll('{name}',app.name||'');
+}
+function renderTalkLine(full){
+ clearInterval(talkState.timer);
+ const line=currentTalkLine();
+ const el=$('talkText');
+ if(full){talkState.shown=line.length;el.textContent=line;$('talkNext').style.visibility='visible';return;}
+ talkState.shown=0;el.textContent='';$('talkNext').style.visibility='hidden';
+ talkState.timer=setInterval(()=>{
+  talkState.shown++;
+  el.textContent=line.slice(0,talkState.shown);
+  if(talkState.shown>=line.length){clearInterval(talkState.timer);$('talkNext').style.visibility='visible';}
+ },18);
+}
+function openTalk(npc){
+ npc=npc||nearestNpc();if(!npc||talkState.npc)return;
+ ensureAudio();
+ const pats=TALK[lang][npc.id];
+ const c=talkState.counts[npc.id]||0;
+ talkState.counts[npc.id]=c+1;
+ talkState.npc=npc;talkState.lines=pats[c%pats.length];talkState.idx=0;
+ player.target=null;player.path=null;
+ $('talkName').textContent=T[lang][npc.id];
+ $('talkBox').style.display='block';
+ $('talkPrompt').style.display='none';
+ player.angle=Math.atan2(npc.obj.position.x-player.x,npc.obj.position.z-player.z);
+ player.vx=Math.sin(player.angle);player.vz=Math.cos(player.angle);
+ talkBlip(npc.freq);
+ renderTalkLine(false);
+}
+function closeTalk(){
+ clearInterval(talkState.timer);
+ talkState.npc=null;talkState.lines=[];talkState.idx=0;
+ $('talkBox').style.display='none';
+ talkState.suppressDash=true;
+}
+function advanceTalk(){
+ if(!talkState.npc){openTalk();return;}
+ const line=currentTalkLine();
+ if(talkState.shown<line.length){renderTalkLine(true);return;}
+ talkState.idx++;
+ if(talkState.idx>=talkState.lines.length){closeTalk();return;}
+ talkBlip(talkState.npc.freq);
+ renderTalkLine(false);
+}
+function refreshTalkPrompt(){
+ const btn=$('talkPrompt');
+ if(talkState.npc||state!=='play'){btn.style.display='none';return;}
+ const n=nearestNpc();
+ if(!n){btn.style.display='none';return;}
+ btn.textContent=T[lang].talkTo(T[lang][n.id]);
+ btn.style.display='block';
+}
+$('talkPrompt').addEventListener('click',()=>openTalk());
+$('talkBox').addEventListener('click',()=>advanceTalk());
+
 /* ---------- 入力 ---------- */
 const keys={};
 addEventListener('keydown',e=>{
@@ -2095,8 +2205,12 @@ addEventListener('keydown',e=>{
     if(e.key==='ArrowDown')padMove(0,1);
     if(padFocusEl)padFocusEl.focus({preventScroll:true});
   }
+  if(state==='play'&&!e.repeat&&[' ','Enter','e','E'].includes(e.key)){
+    if(talkState.npc||nearestNpc()){e.preventDefault();advanceTalk();}
+  }
   if(e.key==='Escape'){
-    if($('leaveOv').style.display==='flex'){$('leaveOv').style.display='none';setPadFocus(null);}
+    if(talkState.npc){closeTalk();}
+    else if($('leaveOv').style.display==='flex'){$('leaveOv').style.display='none';setPadFocus(null);}
     else if(state==='play'){$('leaveOv').style.display='flex';setPadFocus($('leaveStay'));}
   }
 });
@@ -2208,7 +2322,8 @@ function inputVec(){
     if(p.buttons[15]&&p.buttons[15].pressed)x+=1;
     if(p.buttons[12]&&p.buttons[12].pressed)y-=1;
     if(p.buttons[13]&&p.buttons[13].pressed)y+=1;
-    if(p.buttons[0]&&p.buttons[0].pressed)dashHeld=true;
+    if(p.buttons[0]&&p.buttons[0].pressed&&!talkState.suppressDash)dashHeld=true;
+    if(talkState.suppressDash&&!(p.buttons[0]&&p.buttons[0].pressed))talkState.suppressDash=false;
     break;}
   const len=Math.hypot(x,y);
   if(len>1){x/=len;y/=len;}
@@ -2292,11 +2407,13 @@ function pollGamepadNav(){
       else if(document.activeElement&&document.activeElement.id==='nameInput')document.activeElement.blur();
     });
   }else{
-    // 歩行中はBで戻る確認を開く（スティック/十字キーは歩行に使う）
+    // 歩行中はAではなす/進める、Bで戻る確認（会話中はBで閉じる）
+    padPress('a',btn(0),()=>{if(state==='play'&&(talkState.npc||nearestNpc()))advanceTalk();});
     padPress('b',btn(1),()=>{
+      if(talkState.npc){closeTalk();return;}
       $('leaveOv').style.display='flex';setPadFocus($('leaveStay'));
     });
-    padPrev.left=padPrev.right=padPrev.up=padPrev.down=padPrev.a=false;
+    padPrev.left=padPrev.right=padPrev.up=padPrev.down=false;
   }
 }
 
@@ -2390,7 +2507,9 @@ function loop(now){
       renderer.render(scene,camera);
     }
   }else{
-    let v=inputVec();
+    refreshTalkPrompt();
+    let v=talkState.npc?{x:0,y:0}:inputVec();
+    if(talkState.npc){player.target=null;player.path=null;}
     const manual=Math.hypot(v.x,v.y)>0.05;
     if(manual){player.target=null;player.path=null;player.hurry=1;if(targetMark)targetMark.visible=false;}
     else if(player.target){
@@ -2542,7 +2661,8 @@ function loop(now){
   // 住民アニメ
   function facePlayer(obj,base){
     const dx=player.x-obj.position.x,dz=player.z-obj.position.z;
-    const target=(state==='play'&&Math.hypot(dx,dz)<9)?Math.atan2(dx,dz):base;
+    const talking=talkState.npc&&talkState.npc.obj===obj;
+    const target=(state==='play'&&(talking||Math.hypot(dx,dz)<9))?Math.atan2(dx,dz):base;
     let diff=target-obj.rotation.y;
     while(diff>Math.PI)diff-=Math.PI*2;
     while(diff<-Math.PI)diff+=Math.PI*2;
@@ -2767,6 +2887,8 @@ function applyLang(){
   $('leaveGo').textContent=t.go;
   if(state==='create')buildOpts();
   const hint=$('tapHint');if(hint&&state==='play')hint.textContent=t.hint;
+  if(talkState.npc){talkState.lines=TALK[lang][talkState.npc.id][(talkState.counts[talkState.npc.id]-1)%3];$('talkName').textContent=t[talkState.npc.id];renderTalkLine(true);}
+  refreshTalkPrompt();
   refreshSigns();
 }
 $('langBtn').addEventListener('click',()=>{
@@ -2788,7 +2910,7 @@ if(typeof THREE!=='undefined'){
   buildPreview();
   applyLang();
   resize();
-  window.__mori={player,app,setTapTarget,nearestWalkable,findPath,blocked,solids,get state(){return state;},startPlay,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get grandpa(){return grandpa;},get umi(){return umi;},get occluded(){return playerOccluded;}};
+  window.__mori={player,app,talkState,openTalk,advanceTalk,closeTalk,nearestNpc,setTapTarget,nearestWalkable,findPath,blocked,solids,get state(){return state;},startPlay,get renderer(){return renderer;},get scene(){return scene;},get camera(){return camera;},get grandpa(){return grandpa;},get umi(){return umi;},get occluded(){return playerOccluded;}};
   requestAnimationFrame(loop);
 }
 
