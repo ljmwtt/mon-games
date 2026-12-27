@@ -948,7 +948,7 @@ var STAGES=[
 var selectedStage=0;
 var courseIdx=0, selectedCourse=0, theme='hill';
 var platforms=[], platT=0, lavaPits=[];
-var boss=null, projectiles=[], shockwaves=[], bossSnowballs=[];
+var boss=null, projectiles=[], shockwaves=[], bossSnowballs=[], iceBalls=[];
 /* save: unlocked count, cleared flags, big-coin indices per course,
    plus power-up form and reserve item at the save point (SMW-style) */
 var SAVE_KEY='super-mon-world-save-v1';
@@ -1016,8 +1016,8 @@ function courseVisible(i){
 }
 if(!save.big||typeof save.big!=='object') save.big={};
 /* old saves have no form/reserve — default to small / empty stock */
-if(save.form!=='big'&&save.form!=='cape') save.form='small';
-if(save.reserve!=='berry'&&save.reserve!=='feather') save.reserve=null;
+if(save.form!=='big'&&save.form!=='cape'&&save.form!=='ice') save.form='small';
+if(save.reserve!=='berry'&&save.reserve!=='feather'&&save.reserve!=='iceflower') save.reserve=null;
 var savedSnapshot=JSON.parse(JSON.stringify(save));
 /* stage 2 (snow) opens once 1-4 is cleared */
 function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=5;
@@ -1280,6 +1280,8 @@ function sfx(name){
   else if(name==='bossroar'){ tone(392,0.5,'sawtooth',0.07,196); tone(587,0.45,'sawtooth',0.05,294,0.12); tone(1568,0.3,'square',0.035,784,0.2); }
   else if(name==='bosshit'){ tone(220,0.25,'square',0.08,70); [1047,1319,1568].forEach(function(f,i){tone(f,0.18,'square',0.05,null,0.05+i*0.07);}); }
   else if(name==='featherthrow') tone(1400,0.18,'sine',0.04,500);
+  else if(name==='iceball'){ tone(1568,0.16,'sine',0.05,2349); tone(2093,0.2,'sine',0.035,3136,null,0.05); }
+  else if(name==='freeze'){ tone(2093,0.3,'sine',0.05,1047); tone(2637,0.22,'sine',0.035,1568,null,0.06); }
   else if(name==='slam'){ tone(120,0.4,'sawtooth',0.09,45); tone(70,0.5,'square',0.07,40,0.03); }
   else if(name==='collapse'){ [98,82,65,49].forEach(function(f,i){tone(f,0.55,'sawtooth',0.07,f*0.6,i*0.16);}); }
   else if(name==='pipe') tone(620,0.4,'square',0.05,180);
@@ -1582,8 +1584,8 @@ function ceilPipe(x){ /* 2 tiles wide, hangs from the cave ceiling (row 4):
   set(x,6,'pipeUL'); set(x+1,6,'pipeUR');
   set(x,7,'pipeCL'); set(x+1,7,'pipeCR');
 }
-function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, M qberry (always a berry), S qstar (star shard), R rotating, H hard, = platform */
-  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',M:'qberry',S:'qstar',R:'spin',H:'hard','=':'plat',U:'used'};
+function blocks(x,y,str){ /* B brick, ? qcoin, P qpower, F qcape, I qice (ice flower), M qberry (always a berry), S qstar (star shard), R rotating, H hard, = platform */
+  var map={B:'brick','?':'qcoin',P:'qpower',F:'qcape',I:'qice',M:'qberry',S:'qstar',R:'spin',H:'hard','=':'plat',U:'used'};
   for(var i=0;i<str.length;i++){ var t=map[str[i]]; if(t) set(x+i,y,t); }
 }
 function stairs(x,n,dir){ for(var i=0;i<n;i++) for(var j=0;j<=i;j++) set(x+dir*i,GROUND_Y-1-j,'hard'); }
@@ -1693,7 +1695,7 @@ function buildLevel(){
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
   warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0; lakeLeverPulled=false;
-  boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[];
+  boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[]; iceBalls=[];
   if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else buildCourse1();
   /* ground enemies stand on the surface of their column (terraces and
      ledges are higher than the default ground row, so spawning at the
@@ -1987,7 +1989,7 @@ function buildCourse5(){
   movingPlat(92,9,'x',2.2,4.0,0); blocks(97,8,'=='); movingPlat(100,9,'y',1.2,3.4,1.0);
   coinRow(92,6,8);
   /* --- checkpoint (gate x=104) + igloo field --- */
-  blocks(108,8,'?'); walker(114); spike(118);
+  blocks(108,8,'?'); blocks(112,8,'I'); /* ice flower in the igloo field */ walker(114); spike(118);
   blocks(120,8,'B?B'); blocks(121,5,'P'); coinRow(110,9,4);
   /* --- frozen waterfall climb: ice ledges up the fall --- */
   blocks(129,8,'==='); blocks(133,6,'==='); blocks(137,4,'===');
@@ -2524,7 +2526,7 @@ function buildCourse12(){
   ground(135,152,8);
   ground(153,195);                 /* bell-tower plaza */
   /* --- canal-side quay --- */
-  blocks(8,8,'?'); walker(13); coinRow(14,9,4);
+  blocks(8,8,'?'); walker(13); coinRow(14,9,4); blocks(16,8,'I'); /* ice flower on the quay */
   /* --- rooftops: chimneys and dormers --- */
   blocks(24,6,'B?B'); blocks(30,8,'H'); coinRow(21,7,5); walker(33);
   blocks(42,5,'F'); /* cape feather */ blocks(48,7,'H'); coinRow(44,6,5);
@@ -2622,7 +2624,7 @@ var frame=0;
 
 function newPlayer(x,y){
   return {x:x,y:y,w:24,h:28,vx:0,vy:0,sx:0,sy:0,pMeter:0,takeoffMeter:0,phase:0,phaseT:0,budget:0,prevDir:0,face:1,onGround:false,coyote:0,jbuf:0,
-          form:'small', /* small | big | cape */
+          form:'small', /* small | big | cape | ice */
           spinning:false,invuln:0,starT:0,skid:false,crouch:false,gliding:false,flying:0,
           animT:0,dead:false,goalWalk:false,clearStay:false};
 }
@@ -2735,7 +2737,7 @@ function burst(x,y,color,n,spd){
   }
 }
 function isSolid(t){
-  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'||t==='iceblock'||
+  return t==='ground'||t==='dirt'||t==='brick'||t==='qcoin'||t==='qpower'||t==='qcape'||t==='qice'||t==='qberry'||t==='qstar'||t==='iceblock'||
          t==='used'||t==='hard'||t.indexOf('pipe')===0||
          (t&&t.indexOf('spin')===0&&t==='spin');
 }
@@ -2846,10 +2848,12 @@ function hitBlock(tx,ty){
     coinCount++; addScore(200,tx*TILE+16,ty*TILE-6);
     particles.push({x:tx*TILE+16,y:ty*TILE-10,vx:0,vy:-260,t:0,life:0.45,color:'#ffd83d',size:7,coin:true});
     checkCoinLife();
-  }else if(t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'){
+  }else if(t==='qpower'||t==='qcape'||t==='qice'||t==='qberry'||t==='qstar'){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('sprout');
-    /* small form gets a berry from a feather block too; big/cape get the feather */
-    var kind=t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':'feather';
+    /* small form gets a berry from a feather / ice-flower block too;
+       big/cape/ice forms get the feather / ice flower */
+    var kind=t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':
+             t==='qice'?'iceflower':'feather';
     items.push({kind:kind,x:tx*TILE+4,y:ty*TILE,w:24,h:24,vx:0,vy:0,state:'rise',t:0,dir:1,onGround:false});
   }else if(t==='brick'){
     if(player.form!=='small'&&!player.spinning){
@@ -2873,34 +2877,46 @@ function dropReserve(){
   items.push({kind:reserve,x:cam.x+VW/2-12,y:cam.y+34,w:24,h:24,vx:0,vy:24,state:'fall',fromReserve:true,t:0,dir:player.face,onGround:false});
   reserve=null; sfx('sprout');
 }
+function reserveRank(r){ return r==='feather'?3:r==='iceflower'?2:r==='berry'?1:0; }
+function stockAtLeast(kind){ if(reserveRank(kind)>reserveRank(reserve)) reserve=kind; }
 function gainPower(kind,fromReserve){
   sfx('power');
   /* An item taken from the stock gives no points, but goes into the
-     stock the same way as an item from a block. A mushroom going
-     into the stock never replaces a feather already there, so the
-     stock never drops from a feather to a mushroom. A feather taken
-     while already caped always ends up in the stock, including the
-     feather that was dropped from the stock earlier and picked up
-     last. */
+     stock the same way as an item from a block. The stock never
+     drops: a feather already there is never replaced by an ice
+     flower or a mushroom, and an ice flower already there is never
+     replaced by a mushroom. Taking a feather while in ice form
+     puts the ice flower into the stock, and taking an ice flower
+     while caped puts the feather into the stock, so the form left
+     behind is kept. A feather taken while already caped always
+     ends up in the stock, including the feather that was dropped
+     from the stock earlier and picked up last. */
   if(!fromReserve) addScore(1000,player.x+12,player.y-10);
   if(kind==='star'){ /* star shard: 10s invincible, never goes to stock */
     player.starT=10; sfx('bigcoin');
     floats.push({x:player.x+12,y:player.y-24,text:'ほしのかけら!',t:0});
   }else if(kind==='berry'){
     if(player.form==='small') setForm(player,'big');
-    else if(reserve!=='feather') reserve='berry';
+    else stockAtLeast('berry');
+  }else if(kind==='iceflower'){
+    if(player.form==='small'||player.form==='big'){
+      if(player.form==='big') stockAtLeast('berry'); /* mushroom into the stock */
+      setForm(player,'ice');
+    }else if(player.form==='cape'){ setForm(player,'ice'); stockAtLeast('feather'); }
+    else stockAtLeast('iceflower'); /* already ice: the flower goes to stock */
+    floats.push({x:player.x+12,y:player.y-24,text:'氷の花!',t:0});
   }else{ /* feather -> cape (SMW: small goes straight to cape, no super step) */
     if(player.form==='small') setForm(player,'cape');
-    else if(player.form==='big'){ setForm(player,'cape');
-      if(reserve!=='feather') reserve='berry'; /* mushroom into the stock */ }
+    else if(player.form==='big'){ setForm(player,'cape'); stockAtLeast('berry'); }
+    else if(player.form==='ice'){ setForm(player,'cape'); stockAtLeast('iceflower'); }
     else reserve='feather'; /* last feather goes into the stock */
   }
-  burst(player.x+12,player.y+14,'#fff59d',14,150);
+  burst(player.x+12,player.y+14,kind==='iceflower'?'#bde8ff':'#fff59d',14,150);
 }
 function hurtPlayer(){
   if(player.invuln>0||player.starT>0||player.dead||state!=='play') return;
-  /* damage steps down one form: cape -> big -> small */
-  if(player.form==='cape'){ setForm(player,'big'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
+  /* damage steps down one form: cape / ice -> big -> small */
+  if(player.form==='cape'||player.form==='ice'){ setForm(player,'big'); player.flying=0; player.phase=0; player.gliding=false; player.invuln=2; sfx('shrink'); }
   else if(player.form==='big'){ setForm(player,'small'); player.invuln=2; sfx('shrink'); }
   else { killPlayer(); return; }
   burst(player.x+12,player.y+14,'#ef9a9a',10,120);
@@ -2926,6 +2942,7 @@ function capeSpinSide(p){
 }
 function updatePlayer(dt){
   var p=player;
+  if(p.iceCool>0) p.iceCool-=dt;
   if(entranceFade>0) entranceFade-=dt;
   if(p.invuln>0) p.invuln-=dt;
   if(p.starT>0){ p.starT-=dt;
@@ -3052,6 +3069,7 @@ function updatePlayer(dt){
        shared capeSpinSide check in updateEnemies); holding dash
        still fast-swims, so the swim itself is unchanged */
     if(runPressed&&p.form==='cape'){ p.capeAtkT=14; sfx('spin'); }
+    if(runPressed&&p.form==='ice') shootIceBall(true); /* underwater: slower, no bounce */
     if(p.capeAtkT>0)p.capeAtkT--;
     var swimCap=(keys.run||keys.spin)?235:140; /* spin: fast swim */
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
@@ -3143,6 +3161,7 @@ function updatePlayer(dt){
      hitbox alternates front/back as the cape goes around, and blocks
      are hit from the side — but brick blocks do not break. */
   if(runPressed&&p.form==='cape'&&p.onGround&&!p.flying){ p.capeAtkT=14; sfx('spin'); }
+  if(runPressed&&p.form==='ice') shootIceBall(false); /* dash press throws an ice ball */
   runPressed=false;
   if(p.spinning&&!p.onGround)p.spinAge=(p.spinAge||0)+1; else p.spinAge=0;
   if(p.capeAtkT>0)p.capeAtkT--;
@@ -3151,7 +3170,7 @@ function updatePlayer(dt){
     var ftx=Math.floor((p.x+p.w/2+capeSide*30)/TILE);
     var prow=Math.floor((p.y+p.h-1)/TILE);
     [prow-1,prow].forEach(function(ty){ var t=get(ftx,ty);
-      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'||t==='spin') hitBlock(ftx,ty); });
+      if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qice'||t==='qberry'||t==='qstar'||t==='spin') hitBlock(ftx,ty); });
   }
   if(p.slideT>0)p.slideT--;
   var fwd=dir===p.face&&dir!==0, back=dir===-p.face&&dir!==0;
@@ -3555,6 +3574,121 @@ function surfaceBelowY(wx,fromY){ /* first floor under a point (shaft shelves) *
     if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
   return ROWS*TILE;
 }
+/* ---------- ice flower: ice balls and frozen enemies ----------
+   Ice form throws ice balls with a fresh dash press. A ball bounces
+   along the ground, freezes the first enemy it touches into an ice
+   block, and shatters on walls. A frozen enemy can be stomped or
+   kicked to slide it along the ground; it shatters against a wall
+   (or another enemy) and melts back after a few seconds.
+   Underwater the ball travels slower, does not bounce and melts
+   sooner, but still freezes fish. The bird boss is only frosted
+   still for a moment (no damage; a head stomp still counts), and
+   cannot be chain-frozen. The snowman boss, the normal snowman
+   walkers and snowballs are not affected at all: the ball simply
+   shatters on them. */
+function isSnowmanWalker(e){
+  return e.kind==='walker'&&(theme==='snow'||theme==='icecave');
+}
+function shootIceBall(underwater){
+  var p=player;
+  if(!p||p.dead||state!=='play'||entranceT>0) return;
+  if((p.iceCool||0)>0||iceBalls.length>=2) return;
+  p.iceCool=0.28;
+  iceBalls.push({x:p.x+p.w/2+p.face*16-8,y:p.y+(underwater?2:18),w:16,h:16,
+    vx:p.face*(underwater?260:340),vy:underwater?0:140,
+    t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false});
+  sfx('iceball');
+  burst(p.x+p.w/2+p.face*18,p.y+18,'#bde8ff',6,80);
+}
+function freezeEnemy(e){
+  if(e.dead||e.state==='frozen'||e.state==='frozenslide') return;
+  e.prevState=e.state; e.state='frozen'; e.frozenT=6; e.chain=0;
+  e.vx=0; if(e.vy>0) e.vy=0;
+  sfx('freeze'); addScore(100,e.x+12,e.y-4);
+  burst(e.x+12,e.y+e.h/2,'#bde8ff',16,150);
+  burst(e.x+12,e.y+e.h/2,'#ffffff',8,100);
+}
+function shatterFrozen(e,chain){
+  e.dead=true; e.squash=0.45; sfx('break');
+  if(chain) chainAward(chain-1,e.x+12,e.y-4); else addScore(200,e.x+12,e.y-4);
+  burst(e.x+12,e.y+e.h/2,'#bde8ff',20,190);
+  burst(e.x+12,e.y+e.h/2,'#ffffff',10,130);
+}
+function meltFrozen(e){
+  e.state=e.prevState||'walk'; e.frozenT=0; e.vx=0; e.vy=0;
+  if(e.kind==='flyer'||e.kind==='fish'){ e.baseX=e.x; e.baseY=e.y; }
+  if(e.kind==='diver'){ e.mode='perch'; e.homeX=e.x; e.homeY=e.y; e.cool=1.0; e.t=0; }
+  if(e.state==='shell') e.shellT=0;
+  e.dir=(player&&player.x<e.x)?1:-1;
+  burst(e.x+12,e.y+e.h/2,'#cfe9f7',8,90);
+}
+function updateIceBalls(dt){
+  if(boss&&boss.iceCool>0) boss.iceCool-=dt;
+  iceBalls=iceBalls.filter(function(b){
+    b.t+=dt; b.rot+=b.vx*dt/8;
+    if(b.t>b.life){ burst(b.x+8,b.y+8,'#cfe9f7',8,90); return false; }
+    if(b.underwater){
+      b.vx-=b.vx*Math.min(1,0.5*dt); b.vy-=b.vy*Math.min(1,2*dt);
+    }else{
+      b.vy=Math.min(b.vy+1250*dt,620);
+    }
+    var hit=moveCollide(b,dt,false);
+    if(hit.left||hit.right||hit.up){
+      burst(b.x+8,b.y+8,'#bde8ff',12,140); sfx('break'); return false;
+    }
+    if(hit.down&&!b.underwater) b.vy=-270; /* bounce along the ground */
+    if(frame%3===0) particles.push({x:b.x+8,y:b.y+8,vx:-b.vx*0.08,vy:-24,
+      t:0,life:0.4,color:'rgba(196,233,251,0.9)',size:2.6});
+    /* snowballs are not affected: the ice ball shatters on them */
+    var hitSnow=false;
+    snowballs.forEach(function(sb){ if(!sb.dead&&!sb.forming&&overlap(b,sb)) hitSnow=true; });
+    bossSnowballs.forEach(function(sb){ if(overlap(b,sb)) hitSnow=true; });
+    if(hitSnow){ burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break'); return false; }
+    /* boss: the snowman is not affected at all; the bird boss is
+       frosted still for a moment, with no damage */
+    if(boss&&boss.mode!=='wait'&&boss.mode!=='defeated'&&overlap(b,boss)){
+      burst(b.x+8,b.y+8,'#bde8ff',16,160); sfx('break');
+      if(boss.kind!=='snowman'&&(boss.iceCool||0)<=0){
+        boss.frostT=0.9; boss.iceCool=2.4; boss.flash=0.3; sfx('freeze');
+        burst(boss.x+boss.w/2,boss.y+24,'#bde8ff',18,170);
+      }
+      return false;
+    }
+    var used=false;
+    enemies.forEach(function(e){
+      if(used||e.dead||!e.active) return;
+      if(!overlap(b,e)) return;
+      used=true;
+      if(isSnowmanWalker(e)){
+        /* normal snowmen are not affected (pending pic's word) */
+        burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break');
+      }else if(e.state==='frozen'||e.state==='frozenslide'){
+        shatterFrozen(e,0); /* a second ice ball shatters the block */
+      }else freezeEnemy(e);
+    });
+    if(used) return false;
+    if(b.y>ROWS*TILE+60||Math.abs(b.x-(player?player.x:0))>VW*2.2) return false;
+    return true;
+  });
+}
+function drawIceBalls(){
+  iceBalls.forEach(function(b){
+    var x=b.x+8-cam.x, y=b.y+8-cam.y;
+    if(x<-40||x>VW+40) return;
+    circle(x,y,9,'rgba(159,212,242,0.95)');
+    circle(x-3,y-3,5,'#e8f6ff');
+    ctx.strokeStyle='#6ea8cf'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(x,y,8,0,6.283); ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=1.6;
+    for(var i=0;i<3;i++){
+      var a=b.rot+i*2.1;
+      ctx.beginPath();
+      ctx.moveTo(x+Math.cos(a)*2,y+Math.sin(a)*2);
+      ctx.lineTo(x+Math.cos(a)*7,y+Math.sin(a)*7); ctx.stroke();
+    }
+  });
+}
+
 function updateEnemies(dt){
   enemies.forEach(function(e){
     if(e.dead){ if(e.squash>0) e.squash-=dt; return; }
@@ -3562,7 +3696,39 @@ function updateEnemies(dt){
     if(!e.active){
       if(e.x<cam.x+VW+40&&e.x>cam.x-80) e.active=true; else return;
     }
-    if(e.state==='shell'){
+    if(e.state==='frozen'||e.state==='frozenslide'){
+      e.frozenT-=dt;
+      if(e.frozenT<=0&&!(player&&overlap(player,e))){ meltFrozen(e); }
+      else{
+        if(e.state==='frozen') e.vx=0;
+        var underwaterFrozen=(courseIdx===7&&e.y>12*TILE&&e.y<89*TILE);
+        e.vy=underwaterFrozen?Math.min(e.vy+260*dt,70)
+                              :Math.min(e.vy+1800*dt,620);
+        var fh=moveCollide(e,dt,false);
+        if(e.state==='frozenslide'){
+          if(fh.left||fh.right){ shatterFrozen(e,(e.chain||0)+1); }
+          else{
+            /* a sliding ice block defeats the first enemy it meets
+               and shatters on the spot */
+            enemies.some(function(o){
+              if(o!==e&&!o.dead&&o.state!=='frozenslide'&&overlap(e,o)){
+                if(o.state==='frozen') shatterFrozen(o,0);
+                else{ o.dead=true; o.squash=0.4; sfx('kick');
+                  burst(o.x+12,o.y+12,'#bde8ff',10,130); }
+                e.chain=(e.chain||0)+1; chainAward(e.chain-1,o.x+12,o.y-4);
+                shatterFrozen(e,e.chain+1);
+                return true;
+              }
+              return false;
+            });
+          }
+        }
+        if(courseIdx===9&&e.onGround){
+          var fTx=Math.floor((e.x+e.w/2)/TILE);
+          if(fTx>=SLOPE_X0&&fTx<=SLOPE_X1) e.y=slopeSurfaceY(e.x+e.w/2)-e.h;
+        }
+      }
+    }else if(e.state==='shell'){
       e.vx=0; e.vy=Math.min(e.vy+1800*dt,620);
       moveCollide(e,dt,false);
       /* a resting shell is not forever: it shakes as a warning,
@@ -3676,6 +3842,31 @@ function updateEnemies(dt){
   if(p.dead||state!=='play') return;
   enemies.forEach(function(e){
     if(e.dead) return;
+    if(e.state==='frozen'||e.state==='frozenslide'){
+      if(!overlap(p,e)) return;
+      var fStomp=p.vy>40&&(p.y+p.h-e.y)<22;
+      if(p.starT>0){ shatterFrozen(e,0); return; }
+      if(fStomp){
+        if(e.state==='frozenslide'){ e.state='frozen'; e.vx=0; }
+        else{
+          e.state='frozenslide'; e.chain=0;
+          e.vx=((p.x+p.w/2<e.x+e.w/2)?1:-1)*300;
+        }
+        sfx('kick');
+        p.vy=p.spinning?-660:(keys.jump?-580:-400); p.sy=p.vy/7.5; p.onGround=false;
+        return;
+      }
+      if(e.state==='frozen'){
+        /* side contact kicks the ice block away, like a shell */
+        e.state='frozenslide'; e.chain=0;
+        e.vx=((p.x+p.w/2<e.x+e.w/2)?1:-1)*300;
+        sfx('kick'); addScore(100,e.x+12,e.y-4);
+        p.x+=(e.vx>0?-3:3);
+        return;
+      }
+      if(p.invuln<=0) hurtPlayer(); /* sliding block coming at Shiro */
+      return;
+    }
     var capeSide=capeSpinSide(p);
     var spikeStomp=e.kind==='spike'&&p.vy>40&&(p.y+p.h-e.y)<20;
     if(capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52&&Math.abs(e.y-p.y)<48){
@@ -4429,6 +4620,18 @@ function drawSnowBoss(){
   });
 }
 function updateBoss(dt){
+  if(boss&&boss.frostT>0){
+    /* bird boss frosted still by an ice ball: no damage from the
+       ball itself, but a head stomp still counts while it is held */
+    boss.frostT-=dt;
+    if(boss.flash>0) boss.flash-=dt;
+    var bp=player;
+    if(state==='play'&&bp&&!bp.dead&&overlap(bp,boss)&&
+       bp.vy>40&&(bp.y+bp.h-boss.y)<32&&boss.invuln<=0){
+      boss.frostT=0; bossHit();
+    }
+    return;
+  }
   if(boss&&boss.kind==='snowman'){ updateSnowBoss(dt); return; }
   /* feather projectiles + ground shockwaves */
   projectiles=projectiles.filter(function(pr){
@@ -4595,7 +4798,7 @@ function updateItems(dt){
       if(it.standingPlat){
         var spl=it.standingPlat;
         it.x+=spl.dx; it.y=spl.y-it.h; it.vy=0; settled=true;
-        if(it.kind!=='feather'){ /* berry walks across the platform */
+        if(it.kind==='berry'||it.kind==='star'){ /* berry/star walk across the platform; feather and ice flower stay put */
           it.x+=it.vx*dt;
           if(it.x+it.w<spl.x+2||it.x>spl.x+spl.w-2){
             it.landed=false; it.standingPlat=null; it.state='fall'; settled=false;
@@ -4607,7 +4810,7 @@ function updateItems(dt){
           var stx=Math.floor(px/TILE);
           return tileSolidAt(stx,sty)||get(stx,sty)==='plat';
         });
-        if(sup){ it.vy=0; settled=(it.kind==='feather'); }
+        if(sup){ it.vy=0; settled=(it.kind==='feather'||it.kind==='iceflower'); }
         else{ it.landed=false; it.state='fall'; }
       }
     }
@@ -4615,7 +4818,7 @@ function updateItems(dt){
       /* stays put until taken */
     }else if(it.state==='rise'){
       it.y-=34*dt;
-      if(it.t>0.75){ it.state='walk'; it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir; }
+      if(it.t>0.75){ it.state='walk'; it.vx=(it.kind==='feather'||it.kind==='iceflower'?0:it.kind==='star'?110:55)*it.dir; }
     }else if(it.kind==='feather'&&it.state==='walk'){
       /* feather drifts down swaying */
       it.vy=Math.min(it.vy+300*dt,55);
@@ -4639,7 +4842,7 @@ function updateItems(dt){
       });
       if(landedTile){
         it.y=fty*TILE-it.h; it.vy=0; it.state='walk'; it.landed=true;
-        it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir;
+        it.vx=(it.kind==='feather'||it.kind==='iceflower'?0:it.kind==='star'?110:55)*it.dir;
       }else{
         for(var pi=0;pi<platforms.length;pi++){
           var pl=platforms[pi];
@@ -4647,7 +4850,7 @@ function updateItems(dt){
              prevBottom<=pl.y+14&&it.y+it.h>=pl.y&&it.y+it.h<=pl.y+28){
             it.y=pl.y-it.h; it.vy=0; it.state='walk'; it.landed=true;
             it.standingPlat=pl;
-            it.vx=(it.kind==='feather'?0:it.kind==='star'?110:55)*it.dir;
+            it.vx=(it.kind==='feather'||it.kind==='iceflower'?0:it.kind==='star'?110:55)*it.dir;
             break;
           }
         }
@@ -4815,7 +5018,7 @@ function update(dt){
     }
     updatePlatforms(dt);
     updatePlayer(dt);
-    if(entranceT<=0){ updateEnemies(dt); updateBoss(dt); updateItems(dt); updatePickups(); updateSnowballs(dt); updateIcicles(dt); }
+    if(entranceT<=0){ updateIceBalls(dt); updateEnemies(dt); updateBoss(dt); updateItems(dt); updatePickups(); updateSnowballs(dt); updateIcicles(dt); }
     musicTick();
   }else if(state==='dead'){
     deadT+=dt;
@@ -6266,8 +6469,9 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+7,sy+13,3,8); ctx.fillRect(sx+23,sy+13,3,8); ctx.fillRect(sx+15,sy+24,3,8);
     R(sx,sy,32,3,'#e89a5a');
     if(th==='snow'||th==='icecave'){ R(sx-1,sy-4,34,6,'#ffffff'); circle(sx+8,sy-4,4,'#ffffff'); circle(sx+23,sy-5,5,'#ffffff'); }
-  }else if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'){
+  }else if(t==='qcoin'||t==='qpower'||t==='qcape'||t==='qice'||t==='qberry'||t==='qstar'){
     var pulse=0.5+0.5*Math.sin(frame*0.12+tx);
+    /* every ? block looks the same, whatever is inside */
     R(sx,sy,32,32,'#f6a609');
     R(sx+2,sy+2,28,28,pulse>0.5?'#ffc93c':'#ffb703');
     R(sx+2,sy+2,28,4,'#ffe08a');
@@ -6448,6 +6652,24 @@ function drawItem(it){
     ctx.closePath(); ctx.fill(); ctx.stroke();
     circle(-3,-2,1.8,'#333'); circle(3,-2,1.8,'#333');
     ctx.restore();
+  }else if(it.kind==='iceflower'){ /* ice flower: pale blue petals, stem and leaves */
+    var sway=Math.sin(it.t*3)*1.6;
+    ctx.strokeStyle='#2e9e6b'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(x+12,y+24); ctx.quadraticCurveTo(x+12+sway,y+17,x+12+sway,y+12); ctx.stroke();
+    ctx.fillStyle='#37b24d';
+    ctx.beginPath(); ctx.ellipse(x+7,y+20,5,2.6,-0.6,0,6.283); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(x+17,y+21,5,2.6,0.6,0,6.283); ctx.fill();
+    for(var pi2=0;pi2<6;pi2++){
+      var pa=pi2*Math.PI/3+Math.sin(it.t*2)*0.08;
+      ctx.fillStyle=pi2%2?'#a8dcf5':'#d6f0fd';
+      ctx.beginPath();
+      ctx.ellipse(x+12+sway+Math.cos(pa)*7,y+9+Math.sin(pa)*7,5.4,3.8,pa,0,6.283);
+      ctx.fill();
+      ctx.strokeStyle='#6ea8cf'; ctx.lineWidth=1.2; ctx.stroke();
+    }
+    circle(x+12+sway,y+9,4.6,'#fff7dd');
+    circle(x+10.6+sway,y+8,1.1,'#333'); circle(x+13.4+sway,y+8,1.1,'#333');
+    circle(x+12+sway,y+11,1.4,'#7fd4f7');
   }else{ /* feather */
     ctx.save(); ctx.translate(x+12,y+12); ctx.rotate(Math.sin(it.t*4)*0.35);
     ctx.fillStyle='#fff8e1';
@@ -6458,7 +6680,7 @@ function drawItem(it){
     ctx.restore();
   }
 }
-function drawEnemy(e){
+function drawEnemyBody(e){
   var x=e.x-cam.x, y=e.y-cam.y;
   if(e.dead){
     if(e.squash<=0) return;
@@ -6620,6 +6842,41 @@ function drawEnemy(e){
     circle(hx+e.dir*2,y+10,1.8,'#222');
     circle(hx+e.dir*3,y+15,2,'#f4a7b9');
   }
+}
+
+function drawEnemy(e){
+  if((e.state==='frozen'||e.state==='frozenslide')&&!e.dead){
+    var fx=e.x-cam.x, fy=e.y-cam.y;
+    var warn=e.frozenT<1?Math.sin(frame*1.4)*1.6:0; /* shakes before melting */
+    fx+=warn;
+    drawEnemyBody(e);
+    /* translucent ice block around the enemy, with a bright rim,
+       inner facets and a snowflake so the frozen state reads at once */
+    ctx.fillStyle='rgba(168,220,245,0.27)';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(fx-3,fy-3,e.w+6,e.h+6,7); else ctx.rect(fx-3,fy-3,e.w+6,e.h+6);
+    ctx.fill();
+    ctx.strokeStyle='rgba(232,246,255,0.95)'; ctx.lineWidth=2.6;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(fx-3,fy-3,e.w+6,e.h+6,7); else ctx.rect(fx-3,fy-3,e.w+6,e.h+6);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(110,168,207,0.75)'; ctx.lineWidth=1.6;
+    ctx.beginPath();
+    ctx.moveTo(fx+3,fy+e.h-4); ctx.lineTo(fx+e.w*0.45,fy+5);
+    ctx.lineTo(fx+e.w-3,fy+e.h*0.55); ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    ctx.beginPath(); ctx.ellipse(fx+7,fy+6,6,3,-0.6,0,6.283); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.95)'; ctx.lineWidth=1.8; ctx.lineCap='round';
+    var scx=fx+e.w/2, scy=fy+9;
+    for(var si2=0;si2<3;si2++){
+      var sa2=si2*Math.PI/3;
+      ctx.beginPath();
+      ctx.moveTo(scx-Math.cos(sa2)*6,scy-Math.sin(sa2)*6);
+      ctx.lineTo(scx+Math.cos(sa2)*6,scy+Math.sin(sa2)*6); ctx.stroke();
+    }
+    return;
+  }
+  drawEnemyBody(e);
 }
 
 function drawShadowMark(wx,wy,r,hot,frac){
@@ -6815,8 +7072,8 @@ function drawShiro(p){
   ctx.beginPath(); ctx.ellipse(armX,armY,6.5,4.6,p.gliding?-0.5:0.5,0,6.283); ctx.fill();
   ctx.strokeStyle='#e5cfa3'; ctx.stroke();
   ctx.beginPath(); ctx.ellipse(armsOut?-18:-11,armsOut?-bodyH+2:by+13-armSwing*0.4,6,4.4,-0.5,0,6.283); ctx.fill(); ctx.stroke();
-  /* scarf knot when powered */
-  if(big){ R(-7,by+1,15,5,'#42a5f5'); R(-9,by+4,5,9,'#1e88e5'); }
+  /* scarf knot when powered (pale ice blue in ice form) */
+  if(big){ R(-7,by+1,15,5,p.form==='ice'?'#a8dcf5':'#42a5f5'); R(-9,by+4,5,9,p.form==='ice'?'#6ea8cf':'#1e88e5'); }
   /* head */
   var hy=by-headR+7;
   /* ears */
@@ -6849,6 +7106,21 @@ function drawShiro(p){
   ctx.stroke();
   circle(-headR+4,hy+7,3.2,'rgba(244,167,185,0.85)');
   circle(headR-1,hy+7,3,'rgba(244,167,185,0.85)');
+  if(p.form==='ice'){
+    /* ice flower worn on the head, with drifting sparkles */
+    for(var fpi=0;fpi<6;fpi++){
+      var fpa=fpi*Math.PI/3;
+      ctx.fillStyle=fpi%2?'#7fc4ec':'#c4e9fb';
+      ctx.beginPath();
+      ctx.ellipse(-headR+2+Math.cos(fpa)*5,hy-headR+2+Math.sin(fpa)*5,4.2,3,fpa,0,6.283);
+      ctx.fill();
+    }
+    circle(-headR+2,hy-headR+2,3,'#fff7dd');
+    if(frame%5===0&&state==='play')
+      particles.push({x:p.x+Math.random()*24,y:p.y+Math.random()*p.h,
+        vx:(Math.random()-0.5)*24,vy:-18-Math.random()*24,t:0,life:0.55,
+        color:'rgba(196,233,251,0.95)',size:2.2});
+  }
   ctx.restore();
 }
 
@@ -9797,6 +10069,20 @@ function draw(){
     if(x>-50&&x<VW+50) drawEnemy(e);
   });
   drawProjectiles();
+  drawIceBalls();
+  if(boss&&boss.frostT>0&&boss.kind!=='snowman'){
+    var bfx=boss.x-cam.x, bfy=boss.y-cam.y;
+    ctx.fillStyle='rgba(168,220,245,0.38)';
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bfx-6,bfy-8,boss.w+12,boss.h+14,12);
+    else ctx.rect(bfx-6,bfy-8,boss.w+12,boss.h+14);
+    ctx.fill();
+    ctx.strokeStyle='rgba(232,246,255,0.95)'; ctx.lineWidth=3;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(bfx-6,bfy-8,boss.w+12,boss.h+14,12);
+    else ctx.rect(bfx-6,bfy-8,boss.w+12,boss.h+14);
+    ctx.stroke();
+  }
   if(pipeWarp){
     ctx.save();
     ctx.beginPath();
@@ -10623,6 +10909,8 @@ window.SHIRO_GAME={
   get bigCoins(){return bigGot;},
   get reserve(){return reserve;},
   get itemCount(){return items.length;},
+  get iceBalls(){return iceBalls.map(function(b){return {x:b.x,y:b.y,vx:b.vx,vy:b.vy,underwater:b.underwater};});},
+  get items(){return items.map(function(it){return {kind:it.kind,x:it.x,y:it.y,state:it.state,fromReserve:!!it.fromReserve};});},
   get signs(){return SIGNS.map(function(s){return {tx:s.tx,text:s.lines.join('')};});},
   get activeSignText(){var s=activeSign();return s?s.lines.join(''):null;},
   tileAt:function(tx,ty){return get(tx,ty);},
@@ -10803,7 +11091,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "氷の花を取ると氷の姿！": "An ice flower gives you ice form!", "ダッシュボタンで氷の玉を撃てるよ。": "Press dash to throw ice balls.", "凍った敵は踏むと滑っていくよ。": "Stomp a frozen enemy to slide it.", "氷の花!": "Ice Flower!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
