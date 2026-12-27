@@ -9230,6 +9230,17 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       if(legs.length) return legs;
     }
   }
+  /* 2-7 <-> 3-1: both directions walk the drawn roads exactly --
+     east under the arena on the snow map, in from the left edge
+     on the town map, and the same two stretches in reverse */
+  if(dest&&fromCourse===10&&dest.x===790&&dest.y===206)
+    return [{a:from,c:{x:640,y:210},c2:{x:710,y:210},b:n}];
+  if(!dest&&fromCourse===11&&toCourse===10&&from.x===790)
+    return [{a:from,c:{x:710,y:210},c2:{x:640,y:210},b:n}];
+  if(dest&&fromCourse===11&&dest.x===-30)
+    return [{a:from,c:{x:96,y:206},c2:{x:50,y:220},b:n}];
+  if(!dest&&fromCourse===10&&toCourse===11&&from.x===-30)
+    return [{a:from,c:{x:50,y:220},c2:{x:96,y:206},b:n}];
   if(dest&&toCourse===8) return [{a:from,c:{x:120,y:300},c2:{x:190,y:180},b:n}]; /* climb up to the wall */
   if(dest&&fromCourse===6&&toCourse===6) return [{a:from,c:{x:420,y:90},c2:{x:422,y:56},b:n}]; /* steep falls climb */
   var cx=(from.x+n.x)/2, cy=Math.min(196,Math.max(from.y,n.y)+56);
@@ -9393,12 +9404,21 @@ function selectBranch(dir){
     if(state==='title') refreshMapOverlay();
     return;
   }
-  var target=(dir==='up'?6:5);
-  if(selectedCourse!==4||!courseVisible(target)){ sfx('bump'); return; }
-  var fromPos=mapShiroPos();
+  /* up/down undo each other on both branches: 2-1 down to the
+     cave and on down to the lake, up walks back; 2-1 up to the
+     falls, down walks back */
+  var branchTarget=null;
+  if(dir==='down'&&selectedCourse===4) branchTarget=5;
+  else if(dir==='down'&&selectedCourse===5&&courseVisible(7)) branchTarget=7;
+  else if(dir==='up'&&selectedCourse===7) branchTarget=5;
+  else if(dir==='up'&&selectedCourse===5) branchTarget=4;
+  else if(dir==='up'&&selectedCourse===4) branchTarget=6;
+  else if(dir==='down'&&selectedCourse===6) branchTarget=4;
+  if(branchTarget===null||!courseVisible(branchTarget)){ sfx('bump'); return; }
+  var fromPos=mapShiroPos(), branchFrom=selectedCourse;
   mapStopPos=null;
-  selectedCourse=target;
-  startMapWalk(fromPos,null,null,4);
+  selectedCourse=branchTarget;
+  startMapWalk(fromPos,null,null,branchFrom);
   if(state==='title') refreshMapOverlay();
 }
 /* Inside the spatial rift: darkness, stars that belong somewhere
@@ -10502,12 +10522,22 @@ function selectCourse(i){
       /* right from the 2-7 boss crosses to world 3 (town) */
       mapRift=false; mapStopPos=null;
       startMapWalk(fromPos,{x:790,y:206},
-        {stage:2,course:11,from:{x:-24,y:190}},10);
+        {stage:2,course:11,from:{x:-30,y:214},fromCourse:10},10);
       if(state==='title') refreshMapOverlay();
       return;
     }
     if(d0>0||selectedCourse!==4){ sfx('bump'); return; }
     /* left from 2-1 falls through to the stage crossing below */
+  }
+  if(selectedStage===2&&selectedCourse===11&&i<selectedCourse){
+    /* left from 3-1 walks back out along the town road, then
+       west under the arena on the snow map into the 2-7 node --
+       the same road, in reverse, as coming in */
+    mapRift=false; mapStopPos=null;
+    startMapWalk(fromPos,{x:-30,y:214},
+      {stage:1,course:10,from:{x:790,y:206},fromCourse:11},11);
+    if(state==='title') refreshMapOverlay();
+    return;
   }
   var list=stageCourses(selectedStage);
   var pos=list.indexOf(selectedCourse);
