@@ -891,6 +891,8 @@ const T={
   guardianQuiet:"守護者は 静かに 眠り、北の部屋への道が 開いている。",
   chartGet:["守護者は 砕けて、光の粒に なった…。北の部屋への道が 開いた！","🗺 星図のかけらを 手に入れた！ 北の城への道が 描かれている。","ルナ「やった！ 星読みの翁に 見せに行こう！」"],
   astroChart:["星読みの翁「おお、星図のかけらじゃ！ これで北の城への道が 読める」","星読みの翁「ルナよ、星の加護を 授けよう。もんにも 薬草を 持たせる」","⭐ ルナのMPが 4 あがった！ 🌿 やくそうを 2つ もらった！"],
+  chartGetSolo:["守護者は 砕けて、光の粒に なった…。北の部屋への道が 開いた！","🗺 星図のかけらを 手に入れた！ 北の城への道が 描かれている。"],
+  astroChartSolo:["星読みの翁「おお、星図のかけらじゃ！ これで北の城への道が 読める」","星読みの翁「薬草を 持たせる。ルナにも 会って行きなされ」","🌿 やくそうを 2つ もらった！"],
   astroChartDone:["星読みの翁「星図の道は、星見台跡の 北へ 続いておる」","星読みの翁「支度を整えてから 進むのじゃぞ」"],
   chestCape:"宝箱を あけた！ 🧣 ほしのマントを 手に入れた！ ぼうぎょが 3 あがった！",
   innTitle:"🛏 ほしぞら宿屋",innGreet:"宿屋「一泊 10ゴールドで、HPとMPが 全回復するよ。泊まるかい？」",
@@ -900,7 +902,7 @@ const T={
   boughtHerb:"やくそうを 買った！",boughtBrace:"てつのうでわを 身につけた！ こうげきが 2 あがった！",boughtCape:"まもりのマントを 身につけた！ ぼうぎょが 2 あがった！",
   owned:"（所持済み）",noGold:"ゴールドが たりない…",closeShop:"やめる",
   lunaAtk:"ルナは ほしくずを となえた！",lunaHeal:"ルナは ほしのしずくを となえた！",
-  lunaDown:"ルナは たおれてしまった…",lunaLevel:l=>"ルナのレベルが "+l+"に あがった！",
+  lunaDown:"ルナは たおれてしまった…",fullHp:"HPは まんたんだ！",lunaLevel:l=>"ルナのレベルが "+l+"に あがった！",
   wakeStarry:["……気がつくと、ほしぞら町の宿屋に 運ばれていた。","宿屋「目を覚ましたね。無理は しないでおくれ」"],
   wake:["……気がつくと、もんのまちに 戻っていた。","長老「おお、目を覚ましたか。無理は するでないぞ」"],
   appear:n=>n+"が あらわれた！",attack:"{name}の こうげき！",spell:"{name}は ひかりを となえた！",
@@ -960,6 +962,8 @@ const T={
   guardianQuiet:"The guardian sleeps quietly, and the way to the north chamber stands open.",
   chartGet:["The guardian crumbles into motes of light... The way to the north chamber is open!","🗺 Got the Star Chart Fragment! It shows the road to the north castle.","Luna: We did it! Let's show the Stargazer!"],
   astroChart:["Stargazer: Oh! The star chart fragment! Now I can read the road to the north castle.","Stargazer: Luna, receive the stars' blessing. And herbs for you, Mon.","⭐ Luna's MP rose by 4! Got 2 🌿 herbs!"],
+  chartGetSolo:["The guardian crumbles into motes of light... The way to the north chamber is open!","🗺 Got the Star Chart Fragment! It shows the road to the north castle."],
+  astroChartSolo:["Stargazer: Oh! The star chart fragment! Now I can read the road to the north castle.","Stargazer: Take these herbs. And do meet Luna before you go.","Got 2 🌿 herbs!"],
   astroChartDone:["Stargazer: The chart's road runs north beyond the old observatory.","Stargazer: Prepare well before you go."],
   chestCape:"Opened the chest! Got the 🧣 Star Cape! Defense rose by 3!",
   innTitle:"🛏 Starry Inn",innGreet:"Innkeeper: 10 gold a night, and HP and MP fully recover. Stay with us?",
@@ -969,7 +973,7 @@ const T={
   boughtHerb:"Bought a herb!",boughtBrace:"Equipped the Iron Bracelet! Attack rose by 2!",boughtCape:"Equipped the Guardian Cape! Defense rose by 2!",
   owned:" (owned)",noGold:"Not enough gold...",closeShop:"Leave",
   lunaAtk:"Luna casts Stardust!",lunaHeal:"Luna casts Star Drop!",
-  lunaDown:"Luna has fallen...",lunaLevel:l=>"Luna reached level "+l+"!",
+  lunaDown:"Luna has fallen...",fullHp:"HP is already full!",lunaLevel:l=>"Luna reached level "+l+"!",
   wakeStarry:["...You wake up at the inn in Starry Town.","Innkeeper: You're awake. Please, do not push yourself."],
   wake:["...You wake up back in Mon Town.","Elder: Oh, you are awake. Do not push yourself."],
   appear:n=>"A "+n+" appeared!",attack:"{name} attacks!",spell:"{name} casts Hikari!",
@@ -995,7 +999,7 @@ function heroName(){return hero.name||T[lang].hero;}
 function fillName(s){return String(s).split('{name}').join(heroName());}
 // story flags (Day 3 lantern/chests, Day 4 starGate/equip/luna; old saves backfilled)
 function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarry:false,equip:{},lastTown:'town',subquest:'none',starChart:false,chartReported:false,guardianDown:false,
-  luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10}};}
+  luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10,mpBonus:0}};}
 let flags=freshFlags();
 function normalizeFlags(f){
   const base=freshFlags();if(!f)return base;
@@ -1004,6 +1008,17 @@ function normalizeFlags(f){
   /* first subquest (grandma's brooch); old saves start at 'none' */
   if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
   out.luna=Object.assign(base.luna,f.luna||{});
+  /* The Stargazer's +4 MP blessing for Luna: keep it across level-ups.
+     Older saves have no mpBonus; if the chart was already reported and
+     Luna had joined, restore the blessing (it used to vanish on her
+     next level-up, even lowering her max MP). */
+  if(typeof out.luna.mpBonus!=='number'||!(out.luna.mpBonus>=0))
+    out.luna.mpBonus=(out.chartReported&&out.luna.joined)?4:0;
+  if(out.luna.joined){
+    const wantMp=lunaStats(out.luna.lv).maxmp+out.luna.mpBonus;
+    if(out.luna.maxmp<wantMp){out.luna.maxmp=wantMp;
+      if(out.luna.mp>out.luna.maxmp)out.luna.mp=out.luna.maxmp;}
+  }
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
 }
@@ -1433,7 +1448,7 @@ function interact(){
       const lx=n.x,ly=n.y,ldir=n.dir;
       showMsg(T[lang].lunaJoin,()=>{
         const lv=Math.max(2,hero.lv),st=lunaStats(lv);
-        flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp,maxmp:st.maxmp};
+        flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp,maxmp:st.maxmp,mpBonus:0};
         trail.length=0;
         trail.push({x:lx,y:ly,dir:ldir});
         trail.push({x:player.x,y:player.y,dir:player.dir});
@@ -1442,8 +1457,10 @@ function interact(){
     }
     if(n.key==='astro'&&flags.starChart&&!flags.chartReported){
       flags.chartReported=true;hero.herbs+=2;
-      if(flags.luna.joined){flags.luna.maxmp+=4;flags.luna.mp=flags.luna.maxmp;}
-      updateHud();showMsg(T[lang].astroChart,()=>{se.level();save();});return;
+      if(flags.luna.joined){flags.luna.mpBonus=(flags.luna.mpBonus||0)+4;
+        flags.luna.maxmp+=4;flags.luna.mp=flags.luna.maxmp;}
+      updateHud();showMsg(flags.luna.joined?T[lang].astroChart:T[lang].astroChartSolo,
+        ()=>{se.level();save();});return;
     }
     if(n.key==='inn'){openShop('inn');return;}
     if(n.key==='shop'){openShop('shop');return;}
@@ -1495,7 +1512,8 @@ function interact(){
   else if(t==='M')showMsg([T[lang].mural]);
   else if(t==='A'){
     if(flags.guardianDown)showMsg([T[lang].guardianQuiet]);
-    else showMsg(T[lang].guardian,()=>startBattle('golem',{boss:true}));
+    else showMsg(flags.luna.joined?T[lang].guardian:[T[lang].guardian[0]],
+      ()=>startBattle('golem',{boss:true}));
   }
   else if(t==='C'&&!flags.lantern)showMsg([T[lang].cave]);
   else if(t==='T'){
@@ -1585,17 +1603,17 @@ function renderMenu(msg){
   hl.textContent=ja?'🌿 ルナに使う':'🌿 Heal LUNA';
   hl.style.display=L.joined?'':'none'; // no Luna button before she joins
   hm.disabled=hero.herbs<1||hero.hp>=hero.maxhp;
-  hl.disabled=hero.herbs<1||!L.joined||L.hp<=0||L.hp>=L.maxhp;
+  hl.disabled=hero.herbs<1||!L.joined||L.hp>=L.maxhp; /* a herb also revives a downed Luna */
   $('menuClose').textContent=ja?'とじる':'Close';
 }
 function useHerb(who){
   if(!menuOpen||hero.herbs<1)return false;
   const target=who==='luna'?flags.luna:hero;
-  if(who==='luna'&&(!flags.luna.joined||flags.luna.hp<=0))return false;
+  if(who==='luna'&&!flags.luna.joined)return false;
   if(target.hp>=target.maxhp)return false;
   hero.herbs--;
-  const heal=Math.min(18,target.maxhp-target.hp); // same as in battle
-  target.hp+=heal;se.heal();updateHud();save();
+  const heal=Math.min(18,target.maxhp-Math.max(0,target.hp)); // same as in battle; revives Luna from 0
+  target.hp=Math.max(0,target.hp)+heal;se.heal();updateHud();save();
   renderMenu((lang==='ja'?'🌿 やくそうを 使った！ ':'🌿 Used a herb! ')+
     (who==='luna'?(lang==='ja'?'ルナ':'LUNA'):heroName())+
     (lang==='ja'?'の HPが '+heal+' かいふくした！':' recovered '+heal+' HP!'));
@@ -1862,7 +1880,8 @@ function paintMenu(){
   document.querySelectorAll('#bmenu button').forEach((b,i)=>{
     b.classList.toggle('sel',battle&&i===battle.sel);
     b.disabled=!battle||battle.phase!=='menu'||
-      (b.dataset.cmd==='spell'&&hero.mp<3)||(b.dataset.cmd==='item'&&hero.herbs<1);
+      (b.dataset.cmd==='spell'&&hero.mp<3)||
+      (b.dataset.cmd==='item'&&(hero.herbs<1||hero.hp>=hero.maxhp));
   });
 }
 const CMDS=['attack','spell','item','flee'];
@@ -1895,6 +1914,7 @@ async function doCmd(cmd){
   }
   if(cmd==='item'){
     if(hero.herbs<1){bmsg(T[lang].noitem);await wait(700);showMenu();return;}
+    if(hero.hp>=hero.maxhp){bmsg(T[lang].fullHp);await wait(700);showMenu();return;}
     hero.herbs--;const heal=Math.min(18,hero.maxhp-hero.hp);hero.hp+=heal;
     bmsg(T[lang].item+' '+T[lang].heal(heal));se.heal();
     popup(150,250,'+'+heal,'#57e389');burst(150,300,'#57e389',12);updateHud();
@@ -1999,7 +2019,7 @@ async function victory(){
     L.exp+=B.exp;
     while(L.exp>=expNext(L.lv)){
       L.exp-=expNext(L.lv);L.lv++;
-      const st=lunaStats(L.lv);L.maxhp=st.maxhp;L.maxmp=st.maxmp;
+      const st=lunaStats(L.lv);L.maxhp=st.maxhp;L.maxmp=st.maxmp+(L.mpBonus||0);
       L.hp=Math.min(L.maxhp,L.hp+8);L.mp=L.maxmp;
       bmsg(T[lang].lunaLevel(L.lv));se.level();updateHud();
       burst(268,280,'#a5c8ff',24);
@@ -2010,7 +2030,8 @@ async function victory(){
   endBattle('win');
   if(wasBoss&&!flags.guardianDown){
     flags.guardianDown=true;flags.starChart=true;save();
-    showMsg(T[lang].chartGet,()=>{se.level();save();});
+    showMsg(flags.luna.joined?T[lang].chartGet:T[lang].chartGetSolo,
+      ()=>{se.level();save();});
   }
 }
 async function defeat(){
