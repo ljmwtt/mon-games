@@ -1671,11 +1671,12 @@ function startGame(fresh){
     {const rows=MAPS[curMap];
      if(!(player.x>=0&&player.x<rows[0].length))player.x=rows[0].length/2;
      if(!(player.y>=0&&player.y<rows.length))player.y=rows.length/2;
-     if(solid.has(tileAt(player.x,player.y))&&
-        !(tileAt(player.x,player.y)==='A'&&flags.guardianDown)){
+     if((solid.has(tileAt(player.x,player.y))&&
+        !(tileAt(player.x,player.y)==='A'&&flags.guardianDown))||
+        curNpcs().some(n=>Math.abs(n.x-player.x)<.35&&Math.abs(n.y-player.y)<.35)){
        let best=null,bd=1e9;
        for(let ty=0;ty<rows.length;ty++)for(let tx=0;tx<rows[0].length;tx++){
-         if(solid.has(rows[ty][tx])&&!(rows[ty][tx]==='A'&&flags.guardianDown))continue;
+         if(blocked(tx+.5,ty+.5))continue;
          const dd=(tx+.5-player.x)**2+(ty+.5-player.y)**2;
          if(dd<bd){bd=dd;best=[tx+.5,ty+.5];}}
        if(best){player.x=best[0];player.y=best[1];}}}
