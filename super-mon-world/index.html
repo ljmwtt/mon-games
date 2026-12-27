@@ -94,7 +94,8 @@
     .pad.jump{width:62px;height:64px;font-size:12px}
     .pad.spin,.pad.run{font-size:11px}
     .pad.down{width:44px;height:48px;font-size:17px}
-    #controls .dpad{grid-template-columns:52px 44px 52px;grid-template-rows:48px 56px 48px}
+    #controls .cluster.dpad{grid-template-columns:44px 44px 44px;grid-template-rows:44px 44px 44px;margin-left:10px}
+    #controls .cluster.dpad .pad{width:62px;height:62px;font-size:24px}
     .cluster{gap:5px}
     #controls{padding:8px 8px 10px;gap:4px}
     #util button{min-width:36px;height:36px;padding:0 7px;font-size:13px}
@@ -115,6 +116,7 @@
   }
   @media (min-aspect-ratio:1/1){
     #controls{align-items:center;padding:0 14px}
+    #controls .dpad{margin-bottom:12px}
     #controls .cluster{flex-direction:column;align-items:center}
   }
 
@@ -130,7 +132,10 @@
     #saveBtn{transform:scale(.8);margin-top:-34px}
   }
 
-  .dpad{display:grid;grid-template-columns:68px 54px 68px;grid-template-rows:54px 68px 54px;gap:4px;align-items:center;position:relative;touch-action:none}
+  .dpad{display:grid;grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px;gap:0;align-items:center;position:relative;touch-action:none;margin-left:11px}
+  /* buttons are wider than their grid cells (diameter = cell x sqrt2)
+     so diagonal neighbours touch each other while the centre stays empty */
+  #controls .dpad .pad{width:74px;height:74px;font-size:28px;justify-self:center;align-self:center}
   /* wide touch area around the cross, for diagonal (two-direction) input */
   .dpad::before{content:'';position:absolute;inset:-30px;border-radius:24px}
   .dpad .pad{position:relative;z-index:1}
@@ -207,13 +212,20 @@
     #bigBtn{min-height:54px;padding:11px 40px;font-size:20px}
   }
   @media (max-aspect-ratio:1/1) and (min-width:431px){
-    .dpad{grid-template-columns:64px 56px 64px;grid-template-rows:56px 64px 56px}
+    .dpad{grid-template-columns:52px 52px 52px;grid-template-rows:52px 52px 52px}
+    #controls .dpad .pad{width:74px;height:74px;font-size:28px}
     .abtns{grid-template-columns:repeat(2,72px);grid-template-rows:72px 72px}
     .pad{width:64px;height:64px;font-size:25px}
     .pad.down{width:56px;height:56px;font-size:21px}
     .pad.jump{width:72px;height:72px;font-size:14px}
     .pad.spin{width:72px;height:72px;font-size:14px}
     .pad.run{width:72px;height:72px;font-size:14px}
+  }
+  /* very narrow screens: keep the wide d-pad reaction area clear of
+     the spin/jump/dash buttons on the right */
+  @media (max-width:360px){
+    #controls .cluster.dpad{grid-template-columns:40px 40px 40px;grid-template-rows:40px 40px 40px;margin-left:9px}
+    #controls .cluster.dpad .pad{width:57px;height:57px;font-size:22px}
   }
   /* map panel always fits the screen; start never sits under the
      bottom-left stage-select button, even with browser bars showing */
