@@ -1384,6 +1384,40 @@ var BASS_MENU_SNOW=[98,0,0,0,147,0,0,0, 82,0,0,0,123,0,0,0,
                     98,0,0,0,147,0,0,0, 110,0,0,0,82,0,0,0,
                     98,0,0,0,147,0,0,0, 82,0,0,0,110,0,0,0,
                     131,0,0,0,147,0,0,0, 98,0,0,0,0,0,0,0];
+/* Original town map loop (G major, 6/8, composed for this game):
+   eight bars of six steps (48 steps, not 64) for the canal town.
+   A low root and fifth in each bar rock like a gondola oar, chord
+   notes sway between them, and musicTick adds canal water, an oar
+   splash and a distant bell. */
+var MEL_MENU_TOWN=[587,0,494,587,0,659, 659,0,587,494,0,440,
+                   523,0,659,587,0,523, 587,0,740,659,0,587,
+                   784,0,659,587,0,494, 659,0,587,523,0,494,
+                   440,0,523,587,0,659, 587,0,494,0,392,0];
+var BASS_MENU_TOWN=[98,0,0,147,0,0, 82,0,0,123,0,0,
+                    65,0,0,98,0,0, 73,0,0,110,0,0,
+                    98,0,0,147,0,0, 82,0,0,123,0,0,
+                    110,0,0,165,0,0, 73,0,0,110,0,0];
+var CHORD_MENU_TOWN=[0,494,587,0,587,494, 0,392,494,0,494,392,
+                     0,392,523,0,523,392, 0,370,440,0,440,370,
+                     0,494,587,0,587,494, 0,392,494,0,494,392,
+                     0,440,523,0,523,440, 0,370,440,0,440,370];
+/* Original town course loop (F major, composed for this game):
+   a bright 64-step walk through the shopping streets. musicTick
+   re-strikes each melody note halfway through its step like a
+   mandolin tremolo, plucks offbeat chords, and adds bell-like
+   water echoes over quiet canal noise. */
+var MEL_TOWN=[349,440,523,440,587,523,440,392, 466,587,698,587,523,466,440,0,
+              392,466,587,466,523,466,392,349, 440,523,659,523,587,523,440,0,
+              349,440,523,440,698,659,587,523, 466,587,698,587,659,587,523,466,
+              440,523,587,523,466,440,392,440, 349,392,440,523,587,0,349,0];
+var BASS_TOWN=[87,0,131,0,87,0,131,0, 116,0,175,0,116,0,175,0,
+               98,0,147,0,98,0,147,0, 87,0,131,0,98,0,131,0,
+               87,0,131,0,87,0,131,0, 116,0,175,0,116,0,175,0,
+               98,0,147,0,98,0,147,0, 87,0,131,0,87,0,0,0];
+var CHORD_TOWN={2:[440,523],6:[523,440],10:[466,587],14:[587,466],
+                18:[466,587],22:[587,466],26:[440,523],30:[523,440],
+                34:[440,523],38:[523,440],42:[466,587],46:[587,466],
+                50:[466,587],54:[587,466],58:[440,523],62:[523,440]};
 /* Original opening loop (A minor turning to C major, composed for
    this game): sparse and quiet for the foggy castle, brighter
    arpeggios for the Season Stars, and a hill-like rise as Shiro
@@ -1401,7 +1435,7 @@ function desiredMusicMode(){
   if(state==='opening') return 'opening';
   if(state==='stage') return 'stage-select';
   if(state==='title')
-    return selectedStage===1?'menu-snow':'menu-hill'; /* town map shares the bright hill loop */
+    return selectedStage===1?'menu-snow':(selectedStage===2?'menu-town':'menu-hill');
   if(state!=='play') return '';
   /* Boss music starts only once the gate has closed behind Shiro
      (the boss leaves 'wait'), and stops when the boss is defeated:
@@ -1431,7 +1465,10 @@ function musicTick(){
   var now=AC.currentTime;
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
-    var i=musicStep%64, d=nextNoteAt-now;
+    /* The town map loop is 48 steps (8 bars of 6/8); every other
+       loop is 64 steps. The step count follows the mode so the
+       town loop repeats on its own bar line. */
+    var i=musicStep%(mode==='menu-town'?48:64), d=nextNoteAt-now;
     var mel,bass,stepDur,melType,melVol,bassVol,bassType='triangle';
     if(mode==='opening'){
       mel=MEL_OPENING; bass=BASS_OPENING; stepDur=0.28;
@@ -1445,6 +1482,9 @@ function musicTick(){
     }else if(mode==='menu-snow'){
       mel=MEL_MENU_SNOW; bass=BASS_MENU_SNOW; stepDur=0.32;
       melType='triangle'; melVol=0.035; bassVol=0.04;
+    }else if(mode==='menu-town'){
+      mel=MEL_MENU_TOWN; bass=BASS_MENU_TOWN; stepDur=0.2875;
+      melType='triangle'; melVol=0.04; bassVol=0.045;
     }else if(mode==='boss'||mode==='boss-snow'){
       mel=MEL_BOSS; bass=BASS_BOSS; stepDur=0.145;
       if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
@@ -1452,8 +1492,8 @@ function musicTick(){
       bassType='sawtooth'; bassVol=mode==='boss-snow'?0.04:0.044;
     }else{
       var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
-      mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
-      bass=inPipeCave?BASS_CAVE:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))));
+      mel=inPipeCave?MEL_CAVE:(theme==='town'?MEL_TOWN:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL)))));
+      bass=inPipeCave?BASS_CAVE:(theme==='town'?BASS_TOWN:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS)))));
       var soft=theme!=='hill';
       stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit'||theme==='town')?0.19:0.21)));
       if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
@@ -1486,6 +1526,27 @@ function musicTick(){
         if(i%32===0) musicNoise(d,stepDur*32,0.014,'lowpass',520,true);
         if(i%16===8) tone(2637,stepDur*8,'sine',0.004,null,d,true);
       }
+    }
+    if(mode==='menu-town'){
+      /* chord notes sway between the oar strokes; canal water
+         swells under each bar, the oar splashes on the fifth,
+         and a distant bell sounds at the start and halfway */
+      if(CHORD_MENU_TOWN[i]) tone(CHORD_MENU_TOWN[i],stepDur*0.92,'triangle',0.02,null,d,true);
+      if(i%6===0) musicNoise(d,stepDur*6,0.01,'lowpass',600,true);
+      if(i%6===3) musicNoise(d,0.16,0.012,'bandpass',900);
+      if(i===0) musicBell(784,d,0.012);
+      if(i===24) musicBell(587,d,0.012);
+    }
+    if(mode==='course'&&theme==='town'){
+      /* mandolin tremolo: re-strike the melody halfway through
+         the step; offbeat chord plucks, bell-like water echoes
+         and quiet canal noise underneath */
+      if(mel[i]) tone(mel[i],stepDur*0.42,'triangle',0.02,null,d+stepDur*0.5,true);
+      if(CHORD_TOWN[i]) CHORD_TOWN[i].forEach(function(f){
+        tone(f,stepDur*0.7,'triangle',0.018,null,d,true);
+      });
+      if(i===14||i===46) musicBell(1047,d,0.01);
+      if(i%16===0) musicNoise(d,stepDur*16,0.008,'lowpass',700,true);
     }
     musicStep++;
     nextNoteAt+=stepDur;
