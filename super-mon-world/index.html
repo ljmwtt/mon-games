@@ -94,7 +94,7 @@
     .pad.jump{width:62px;height:64px;font-size:12px}
     .pad.spin,.pad.run{font-size:11px}
     .pad.down{width:44px;height:48px;font-size:17px}
-    #controls .dpad{grid-template-columns:52px 44px 52px;grid-template-rows:56px 56px}
+    #controls .dpad{grid-template-columns:52px 44px 52px;grid-template-rows:48px 56px 48px}
     .cluster{gap:5px}
     #controls{padding:8px 8px 10px;gap:4px}
     #util button{min-width:36px;height:36px;padding:0 7px;font-size:13px}
@@ -111,7 +111,7 @@
     #stage{place-items:start center}
     #controls{position:fixed;left:0;right:0;bottom:0;align-items:flex-end;background:none;border-top:none;padding:8px 10px 30px;z-index:7}
     .cluster{gap:6px}
-    .pad{width:56px;height:56px;font-size:22px}
+    .pad{width:52px;height:56px;font-size:22px}
   }
   @media (min-aspect-ratio:1/1){
     #controls{align-items:center;padding:0 14px}
@@ -130,12 +130,15 @@
     #saveBtn{transform:scale(.8);margin-top:-34px}
   }
 
-  .dpad{display:grid;grid-template-columns:56px 54px 56px;grid-template-rows:56px 56px;gap:4px}
+  .dpad{display:grid;grid-template-columns:68px 54px 68px;grid-template-rows:54px 68px 54px;gap:4px;align-items:center;position:relative;touch-action:none}
+  /* wide touch area around the cross, for diagonal (two-direction) input */
+  .dpad::before{content:'';position:absolute;inset:-30px;border-radius:24px}
+  .dpad .pad{position:relative;z-index:1}
   #btnU,#btnD{justify-self:center}
   #btnU{grid-column:2;grid-row:1}
   #btnL{grid-column:1;grid-row:2}
   #btnR{grid-column:3;grid-row:2}
-  #btnD{grid-column:2;grid-row:2}
+  #btnD{grid-column:2;grid-row:3}
 
   .abtns{display:grid;grid-template-columns:repeat(2,64px);grid-template-rows:64px 64px;gap:4px}
   #btnSpin{grid-column:1;grid-row:1}
@@ -202,7 +205,9 @@
     #overlay p{font-size:13.5px;line-height:1.5}
     #courseNav button{height:38px!important;min-width:56px!important;font-size:18px!important}
     #bigBtn{min-height:54px;padding:11px 40px;font-size:20px}
-    .dpad{grid-template-columns:64px 56px 64px;grid-template-rows:64px 64px}
+  }
+  @media (max-aspect-ratio:1/1) and (min-width:431px){
+    .dpad{grid-template-columns:64px 56px 64px;grid-template-rows:56px 64px 56px}
     .abtns{grid-template-columns:repeat(2,72px);grid-template-rows:72px 72px}
     .pad{width:64px;height:64px;font-size:25px}
     .pad.down{width:56px;height:56px;font-size:21px}
@@ -9140,9 +9145,58 @@ window.SHIRO_GAME={
   var active={}; var jumped={}; var runOrigin={}; var latchAir=false;
   function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
     var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
+  /* Wide d-pad touch area: a finger anywhere in the cross (plus a margin
+     around it) inputs every direction it leans toward, so pressing
+     between up and right inputs up+right together. Sliding the finger
+     updates the directions from its position. The margin stays on the
+     left side of the screen, away from the spin/jump/dash buttons. */
+  var dpadTouches={};
+  function dpadDirsAt(x,y){
+    var el=document.querySelector('.dpad'); if(!el)return null;
+    var r=el.getBoundingClientRect(); if(!r.width||!r.height)return null;
+    var pad=30;
+    if(x<r.left-pad||x>r.right+pad||y<r.top-pad||y>r.bottom+pad)return null;
+    var dx=x-(r.left+r.width/2), dy=y-(r.top+r.height/2);
+    var tx=r.width*0.14, ty=r.height*0.14;
+    return {left:dx<-tx,right:dx>tx,up:dy<-ty,down:dy>ty};
+  }
+  function applyDpad(){
+    var u={left:false,right:false,up:false,down:false},any=false;
+    for(var id in dpadTouches){ any=true;
+      var d=dpadDirsAt(dpadTouches[id].x,dpadTouches[id].y);
+      if(d)for(var k in u)u[k]=u[k]||d[k]; }
+    if(!any)return;
+    var btn={left:'btnL',right:'btnR',up:'btnU',down:'btnD'};
+    for(var k2 in u){ keys[k2]=u[k2];
+      var el=document.getElementById(btn[k2]); if(el)el.classList.toggle('on',u[k2]); }
+  }
+  function dpadTouchStart(e){
+    if(entranceLocked())return;
+    for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      if(dpadDirsAt(t.clientX,t.clientY)){
+        dpadTouches[t.identifier]={x:t.clientX,y:t.clientY}; applyDpad(); } }
+  }
+  function dpadTouchMove(e){
+    for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      if(t.identifier in dpadTouches){
+        dpadTouches[t.identifier]={x:t.clientX,y:t.clientY}; applyDpad(); } }
+  }
+  function dpadTouchEnd(e){
+    for(var i=0;i<e.changedTouches.length;i++){
+      delete dpadTouches[e.changedTouches[i].identifier]; }
+    if(Object.keys(dpadTouches).length)applyDpad();
+    else{ ['left','right','up','down'].forEach(function(k){keys[k]=false;});
+      ['btnL','btnR','btnU','btnD'].forEach(function(id){
+        var el=document.getElementById(id); if(el)el.classList.remove('on'); }); }
+  }
+  document.addEventListener('touchstart',dpadTouchStart,{passive:false});
+  document.addEventListener('touchmove',dpadTouchMove,{passive:false});
+  document.addEventListener('touchend',dpadTouchEnd);
+  document.addEventListener('touchcancel',dpadTouchEnd);
   document.addEventListener('touchmove',function(e){
     if(entranceLocked())return;
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      if(t.identifier in dpadTouches)continue; /* wide d-pad area owns this finger */
       if(!(t.identifier in active))continue;
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       var id=el&&dirs[el.id]?el.id:null;
@@ -9175,6 +9229,7 @@ window.SHIRO_GAME={
   document.addEventListener('touchstart',function(e){
     if(entranceLocked())return;
     for(var i=0;i<e.changedTouches.length;i++){var t=e.changedTouches[i];
+      if(t.identifier in dpadTouches)continue; /* wide d-pad area owns this finger */
       var el=document.elementFromPoint(t.clientX,t.clientY); if(el&&el.closest)el=el.closest('button')||el;
       if(el&&(dirs[el.id]||el.id==='btnJump'||el.id==='btnSpin')){active[t.identifier]=el.id; if(el.id==='btnJump'||el.id==='btnSpin')jumped[t.identifier]=1;
         if(el.id==='btnRun'){runOrigin[t.identifier]=1;slideRunLatch=false;}} /* fresh dash press ends latch */
