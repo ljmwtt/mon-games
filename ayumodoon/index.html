@@ -584,15 +584,24 @@ window.addEventListener("error", function(e){
 });
 
 /* ================= i18n ================= */
-var LANG = "ja";
+/* same source as the page header: ?lang= wins, then the saved
+   mon-lang choice, then Japanese */
+var LANG = (function(){
+  try{
+    var q=new URLSearchParams(location.search).get("lang");
+    if(q==="en"||q==="ja") return q;
+    if(localStorage.getItem("mon-lang")==="en") return "en";
+  }catch(e){}
+  return "ja";
+})();
 var STR = {
   ja:{ tagline:"ナワバリバトル",
     howMoveT:"移動", howMove:"左スティック / WASD",
     howAimT:"視点・照準", howAim:"右スティック左右＋ジャイロ（Yで視点リセット）",
-    howShootT:"撃つ", howShoot:"長押しで発射",
-    howSwimT:"潜る・壁登り", howSwim:"高速移動＆回復。壁も登れる",
-    howBombT:"ボム", howBomb:"ボムボタン / Fキー",
-    howSuperT:"スーパージャンプ", howSuper:"味方へ飛ぶ（Tキー）",
+    howShootT:"撃つ", howShoot:"ZR長押し／発射ボタン長押し",
+    howSwimT:"潜る・壁登り", howSwim:"ZL／Shiftで高速移動＆回復。壁も登れる",
+    howBombT:"ボム", howBomb:"R／ボムボタン / Fキー",
+    howSuperT:"スーパージャンプ", howSuper:"L／Tキーで味方へ飛ぶ",
     weaponLabel:"ぶき", gearLabel:"ギアの色",
     hat:"帽子", clothes:"服", shoes:"靴",
     bomb:"ボム", superJump:"スーパージャンプ", superTitle:"スーパージャンプ先",
@@ -646,10 +655,10 @@ var STR = {
   en:{ tagline:"Turf War",
     howMoveT:"Move", howMove:"Left stick / WASD",
     howAimT:"Camera / Aim", howAim:"Right stick left/right + gyro (Y resets view)",
-    howShootT:"Shoot", howShoot:"Fire button / hold click",
-    howSwimT:"Swim / Climb", howSwim:"Dive in your ink to dash & refill. Swim up walls you painted (Shift)",
-    howBombT:"Bomb", howBomb:"Bomb button / F key",
-    howSuperT:"Super Jump", howSuper:"Fly to an ally (T key)",
+    howShootT:"Shoot", howShoot:"Hold ZR / fire button / click",
+    howSwimT:"Swim / Climb", howSwim:"ZL / Shift: dash, refill, climb your ink",
+    howBombT:"Bomb", howBomb:"R / bomb button / F key",
+    howSuperT:"Super Jump", howSuper:"L / T key: fly to an ally",
     weaponLabel:"WEAPON", gearLabel:"GEAR COLOURS",
     hat:"Hat", clothes:"Top", shoes:"Shoes",
     bomb:"BOMB", superJump:"SUPER JUMP", superTitle:"Super jump to…",
@@ -741,6 +750,11 @@ function applyLang(){
     b.classList.toggle("on",b.getAttribute("data-lang")===LANG);
   });
   document.getElementById("restartBtn").title = T("restart");
+  /* keep the page header in the same language (it is parsed after
+     this script, so it may not exist on the first call) */
+  var back=document.getElementById("mon-back"), title=document.getElementById("mon-title");
+  if(back) back.textContent = LANG==="en" ? "‹ MON-GAMES" : "‹ もんげーむず";
+  if(title) title.textContent = LANG==="en" ? "Ayumodoon" : "アユモドゥーン";
   updateSoundBtn(); updateGyroBtn(); if(typeof updatePadGyroUI==="function") updatePadGyroUI(); lastChargeShown = -1; updateSpecialBtn();
 }
 
@@ -1702,9 +1716,15 @@ function makeFighter(team,idx,isPlayer,weapon,gear){
   return f;
 }
 function resetMatch(){
-  fighters.forEach(function(f){ scene.remove(f.vis.group); });
+  fighters.forEach(function(f){
+    scene.remove(f.vis.group);
+    if(f.superJump&&f.superJump.warn) f.superJump.warn.visible=false;
+  });
   fighters=[]; projectiles.forEach(function(p){ p.mesh.visible=false; }); projectiles=[];
-  rainDrops.forEach(function(d){ d.mesh.visible=false; }); rainDrops=[];
+  rainDrops.forEach(function(d){
+    d.mesh.visible=false;
+    if(d.warn) d.warn.visible=false;
+  }); rainDrops=[];
   bombs.forEach(function(b){ b.mesh.visible=false; if(b.warn)b.warn.visible=false; }); bombs=[];
   wallPaint=[];
   grid.fill(0); counts=[0,0];
@@ -1893,14 +1913,22 @@ function updateBombs(dt){
   for(var i=bombs.length-1;i>=0;i--){
     var b=bombs[i];
     if(b.fuse<0){
+      var px=b.x, py=b.y, pz=b.z;
       b.vy-=22*dt;
       b.x+=b.vx*dt; b.y+=b.vy*dt; b.z+=b.vz*dt;
       b.x=clamp(b.x,-ARENA_W/2+0.5,ARENA_W/2-0.5);
       b.z=clamp(b.z,-ARENA_D/2+0.5,ARENA_D/2-0.5);
-      var gy=groundHeightAt(b.x,b.z,99)+0.36;
       var ob=pointInObstacle(b.x,b.z,0);
+      if(ob&&py<ob.h&&b.y<ob.h){
+        /* entered through the side (or from underneath): bounce off
+           instead of snapping up onto the top face */
+        b.x=px; b.z=pz;
+        b.vx*=-0.35; b.vz*=-0.35;
+        ob=null;
+      }
+      var gy=groundHeightAt(b.x,b.z,99)+0.36;
       if(ob&&b.y<ob.h+0.36&&b.vy<0) gy=Math.max(gy,ob.h+0.36);
-      if(b.y<=gy){
+      if(b.y<=gy&&b.vy<=0){
         b.y=gy; b.fuse=0.85;
         var warn=warnPool[warnIdx]; warnIdx=(warnIdx+1)%warnPool.length;
         warn.material.color.setHex(TEAM[b.team].light);
@@ -1925,7 +1953,8 @@ function updateBombs(dt){
   }
 }
 function startSuperJump(f,tx,tz){
-  if(!f||!f.alive||f.superJump) return;
+  if(!f||!f.alive||f.superJump||state!=="playing") return;
+  f.prevFireHeld=true; /* a held fire button must not flick on landing */
   var d=dist2d(f.x,f.z,tx,tz);
   f.superJump={ t:0, dur:clamp(d/24,0.85,1.9), fx:f.x, fz:f.z, fy:f.y, tx:tx, tz:tz };
   f.swimming=false; f.climbing=false; f.rolling=false; f.charging=false; f.chargeShot=0;
@@ -1948,17 +1977,20 @@ function damage(target,amount,attacker){
   if(target.hp<=0) splatFighter(target,attacker);
 }
 function splatFighter(target,attacker){
+  /* attacker may be null (enemy-ink damage over time): nobody gets
+     the charge or the splat credit, but the fighter still goes down */
   target.alive=false; target.hp=0; target.respawnT=2.4; target.swimming=false;
+  target.charging=false; target.chargeShot=0; target.prevFireHeld=true;
   target.vis.group.visible=false;
-  paintGround(target.x,target.z,3.6,attacker.team,attacker);
+  paintGround(target.x,target.z,3.6,1-target.team,attacker);
   burst(target.x,1.3,target.z,target.team,36,8.5);
-  burst(target.x,1.3,target.z,attacker.team,20,6.5);
-  attacker.charge=clamp(attacker.charge+0.16,0,1);
-  if(attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat"),"#4dd8ff"); }
+  burst(target.x,1.3,target.z,1-target.team,20,6.5);
+  if(attacker) attacker.charge=clamp(attacker.charge+0.16,0,1);
+  if(attacker&&attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat"),"#4dd8ff"); }
   else if(target.isPlayer){ playerStats.deaths++; showBig(T("splatted"),"#ffb03a",950); }
   else if(target.team===0) addFeed(T("allyDown"),"#93c5fd");
   else addFeed(T("enemyDown"),"#fdba74");
-  sfxSplatDeath(attacker.isPlayer);
+  sfxSplatDeath(!!(attacker&&attacker.isPlayer));
 }
 function useSpecial(f){
   if(!f||!f.alive||f.charge<1||state!=="playing") return;
@@ -2838,24 +2870,94 @@ var stageW=window.innerWidth, stageH=window.innerHeight;
 var stickBase=document.getElementById("stickBase");
 var stickKnob=document.getElementById("stickKnob");
 window.addEventListener("keydown",function(e){
+  /* while the sensitivity dialog is open, keys belong to the dialog:
+     arrows must move the focused slider and Enter must not start a
+     match underneath it */
+  var sens=document.getElementById("sensOverlay");
+  if(sens&&!sens.hidden) return;
+  /* super-jump list open: Esc cancels, Tab/Enter/arrows work the
+     list, and game keys do not act behind it */
+  var sup=document.getElementById("superOverlay");
+  if(sup&&!sup.hidden){
+    if(e.key==="Escape"){ sup.hidden=true; e.preventDefault(); }
+    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+      e.preventDefault();
+      var items=Array.prototype.slice.call(
+        sup.querySelectorAll("#superList button:not([disabled])"));
+      var cancel=document.getElementById("superCancel");
+      if(cancel) items.push(cancel);
+      if(items.length){
+        var idx=items.indexOf(document.activeElement);
+        idx=(idx+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+        items[idx].focus();
+      }
+    }
+    return;
+  }
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(e.key)>=0) e.preventDefault();
   keys[e.key.toLowerCase()]=true;
+  /* both Shifts swim; releasing one must not cancel the other */
+  if(e.code==="ShiftLeft"||e.code==="ShiftRight") shiftCodes[e.code]=true;
   if(e.key===" ") tryJump(player);
+  if(e.repeat) return; /* holding a key is one press, not a stream */
   if((e.key==="e"||e.key==="E"||e.key==="q"||e.key==="Q")&&state==="playing") useSpecial(player);
   if((e.key==="f"||e.key==="F")&&state==="playing") throwBomb(player);
   if((e.key==="t"||e.key==="T")&&state==="playing") openSuperJump();
-  if((e.key==="c"||e.key==="C"||e.key==="y"||e.key==="Y")&&state==="playing"&&!e.repeat) resetView();
-  if(e.key==="Enter"&&(state==="menu"||state==="ended")) startMatch();
+  if((e.key==="c"||e.key==="C"||e.key==="y"||e.key==="Y")&&state==="playing") resetView();
+  if(e.key==="Enter"&&(state==="menu"||state==="ended")){
+    /* Enter on a focused button activates that button natively;
+       starting here as well would run startMatch twice (or start
+       when the player only meant to pick a weapon) */
+    var t=e.target;
+    if(t&&(t.tagName==="BUTTON"||t.tagName==="INPUT"||
+           t.tagName==="SELECT"||t.tagName==="TEXTAREA")) return;
+    startMatch();
+  }
 });
-window.addEventListener("keyup",function(e){ keys[e.key.toLowerCase()]=false; });
+var shiftCodes={};
+window.addEventListener("keyup",function(e){
+  keys[e.key.toLowerCase()]=false;
+  if(e.code==="ShiftLeft"||e.code==="ShiftRight"){
+    delete shiftCodes[e.code];
+    keys["shift"]=!!(shiftCodes.ShiftLeft||shiftCodes.ShiftRight);
+  }
+});
+/* losing focus mid-press (alt-tab, notification, tab switch) drops the
+   matching keyup/pointerup, which used to leave movement, fire and
+   swim stuck on when the player came back */
+function releaseAllInput(){
+  keys={}; shiftCodes={};
+  /* a cancelled hold is not a release: drop any charger charge so
+     it does not fire on the next frame */
+  if(typeof player!=="undefined"&&player){
+    player.charging=false; player.chargeShot=0;
+    player.prevFireHeld=false;
+  }
+  btnFire=false; btnSwim=false;
+  pointers={};
+  stickVec={x:0,y:0,mag:0};
+  stickBase.style.display="none";
+  document.querySelectorAll(".ctlBtn.held").forEach(function(b){
+    b.classList.remove("held");
+  });
+}
+window.addEventListener("blur",releaseAllInput);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) releaseAllInput();
+});
 canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 canvas.addEventListener("pointerdown",function(e){
   initAudio();
-  if(state==="intro"){
-    if(introT<introFlyT) introT=introFlyT;   /* tap skips the flyover */
+  if(state==="intro"&&introT<introFlyT) introT=introFlyT; /* tap skips */
+  /* register the pointer during the intro too, so holding through
+     GO fires/drags like a held key or pad button does */
+  if(state!=="playing"&&state!=="intro") return;
+  if(pointers[e.pointerId]&&pointers[e.pointerId].kind==="cam"){
+    /* second mouse button on the same pointer: keep the entry and
+       refresh which buttons are held instead of overwriting fire */
+    pointers[e.pointerId].fire=(e.buttons&1)!==0;
     return;
   }
-  if(state!=="playing") return;
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
   /* convert to stage coordinates: the stick base is drawn inside #stage,
      so it must be placed where the finger actually is on screen */
@@ -2892,6 +2994,11 @@ canvas.addEventListener("pointermove",function(e){
 });
 function endPointer(e){
   var p=pointers[e.pointerId];
+  if(p&&p.kind==="cam"&&e.type==="pointerup"&&e.buttons){
+    /* one mouse button released, another still held: stay registered */
+    p.fire=(e.buttons&1)!==0;
+    return;
+  }
   if(p&&p.kind==="stick"){
     pointers.stick=null;
     stickVec={x:0,y:0,mag:0};
@@ -2907,21 +3014,35 @@ function mouseFiring(){
 }
 function bindHold(id,on,off){
   var elx=document.getElementById(id);
-  var lastX=0,lastY=0;
+  /* track each finger separately: lifting one of two fingers on the
+     fire button must not stop firing, and each finger drags the
+     camera from its own last position */
+  var held={};
+  elx.addEventListener("contextmenu",function(e){ e.preventDefault(); });
   elx.addEventListener("pointerdown",function(e){
+    if(e.pointerType==="mouse"&&e.button!==0) return;
     e.preventDefault(); e.stopPropagation(); initAudio();
-    lastX=e.clientX; lastY=e.clientY;
-    elx.classList.add("held"); on();
+    var first=Object.keys(held).length===0;
+    held[e.pointerId]={x:e.clientX,y:e.clientY};
+    elx.classList.add("held");
+    if(first) on();
     try{ elx.setPointerCapture(e.pointerId); }catch(err){}
   });
   elx.addEventListener("pointermove",function(e){
-    if(state!=="playing"||!elx.classList.contains("held")) return;
-    var mdx=e.clientX-lastX, mdy=e.clientY-lastY;
-    lastX=e.clientX; lastY=e.clientY;
+    var h=held[e.pointerId];
+    if(state!=="playing"||!h) return;
+    var mdx=e.clientX-h.x, mdy=e.clientY-h.y;
+    h.x=e.clientX; h.y=e.clientY;
     if(mdx||mdy) applyCamDelta(-mdx*0.0065,-mdy*0.0052);
   });
   ["pointerup","pointercancel","lostpointercapture"].forEach(function(ev){
-    elx.addEventListener(ev,function(){ elx.classList.remove("held"); off&&off(); });
+    elx.addEventListener(ev,function(e){
+      if(!held[e.pointerId]) return;
+      delete held[e.pointerId];
+      if(Object.keys(held).length===0){
+        elx.classList.remove("held"); off&&off();
+      }
+    });
   });
 }
 bindHold("fireBtn",function(){ btnFire=true; },function(){ btnFire=false; });
@@ -2977,7 +3098,9 @@ function updatePlayer(f,dt){
   var ct=wantSwim?climbTarget(f):null;
   if(ct&&f.y<ct.ob.h-0.05){
     if(!f.climbing) sfxSwim();
+    if(!f.climbing){ f.charging=false; f.chargeShot=0; }
     f.climbing=true; f.swimming=false; f.vy=0;
+    f.prevFireHeld=btnFire||mouseFiring()||!!keys["j"];
     f.heading=Math.atan2(ct.ob.x-f.x,ct.ob.z-f.z);
     f.y=Math.min(ct.ob.h,f.y+dt*5.4);
     f.ink=clamp(f.ink+dt*40,0,100);
@@ -3063,6 +3186,7 @@ function updateFighterCommon(f,dt){
       f.x=p.x; f.z=p.z; f.y=groundHeightAt(p.x,p.z,5); f.vy=0;
       f.hp=100; f.ink=100; f.alive=true; f.invulnT=1.4;
       f.chargeShot=0; f.charging=false; f.rolling=false; f.climbing=false;
+      f.prevFireHeld=true; /* held fire must not flick on respawn */
       f.heading=f.team===0?Math.PI/2:-Math.PI/2;
       f.aimYaw=f.heading;
       if(f.isPlayer){ camYaw=Math.PI/2; camPitch=-0.14; requestGyroRecalibrate();
@@ -3123,11 +3247,7 @@ function updateFighterCommon(f,dt){
   /* enemy ink hurts a little, like standing in the wrong puddle */
   if(state==="playing"&&f.y<=f.groundY+0.06&&!f.swimming&&!f.climbing&&groundTeam(f.x,f.z)===1-f.team&&f.invulnT<=0){
     f.hp-=dt*7; f.hurtT=Math.max(f.hurtT,0.4);
-    if(f.hp<=0){
-      var foe=null;
-      fighters.forEach(function(o){ if(o.team!==f.team&&o.alive) foe=o; });
-      if(foe) splatFighter(f,foe);
-    }
+    if(f.hp<=0) splatFighter(f,null);
   }
 }
 function updateProjectiles(dt){
@@ -3169,8 +3289,16 @@ function updateProjectiles(dt){
           addDecal(p.x,ob.h+0.23,p.z,0,1,0,rand(3.4,4.6),p.team);
           paintGround(p.x,p.z,2.2,p.team,p.owner);
         }else{
-          wallPaint.push({x:clamp(p.x,ob.x-ob.w/2,ob.x+ob.w/2),
-                          z:clamp(p.z,ob.z-ob.d/2,ob.z+ob.d/2),team:p.team,ob:ob});
+          var wx=clamp(p.x,ob.x-ob.w/2,ob.x+ob.w/2),
+              wz=clamp(p.z,ob.z-ob.d/2,ob.z+ob.d/2);
+          /* repainting a wall removes the other team's climb entry
+             there, so a wall that now shows enemy ink cannot be
+             climbed as if it were still yours */
+          wallPaint=wallPaint.filter(function(w){
+            return w.team===p.team||w.ob!==ob||
+              Math.hypot(w.x-wx,w.z-wz)>2.6;
+          });
+          wallPaint.push({x:wx,z:wz,team:p.team,ob:ob});
           if(wallPaint.length>260) wallPaint.shift();
           var dl=p.x-(ob.x-ob.w/2), dr=(ob.x+ob.w/2)-p.x,
               dn=p.z-(ob.z-ob.d/2), ds=(ob.z+ob.d/2)-p.z;
@@ -3250,6 +3378,8 @@ function separateFighters(){
   }
 }
 function update(dt){
+  /* the leave-confirm dialog pauses the match while it is up */
+  if(window.__monPaused) return;
   elapsed+=dt;
   shake=Math.max(0,shake-dt*0.9);
   updateParticles(dt);
@@ -3549,6 +3679,7 @@ function flashInk(){
   setTimeout(function(){ el.inkBar.style.transform=""; },110);
 }
 var bigMsgTimer=null;
+var resultTimer=null;
 function showBig(text,color,ms){
   el.bigMsg.style.fontSize="";
   el.bigMsg.textContent=text;
@@ -3648,6 +3779,16 @@ function startMatch(){
   initAudio();
   el.menuOverlay.hidden=true;
   el.resultOverlay.hidden=true;
+  /* a dialog left open over the previous screen must not ride along */
+  var sens=document.getElementById("sensOverlay");
+  if(sens) sens.hidden=true;
+  var sup=document.getElementById("superOverlay");
+  if(sup) sup.hidden=true;
+  clearTimeout(resultTimer);
+  /* drop button focus so a later Enter/Space cannot re-trigger the
+     button that started the match */
+  if(document.activeElement&&document.activeElement.blur)
+    document.activeElement.blur();
   resetMatch();
   state="intro";
   introFlyT=reducedMotion?1.3:2.7;
@@ -3663,6 +3804,8 @@ function endMatch(koTeam){
   if(state==="ended") return;
   state="ended";
   stopMusic();
+  var sup=document.getElementById("superOverlay");
+  if(sup) sup.hidden=true;
   document.body.classList.remove("playing");
   document.body.classList.remove("intro");
   var isKO=koTeam===0||koTeam===1;
@@ -3674,7 +3817,11 @@ function endMatch(koTeam){
     computeZoneShare();
     var cb=Math.ceil(zoneCount[0]), co=Math.ceil(zoneCount[1]);
     if(isKO){ win=koTeam===0; draw=false; }
-    else if(cb!==co){ win=cb<co; draw=false; }
+    /* judge on the real counts, not the rounded-up display numbers:
+       50.2 vs 50.9 both show 51 but are not a tie */
+    else if(Math.abs(zoneCount[0]-zoneCount[1])>0.001){
+      win=zoneCount[0]<zoneCount[1]; draw=false;
+    }
     else if(zoneOwner!==-1){ win=zoneOwner===0; draw=false; }
     else { win=false; draw=true; }
     blueNum=String(cb); orangeNum=String(co);
@@ -3685,7 +3832,12 @@ function endMatch(koTeam){
     blueBar=pb; orangeBar=po;
   }
   updateHud(true);
-  setTimeout(function(){
+  /* kept so a quick restart (Enter / restart button inside the
+     1.15s window) can cancel it instead of the old result screen
+     landing on top of the new match */
+  clearTimeout(resultTimer);
+  resultTimer=setTimeout(function(){
+    if(state!=="ended") return;
     el.resultTitle.textContent=draw?T("draw"):(win?T("win"):T("lose"));
     el.resultTitle.className=draw?"draw":(win?"win":"lose");
     el.resultTitle.id="resultTitle";
@@ -3693,7 +3845,9 @@ function endMatch(koTeam){
       (gameMode==="area"?"　"+(isKO?T("koResult"):T("timeResult")):"");
     el.resBlueNum.textContent=blueNum;
     el.resOrangeNum.textContent=orangeNum;
-    var myPct=(playerStats.paintedCells/paintableTotal*100).toFixed(1);
+    /* paintedCells is cumulative (repainting counts again), so the
+       share can pass 100%; cap the displayed percentage */
+    var myPct=Math.min(100,playerStats.paintedCells/paintableTotal*100).toFixed(1);
     el.resultStats.innerHTML=T("stats")(playerStats.splats,playerStats.deaths,myPct);
     el.resultOverlay.hidden=false;
     el.resBlue.style.width="0%"; el.resOrange.style.width="0%";
@@ -3710,6 +3864,7 @@ function endMatch(koTeam){
 }
 function openSuperJump(){
   if(state!=="playing"||!player||!player.alive||player.superJump) return;
+  keys={}; /* held movement/fire keys stop while choosing */
   var list=document.getElementById("superList");
   list.innerHTML="";
   fighters.filter(function(f){ return f.team===0&&!f.isPlayer; }).forEach(function(a){
@@ -3720,6 +3875,11 @@ function openSuperJump(){
       (a.alive?"　"+d+"m":"　"+T("down"));
     b.disabled=!a.alive;
     b.addEventListener("click",function(){
+      /* the list is a snapshot: re-check both ends before flying */
+      if(!player.alive){
+        document.getElementById("superOverlay").hidden=true; return;
+      }
+      if(!a.alive){ openSuperJump(); return; }
       document.getElementById("superOverlay").hidden=true;
       startSuperJump(player,clamp(a.x+rand(-1.5,1.5),-40,40),clamp(a.z+rand(-1.5,1.5),-27,27));
     });
@@ -3735,6 +3895,11 @@ function openSuperJump(){
   });
   list.appendChild(base);
   document.getElementById("superOverlay").hidden=false;
+  /* keyboard / controller users land on the first reachable ally;
+     the gamepad script cycles this focus and confirms with the
+     bottom face button */
+  var first=list.querySelector("button:not([disabled])");
+  if(first) first.focus();
 }
 document.getElementById("superCancel").addEventListener("click",function(){
   document.getElementById("superOverlay").hidden=true;
@@ -3775,6 +3940,7 @@ document.getElementById("weaponSeg").addEventListener("click",function(e){
 document.getElementById("startBtn").addEventListener("click",startMatch);
 document.getElementById("againBtn").addEventListener("click",startMatch);
 document.getElementById("menuBtn").addEventListener("click",function(){
+  clearTimeout(resultTimer);
   el.resultOverlay.hidden=true;
   el.menuOverlay.hidden=false;
   document.body.classList.remove("playing");
@@ -3795,6 +3961,7 @@ document.getElementById("langSeg").addEventListener("click",function(e){
   var b=e.target.closest("button");
   if(!b) return;
   LANG=b.getAttribute("data-lang")==="en"?"en":"ja";
+  try{ localStorage.setItem("mon-lang",LANG); }catch(err){}
   applyLang();
 });
 function selectMode(mode){
@@ -3993,17 +4160,36 @@ requestAnimationFrame(animate);
    with no controller), right-stick up/down is handed to that gyro and
    left/right makes the large turns. On a phone with a controller,
    gyroAimActive() is false, so the right stick aims in all directions
-   and the phone gyro never pulls the view. */
+   and the phone gyro never pulls the view.
+   Buttons map onto Ayumodoon's own keys (the old generic map sent
+   'v'/'x'/'z', which nothing in this game reads, so a controller
+   could move and aim but never fire): ZR fires, ZL swims, R (or the
+   right face button) throws a bomb, L opens super jump, the left
+   face button or right-stick click uses the special, the bottom
+   face button jumps and the top face button resets the view
+   (in the menu it opens sensitivity instead). */
 (function(){
-var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
-4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
-8:['Escape','Escape'],9:['Enter','Enter'],12:['ArrowUp','ArrowUp'],
+var MAP={0:['Space',' '],1:['KeyF','f'],2:['KeyE','e'],3:['KeyC','c'],
+4:['KeyT','t'],5:['KeyF','f'],6:['ShiftLeft','Shift'],7:['KeyJ','j'],
+8:['Escape','Escape'],9:['Enter','Enter'],11:['KeyE','e'],
+12:['ArrowUp','ArrowUp'],
 13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
-var prev={}, started=false, lastT=0, padStickOwned=false;
+var prev={}, started=false, lastT=0, padStickOwned=false, padIndex=-1;
 var sensPrev={}, sensRepeatAt=0, sensOpenPrev=false;
+var superPrev={};
+var sensWasHidden=true, superWasHidden=true;
+/* buttons that closed a dialog stay suppressed until released, so the
+   press that confirmed a super-jump target (or cancelled it) does not
+   leak into the game as a jump / bomb on the next frame */
+var suppressed={};
+function suppressHeld(gp){
+  gp.buttons.forEach(function(b,i){ if(b.pressed) suppressed[i]=true; });
+}
 function send(code,key,down){
+  /* dispatch once, on document: it bubbles to the window handlers.
+     Dispatching on both ran every gamepad key handler twice. */
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
-  document.dispatchEvent(e); window.dispatchEvent(e);
+  document.dispatchEvent(e);
 }
 function releaseButtons(){
   Object.keys(prev).forEach(function(c){ send(c,prev[c],false); });
@@ -4024,8 +4210,19 @@ function shaped(v,dead){
 
 function sensNav(gp,t){
   var overlay=document.getElementById("sensOverlay");
-  if(!overlay||overlay.hidden){ sensPrev={}; return false; }
+  if(!overlay||overlay.hidden){ sensPrev={}; sensWasHidden=true; return false; }
   releaseButtons(); clearPadStick();
+  function pressed0(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
+  if(sensWasHidden){
+    /* a button already held when the dialog opened is not a press */
+    sensWasHidden=false;
+    sensPrev={up:pressed0(12)||(gp.axes[1]||0)<-0.5,
+      down:pressed0(13)||(gp.axes[1]||0)>0.5,
+      left:pressed0(14)||(gp.axes[0]||0)<-0.5,
+      right:pressed0(15)||(gp.axes[0]||0)>0.5,
+      a:pressed0(0),b:pressed0(1)};
+    return true;
+  }
   var items=["stickSensRange","gyroSensRange","padGyroSensRange","sensReset","sensClose"]
     .map(function(id){ return document.getElementById(id); })
     .filter(function(e){ return !!e; });
@@ -4056,15 +4253,50 @@ function sensNav(gp,t){
   }
   if(a&&!sensPrev.a){
     var el2=items[idx];
-    if(el2.tagName==="BUTTON") el2.click();
+    if(el2.tagName==="BUTTON"){ suppressHeld(gp); el2.click(); }
     else idx=Math.min(items.length-1,idx+1);
   }
   if(b&&!sensPrev.b){
+    suppressHeld(gp);
     if(typeof window.__closeSens==="function") window.__closeSens();
     else overlay.hidden=true;
   }
   sensPrev={up:up,down:down,left:left,right:right,a:a,b:b};
   if(!overlay.hidden&&document.activeElement!==items[idx]) items[idx].focus();
+  return true;
+}
+function superNav(gp){
+  var overlay=document.getElementById("superOverlay");
+  if(!overlay||overlay.hidden){ superPrev={}; superWasHidden=true; return false; }
+  /* while choosing a super-jump target, pad buttons belong to the
+     list: the confirm button must not also jump, and so on */
+  releaseButtons(); clearPadStick();
+  function pressed0(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
+  if(superWasHidden){
+    /* jump/bomb held while opening must not confirm/cancel at once */
+    superWasHidden=false;
+    superPrev={up:pressed0(12)||(gp.axes[1]||0)<-0.5,
+      down:pressed0(13)||(gp.axes[1]||0)>0.5,
+      a:pressed0(0),b:pressed0(1)};
+    return true;
+  }
+  var items=Array.prototype.slice.call(
+    overlay.querySelectorAll("#superList button:not([disabled])"));
+  var cancel=document.getElementById("superCancel");
+  if(cancel) items.push(cancel);
+  if(!items.length) return true;
+  var idx=items.indexOf(document.activeElement);
+  if(idx<0){ idx=0; items[0].focus(); }
+  function pressed(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
+  var up=pressed(12)||(gp.axes[1]||0)<-0.5;
+  var down=pressed(13)||(gp.axes[1]||0)>0.5;
+  var a=pressed(0), b=pressed(1);
+  if(up&&!superPrev.up) idx=(idx-1+items.length)%items.length;
+  if(down&&!superPrev.down) idx=(idx+1)%items.length;
+  if(document.activeElement!==items[idx]) items[idx].focus();
+  if(a&&!superPrev.a){ suppressHeld(gp); items[idx].click(); }
+  else if(b&&!superPrev.b&&cancel){ suppressHeld(gp); cancel.click(); }
+  superPrev={up:up,down:down,a:a,b:b};
   return true;
 }
 function poll(t){
@@ -4073,7 +4305,9 @@ function poll(t){
   lastT=t||0;
   var gps=navigator.getGamepads?navigator.getGamepads():[];
   var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
-  if(!gp){ releaseButtons(); clearPadStick(); sensPrev={}; sensOpenPrev=false; return; }
+  padIndex=gp?gp.index:-1;
+  if(!gp){ releaseButtons(); clearPadStick(); sensPrev={}; superPrev={}; sensOpenPrev=false; return; }
+  if(superNav(gp)) return;
   if(sensNav(gp,t)){ sensOpenPrev=!!(gp.buttons[3]&&gp.buttons[3].pressed); return; }
   var yBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
   if(yBtn&&!sensOpenPrev&&window.state==="menu"&&typeof window.__openSens==="function"){
@@ -4082,7 +4316,10 @@ function poll(t){
   }
   sensOpenPrev=yBtn;
   var state={};
-  gp.buttons.forEach(function(b,i){ if(b.pressed&&MAP[i])state[MAP[i][0]]=MAP[i][1]; });
+  gp.buttons.forEach(function(b,i){
+    if(!b.pressed){ delete suppressed[i]; return; }
+    if(MAP[i]&&!suppressed[i])state[MAP[i][0]]=MAP[i][1];
+  });
   Object.keys(state).forEach(function(c){ if(!prev[c])send(c,state[c],true); });
   Object.keys(prev).forEach(function(c){ if(!state[c])send(c,prev[c],false); });
   prev=state;
@@ -4097,15 +4334,19 @@ function poll(t){
     var lx=gp.axes[0]||0, ly=gp.axes[1]||0;
     var mag=Math.hypot(lx,ly);
     if(mag>0.18){
-      var scale=Math.min(1,mag)/mag;
-      stickVec.x=lx*scale; stickVec.y=ly*scale;
+      /* x/y carry the same deadzone-normalised magnitude as mag,
+         so speed grows from 0 instead of jumping to ~18% */
       stickVec.mag=Math.min(1,(mag-0.18)/0.82);
+      stickVec.x=lx/mag*stickVec.mag; stickVec.y=ly/mag*stickVec.mag;
       padStickOwned=true;
     }else{
       clearPadStick();
     }
   }else if(padStickOwned){
-    clearPadStick();
+    /* touch stick took over: hand ownership over without zeroing
+       the value the finger is holding still */
+    if(touchStick) padStickOwned=false;
+    else clearPadStick();
   }
 
   /* right stick: camera / aim, same direction sense as arrow keys */
@@ -4120,7 +4361,18 @@ function poll(t){
 }
 function start(){ if(started) return; started=true; requestAnimationFrame(poll); }
 window.addEventListener('gamepadconnected',start);
-window.addEventListener('gamepaddisconnected',function(){ releaseButtons(); clearPadStick(); });
+window.addEventListener('gamepaddisconnected',function(e){
+  /* only the pad actually in use: another pad leaving must not
+     release (and then re-fire) buttons held on this one */
+  if(e.gamepad&&padIndex>=0&&e.gamepad.index!==padIndex) return;
+  releaseButtons(); clearPadStick();
+});
+/* the main script clears held keys on blur; forget the pad state too,
+   so a button still held on return is sent again instead of being
+   treated as already down forever */
+window.addEventListener('blur',function(){
+  releaseButtons(); clearPadStick(); sensPrev={}; superPrev={};
+});
 if(navigator.getGamepads)start();
 })();
 </script>
@@ -4153,8 +4405,8 @@ if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';doc
     +'</div></div>';
   document.body.appendChild(ov);
   var pausedByUs=false;
-  function pauseGame(){ try{  }catch(e){} }
-  function resumeGame(){ try{  }catch(e){} }
+  function pauseGame(){ try{ window.__monPaused=true; }catch(e){} }
+  function resumeGame(){ try{ window.__monPaused=false; }catch(e){} }
   function close(){ ov.style.display='none'; resumeGame(); }
   ov.querySelector('#monLeaveStay').addEventListener('click',close);
   ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
