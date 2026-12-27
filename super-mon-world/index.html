@@ -2875,22 +2875,24 @@ function dropReserve(){
 }
 function gainPower(kind,fromReserve){
   sfx('power');
-  /* An item taken from the stock gives no points. Whatever goes into
-     the stock replaces its previous contents, even a feather replaced
-     by a mushroom — except that a feather taken while already caped
-     always ends up in the stock, including the feather that was
-     dropped from the stock earlier and picked up last. */
+  /* An item taken from the stock gives no points, but goes into the
+     stock the same way as an item from a block. A mushroom going
+     into the stock never replaces a feather already there, so the
+     stock never drops from a feather to a mushroom. A feather taken
+     while already caped always ends up in the stock, including the
+     feather that was dropped from the stock earlier and picked up
+     last. */
   if(!fromReserve) addScore(1000,player.x+12,player.y-10);
   if(kind==='star'){ /* star shard: 10s invincible, never goes to stock */
     player.starT=10; sfx('bigcoin');
     floats.push({x:player.x+12,y:player.y-24,text:'ほしのかけら!',t:0});
   }else if(kind==='berry'){
     if(player.form==='small') setForm(player,'big');
-    else if(!fromReserve) reserve='berry';
+    else if(reserve!=='feather') reserve='berry';
   }else{ /* feather -> cape (SMW: small goes straight to cape, no super step) */
     if(player.form==='small') setForm(player,'cape');
     else if(player.form==='big'){ setForm(player,'cape');
-      if(!fromReserve) reserve='berry'; /* mushroom into the stock */ }
+      if(reserve!=='feather') reserve='berry'; /* mushroom into the stock */ }
     else reserve='feather'; /* last feather goes into the stock */
   }
   burst(player.x+12,player.y+14,'#fff59d',14,150);
