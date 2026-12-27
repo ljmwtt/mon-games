@@ -93,9 +93,10 @@
   table.settle td,table.settle th{padding:7px 6px;border-bottom:1px solid #eee3bd;text-align:right;white-space:nowrap}
   table.settle td:first-child,table.settle th:first-child{text-align:left}
   /* title */
-  #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
+  #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
   #title[hidden]{display:none}
-  #title .logo{font-size:clamp(52px,15vw,92px);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 4px 0 #e64a19,0 8px 0 rgba(0,0,0,.18),0 14px 34px rgba(0,50,90,.55);line-height:1.05}
+  #title>*{flex:none}
+  #title .logo{font-size:clamp(44px,13vw,76px);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 4px 0 #e64a19,0 8px 0 rgba(0,0,0,.18),0 14px 34px rgba(0,50,90,.55);line-height:1.05}
   #title .logoEn{font-size:15px;font-weight:900;letter-spacing:.5em;color:#fff;text-shadow:0 2px 8px rgba(0,50,90,.7);margin-top:-8px}
   #title .tag{color:#fff;font-weight:900;font-size:16px;text-shadow:0 2px 8px rgba(0,50,90,.8);line-height:1.6}
   .titleCard{background:rgba(255,253,244,.96);border:3px solid #f2b705;border-radius:22px;padding:16px;width:min(94vw,400px);box-shadow:0 16px 40px rgba(0,40,80,.4)}
@@ -103,7 +104,7 @@
   .yearBtn{flex:1;min-height:52px;border:2px solid #b0bec5;background:#fff;border-radius:14px;font-weight:900;font-size:17px;color:#455a64;line-height:1.2}
   .yearBtn small{display:block;font-size:10px;color:#90a4ae;font-weight:800}
   .yearBtn.sel{border-color:#e64a19;background:#fff3e0;color:#bf360c}
-  .howto{text-align:left;font-size:13px;font-weight:700;color:#546e7a;line-height:1.75;margin:12px 2px 0}
+  .howto{text-align:left;font-size:13px;font-weight:700;color:#546e7a;line-height:1.6;margin:12px 2px 0}
   /* landscape */
   @media (orientation:landscape) and (max-height:560px){
     #app{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:1fr 300px;grid-template-areas:"hud hud" "ranks ranks" "map panel"}
@@ -125,7 +126,7 @@
     .rank .rc{display:none}
     #dateBox .m{font-size:16px}
     #destName{font-size:15px}
-    #title{flex-direction:row;gap:22px;padding:10px 18px}
+    #title{flex-direction:row;justify-content:safe center;gap:22px;padding:10px 18px}
     #title .logo{font-size:54px}
     #title .tag{font-size:14px}
     .titleCard{max-height:100%;overflow:auto;padding:12px}
