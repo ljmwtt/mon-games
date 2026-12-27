@@ -9290,16 +9290,81 @@ function drawStageSelect(){
     ctx.beginPath(); ctx.moveTo(464,base-114); ctx.lineTo(477,base-134);
     ctx.lineTo(491,base-114); ctx.closePath(); ctx.fill();
   })();
-  /* the sea the islands sit in, from the shore line to below the map */
+  /* Half land, half water: grass and snowfield on the left, where
+     worlds 1 and 2 stand, and the sea and canals on the right,
+     where the water capital stands. The shoreline sits between
+     world 2 and world 3. */
+  var land=ctx.createLinearGradient(0,438,0,STAGE_WORLD.h+420);
+  land.addColorStop(0,'#63c95f'); land.addColorStop(0.28,'#43ad4e');
+  land.addColorStop(1,'#2d7d3d');
+  ctx.fillStyle=land;
+  ctx.beginPath();
+  ctx.moveTo(-760,470);
+  ctx.quadraticCurveTo(-420,430,-140,448);
+  ctx.quadraticCurveTo(30,426,150,442);
+  ctx.quadraticCurveTo(262,454,338,470);
+  ctx.quadraticCurveTo(366,520,350,590);
+  ctx.quadraticCurveTo(338,720,356,880);
+  ctx.lineTo(356,STAGE_WORLD.h+560);
+  ctx.lineTo(-760,STAGE_WORLD.h+560);
+  ctx.closePath(); ctx.fill();
+  /* rolling grass shading and tufts on the hill side */
+  ctx.strokeStyle='rgba(31,110,48,0.55)'; ctx.lineWidth=2; ctx.lineCap='round';
+  for(var gt=0;gt<42;gt++){
+    var gx=-700+((gt*83)%880), gy=486+((gt*47)%150);
+    if(gx>178) continue;
+    ctx.beginPath(); ctx.moveTo(gx,gy); ctx.lineTo(gx-3,gy-8);
+    ctx.moveTo(gx+4,gy); ctx.lineTo(gx+7,gy-9); ctx.stroke();
+  }
+  [[-80,510,'#ff8fab'],[42,528,'#fff3bf'],[126,506,'#ffffff'],[-250,540,'#ffffff']]
+  .forEach(function(fl){ circle(fl[0],fl[1],4,fl[2]); circle(fl[0],fl[1],1.5,'#f6a609'); });
+  /* snowfield takes over the land side under world 2, reaching the
+     shoreline instead of sitting in the water as an island */
+  var snow=ctx.createLinearGradient(0,448,0,STAGE_WORLD.h+420);
+  snow.addColorStop(0,'#ffffff'); snow.addColorStop(0.3,'#eef7ff');
+  snow.addColorStop(1,'#cfe8fa');
+  ctx.fillStyle=snow;
+  ctx.beginPath();
+  ctx.moveTo(176,468);
+  ctx.quadraticCurveTo(238,448,338,470);
+  ctx.quadraticCurveTo(366,520,350,590);
+  ctx.quadraticCurveTo(338,720,356,880);
+  ctx.lineTo(356,STAGE_WORLD.h+560);
+  ctx.lineTo(176,STAGE_WORLD.h+560);
+  ctx.quadraticCurveTo(214,820,192,690);
+  ctx.quadraticCurveTo(172,580,196,512);
+  ctx.quadraticCurveTo(208,484,176,468);
+  ctx.closePath(); ctx.fill();
+  /* soft drifts and sparkles in the snowfield */
+  ctx.fillStyle='rgba(255,255,255,0.75)';
+  [[226,516,54,13],[302,548,62,15],[248,604,72,16],[318,660,58,14]].forEach(function(dr){
+    ctx.beginPath(); ctx.ellipse(dr[0],dr[1],dr[2],dr[3],0,0,6.283); ctx.fill();
+  });
+  for(var snw=0;snw<24;snw++)
+    circle(196+((snw*53)%142),492+((snw*67)%190),1.7,'rgba(150,200,235,0.65)');
+  /* the water half: sea and canals from the shoreline rightward */
   var sea=ctx.createLinearGradient(0,462,0,STAGE_WORLD.h+420);
   sea.addColorStop(0,'#4fb3cf'); sea.addColorStop(0.35,'#2f93bc');
   sea.addColorStop(1,'#1c6f9e');
   ctx.fillStyle=sea;
-  ctx.fillRect(-760,462,STAGE_WORLD.w+1760,STAGE_WORLD.h-462+560);
-  /* animated wave strokes and sparkles on the water */
-  ctx.lineCap='round';
-  for(var wv=0;wv<46;wv++){
-    var wx=((wv*173+60+frame*0.35)%1900+1900)%1900-700;
+  ctx.beginPath();
+  ctx.moveTo(338,470);
+  ctx.quadraticCurveTo(366,520,350,590);
+  ctx.quadraticCurveTo(338,720,356,880);
+  ctx.lineTo(356,STAGE_WORLD.h+560);
+  ctx.lineTo(STAGE_WORLD.w+760,STAGE_WORLD.h+560);
+  ctx.lineTo(STAGE_WORLD.w+760,462);
+  ctx.lineTo(430,462);
+  ctx.quadraticCurveTo(378,458,338,470);
+  ctx.closePath(); ctx.fill();
+  /* sandy shoreline where the land half meets the water half */
+  ctx.strokeStyle='rgba(243,217,174,0.95)'; ctx.lineWidth=6; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(338,470);
+  ctx.quadraticCurveTo(366,520,350,590);
+  ctx.quadraticCurveTo(338,720,356,880); ctx.stroke();
+  /* animated wave strokes and sparkles, on the water side only */
+  for(var wv=0;wv<42;wv++){
+    var wx=382+(((wv*173+60+frame*0.35)%1320)+1320)%1320;
     var wy=482+(wv%7)*34+((wv*29)%13);
     ctx.strokeStyle='rgba(255,255,255,'+(0.16+(wv%3)*0.08)+')';
     ctx.lineWidth=2.4;
@@ -9307,42 +9372,11 @@ function drawStageSelect(){
     ctx.quadraticCurveTo(wx+13,wy-4,wx+26,wy);
     ctx.quadraticCurveTo(wx+39,wy+4,wx+52,wy); ctx.stroke();
   }
-  for(var sp=0;sp<26;sp++){
-    var sx=((sp*211+130-frame*0.2)%1900+1900)%1900-700;
+  for(var sp=0;sp<24;sp++){
+    var sx=392+(((sp*211+130-frame*0.2)%1300)+1300)%1300;
     var sy=492+(sp%6)*40;
     circle(sx,sy,1.8,'rgba(255,255,255,0.55)');
   }
-  /* shores the known worlds stand on: green hill shore, snowy shore,
-     and the stone quay of the water capital */
-  ctx.fillStyle='#37b24d';
-  ctx.beginPath(); ctx.moveTo(-760,470);
-  ctx.quadraticCurveTo(-420,430,-140,448);
-  ctx.quadraticCurveTo(30,426,150,442);
-  ctx.quadraticCurveTo(262,456,332,492);
-  ctx.quadraticCurveTo(240,522,60,524);
-  ctx.quadraticCurveTo(-360,526,-760,512);
-  ctx.closePath(); ctx.fill();
-  ctx.fillStyle='#57c75e';
-  ctx.beginPath(); ctx.moveTo(-760,486);
-  ctx.quadraticCurveTo(-420,446,-140,464);
-  ctx.quadraticCurveTo(30,442,150,458);
-  ctx.quadraticCurveTo(252,470,318,500);
-  ctx.quadraticCurveTo(230,516,60,518);
-  ctx.quadraticCurveTo(-360,520,-760,506);
-  ctx.closePath(); ctx.fill();
-  /* sandy rim where the hill shore meets the sea */
-  ctx.strokeStyle='rgba(243,217,174,0.9)'; ctx.lineWidth=5;
-  ctx.beginPath(); ctx.moveTo(-760,476);
-  ctx.quadraticCurveTo(-420,436,-140,454);
-  ctx.quadraticCurveTo(30,432,150,448);
-  ctx.quadraticCurveTo(262,462,332,496); ctx.stroke();
-  /* snowy island shore under world 2 */
-  ctx.fillStyle='#eef7ff';
-  ctx.beginPath(); ctx.ellipse(282,498,92,36,0,0,6.283); ctx.fill();
-  ctx.fillStyle='#cfe8fa';
-  ctx.beginPath(); ctx.ellipse(282,508,80,26,0,0,6.283); ctx.fill();
-  ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.ellipse(282,498,92,36,0,0.15,2.9); ctx.stroke();
   /* stone quay and canal water around world 3 */
   R(348,448,168,16,'#d9cbb0');
   R(348,448,168,5,'#efe3c8');
