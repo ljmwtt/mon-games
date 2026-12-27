@@ -1214,6 +1214,45 @@ function tone(f,dur,type,vol,slideTo,delay,isMusic){
     };
   }
 }
+/* Percussion and wind for the boss loops. Noise sources are tracked
+   in musicNodes exactly like oscillator notes, so switching modes
+   stops every queued drum, bell echo and wind swell at once and the
+   old loop can never sound under the new one. */
+var noiseBuffer=null;
+function musicNoise(delay,dur,vol,filterType,freq,swell){
+  if(muted||!audio()) return;
+  var t=AC.currentTime+(delay||0);
+  if(!noiseBuffer){
+    noiseBuffer=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);
+    var data=noiseBuffer.getChannelData(0);
+    for(var i=0;i<data.length;i++) data[i]=Math.random()*2-1;
+  }
+  var src=AC.createBufferSource(); src.buffer=noiseBuffer; src.loop=true;
+  var flt=AC.createBiquadFilter(); flt.type=filterType||'bandpass';
+  flt.frequency.value=freq||1800;
+  var g=AC.createGain();
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.linearRampToValueAtTime(vol,t+(swell?dur*0.45:Math.min(0.012,dur*0.25)));
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  src.connect(flt); flt.connect(g); g.connect(AC.destination);
+  src.start(t); src.stop(t+dur+0.02);
+  musicNodes.push(src);
+  src.onended=function(){
+    var k=musicNodes.indexOf(src);
+    if(k>=0) musicNodes.splice(k,1);
+  };
+}
+/* Icy bell for the snowman boss: inharmonic partials with two quiet
+   delayed repeats, like sound reflecting off ice. */
+function musicBell(freq,delay,vol){
+  var partials=[[1,1],[2.76,0.55],[5.4,0.28],[8.9,0.12]];
+  var echoes=[[0,1],[0.29,0.28],[0.58,0.12]];
+  echoes.forEach(function(e){
+    partials.forEach(function(pt){
+      tone(freq*pt[0],0.85,'sine',vol*pt[1]*e[1],null,delay+e[0],true);
+    });
+  });
+}
 function sfx(name){
   if(muted) return;
   if(name==='jump') tone(300,0.22,'square',0.05,880);
@@ -1293,6 +1332,22 @@ var BASS_FORT=[73,0,73,0,87,0,73,0,65,0,65,0,73,0,73,0,
                73,0,73,0,87,0,73,0,98,0,98,0,73,0,73,0,
                58,0,58,0,65,0,65,0,55,0,55,0,73,0,73,0,
                65,0,73,0,82,0,73,0,73,0,73,0,0,0,0,0];
+/* Original boss loop (D minor, composed for this game): a fast
+   stabbing melody over a low repeating bass ostinato (Dm, Dm, Bb,
+   A) with offbeat chord stabs and drums. The snowman boss uses the
+   same loop with icy bells and wind added in musicTick. */
+var MEL_BOSS=[587,0,587,0,698,0,587,0,554,0,587,0,440,0,0,0,
+              587,0,587,0,880,0,698,0,659,0,587,0,554,0,0,0,
+              466,0,466,0,587,0,698,0,659,0,587,0,523,0,466,0,
+              440,0,554,0,659,0,698,0,880,0,698,659,587,0,0,0];
+var BASS_BOSS=[73.42,73.42,146.84,73.42,73.42,73.42,110.13,73.42,73.42,73.42,146.84,73.42,110.13,73.42,146.84,0,
+               73.42,73.42,146.84,73.42,73.42,73.42,110.13,73.42,73.42,73.42,146.84,73.42,110.13,73.42,146.84,0,
+               58.27,58.27,116.54,58.27,58.27,58.27,87.41,58.27,58.27,58.27,116.54,58.27,87.41,58.27,116.54,0,
+               55,55,110,55,55,55,82.5,55,55,55,110,55,82.5,55,110,0];
+var STAB_BOSS={2:[293.66,349.23],6:[293.66,349.23],10:[277.18,329.63],14:[220,277.18],
+               18:[293.66,349.23],22:[293.66,440],26:[329.63,392],30:[277.18,329.63],
+               34:[233.08,293.66],38:[233.08,349.23],42:[329.63,392],46:[261.63,311.13],
+               50:[220,277.18],54:[329.63,415.30],58:[440,554.37],60:[349.23,440]};
 /* Original stage-select loop, separate from both world-map loops:
    a light F-major picking pattern for choosing a world, before
    either world's own map music starts. */
@@ -1344,6 +1399,13 @@ function desiredMusicMode(){
   if(state==='title')
     return selectedStage===1?'menu-snow':'menu-hill';
   if(state!=='play') return '';
+  /* Boss music starts only once the gate has closed behind Shiro
+     (the boss leaves 'wait'), and stops when the boss is defeated:
+     the defeated pause before the clear is silent, not course music.
+     A miss changes state away from 'play', which also stops it. */
+  if(boss&&boss.mode==='defeated') return '';
+  if(boss&&boss.mode!=='wait')
+    return boss.kind==='snowman'?'boss-snow':'boss';
   return 'course'; /* theme changes inside a course keep the step */
 }
 function musicTick(){
@@ -1366,7 +1428,7 @@ function musicTick(){
   if(nextNoteAt<now) nextNoteAt=now+0.05;
   while(nextNoteAt<now+0.35){
     var i=musicStep%64, d=nextNoteAt-now;
-    var mel,bass,stepDur,melType,melVol,bassVol;
+    var mel,bass,stepDur,melType,melVol,bassVol,bassType='triangle';
     if(mode==='opening'){
       mel=MEL_OPENING; bass=BASS_OPENING; stepDur=0.28;
       melType='triangle'; melVol=0.04; bassVol=0.045;
@@ -1379,6 +1441,11 @@ function musicTick(){
     }else if(mode==='menu-snow'){
       mel=MEL_MENU_SNOW; bass=BASS_MENU_SNOW; stepDur=0.32;
       melType='triangle'; melVol=0.035; bassVol=0.04;
+    }else if(mode==='boss'||mode==='boss-snow'){
+      mel=MEL_BOSS; bass=BASS_BOSS; stepDur=0.145;
+      if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
+      melType='square'; melVol=mode==='boss-snow'?0.03:0.034;
+      bassType='sawtooth'; bassVol=mode==='boss-snow'?0.04:0.044;
     }else{
       var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
       mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
@@ -1393,7 +1460,29 @@ function musicTick(){
        into the next one and the loop sounded smeared/overlapping. */
     var noteDur=stepDur*0.92;
     if(mel[i]) tone(mel[i],noteDur,melType,melVol,null,d,true);
-    if(bass[i]) tone(bass[i],noteDur,'triangle',bassVol,null,d,true);
+    if(bass[i]) tone(bass[i],noteDur,bassType,bassVol,null,d,true);
+    if(mode==='boss'||mode==='boss-snow'){
+      var snowBossMusic=(mode==='boss-snow');
+      if(bass[i]) tone(bass[i]*2,noteDur*0.76,'triangle',snowBossMusic?0.014:0.016,null,d,true);
+      if(STAB_BOSS[i]) STAB_BOSS[i].forEach(function(f){
+        tone(f,stepDur*0.75,'sawtooth',snowBossMusic?0.013:0.015,null,d,true);
+      });
+      /* drums: kick on beats, snare backbeat, hats every step */
+      if(i%4===0) tone(130,0.16,'sine',snowBossMusic?0.08:0.09,42,d,true);
+      if(i%8===4) musicNoise(d,0.13,snowBossMusic?0.036:0.042,'bandpass',1800);
+      musicNoise(d,i%2?0.035:0.045,i%2?0.01:0.016,'highpass',6000);
+      if(i===15||i===31||i===47||i===63)
+        musicNoise(d,0.09,snowBossMusic?0.026:0.03,'bandpass',1200);
+      if(snowBossMusic){
+        /* sleigh-bell / ice sparkle above the melody, sparse icy
+           bell arpeggio, gusting wind and a quiet high shimmer */
+        if(mel[i]) musicBell(mel[i]*2,d,0.02);
+        if(i%8===6) musicBell((i>>3)%2===0?1567.98:1396.91,d,0.014);
+        if(i%16===14) musicBell(2093,d,0.012);
+        if(i%32===0) musicNoise(d,stepDur*32,0.014,'lowpass',520,true);
+        if(i%16===8) tone(2637,stepDur*8,'sine',0.004,null,d,true);
+      }
+    }
     musicStep++;
     nextNoteAt+=stepDur;
   }
@@ -5257,8 +5346,7 @@ function drawSnowArenaGround(){
   if(courseIdx!==10) return;
   var gy=GROUND_Y*TILE-cam.y, agy=SNOW_ARENA_GY-cam.y;
   /* the 100-step staircase and the arena platform at its top:
-     one ice body grounded on the snowfield, 100 white treads,
-     a number carved every 10 steps */
+     one ice body grounded on the snowfield, 100 white treads */
   (function(){
     var x0=SNOW_STAIR_X0-cam.x, x1=X(178);
     if(x1<-40||x0>VW+40) return;
@@ -5297,11 +5385,6 @@ function drawSnowArenaGround(){
       ctx.fillRect(tx2,ty2-2,SNOW_STAIR_STEP_W,3);
       ctx.fillStyle='rgba(47,102,150,0.8)';
       ctx.fillRect(tx2,ty2+1,2,9);
-      if((j+1)%10===0){
-        ctx.fillStyle='rgba(38,70,110,0.85)';
-        ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
-        ctx.fillText(String(j+1),tx2+8,ty2+20);
-      }
     }
     /* snow lip along the arena platform edge */
     ctx.fillStyle='#ffffff'; ctx.fillRect(X(140),agy-2,X(178)-X(140),4);
