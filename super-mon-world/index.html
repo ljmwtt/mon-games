@@ -924,7 +924,7 @@ var COURSES=[
   {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:156,rows:92,groundY:11,check:44,goal:136,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,secret:176,secretY:-10,secretBand:true,mapScene:'cloud',timer:240},
   {id:'2-6',name:'こおりのさか',theme:'snow',stage:2,w:196,rows:42,groundY:7,check:98,checkY:20,checkSpawn:[98,20],goal:182,goalY:31,mapScene:'cloud',timer:240},
-  {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:72,groundY:11,check:14,goal:64,timer:240,bossCourse:true}
+  {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:192,groundY:11,check:56,goal:184,timer:360,bossCourse:true}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
@@ -955,9 +955,14 @@ var save={unlocked:1,cleared:[],big:{},secret:[],stars:[],form:'small',reserve:n
 try{
   var rawSave=localStorage.getItem(SAVE_KEY);
   if(rawSave){ var parsed=JSON.parse(rawSave);
-    if(parsed&&typeof parsed==='object') save=parsed; }
+    if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed)) save=parsed; }
 }catch(_){}
-if(!save.unlocked||save.unlocked<1) save.unlocked=1;
+/* A malformed or hand-edited save (or a bad cloud sync) must never
+   stop the game from loading: coerce unlocked to a sane course
+   count instead of trusting its type. */
+save.unlocked=Math.floor(+save.unlocked);
+if(!(save.unlocked>=1)) save.unlocked=1;
+if(save.unlocked>COURSES.length) save.unlocked=COURSES.length;
 if(!Array.isArray(save.cleared)) save.cleared=[];
 if(!Array.isArray(save.secret)) save.secret=[]; /* old saves: no secret exits yet */
 if(!Array.isArray(save.stars)) save.stars=[]; /* season stars, one per stage */
@@ -976,7 +981,10 @@ if(save.courseLayout!==2){
   save.courseLayout=2;
 }
 if(save.cleared[10]) save.stars[1]=true; /* 2-7 boss already beaten: snow star held */
-if(!save.exits||typeof save.exits!=='object') save.exits={};
+if(!save.exits||typeof save.exits!=='object'||Array.isArray(save.exits)) save.exits={};
+for(var exitKey in save.exits){
+  if(!save.exits[exitKey]||typeof save.exits[exitKey]!=='object') delete save.exits[exitKey];
+}
 if(save.secret[4]){ save.exits[4]=save.exits[4]||{}; save.exits[4].a=true; }
 /* 2-5 has two goals on its upper path: the goal on the goal
    cloud (exits.a) opens the 2-6 slope, and the goal on the high
@@ -2228,52 +2236,113 @@ function buildCourse10(){
   ];
 }
 
+/* 2-7 final climb: exactly 100 ice steps, each half a tile wide,
+   rising from the snowfield (row 11) to the arena floor (row 2).
+   The stepped tiles underneath are collision filler only; the
+   drawn staircase and the surface Shiro stands on are these
+   100 treads. */
+var SNOW_STAIR_X0=90*TILE, SNOW_STAIR_STEPS=100, SNOW_STAIR_STEP_W=16;
+var SNOW_STAIR_RISE=(GROUND_Y*TILE-2*TILE)/SNOW_STAIR_STEPS;
+var SNOW_ARENA_GY=2*TILE;
+function snowStairSurfaceY(px){
+  if(px<SNOW_STAIR_X0) return GROUND_Y*TILE;
+  var i=Math.floor((px-SNOW_STAIR_X0)/SNOW_STAIR_STEP_W);
+  if(i>=SNOW_STAIR_STEPS) return SNOW_ARENA_GY;
+  return GROUND_Y*TILE-(i+1)*SNOW_STAIR_RISE;
+}
 function buildCourse11(){
-  /* 2-7 boss on the ground snowfield at the foot of the slope:
-     a flat snow arena with no platforms at all. The big snowman
-     こごえだるま rolls snowballs at Shiro; stomp one to break it
-     and bounce high enough to stomp the head (3 hits).
-     Alternating wind gusts push Shiro while airborne and
-     icicles fall from the clouds overhead. Defeating the boss
-     clears the course; there is no goal gate. */
+  /* 2-7 boss on the ground snowfield at the foot of the slope.
+     A long approach like 1-4: cliff foot, pine forest, crystal
+     checkpoint stretch, frozen pond with icicles, then the
+     100-step ice staircase up to the arena entrance. No pits anywhere: falling always
+     lands back on the snowfield. The big snowman こごえだるま
+     rolls snowballs at Shiro; stomp one to break it and bounce
+     high enough to stomp the head (3 hits). Alternating wind
+     gusts push Shiro while airborne and icicles fall from the
+     clouds over the arena. Defeating the boss clears the course;
+     there is no goal gate. */
   SIGNS=SIGNS_11;
-  ground(0,71);                    /* snowfield; the arena stays flat */
-  /* --- approach stretch: steps, shelves, enemies and an icicle
-     between the start and the arena gate, so the walk to the
-     boss is a small course of its own. No pits: falling always
-     lands back on the snowfield. --- */
+  ground(0,191);                   /* snowfield under the whole course */
+  /* --- 1. entrance stretch (x=0-20): cliff foot, ice spires --- */
   blocks(3,9,'===');               /* low ice shelf at the start */
   coinRow(3,8,3);
   blocks(6,8,'M');                 /* berry before the boss */
-  walker(9);                       /* snowman walker under the entrance arch */
-  blocks(11,8,'===');              /* ice shelf past the arch */
+  walker(9);                       /* snowman walker among the ice spires */
+  blocks(11,8,'===');              /* ice shelf past the spires */
   coinRow(11,7,3);
   spike(12);                       /* spiky under the shelf */
-  icicle(13);                      /* one icicle before the checkpoint */
+  icicle(13);                      /* one icicle in the entrance stretch */
   flyer(13,5);                     /* bird patrolling over the approach */
-  /* checkpoint gate at x=14, just before the arena */
-  ground(15,16,10);                /* one-tile terrace past the checkpoint */
+  ground(15,16,10);                /* one-tile terrace */
   enemyAt('walker',15,10);
   blocks(16,7,'B?B');              /* jump from the terrace to the big coin */
   coinArc(17,8);
+  /* --- 2. pine forest (x=22-42): shelves between the trees --- */
+  blocks(24,9,'==='); coinRow(24,8,3);
+  walker(28);
+  blocks(31,8,'B?B'); coinRow(31,7,3);
+  spike(34);
+  ground(36,38,10);                /* terrace in the pines */
+  enemyAt('walker',37,10);
+  flyer(39,5);
+  coinArc(40,8);
+  icicle(41);
+  /* --- 3. crystal stretch and checkpoint (x=44-66) --- */
+  blocks(45,7,'F');                /* feather among the crystals */
+  coinRow(44,9,4);
+  turtle(48);
+  blocks(51,9,'==='); coinRow(51,8,3);
+  spike(54);
+  /* checkpoint gate at x=56, the middle of the approach */
+  ground(58,60,10);
+  enemyAt('walker',59,10);
+  blocks(61,7,'?B?'); coinArc(62,8);
+  icicle(63);
+  flyer(64,5);
+  walker(66);
+  /* --- 4. frozen pond (x=68-88): moving platforms, icicles --- */
+  blocks(69,9,'==='); coinRow(69,8,3);
+  spike(72);
+  movingPlat(75,9,'x',2.2,4.4,0);
+  blocks(79,8,'=='); coinRow(79,7,2);
+  movingPlat(82,9,'y',1.4,3.4,1.0);
+  icicle(80); icicle(85);
+  walker(86);
+  coinArc(87,8);
+  /* --- 5. the 100-step staircase (x=90-139) up to the arena ---
+     100 half-tile treads rising 9 tiles to the arena floor at
+     row 2. Signs stand before the climb and near the top. */
+  blocks(88,7,'BMB');              /* last berry before the climb */
+  coinRow(88,6,3);
+  for(var stx=90;stx<140;stx++)
+    ground(stx,stx,Math.floor(snowStairSurfaceY(stx*TILE+16)/TILE));
+  for(var sci=0;sci<5;sci++){
+    var scx=95+sci*10;
+    coinArc(scx,Math.floor(snowStairSurfaceY(scx*TILE)/TILE)-2);
+  }
+  flyer(108,2); flyer(128,-3);
+  icicle(114,0); icicle(132,-4);
+  /* arena floor at the top of the stairs, row 2 */
+  ground(141,177,2);
   /* arena walls rise far above the clouds so cape flight cannot
-     cross over the boss; the doorway rows 8-10 close behind Shiro */
-  for(var wy=-40;wy<=7;wy++) set(20,wy,'hard');
-  for(var ey=-40;ey<=10;ey++) set(58,ey,'hard'); /* ice gate: opens on defeat */
+     cross over the boss; the doorway rows 0-1 close behind Shiro */
+  for(var wy=-40;wy<=-1;wy++) set(140,wy,'hard');
+  for(var wy2=2;wy2<=10;wy2++) set(140,wy2,'hard');
+  for(var ey=-40;ey<=10;ey++) set(178,ey,'hard'); /* ice gate: opens on defeat */
   /* icicles hanging from the clouds over the arena */
-  icicle(24,1); icicle(50,1); icicle(55,1);
-  coinRow(24,9,4); coinArc(31,6); coinRow(47,9,4); coinArc(53,6);
-  coinRow(61,9,4);
-  boss={kind:'snowman',x:39*TILE,y:GROUND_Y*TILE-205,w:150,h:205,hp:3,phase:1,
+  icicle(144,-6); icicle(170,-6); icicle(175,-6);
+  coinRow(144,0,4); coinArc(151,-3); coinRow(167,0,4); coinArc(173,-3);
+  coinRow(181,9,4);
+  boss={kind:'snowman',x:159*TILE,y:SNOW_ARENA_GY-205,w:150,h:205,hp:3,phase:1,
         mode:'wait',t:0,dir:-1,invuln:0,flash:0,shadowX:0,attackCount:0,
-        throwCount:0,defeated:false,vx:0,vy:0,homeX:39*TILE,throwT:1.2,gestureT:0,
+        throwCount:0,defeated:false,vx:0,vy:0,homeX:159*TILE,throwT:1.2,gestureT:0,
         spinDir:1,spinAngle:0,spinFrom:0,spinTo:0};
   bigCoins=[
-    {x:17*TILE+16,y:5*TILE+16,taken:false},
-    {x:31*TILE+16,y:3*TILE+16,taken:false},
-    {x:41*TILE+16,y:2*TILE+16,taken:false},
-    {x:53*TILE+16,y:3*TILE+16,taken:false},
-    {x:63*TILE+16,y:6*TILE+16,taken:false}
+    {x:17*TILE+16,y:5*TILE+16,taken:false},   /* over the entrance terrace */
+    {x:40*TILE+16,y:5*TILE+16,taken:false},   /* pine forest coin arc */
+    {x:62*TILE+16,y:4*TILE+16,taken:false},   /* above the checkpoint blocks */
+    {x:87*TILE+16,y:5*TILE+16,taken:false},   /* frozen pond coin arc */
+    {x:159*TILE+16,y:-7*TILE+16,taken:false}   /* high over the boss */
   ];
 }
 
@@ -2439,8 +2508,13 @@ function moveCollide(e,dt,isPlayer){
      act as stair risers that block sideways motion */
   var onSlopeBody=courseIdx===9&&
     Math.abs(e.y+e.h-slopeSurfaceY(e.x+e.w/2))<42;
+  /* on the 2-7 staircase the ground/dirt tiles are filler under
+     the 100 treads: they must not block sideways motion */
+  var onStairBody=courseIdx===10&&e.x+e.w/2>=SNOW_STAIR_X0-TILE&&
+    e.x+e.w/2<SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W&&
+    Math.abs(e.y+e.h-snowStairSurfaceY(e.x+e.w/2))<42;
   function slopeBodyTile(tx3,ty3){
-    if(!onSlopeBody) return false;
+    if(!onSlopeBody&&!onStairBody) return false;
     var tt=get(tx3,ty3); return tt==='ground'||tt==='dirt';
   }
   if(e.vx>0){
@@ -2486,6 +2560,14 @@ function moveCollide(e,dt,isPlayer){
           hit.upTile={x:txu,y:tyt};
         e.vy=0;
       }
+    }
+  }
+  /* stand exactly on the 100 treads while climbing or descending */
+  if(isPlayer&&courseIdx===10&&e.vy>=0&&e.x+e.w/2>=SNOW_STAIR_X0&&
+     e.x+e.w/2<SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W){
+    var stairY=snowStairSurfaceY(e.x+e.w/2);
+    if(e.y+e.h>stairY-42&&e.y+e.h<stairY+10){
+      e.y=stairY-e.h; e.vy=0; e.onGround=true; hit.down=true;
     }
   }
   return hit;
@@ -2591,10 +2673,10 @@ function updatePlayer(dt){
      then the gate slams shut behind him and the boss fight
      begins (the boss trigger fires once control returns) */
   if(entranceT<=0&&courseIdx===10&&boss&&boss.mode==='wait'&&
-     p.onGround&&p.x>=18.2*TILE){
+     p.onGround&&p.x>=138.2*TILE){
     entrancePhase=4; entranceT=2.2; clearInput();
   }
-  if(entranceT>0&&entrancePhase===4&&p.x>=22.6*TILE){
+  if(entranceT>0&&entrancePhase===4&&p.x>=142.6*TILE){
     /* inside the arena: stop and hand over control; the gate
        closes and the boss intro starts on the next update */
     entranceT=0; entrancePhase=0; p.vx=0; p.sx=0; clearInput();
@@ -3188,12 +3270,18 @@ function clearCourse(secret){
   burst(gx,gyGoal-70,secret?'#81d4fa':'#f48fb1',24,190);
 }
 function surfaceYAt(wx){ /* top of the ground under a world x (ledges count) */
+  if(courseIdx===10&&wx>=SNOW_STAIR_X0&&wx<SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W)
+    return snowStairSurfaceY(wx);
+  if(courseIdx===10&&wx>=141*TILE&&wx<178*TILE) return SNOW_ARENA_GY;
   var tx=Math.floor(wx/TILE);
   for(var ty=0;ty<ROWS;ty++){ var t=get(tx,ty);
     if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
   return GROUND_Y*TILE;
 }
 function surfaceBelowY(wx,fromY){ /* first floor under a point (shaft shelves) */
+  if(courseIdx===10&&wx>=SNOW_STAIR_X0&&wx<SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W)
+    return snowStairSurfaceY(wx);
+  if(courseIdx===10&&wx>=141*TILE&&wx<178*TILE) return SNOW_ARENA_GY;
   var tx=Math.floor(wx/TILE);
   for(var ty=Math.max(0,Math.floor(fromY/TILE));ty<ROWS;ty++){ var t=get(tx,ty);
     if(t==='ground'||t==='dirt'||t==='hard') return ty*TILE; }
@@ -3669,7 +3757,7 @@ function bossCollapse(){
    wall: stomping it while it spins only bounces Shiro off,
    touching its side hurts. Wind gusts (the 2-5 wind) push
    Shiro while airborne; icicles fall from the clouds overhead. */
-var SNOW_ARENA_L=21*TILE, SNOW_ARENA_R=58*TILE;
+var SNOW_ARENA_L=141*TILE, SNOW_ARENA_R=178*TILE;
 function snowBossHit(){
   var b=boss, p=player;
   b.hp--; b.invuln=1.6; b.flash=0.35;
@@ -3707,12 +3795,12 @@ function snowBossHit(){
 function snowBossCollapse(){
   var b=boss;
   b.defeated=true;
-  for(var ey=-40;ey<=10;ey++) delete tiles[key(58,ey)]; /* ice gate opens */
+  for(var ey=-40;ey<=10;ey++) delete tiles[key(178,ey)]; /* ice gate opens */
   shake=0.8; sfx('collapse');
   for(var i=0;i<5;i++)
-    burst(58*TILE+16,(2+i*2)*TILE,'#bde8ff',16,190);
-  burst(b.x+b.w/2,GROUND_Y*TILE-30,'#ffffff',34,230);
-  floats.push({x:52*TILE,y:GROUND_Y*TILE-170,text:'ゆきやまのボスを たおした！',t:0});
+    burst(178*TILE+16,(-7+i*2)*TILE,'#bde8ff',16,190);
+  burst(b.x+b.w/2,SNOW_ARENA_GY-30,'#ffffff',34,230);
+  floats.push({x:172*TILE,y:SNOW_ARENA_GY-170,text:'ゆきやまのボスを たおした！',t:0});
   lives++; sfx('oneup');
   floats.push({x:player.x+12,y:player.y-24,text:'1UP!',t:0});
   addScore(5000,b.x+b.w/2,b.y-10);
@@ -3728,10 +3816,10 @@ function snowBossCollapse(){
 function bossSnowballSpeed(){ return 110; }
 function rollBossSnowball(dir,speed){
   var b=boss, cx=b.x+b.w/2, r=32;
-  bossSnowballs.push({x:cx+dir*(b.w/2+6)-r,y:GROUND_Y*TILE-r*2,w:r*2,h:r*2,
+  bossSnowballs.push({x:cx+dir*(b.w/2+6)-r,y:SNOW_ARENA_GY-r*2,w:r*2,h:r*2,
     r:r,dir:dir,vx:dir*speed,vy:0,rot:0});
   sfx('kick');
-  burst(cx+dir*(b.w/2+10),GROUND_Y*TILE-20,'#ffffff',12,140);
+  burst(cx+dir*(b.w/2+10),SNOW_ARENA_GY-20,'#ffffff',12,140);
   b.gestureT=0.45; /* arm-swing gesture as the snowball leaves */
 }
 function updateBossSnowballs(dt){
@@ -3782,9 +3870,9 @@ function updateSnowBoss(dt){
   var cx=b.x+b.w/2, pcx=p.x+p.w/2;
   if(b.mode==='wait'){
     b.dir=pcx<cx?-1:1;
-    if(state==='play'&&p.x>21.5*TILE){
+    if(state==='play'&&p.x>141.5*TILE){
       b.mode='intro'; b.t=1.1; b.throwT=1.4;
-      set(20,8,'hard'); set(20,9,'hard'); set(20,10,'hard'); /* gate slams shut */
+      set(140,0,'hard'); set(140,1,'hard'); /* gate slams shut */
       shake=0.45; sfx('bossroar'); sfx('slam');
       floats.push({x:cx,y:b.y+70,text:'こごえだるま',t:0});
     }
@@ -3811,7 +3899,7 @@ function updateSnowBoss(dt){
         b.throwT=0.85;
       }else b.throwT=0.25;
     }
-    if(frame%4===0) burst(cx-b.spinDir*60,GROUND_Y*TILE-8,'#ffffff',3,90);
+    if(frame%4===0) burst(cx-b.spinDir*60,SNOW_ARENA_GY-8,'#ffffff',3,90);
     var hitWall=false;
     if(b.x<=SNOW_ARENA_L+4&&b.spinDir<0){
       b.x=SNOW_ARENA_L+4; hitWall=true;
@@ -3823,7 +3911,7 @@ function updateSnowBoss(dt){
          spin angle to the nearest turn, and stay at the wall (the idle
          shuffle centres on the stop spot, not the arena middle) */
       shake=Math.max(shake,0.3); sfx('slam');
-      burst(b.spinDir<0?b.x+6:b.x+b.w-6,GROUND_Y*TILE-40,'#bde8ff',16,170);
+      burst(b.spinDir<0?b.x+6:b.x+b.w-6,SNOW_ARENA_GY-40,'#bde8ff',16,170);
       b.mode='spinend'; b.t=0.35; b.vx=0; b.homeX=b.x;
       b.spinFrom=b.spinAngle;
       b.spinTo=Math.round(b.spinAngle/(2*Math.PI))*2*Math.PI;
@@ -3862,7 +3950,7 @@ function updateSnowBoss(dt){
      hurts even while the boss spins. */
   if(state==='play'&&!p.dead&&b.mode!=='defeated'&&b.mode!=='intro'){
     var headCx=cx, headCy=b.y+62, headR=62;
-    var dx=pcx-headCx, feet=p.y+p.h, gy=GROUND_Y*TILE;
+    var dx=pcx-headCx, feet=p.y+p.h, gy=SNOW_ARENA_GY;
     var inHead=Math.abs(dx)<headR+10&&feet>b.y-6&&p.y<headCy+headR;
     var bodyDx=(pcx-cx)/82, bodyDy=((p.y+p.h/2)-(gy-62))/68;
     var inBody=bodyDx*bodyDx+bodyDy*bodyDy<1&&feet>gy-128;
@@ -3894,7 +3982,7 @@ function updateSnowBoss(dt){
 }
 function drawSnowBoss(){
   var b=boss, x=b.x-cam.x, y=b.y-cam.y;
-  var cx=x+b.w/2, gy=GROUND_Y*TILE-cam.y;
+  var cx=x+b.w/2, gy=SNOW_ARENA_GY-cam.y;
   var melt=b.mode==='defeated'?clamp(1+b.t/1.7,0.25,1):1;
   var sway=b.mode==='hurt'?Math.sin(frame*0.7)*4:Math.sin(frame*0.03)*2;
   ctx.save();
@@ -4516,6 +4604,7 @@ function update(dt){
       camGroundY=pcY;
     var anchorY=player.flying?pcY:camGroundY;
     var ty=clamp(anchorY-VH*0.58,-700,ROWS*TILE-VH);
+    if(courseIdx===10&&player.x>135*TILE) ty=Math.min(ty,-150); /* keep the boss head in frame at the top of the stairs */
     if(player.onGround||player.flying||inLakeWater(player)||state!=='play')
       cam.y+=(ty-cam.y)*Math.min(1,dt*(player.flying?9:6));
     if(player.y-cam.y<18) cam.y=player.y-18;
@@ -4905,13 +4994,14 @@ function drawSnowBackground(){
   }
 }
 /* 2-7 scenery only (no collision): the foot of the 2-6 slope and
-   its frozen fall behind the start, pines and bunting around the
-   checkpoint, and ice pillars, banners and torches dressing the
-   boss arena, so each stretch reads as its own place. Everything
-   here is drawn behind the tiles, Shiro and the boss. */
+   its frozen fall behind the start, then natural scenery along
+   the approach -- pines, ice crystals, a frozen pond -- with no
+   buildings or gates until the arena itself, whose ice pillars,
+   banners dress the boss fight. Everything here is
+   drawn behind the tiles, Shiro and the boss. */
 function drawSnowArenaBack(){
   if(courseIdx!==10) return;
-  var gy=GROUND_Y*TILE-cam.y;
+  var gy=GROUND_Y*TILE-cam.y, agy=SNOW_ARENA_GY-cam.y;
   function X(tx){ return tx*TILE-cam.x; }
   function Y(ty){ return ty*TILE-cam.y; }
   function pine(px,py,ph,col){
@@ -4943,25 +5033,6 @@ function drawSnowArenaBack(){
       ctx.beginPath(); ctx.moveTo(fx-8,fy); ctx.lineTo(fx+8,fy);
       ctx.lineTo(fx+5,fy+4); ctx.lineTo(fx-5,fy+4); ctx.closePath(); ctx.fill();
     }
-  }
-  function torch(tx){
-    var px=X(tx);
-    if(px<-50||px>VW+50) return;
-    ctx.globalAlpha=0.20+0.05*Math.sin(frame*0.23+tx);
-    circle(px,gy-74,34,'#ffd166'); ctx.globalAlpha=1;
-    R(px-3,gy-58,6,58,'#6d4520'); R(px-9,gy-64,18,8,'#4e2e0e');
-    var fl=Math.sin(frame*0.35+tx*2.7)*3;
-    ctx.fillStyle='#f08c00';
-    ctx.beginPath(); ctx.moveTo(px-9,gy-62);
-    ctx.quadraticCurveTo(px-4,gy-84,px+fl,gy-94);
-    ctx.quadraticCurveTo(px+6,gy-82,px+9,gy-62);
-    ctx.quadraticCurveTo(px,gy-56,px-9,gy-62); ctx.fill();
-    ctx.fillStyle='#ffd83d';
-    ctx.beginPath(); ctx.moveTo(px-5,gy-62);
-    ctx.quadraticCurveTo(px-2,gy-76,px+fl*0.6,gy-84);
-    ctx.quadraticCurveTo(px+4,gy-74,px+5,gy-62);
-    ctx.quadraticCurveTo(px,gy-58,px-5,gy-62); ctx.fill();
-    circle(px+fl*0.4,gy-70,3,'#fff3bf');
   }
   /* --- start: cliff and frozen fall at the foot of the 2-6 slope --- */
   if(X(12)>-60&&X(-4)<VW+60){
@@ -5030,100 +5101,67 @@ function drawSnowArenaBack(){
       ctx.beginPath(); ctx.ellipse(fx0+16+m*30,gy-6,30,9,0,0,6.283); ctx.fill();
     }
   }
-  /* --- entrance scene, like the 1-4 tree gate: a big ice arch
-     with its lattice doors swung open, torches and a hanging
-     sign, so the start reads as passing through an entrance.
-     Scenery only: the opening has no collision and Shiro walks
-     straight through it toward the checkpoint. --- */
+  /* --- start stretch: natural scenery only. Ice spires, rocks
+     and pines at the cliff foot; no gate or building on the
+     approach (pic: no buildings along the way). --- */
+  [[7.2,64],[8.7,92],[10.1,54]].forEach(function(sp,i){
+    var px=X(sp[0]); if(px<-60||px>VW+60) return;
+    var pg=ctx.createLinearGradient(px-20,0,px+20,0);
+    pg.addColorStop(0,'#6ea8cf'); pg.addColorStop(0.45,'#dff2fd');
+    pg.addColorStop(1,'#7fb8dd');
+    ctx.fillStyle=pg;
+    ctx.beginPath();
+    ctx.moveTo(px-19,gy); ctx.lineTo(px-7,gy-sp[1]*0.72);
+    ctx.lineTo(px,gy-sp[1]); ctx.lineTo(px+9,gy-sp[1]*0.6);
+    ctx.lineTo(px+19,gy); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2.5; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(px-3,gy-sp[1]+12); ctx.lineTo(px-7,gy-22); ctx.stroke();
+    ctx.fillStyle='#ffffff';
+    ctx.beginPath(); ctx.ellipse(px,gy-2,24,8,0,Math.PI,0); ctx.fill();
+  });
+  pine(X(6.1),gy,74,'#17573c');
+  pine(X(11.3),gy,88,'#1e6b4a');
+  /* --- approach sections: each stretch has its own scenery.
+     Pine forest, crystal checkpoint stretch, frozen pond and
+     the terrace climb, like 1-4's changing rooms. --- */
+  [23,27.5,33,38.5,42].forEach(function(tx,i){
+    pine(X(tx),gy,92+(i%3)*22,i%2?'#17573c':'#1e6b4a');
+  });
+  [46,50,55,60,65].forEach(function(tx,i){
+    var px=X(tx); if(px<-50||px>VW+50) return;
+    ctx.fillStyle='#7fd4f7';
+    ctx.beginPath(); ctx.moveTo(px-16,gy); ctx.lineTo(px-5,gy-44-i*6);
+    ctx.lineTo(px+4,gy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#c4e9fb';
+    ctx.beginPath(); ctx.moveTo(px-2,gy); ctx.lineTo(px+8,gy-58+(i%3)*9);
+    ctx.lineTo(px+16,gy); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.9)';
+    ctx.beginPath(); ctx.moveTo(px+8,gy-58+(i%3)*9); ctx.lineTo(px+16,gy);
+    ctx.lineTo(px+8,gy); ctx.closePath(); ctx.fill();
+  });
+  pine(X(53),gy,84,'#1e6b4a');
+  pine(X(63.5),gy,96,'#17573c');
+  /* frozen pond: a pale ice sheet with cracks behind the shelves */
   (function(){
-    var lx=X(7.0), rx=X(10.2), cx=(lx+rx)/2, top=Y(4.55);
-    if(rx<-140||lx>VW+140) return;
-    /* open lattice doors, swung outward against the pillars */
-    [[lx,-1],[rx,1]].forEach(function(d){
-      var px=d[0], dir=d[1];
-      ctx.fillStyle='rgba(93,58,28,0.92)';
-      ctx.beginPath();
-      ctx.moveTo(px,gy-8); ctx.lineTo(px+dir*34,gy-30);
-      ctx.lineTo(px+dir*34,gy-118); ctx.lineTo(px,gy-104);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(255,220,170,0.75)'; ctx.lineWidth=3;
-      for(var b=1;b<4;b++){
-        var t=b/4;
-        ctx.beginPath();
-        ctx.moveTo(px+dir*34*t,gy-8-22*t);
-        ctx.lineTo(px+dir*34*t,gy-104-14*t);
-        ctx.stroke();
-      }
-      ctx.strokeStyle='rgba(62,36,14,0.9)'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(px,gy-56); ctx.lineTo(px+dir*34,gy-74); ctx.stroke();
-      circle(px+dir*6,gy-58,4,'#ffd83d');
+    var x1=X(68),x2=X(89);
+    if(x2<-40||x1>VW+40) return;
+    ctx.fillStyle='rgba(189,232,255,0.85)';
+    ctx.beginPath(); ctx.ellipse((x1+x2)/2,gy+6,(x2-x1)/2,15,0,0,6.283); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,0.9)'; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.ellipse((x1+x2)/2,gy+6,(x2-x1)/2-8,11,0,0,6.283); ctx.stroke();
+    ctx.strokeStyle='rgba(90,150,200,0.6)'; ctx.lineWidth=1.8;
+    [[71,4,76,9],[79,2,84,8],[74,10,80,5]].forEach(function(cr){
+      ctx.beginPath(); ctx.moveTo(X(cr[0]),gy+cr[1]);
+      ctx.lineTo(X((cr[0]+cr[2])/2),gy+cr[3]); ctx.lineTo(X(cr[2]),gy+cr[1]+2); ctx.stroke();
     });
-    /* ice pillars with snow caps */
-    [lx,rx].forEach(function(px){
-      var pg=ctx.createLinearGradient(px-24,0,px+24,0);
-      pg.addColorStop(0,'#5f97c4'); pg.addColorStop(0.45,'#dff2fd');
-      pg.addColorStop(1,'#6ea8cf');
-      ctx.fillStyle=pg;
-      ctx.beginPath();
-      ctx.moveTo(px-24,gy); ctx.lineTo(px-17,top+34); ctx.lineTo(px,top+8);
-      ctx.lineTo(px+17,top+34); ctx.lineTo(px+24,gy);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=3; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(px-6,top+40); ctx.lineTo(px-10,gy-36); ctx.stroke();
-      ctx.strokeStyle='rgba(90,150,200,0.55)';
-      ctx.beginPath(); ctx.moveTo(px+9,top+48); ctx.lineTo(px+13,gy-58); ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.ellipse(px,top+16,25,11,0,Math.PI,0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(px,gy-2,30,9,0,Math.PI,0); ctx.fill();
-    });
-    /* arched lintel of ice over a wooden beam */
-    var ag=ctx.createLinearGradient(0,top-16,0,top+52);
-    ag.addColorStop(0,'#eaf6ff'); ag.addColorStop(0.55,'#a8d4f0');
-    ag.addColorStop(1,'#6ea8cf');
-    ctx.fillStyle=ag;
-    ctx.beginPath();
-    ctx.moveTo(lx-26,top+52);
-    ctx.quadraticCurveTo(cx,top-34,rx+26,top+52);
-    ctx.lineTo(rx+26,top+78);
-    ctx.quadraticCurveTo(cx,top+2,lx-26,top+78);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=4; ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(lx-18,top+48);
-    ctx.quadraticCurveTo(cx,top-24,rx+18,top+48);
-    ctx.stroke();
-    R(lx-30,top+74,(rx-lx)+60,13,'#6d4520');
-    R(lx-30,top+74,(rx-lx)+60,4,'#8a5a2b');
-    /* icicles hanging from the beam, clear of the walkway */
-    [0.08,0.3,0.7,0.92].forEach(function(t,i){
-      var ix=lx+(rx-lx)*t, len=20+(i%2)*12;
-      ctx.fillStyle='rgba(196,233,251,0.92)';
-      ctx.beginPath(); ctx.moveTo(ix-6,top+87); ctx.lineTo(ix+6,top+87);
-      ctx.lineTo(ix,top+87+len); ctx.closePath(); ctx.fill();
-    });
-    /* hanging sign board with a snowflake emblem */
-    ctx.strokeStyle='#4e2e0e'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(cx-30,top+87); ctx.lineTo(cx-30,top+104); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+30,top+87); ctx.lineTo(cx+30,top+104); ctx.stroke();
-    R(cx-46,top+104,92,40,'#7a4a21');
-    R(cx-46,top+104,92,6,'#ffffff');
-    R(cx-40,top+112,80,26,'#5d3a1c');
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3.4; ctx.lineCap='round';
-    for(var a=0;a<3;a++){
-      var ang=a*Math.PI/3+0.5;
-      ctx.beginPath();
-      ctx.moveTo(cx-Math.cos(ang)*11,top+125-Math.sin(ang)*11);
-      ctx.lineTo(cx+Math.cos(ang)*11,top+125+Math.sin(ang)*11);
-      ctx.stroke();
-    }
-    circle(cx,top+125,3.4,'#ffffff');
-    circle(cx-32,top+125,3,'#ffd83d'); circle(cx+32,top+125,3,'#ffd83d');
-    /* pennants along the arch and torches flanking the entrance */
-    bunting(lx-14,top+62,cx,top+34,10,4);
-    bunting(cx,top+34,rx+14,top+62,10,4);
-    torch(6.15); torch(11.05);
+    pine(X(70),gy,78,'#17573c');
+    pine(X(88.5),gy,90,'#1e6b4a');
   })();
-  /* --- checkpoint stretch: pines, crystals and bunting --- */
+  /* pines standing on the 100-step staircase */
+  [95.5,108,121,134].forEach(function(tx,i){
+    pine(X(tx),snowStairSurfaceY(tx*TILE)-cam.y,82+(i%2)*14,i%2?'#17573c':'#1e6b4a');
+  });
+  /* --- entrance stretch dressing: pines and crystals --- */
   pine(X(10.9),gy,86,'#1e6b4a');
   pine(X(18.6),gy,96,'#17573c');
   [12.3,16.9].forEach(function(tx,i){
@@ -5138,102 +5176,33 @@ function drawSnowArenaBack(){
     ctx.beginPath(); ctx.moveTo(px+6,gy-40+i*6); ctx.lineTo(px+13,gy);
     ctx.lineTo(px+6,gy); ctx.closePath(); ctx.fill();
   });
-  bunting(X(11.4),Y(6.2),X(14),Y(5.6),26,5);
-  bunting(X(14),Y(5.6),X(18.4),Y(6.2),26,6);
-  /* --- arena entrance gate, like the 1-4 tree gate: a big ice
-     arch over the arena wall (x=20) with its lattice doors swung
-     open, a hanging sign and torches. Shiro auto-walks through
-     it, then the doorway tiles close behind him. Scenery only. --- */
+  /* --- arena entrance ice pillar: right side only, beside
+     the entrance wall (x=140); the wooden gate frame, torches, entrance
+     pennants and lattice doors are gone. Scenery only. --- */
   (function(){
-    var lx=X(18.9), rx=X(22.1), cx=(lx+rx)/2, top=Y(3.7);
+    var lx=X(138.9), rx=X(142.1), top=Y(-5.3);
     if(rx<-160||lx>VW+160) return;
-    /* open lattice doors, swung outward against the pillars */
-    [[lx,-1],[rx,1]].forEach(function(d){
-      var px=d[0], dir=d[1];
-      ctx.fillStyle='rgba(93,58,28,0.92)';
-      ctx.beginPath();
-      ctx.moveTo(px,gy-8); ctx.lineTo(px+dir*38,gy-34);
-      ctx.lineTo(px+dir*38,gy-142); ctx.lineTo(px,gy-126);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(255,220,170,0.75)'; ctx.lineWidth=3;
-      for(var b=1;b<4;b++){
-        var t=b/4;
-        ctx.beginPath();
-        ctx.moveTo(px+dir*38*t,gy-8-26*t);
-        ctx.lineTo(px+dir*38*t,gy-126-16*t);
-        ctx.stroke();
-      }
-      ctx.strokeStyle='rgba(62,36,14,0.9)'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(px,gy-68); ctx.lineTo(px+dir*38,gy-88); ctx.stroke();
-      circle(px+dir*7,gy-70,4.5,'#ffd83d');
-    });
     /* ice pillars with snow caps */
-    [lx,rx].forEach(function(px){
+    [rx].forEach(function(px){
       var pg=ctx.createLinearGradient(px-27,0,px+27,0);
-      pg.addColorStop(0,'#5f97c4'); pg.addColorStop(0.45,'#dff2fd');
-      pg.addColorStop(1,'#6ea8cf');
+      pg.addColorStop(0,'#3f7fb3'); pg.addColorStop(0.45,'#a8dcf7');
+      pg.addColorStop(1,'#4f8fc0');
       ctx.fillStyle=pg;
       ctx.beginPath();
-      ctx.moveTo(px-27,gy); ctx.lineTo(px-19,top+40); ctx.lineTo(px,top+10);
-      ctx.lineTo(px+19,top+40); ctx.lineTo(px+27,gy);
+      ctx.moveTo(px-27,agy); ctx.lineTo(px-19,top+40); ctx.lineTo(px,top+10);
+      ctx.lineTo(px+19,top+40); ctx.lineTo(px+27,agy);
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=3; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(px-7,top+48); ctx.lineTo(px-11,gy-40); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px-7,top+48); ctx.lineTo(px-11,agy-40); ctx.stroke();
       ctx.strokeStyle='rgba(90,150,200,0.55)';
-      ctx.beginPath(); ctx.moveTo(px+10,top+56); ctx.lineTo(px+15,gy-66); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(px+10,top+56); ctx.lineTo(px+15,agy-66); ctx.stroke();
       ctx.fillStyle='#ffffff';
       ctx.beginPath(); ctx.ellipse(px,top+20,28,12,0,Math.PI,0); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(px,gy-2,34,10,0,Math.PI,0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px,agy-2,34,10,0,Math.PI,0); ctx.fill();
     });
-    /* arched lintel of ice over a wooden beam */
-    var ag=ctx.createLinearGradient(0,top-20,0,top+62);
-    ag.addColorStop(0,'#eaf6ff'); ag.addColorStop(0.55,'#a8d4f0');
-    ag.addColorStop(1,'#6ea8cf');
-    ctx.fillStyle=ag;
-    ctx.beginPath();
-    ctx.moveTo(lx-30,top+62);
-    ctx.quadraticCurveTo(cx,top-42,rx+30,top+62);
-    ctx.lineTo(rx+30,top+92);
-    ctx.quadraticCurveTo(cx,top+2,lx-30,top+92);
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=4; ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(lx-21,top+57);
-    ctx.quadraticCurveTo(cx,top-30,rx+21,top+57);
-    ctx.stroke();
-    R(lx-34,top+88,(rx-lx)+68,14,'#6d4520');
-    R(lx-34,top+88,(rx-lx)+68,4,'#8a5a2b');
-    /* icicles hanging from the beam, clear of the walkway */
-    [0.06,0.28,0.72,0.94].forEach(function(t,i){
-      var ix=lx+(rx-lx)*t, len=22+(i%2)*14;
-      ctx.fillStyle='rgba(196,233,251,0.92)';
-      ctx.beginPath(); ctx.moveTo(ix-6,top+102); ctx.lineTo(ix+6,top+102);
-      ctx.lineTo(ix,top+102+len); ctx.closePath(); ctx.fill();
-    });
-    /* hanging sign board with a snowflake emblem */
-    ctx.strokeStyle='#4e2e0e'; ctx.lineWidth=3;
-    ctx.beginPath(); ctx.moveTo(cx-34,top+102); ctx.lineTo(cx-34,top+120); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx+34,top+102); ctx.lineTo(cx+34,top+120); ctx.stroke();
-    R(cx-52,top+120,104,44,'#7a4a21');
-    R(cx-52,top+120,104,7,'#ffffff');
-    R(cx-45,top+129,90,29,'#5d3a1c');
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3.6; ctx.lineCap='round';
-    for(var a=0;a<3;a++){
-      var ang=a*Math.PI/3+0.5;
-      ctx.beginPath();
-      ctx.moveTo(cx-Math.cos(ang)*12,top+143-Math.sin(ang)*12);
-      ctx.lineTo(cx+Math.cos(ang)*12,top+143+Math.sin(ang)*12);
-      ctx.stroke();
-    }
-    circle(cx,top+143,3.6,'#ffffff');
-    circle(cx-36,top+143,3.2,'#ffd83d'); circle(cx+36,top+143,3.2,'#ffd83d');
-    /* pennants along the arch and torches flanking the gate */
-    bunting(lx-16,top+74,cx,top+40,12,4);
-    bunting(cx,top+40,rx+16,top+74,12,4);
-    torch(18.3); torch(22.7);
   })();
   /* --- arena backdrop: ice pillars framing the boss --- */
-  [[25,4.8],[33,4.2],[45,4.2],[53,4.8]].forEach(function(pl){
+  [[145,-4.2],[153,-4.8],[165,-4.8],[173,-4.2]].forEach(function(pl){
     var px=X(pl[0]), top=Y(pl[1]);
     if(px<-90||px>VW+90) return;
     ctx.globalAlpha=0.82;
@@ -5242,73 +5211,101 @@ function drawSnowArenaBack(){
     pg.addColorStop(1,'#7fb8dd');
     ctx.fillStyle=pg;
     ctx.beginPath();
-    ctx.moveTo(px-25,gy); ctx.lineTo(px-13,top+26); ctx.lineTo(px,top);
-    ctx.lineTo(px+13,top+26); ctx.lineTo(px+25,gy);
+    ctx.moveTo(px-25,agy); ctx.lineTo(px-13,top+26); ctx.lineTo(px,top);
+    ctx.lineTo(px+13,top+26); ctx.lineTo(px+25,agy);
     ctx.closePath(); ctx.fill();
     ctx.globalAlpha=1;
     ctx.strokeStyle='rgba(255,255,255,0.65)'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.moveTo(px-4,top+16); ctx.lineTo(px-9,gy-30); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px-4,top+16); ctx.lineTo(px-9,agy-30); ctx.stroke();
     ctx.strokeStyle='rgba(90,150,200,0.55)';
-    ctx.beginPath(); ctx.moveTo(px+8,top+22); ctx.lineTo(px+13,gy-46); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px+8,top+22); ctx.lineTo(px+13,agy-46); ctx.stroke();
     ctx.fillStyle='#ffffff';
     ctx.beginPath(); ctx.ellipse(px,top+8,17,8,0,Math.PI,0); ctx.fill();
   });
-  bunting(X(25),Y(5.4),X(33),Y(4.9),30,7);
-  bunting(X(45),Y(4.9),X(53),Y(5.4),30,7);
-  /* banners flanking the boss: red cloth, white snowflake */
-  [29.5,48.5].forEach(function(btx){
-    var bx=X(btx), by=Y(4.35);
-    if(bx<-90||bx>VW+90) return;
-    R(bx-42,by-6,84,7,'#6d4520');
-    circle(bx-45,by-2,5,'#ffd83d'); circle(bx+45,by-2,5,'#ffd83d');
-    ctx.fillStyle='#c62828';
-    ctx.beginPath();
-    ctx.moveTo(bx-34,by); ctx.lineTo(bx+34,by); ctx.lineTo(bx+34,by+74);
-    ctx.lineTo(bx,by+56); ctx.lineTo(bx-34,by+74);
-    ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(255,255,255,0.92)';
-    ctx.beginPath();
-    ctx.moveTo(bx-34,by); ctx.lineTo(bx+34,by); ctx.lineTo(bx+34,by+9);
-    ctx.lineTo(bx-34,by+9); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=3.4; ctx.lineCap='round';
-    for(var a=0;a<3;a++){
-      var ang=a*Math.PI/3+0.5;
-      ctx.beginPath();
-      ctx.moveTo(bx-Math.cos(ang)*17,by+34-Math.sin(ang)*17);
-      ctx.lineTo(bx+Math.cos(ang)*17,by+34+Math.sin(ang)*17);
-      ctx.stroke();
-    }
-    circle(bx,by+34,4,'#ffffff');
-  });
-  /* mini snow sculptures and torches inside the arena walls */
-  [23.6,54.6].forEach(function(tx){
+  /* entrance right pillar to the first arena pillar: same flag
+     spacing as the spans inside the arena, no gap */
+  bunting(X(142.1),Y(-4.6),X(145),Y(-3.6),12,3);
+  bunting(X(145),Y(-3.6),X(153),Y(-4.1),30,7);
+  bunting(X(153),Y(-4.1),X(165),Y(-4.1),30,10);
+  bunting(X(165),Y(-4.1),X(173),Y(-3.6),30,7);
+  /* mini snow sculptures inside the arena walls */
+  [143.6,174.6].forEach(function(tx){
     var px=X(tx); if(px<-60||px>VW+60) return;
     ctx.globalAlpha=0.9;
-    circle(px,gy-17,19,'#eaf6ff'); circle(px,gy-46,13,'#ffffff');
-    circle(px-4,gy-49,2,'#333'); circle(px+4,gy-49,2,'#333');
+    circle(px,agy-17,19,'#eaf6ff'); circle(px,agy-46,13,'#ffffff');
+    circle(px-4,agy-49,2,'#333'); circle(px+4,agy-49,2,'#333');
     ctx.fillStyle='#f08c00';
-    ctx.beginPath(); ctx.moveTo(px,gy-45); ctx.lineTo(px+11,gy-42);
-    ctx.lineTo(px,gy-40); ctx.closePath(); ctx.fill();
-    R(px-11,gy-38,22,6,'#e53935');
+    ctx.beginPath(); ctx.moveTo(px,agy-45); ctx.lineTo(px+11,agy-42);
+    ctx.lineTo(px,agy-40); ctx.closePath(); ctx.fill();
+    R(px-11,agy-38,22,6,'#e53935');
     ctx.strokeStyle='#8a5a2b'; ctx.lineWidth=3; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(px-15,gy-34); ctx.lineTo(px-29,gy-48); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(px+15,gy-34); ctx.lineTo(px+29,gy-48); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px-15,agy-34); ctx.lineTo(px-29,agy-48); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px+15,agy-34); ctx.lineTo(px+29,agy-48); ctx.stroke();
     ctx.globalAlpha=1;
   });
-  torch(56.8); /* arena gate torches are drawn with the big gate */
   /* --- beyond the exit wall: pines and a welcome bunting --- */
-  pine(X(61.5),gy,92,'#1e6b4a');
-  pine(X(66.5),gy,78,'#17573c');
-  pine(X(70.5),gy,100,'#1e6b4a');
-  bunting(X(59.4),Y(6),X(64),Y(5.4),24,6);
-  bunting(X(64),Y(5.4),X(69),Y(6),24,6);
+  pine(X(181.5),gy,92,'#1e6b4a');
+  pine(X(186.5),gy,78,'#17573c');
+  pine(X(190.5),gy,100,'#1e6b4a');
+  bunting(X(179.4),Y(6),X(184),Y(5.4),24,6);
+  bunting(X(184),Y(5.4),X(189),Y(6),24,6);
 }
 /* 2-7 ground dressing, drawn over the tiles but behind Shiro and
    the boss: strata, cracks and bubbles in the ice band, snow
-   drifts on the surface, and gate frames on the arena walls. */
+   drifts on the surface. */
 function drawSnowArenaGround(){
   if(courseIdx!==10) return;
-  var gy=GROUND_Y*TILE-cam.y;
+  var gy=GROUND_Y*TILE-cam.y, agy=SNOW_ARENA_GY-cam.y;
+  /* the 100-step staircase and the arena platform at its top:
+     one ice body grounded on the snowfield, 100 white treads,
+     a number carved every 10 steps */
+  (function(){
+    var x0=SNOW_STAIR_X0-cam.x, x1=X(178);
+    if(x1<-40||x0>VW+40) return;
+    var bg=ctx.createLinearGradient(0,agy,0,gy+180);
+    bg.addColorStop(0,'#c4e9fb'); bg.addColorStop(0.4,'#8fc7e8');
+    bg.addColorStop(1,'#5f93bd');
+    ctx.fillStyle=bg;
+    ctx.beginPath();
+    ctx.moveTo(x0,gy);
+    for(var i=0;i<SNOW_STAIR_STEPS;i++){
+      var sx=x0+i*SNOW_STAIR_STEP_W;
+      var sy=GROUND_Y*TILE-(i+1)*SNOW_STAIR_RISE-cam.y;
+      ctx.lineTo(sx,sy); ctx.lineTo(sx+SNOW_STAIR_STEP_W,sy);
+    }
+    ctx.lineTo(x1,agy); ctx.lineTo(x1,gy+180); ctx.lineTo(x0,gy+180);
+    ctx.closePath(); ctx.fill();
+    /* strata through the ice body */
+    ctx.lineCap='round';
+    [70,140,220].forEach(function(off,li){
+      ctx.strokeStyle=li%2?'rgba(255,255,255,0.30)':'rgba(70,125,180,0.40)';
+      ctx.lineWidth=3;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(x0,-20),gy+off-(Math.max(x0,-20)-x0)*0.18);
+      ctx.lineTo(Math.min(x1,VW+20),agy+off+40);
+      ctx.stroke();
+    });
+    /* every tread: white top, shaded riser edge */
+    var i0=Math.max(0,Math.floor((cam.x-SNOW_STAIR_X0)/SNOW_STAIR_STEP_W)-1);
+    var i1=Math.min(SNOW_STAIR_STEPS-1,i0+Math.ceil(VW/SNOW_STAIR_STEP_W)+2);
+    for(var j=i0;j<=i1;j++){
+      var tx2=x0+j*SNOW_STAIR_STEP_W;
+      var ty2=GROUND_Y*TILE-(j+1)*SNOW_STAIR_RISE-cam.y;
+      ctx.fillStyle='rgba(70,125,180,0.38)';
+      ctx.fillRect(tx2,ty2+1,SNOW_STAIR_STEP_W,6);
+      ctx.fillStyle=j%2?'#ffffff':'#eaf6ff';
+      ctx.fillRect(tx2,ty2-2,SNOW_STAIR_STEP_W,3);
+      ctx.fillStyle='rgba(47,102,150,0.8)';
+      ctx.fillRect(tx2,ty2+1,2,9);
+      if((j+1)%10===0){
+        ctx.fillStyle='rgba(38,70,110,0.85)';
+        ctx.font='bold 11px sans-serif'; ctx.textAlign='center';
+        ctx.fillText(String(j+1),tx2+8,ty2+20);
+      }
+    }
+    /* snow lip along the arena platform edge */
+    ctx.fillStyle='#ffffff'; ctx.fillRect(X(140),agy-2,X(178)-X(140),4);
+  })();
   function X(tx){ return tx*TILE-cam.x; }
   function Y(ty){ return ty*TILE-cam.y; }
   /* wavy strata lines through the ice band below the surface */
@@ -5323,7 +5320,7 @@ function drawSnowArenaGround(){
     ctx.stroke();
   });
   /* cracks, bubbles and sparkles frozen into the band */
-  var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(71,tx0+19);
+  var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(191,tx0+19);
   for(var tx=tx0;tx<=tx1;tx++){
     var hh=(tx*31)%11, bx=X(tx)+6+(hh*7)%20;
     if(hh<3){
@@ -5340,24 +5337,24 @@ function drawSnowArenaGround(){
   /* arena floor marking: a ring on the snow and a snowflake
      emblem frozen into the ice band under the boss */
   (function(){
-    var cx=X(39.5);
+    var cx=X(159.5);
     if(cx>-260&&cx<VW+260){
       ctx.strokeStyle='rgba(198,40,40,0.40)'; ctx.lineWidth=5;
-      ctx.beginPath(); ctx.ellipse(cx,gy+5,215,15,0,0,6.283); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx,agy+5,215,15,0,0,6.283); ctx.stroke();
       ctx.strokeStyle='rgba(77,171,247,0.45)'; ctx.lineWidth=3;
-      ctx.beginPath(); ctx.ellipse(cx,gy+5,188,11,0,0,6.283); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx,agy+5,188,11,0,0,6.283); ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,0.65)'; ctx.lineWidth=4; ctx.lineCap='round';
       for(var a=0;a<3;a++){
         var ang=a*Math.PI/3+0.5;
         ctx.beginPath();
-        ctx.moveTo(cx-Math.cos(ang)*30,gy+58-Math.sin(ang)*30);
-        ctx.lineTo(cx+Math.cos(ang)*30,gy+58+Math.sin(ang)*30);
+        ctx.moveTo(cx-Math.cos(ang)*30,agy+58-Math.sin(ang)*30);
+        ctx.lineTo(cx+Math.cos(ang)*30,agy+58+Math.sin(ang)*30);
         ctx.stroke();
       }
-      circle(cx,gy+58,6,'rgba(255,255,255,0.8)');
+      circle(cx,agy+58,6,'rgba(255,255,255,0.8)');
     }
   })();
-  /* packed-snow path leading through the entrance arch */
+  /* packed-snow path at the foot of the cliff */
   (function(){
     var x1=X(4.6), x2=X(12.2);
     if(x2<-40||x1>VW+40) return;
@@ -5373,51 +5370,16 @@ function drawSnowArenaGround(){
     }
   })();
   /* soft snow drifts resting on the surface (behind the actors) */
-  [1.2,6.8,12.6,17.2,23.2,29.5,36,43.5,50.5,55.8,62,68].forEach(function(tx,i){
+  [1.2,6.8,12.6,17.2,23.2,29.5,36,43.5,50.5,55.8,62,68,74.5,81,87.5,143.2,149.5,156,163.5,170.5,175.8,182,188].forEach(function(tx,i){
     var px=X(tx); if(px<-90||px>VW+90) return;
+    var dy=(tx>=141&&tx<178)?agy:gy;
     var w=64+(i%3)*20, h=10+(i%2)*4;
     ctx.fillStyle='rgba(159,212,242,0.65)';
-    ctx.beginPath(); ctx.ellipse(px,gy+2,w/2,h*0.62,0,Math.PI,0); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(px,dy+2,w/2,h*0.62,0,Math.PI,0); ctx.fill();
     ctx.fillStyle='rgba(255,255,255,0.95)';
-    ctx.beginPath(); ctx.ellipse(px-4,gy+1,w/2-7,h*0.58,0,Math.PI,0); ctx.fill();
-    circle(px-w*0.22,gy-h*0.42,2,'rgba(255,255,255,0.95)');
-    circle(px+w*0.16,gy-h*0.3,1.6,'rgba(196,233,251,0.95)');
-  });
-  /* gate frame on the arena exit (x=58) wall: ice pillars on
-     the wall edges, a lintel and pennant flags. The entry wall
-     (x=20) carries the big entrance gate drawn in the backdrop.
-     The doorway itself stays exactly as the tiles leave it. */
-  [58].forEach(function(wx){
-    var lx=X(wx), rx=X(wx+1);
-    if(rx<-80||lx>VW+80) return;
-    [lx,rx].forEach(function(px){
-      var pg=ctx.createLinearGradient(px-9,0,px+9,0);
-      pg.addColorStop(0,'#6ea8cf'); pg.addColorStop(0.5,'#dff2fd');
-      pg.addColorStop(1,'#7fb8dd');
-      ctx.fillStyle=pg;
-      ctx.beginPath();
-      ctx.moveTo(px-9,gy); ctx.lineTo(px-7,Y(6.7)); ctx.lineTo(px,Y(6.25));
-      ctx.lineTo(px+7,Y(6.7)); ctx.lineTo(px+9,gy);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(255,255,255,0.8)'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.moveTo(px-2,Y(6.6)); ctx.lineTo(px-3,gy-16); ctx.stroke();
-      ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.ellipse(px,Y(6.45),11,6,0,Math.PI,0); ctx.fill();
-      circle(px,Y(6.1),5,'#ffd83d');
-    });
-    var lg=ctx.createLinearGradient(0,Y(6.55),0,Y(7.35));
-    lg.addColorStop(0,'#c4e9fb'); lg.addColorStop(1,'#7fb8dd');
-    ctx.fillStyle=lg;
-    ctx.fillRect(lx-13,Y(6.55),(rx-lx)+26,Y(7.35)-Y(6.55));
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath(); ctx.ellipse((lx+rx)/2,Y(6.55),(rx-lx)/2+15,8,0,Math.PI,0); ctx.fill();
-    var cols=['#e53935','#ffd83d','#37b24d','#4dabf7'];
-    for(var i=0;i<4;i++){
-      var fx=lx+4+i*((rx-lx-8)/3);
-      ctx.fillStyle=cols[i%cols.length];
-      ctx.beginPath(); ctx.moveTo(fx-7,Y(7.35)); ctx.lineTo(fx+7,Y(7.35));
-      ctx.lineTo(fx,Y(7.35)+16); ctx.closePath(); ctx.fill();
-    }
+    ctx.beginPath(); ctx.ellipse(px-4,dy+1,w/2-7,h*0.58,0,Math.PI,0); ctx.fill();
+    circle(px-w*0.22,dy-h*0.42,2,'rgba(255,255,255,0.95)');
+    circle(px+w*0.16,dy-h*0.3,1.6,'rgba(196,233,251,0.95)');
   });
 }
 function drawSummitBackground(){
@@ -5628,7 +5590,7 @@ function drawCloudBackground(){
 }
 function drawBackground(){
   if(courseIdx===7){ drawLakeBackground(); return; }
-  if(courseIdx===8||courseIdx===9){ drawCloudBackground(); return; } /* 2-7 boss is on the ground: snow background below */
+  if(courseIdx===8||courseIdx===9){ drawCloudBackground(); return; }
   if(theme==='summit'){ drawSummitBackground(); return; }
   if(theme==='snow'){
     if(courseIdx===6){ drawFallsBackground(); return; }
@@ -6482,8 +6444,8 @@ var SIGNS_10=[
   {tx:166,gy:31,lines:['下まで滑りおりた！','奥にボスが待っているよ。']}
 ];
 var SIGNS_11=[
-  {tx:5,lines:['雪玉を踏んでジャンプ！','高く跳んで頭を3回踏もう。']},
-  {tx:16,lines:['踏んだら回転してくるよ！','回転中も雪玉を踏もう！']}
+  {tx:87,lines:['雪玉を踏んでジャンプ！','高く跳んで頭を3回踏もう。']},
+  {tx:135,lines:['踏んだら回転してくるよ！','回転中も雪玉を踏もう！']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
@@ -6900,23 +6862,23 @@ function drawHUD(){
   text('WORLD '+COURSES[courseIdx].id,14,VH-10,12,'rgba(255,255,255,0.95)');
   /* boss name + remaining hits (feathers), below the reserve frame */
   if(boss&&boss.mode!=='wait'&&!boss.defeated){
-    var bw2=216, bx2=VW/2-bw2/2;
+    var bw2=216, bx2=VW/2-bw2/2, by2=boss.kind==='snowman'?VH-38:84; /* snowman bar low: the boss fills the upper frame */
     ctx.fillStyle='rgba(10,14,34,0.72)';
     ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(bx2,84,bw2,26,8); else ctx.rect(bx2,84,bw2,26);
+    if(ctx.roundRect) ctx.roundRect(bx2,by2,bw2,26,8); else ctx.rect(bx2,by2,bw2,26);
     ctx.fill();
     ctx.strokeStyle='rgba(255,216,61,0.9)'; ctx.lineWidth=2;
     ctx.beginPath();
-    if(ctx.roundRect) ctx.roundRect(bx2,84,bw2,26,8); else ctx.rect(bx2,84,bw2,26);
+    if(ctx.roundRect) ctx.roundRect(bx2,by2,bw2,26,8); else ctx.rect(bx2,by2,bw2,26);
     ctx.stroke();
-    text(boss.kind==='snowman'?'こごえだるま':'とりおやぶん',bx2+12,102,14,'#ffd83d');
+    text(boss.kind==='snowman'?'こごえだるま':'とりおやぶん',bx2+12,by2+18,14,'#ffd83d');
     for(var hi=0;hi<3;hi++){
       ctx.globalAlpha=hi<boss.hp?1:0.22;
       if(boss.kind==='snowman'){
         ctx.fillStyle='#e5484d'; ctx.font='bold 17px sans-serif'; ctx.textAlign='center';
-        ctx.fillText('♥',bx2+bw2-24-hi*24,103); ctx.globalAlpha=1; continue;
+        ctx.fillText('♥',bx2+bw2-24-hi*24,by2+19); ctx.globalAlpha=1; continue;
       }
-      ctx.save(); ctx.translate(bx2+bw2-24-hi*24,97); ctx.rotate(-0.5);
+      ctx.save(); ctx.translate(bx2+bw2-24-hi*24,by2+13); ctx.rotate(-0.5);
       ctx.fillStyle='#fff8e1';
       ctx.beginPath(); ctx.moveTo(0,-10); ctx.quadraticCurveTo(7,-2,3,8);
       ctx.quadraticCurveTo(0,11,-3,8); ctx.quadraticCurveTo(-7,-2,0,-10); ctx.fill();
@@ -6971,8 +6933,12 @@ function beginCourseMap(){
   var view=stageViewSize||{w:cv.clientWidth||512,h:cv.clientHeight||288,
                            dpr:Math.min(window.devicePixelRatio||1,2)};
   var zoom=clamp(Math.min(view.w,view.h)/340,0.95,1.45);
-  var viewW=view.w/zoom, viewH=view.h/zoom;
   var sn=mapShiroPos();
+  /* Portrait at the 2-7 node: pull back a little so Shiro, the
+     node and the arena pillars to its right all stay in frame. */
+  if(selectedStage===1&&view.h>view.w)
+    zoom*=1-0.09*clamp((sn.x-495)/65,0,1);
+  var viewW=view.w/zoom, viewH=view.h/zoom;
   function camTarget(fx,fy){
     var xOff=(selectedStage===1&&view.w>view.h)?36:0;
     var baseX=clamp(fx-viewW/2,Math.min(0,(512-viewW)/2),Math.max(0,512-viewW));
@@ -6989,14 +6955,14 @@ function beginCourseMap(){
          on to the 2-7 node (x=560) pans further the same way, so
          the 2-7 node and its ring also rest at about 70%. */
       var pan=clamp((fx-380)/115,0,1);
-      var anchor=Math.max(495,Math.min(fx,560));
-      xOff+=pan*Math.max(0,(anchor-viewW*0.70)-baseX);
+      var anchor=495+213*clamp((fx-495)/65,0,1); /* at 2-7, include the arena pillars right of the node */
+      xOff+=pan*Math.max(0,(anchor-viewW*0.66)-baseX);
     }
     if(selectedStage===1&&view.w>view.h&&fx>495){
       /* Landscape: past the 2-6 node toward 2-7 (x=560), pan right
          the same way so the 2-7 node and its selection ring stay
          off the screen's right edge on narrow landscape screens. */
-      var anchorL=Math.min(fx,560);
+      var anchorL=Math.min(fx+64,650); /* keep the arena pillars right of the node in frame */
       xOff=Math.max(xOff,(anchorL-viewW*0.70)-baseX);
     }
     var baseY=clamp(fy-viewH/2,Math.min(0,(288-viewH)/2),Math.max(0,288-viewH));
@@ -7622,7 +7588,7 @@ function drawSnowMap(){
   ctx.fillStyle='rgba(127,184,221,0.45)';
   ctx.beginPath(); ctx.moveTo(150,44); ctx.lineTo(294,196); ctx.lineTo(196,196); ctx.closePath(); ctx.fill();
   /* pine forest */
-  [[176,196,64],[216,196,48],[262,196,72],[620,196,54]].forEach(function(pn){
+  [[176,196,64],[216,196,48],[262,196,72]].forEach(function(pn){
     var px=pn[0],py=pn[1],ph=pn[2];
     R(px-3,py-12,6,12,'#5a3a1a');
     ctx.fillStyle='#1e6b4a';
@@ -7844,150 +7810,90 @@ function drawSnowMap(){
   if(exitOpen('a')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+16,238,198,282,196,
            MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8);
   ctx.restore();
-  /* boss arena building up and to the right of the 2-7 node
-     (560,182): a round ice colosseum with pillars, arches,
-     banners and torches. Its forecourt reaches back to the node,
-     so the road across the plain visibly leads to the entrance.
-     Scenery only; the node, road and tap area are unchanged. */
+  /* Boss arena up and to the right of the 2-7 node (560,182):
+     ice pillars and pennant garlands only, matching the arena
+     inside course 2-7. No building, wall, seating, roof, gate,
+     torch or big flag. Scenery only; the node, road, walking
+     path and tap area are unchanged. */
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(save.cleared[9]){
-    var ax=586, ay=160; /* arena centre / ground line */
-    /* packed-snow forecourt from the node up to the entrance */
-    ctx.fillStyle='rgba(223,242,253,0.95)';
-    ctx.beginPath(); ctx.ellipse(574,178,36,11,-0.32,0,6.283); ctx.fill();
-    ctx.strokeStyle='rgba(140,190,225,0.75)'; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.ellipse(574,178,36,11,-0.32,0.15,2.9); ctx.stroke();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath(); ctx.ellipse(566,180,13,4.5,-0.3,0,6.283); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(580,170,13,4.5,-0.3,0,6.283); ctx.fill();
-    /* draw the building a little smaller at its raised position
-       so its right edge stays on screen in portrait, where the
-       camera rests the node at about 70% of the width */
-    ctx.translate(ax,ay); ctx.scale(0.82,0.82); ctx.translate(-ax,-ay);
-    /* shadow and stepped ice base */
-    ctx.fillStyle='rgba(120,165,205,0.45)';
-    ctx.beginPath(); ctx.ellipse(ax,ay+4,86,14,0,0,6.283); ctx.fill();
-    ctx.fillStyle='#b9dcf2';
-    ctx.beginPath(); ctx.ellipse(ax,ay,82,15,0,0,6.283); ctx.fill();
-    ctx.fillStyle='#dff2fd';
-    ctx.beginPath(); ctx.ellipse(ax,ay-7,74,13,0,0,6.283); ctx.fill();
-    /* round back wall */
-    var wg=ctx.createLinearGradient(ax-72,0,ax+72,0);
-    wg.addColorStop(0,'#6ea8cf'); wg.addColorStop(0.35,'#c4e9fb');
-    wg.addColorStop(0.65,'#eaf6ff'); wg.addColorStop(1,'#7fb8dd');
-    ctx.fillStyle=wg;
-    ctx.beginPath();
-    ctx.moveTo(ax-72,ay-6);
-    ctx.lineTo(ax-72,ay-74);
-    ctx.quadraticCurveTo(ax,ay-108,ax+72,ay-74);
-    ctx.lineTo(ax+72,ay-6);
-    ctx.quadraticCurveTo(ax,ay+8,ax-72,ay-6);
-    ctx.closePath(); ctx.fill();
-    /* arched openings around the wall */
-    [-52,-34,34,52].forEach(function(off){
-      var ox=ax+off, oy=ay-16-Math.abs(off)*0.22;
-      ctx.fillStyle='#274b6e';
-      ctx.beginPath();
-      ctx.moveTo(ox-8,oy); ctx.lineTo(ox-8,oy-30);
-      ctx.quadraticCurveTo(ox,oy-42,ox+8,oy-30);
-      ctx.lineTo(ox+8,oy); ctx.closePath(); ctx.fill();
-      ctx.fillStyle='rgba(127,212,247,0.35)';
-      ctx.beginPath(); ctx.ellipse(ox,oy-4,6,4,0,0,6.283); ctx.fill();
+    /* Four ice pillars standing along the back arc of the arena
+       floor ring, on the ellipse of the ring itself. The front
+       of the ring stays open. Each entry is
+       [x, baseY, height, halfWidth], ordered left to right. */
+    var ringX=696, ringY=177, ringRX=112, ringRY=20;
+    /* five ice steps up from the 2-7 node into the arena ring,
+       grounded on the snow with a contact shadow */
+    ctx.fillStyle='rgba(105,150,195,0.35)';
+    ctx.beginPath(); ctx.ellipse(593,201,28,5,0,0,6.283); ctx.fill();
+    for(var msi=0;msi<5;msi++){
+      var msx=570+msi*9, msy=194-msi*4;
+      ctx.fillStyle='#7fb8dd'; ctx.fillRect(msx,msy,9,200-msy);
+      ctx.fillStyle='#ffffff'; ctx.fillRect(msx,msy,9,4);
+      ctx.fillStyle='rgba(47,102,150,0.8)'; ctx.fillRect(msx,msy+4,2,200-msy-4);
+    }
+    var pillars=[[596,168,78,13],[650,159,70,12],
+                 [742,159,70,12],[796,168,78,13]];
+    /* arena floor marking: the same red and blue elliptical
+       rings as the arena floor inside course 2-7 */
+    ctx.strokeStyle='rgba(198,40,40,0.55)'; ctx.lineWidth=5;
+    ctx.beginPath(); ctx.ellipse(ringX,ringY,ringRX,ringRY,0,0,6.283); ctx.stroke();
+    ctx.strokeStyle='rgba(77,171,247,0.65)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.ellipse(ringX,ringY,ringRX-16,ringRY-5,0,0,6.283); ctx.stroke();
+    /* contact shadows and snow drifts grounding each pillar */
+    pillars.forEach(function(pl){
+      ctx.fillStyle='rgba(105,150,195,0.35)';
+      ctx.beginPath(); ctx.ellipse(pl[0]+3,pl[1]+2,pl[3]+6,5,0,0,6.283); ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.97)';
+      ctx.beginPath(); ctx.ellipse(pl[0],pl[1],pl[3]+11,8,0,Math.PI,0); ctx.fill();
     });
-    /* ice pillars */
-    [-66,-44,-22,22,44,66].forEach(function(off){
-      var px=ax+off, top=ay-84+Math.abs(off)*0.28;
-      var pg=ctx.createLinearGradient(px-7,0,px+7,0);
-      pg.addColorStop(0,'#5f97c4'); pg.addColorStop(0.5,'#ffffff');
-      pg.addColorStop(1,'#6ea8cf');
+    /* pennant garlands strung between neighbouring pillar tops
+       along the back arc only */
+    var pcols=['#e53935','#ffd83d','#37b24d','#4dabf7','#ff8fab'];
+    for(var gi=0;gi<pillars.length-1;gi++){
+      var pa=pillars[gi], pb=pillars[gi+1];
+      var x1=pa[0], y1=pa[1]-pa[2]+12;
+      var x2=pb[0], y2=pb[1]-pb[2]+12;
+      var dist=Math.hypot(x2-x1,y2-y1);
+      var sag=Math.min(20,dist*0.18);
+      var nflag=Math.max(3,Math.min(7,Math.round(dist/14)));
+      var fscale=0.85+((pa[1]+pb[1])/2-(ringY-ringRY))/(2*ringRY)*0.35;
+      ctx.strokeStyle='rgba(70,90,120,0.75)'; ctx.lineWidth=1.8;
+      ctx.beginPath(); ctx.moveTo(x1,y1);
+      ctx.quadraticCurveTo((x1+x2)/2,Math.max(y1,y2)+sag,x2,y2); ctx.stroke();
+      for(var fi=0;fi<nflag;fi++){
+        var t=(fi+0.5)/nflag, mt=1-t;
+        var fx=mt*mt*x1+2*mt*t*(x1+x2)/2+t*t*x2;
+        var fy=mt*mt*y1+2*mt*t*(Math.max(y1,y2)+sag)+t*t*y2;
+        var fw=6*fscale, fh=13*fscale;
+        ctx.fillStyle=pcols[(gi*3+fi)%pcols.length];
+        ctx.beginPath(); ctx.moveTo(fx-fw,fy); ctx.lineTo(fx+fw,fy);
+        ctx.lineTo(fx,fy+fh); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='rgba(255,255,255,0.85)';
+        ctx.beginPath(); ctx.moveTo(fx-fw,fy); ctx.lineTo(fx+fw,fy);
+        ctx.lineTo(fx+fw-2,fy+3); ctx.lineTo(fx-fw+2,fy+3); ctx.closePath(); ctx.fill();
+      }
+    }
+    /* ice pillars with snow caps, same tapered form as the
+       pillars inside the course arena, drawn back to front */
+    pillars.slice().sort(function(a,b){return a[1]-b[1];}).forEach(function(pl){
+      var px=pl[0], baseY=pl[1], top=baseY-pl[2], hw=pl[3];
+      var pg=ctx.createLinearGradient(px-hw,0,px+hw,0);
+      pg.addColorStop(0,'#3f7fb3'); pg.addColorStop(0.45,'#a8dcf7');
+      pg.addColorStop(1,'#4f8fc0');
       ctx.fillStyle=pg;
       ctx.beginPath();
-      ctx.moveTo(px-7,ay-8); ctx.lineTo(px-5,top+10); ctx.lineTo(px,top);
-      ctx.lineTo(px+5,top+10); ctx.lineTo(px+7,ay-8);
-      ctx.closePath(); ctx.fill();
+      ctx.moveTo(px-hw,baseY); ctx.lineTo(px-hw*0.6,top+18);
+      ctx.lineTo(px,top); ctx.lineTo(px+hw*0.6,top+18);
+      ctx.lineTo(px+hw,baseY); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle='rgba(47,102,150,0.8)'; ctx.lineWidth=2; ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(px-hw*0.27,top+24); ctx.lineTo(px-hw*0.47,baseY-24); ctx.stroke();
+      ctx.strokeStyle='rgba(90,150,200,0.55)';
+      ctx.beginPath(); ctx.moveTo(px+hw*0.4,top+30); ctx.lineTo(px+hw*0.6,baseY-36); ctx.stroke();
       ctx.fillStyle='#ffffff';
-      ctx.beginPath(); ctx.ellipse(px,top+5,9,4.5,0,Math.PI,0); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(px,top+6,hw*0.8,5,0,Math.PI,0); ctx.fill();
     });
-    /* snow roof ring and pennants */
-    ctx.strokeStyle='#ffffff'; ctx.lineWidth=9; ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(ax-72,ay-74);
-    ctx.quadraticCurveTo(ax,ay-108,ax+72,ay-74);
-    ctx.stroke();
-    ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=3;
-    ctx.beginPath();
-    ctx.moveTo(ax-72,ay-68);
-    ctx.quadraticCurveTo(ax,ay-101,ax+72,ay-68);
-    ctx.stroke();
-    var pcols=['#e53935','#ffd83d','#37b24d','#4dabf7','#ff8fab'];
-    for(var pi=0;pi<9;pi++){
-      var pt=pi/8, px2=ax-64+128*pt;
-      var py2=ay-80-Math.sin(pt*Math.PI)*22;
-      ctx.fillStyle=pcols[pi%pcols.length];
-      ctx.beginPath(); ctx.moveTo(px2-6,py2); ctx.lineTo(px2+6,py2);
-      ctx.lineTo(px2,py2+13); ctx.closePath(); ctx.fill();
-    }
-    /* red banners with snowflakes flanking the entrance */
-    [-30,30].forEach(function(off){
-      var bx=ax+off, by=ay-72;
-      R(bx-13,by-4,26,5,'#6d4520');
-      ctx.fillStyle='#c62828';
-      ctx.beginPath();
-      ctx.moveTo(bx-11,by); ctx.lineTo(bx+11,by); ctx.lineTo(bx+11,by+34);
-      ctx.lineTo(bx,by+26); ctx.lineTo(bx-11,by+34);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='#ffffff'; ctx.lineWidth=2.2; ctx.lineCap='round';
-      for(var a=0;a<3;a++){
-        var ang=a*Math.PI/3+0.5;
-        ctx.beginPath();
-        ctx.moveTo(bx-Math.cos(ang)*7,by+14-Math.sin(ang)*7);
-        ctx.lineTo(bx+Math.cos(ang)*7,by+14+Math.sin(ang)*7);
-        ctx.stroke();
-      }
-    });
-    /* entrance arch behind the node: dark opening, ice frame,
-       open lattice doors and torches */
-    ctx.fillStyle='#173a5c';
-    ctx.beginPath();
-    ctx.moveTo(ax-19,ay-4); ctx.lineTo(ax-19,ay-48);
-    ctx.quadraticCurveTo(ax,ay-72,ax+19,ay-48);
-    ctx.lineTo(ax+19,ay-4); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(255,190,90,0.35)';
-    ctx.beginPath(); ctx.ellipse(ax,ay-16,13,17,0,0,6.283); ctx.fill();
-    ctx.strokeStyle='#eaf6ff'; ctx.lineWidth=6; ctx.lineCap='round';
-    ctx.beginPath();
-    ctx.moveTo(ax-21,ay-4); ctx.lineTo(ax-21,ay-48);
-    ctx.quadraticCurveTo(ax,ay-74,ax+21,ay-48);
-    ctx.lineTo(ax+21,ay-4); ctx.stroke();
-    [[-1],[1]].forEach(function(d){
-      var dir=d[0], px=ax+dir*21;
-      ctx.fillStyle='rgba(93,58,28,0.95)';
-      ctx.beginPath();
-      ctx.moveTo(px,ay-6); ctx.lineTo(px+dir*15,ay-16);
-      ctx.lineTo(px+dir*15,ay-52); ctx.lineTo(px,ay-46);
-      ctx.closePath(); ctx.fill();
-      ctx.strokeStyle='rgba(255,220,170,0.8)'; ctx.lineWidth=2;
-      ctx.beginPath(); ctx.moveTo(px+dir*7,ay-11); ctx.lineTo(px+dir*7,ay-49); ctx.stroke();
-      circle(px+dir*3,ay-28,2.6,'#ffd83d');
-    });
-    [-46,46].forEach(function(off){
-      var tx=ax+off;
-      ctx.globalAlpha=outsideAlpha*(0.20+0.05*Math.sin(frame*0.23+off));
-      circle(tx,ay-38,20,'#ffd166');
-      ctx.globalAlpha=outsideAlpha;
-      R(tx-2,ay-30,4,26,'#6d4520'); R(tx-6,ay-34,12,6,'#4e2e0e');
-      var fl=Math.sin(frame*0.35+off)*2;
-      ctx.fillStyle='#f08c00';
-      ctx.beginPath(); ctx.moveTo(tx-6,ay-33);
-      ctx.quadraticCurveTo(tx-3,ay-48,tx+fl,ay-55);
-      ctx.quadraticCurveTo(tx+4,ay-47,tx+6,ay-33);
-      ctx.quadraticCurveTo(tx,ay-29,tx-6,ay-33); ctx.fill();
-      circle(tx+fl*0.4,ay-40,2.4,'#fff3bf');
-    });
-    /* snow drifts against the base */
-    ctx.fillStyle='rgba(255,255,255,0.95)';
-    ctx.beginPath(); ctx.ellipse(ax-58,ay-2,26,7,0,Math.PI,0); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(ax+58,ay-2,26,7,0,Math.PI,0); ctx.fill();
   }
   ctx.restore();
   /* ground snow map: the descent road hugs the right cliff face
@@ -9037,6 +8943,8 @@ function draw(){
        drawSlopeSurface draws the one continuous slope body, so no
        staircase silhouette shows */
     if(courseIdx===9&&(t==='ground'||t==='dirt')) continue;
+    /* 2-7: stair/arena filler tiles are drawn as one ice body */
+    if(courseIdx===10&&(t==='ground'||t==='dirt')&&tx>=90&&tx<178) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
   drawLava();
