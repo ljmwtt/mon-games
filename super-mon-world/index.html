@@ -3594,8 +3594,8 @@ function shootIceBall(underwater){
   if(!p||p.dead||state!=='play'||entranceT>0) return;
   if((p.iceCool||0)>0||iceBalls.length>=2) return;
   p.iceCool=0.28;
-  iceBalls.push({x:p.x+p.w/2+p.face*16-8,y:p.y+(underwater?2:18),w:16,h:16,
-    vx:p.face*(underwater?260:340),vy:underwater?0:140,
+  iceBalls.push({x:p.x+p.w/2+p.face*16-8,y:p.y+(underwater?2:4),w:16,h:16,
+    vx:p.face*(underwater?260:340),vy:underwater?0:-160,
     t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false});
   sfx('iceball');
   burst(p.x+p.w/2+p.face*18,p.y+18,'#bde8ff',6,80);
@@ -10343,7 +10343,7 @@ function drawOpening(){
       var fx=((f*151+frame*0.45)%640)-64, fy=176+(f%3)*26;
       ctx.beginPath(); ctx.ellipse(fx,fy,86,17,0,0,6.283); ctx.fill();
     }
-    openingShiro(30,254,1.35,false);
+    openingShiro(36,254,1.35,false);
   }else if(openingScene===1){
     openingCastle(256,262,1.28,true);
     /* big lit window with the friends inside */
@@ -10361,7 +10361,7 @@ function drawOpening(){
     ctx.quadraticCurveTo(256,wy-72,316,wy-28); ctx.lineTo(316,wy+52); ctx.stroke();
     ctx.lineWidth=4;
     [224,256,288].forEach(function(bx){ ctx.beginPath(); ctx.moveTo(bx,wy-52); ctx.lineTo(bx,wy+52); ctx.stroke(); });
-    openingShiro(30,254,1.35,false);
+    openingShiro(36,254,1.35,false);
   }else if(openingScene===2){
     ctx.fillStyle='#33406e';
     ctx.beginPath(); ctx.ellipse(256,318,420,92,0,Math.PI,0); ctx.fill();
@@ -10382,7 +10382,7 @@ function drawOpening(){
       ctx.beginPath(); ctx.moveTo(238,252); ctx.lineTo(274,252); ctx.lineTo(306,288); ctx.lineTo(206,288);
       ctx.closePath(); ctx.fill(); ctx.globalAlpha=1;
     }
-    openingShiro(30,254,1.35,false);
+    openingShiro(36,254,1.35,false);
   }else{
     circle(438,54,27,'#fff3b0');
     ctx.globalAlpha=0.35; circle(438,54,42,'#fff59d'); ctx.globalAlpha=1;
@@ -10413,7 +10413,7 @@ function drawOpening(){
   /* caption band */
   ctx.globalAlpha=fade;
   ctx.fillStyle='rgba(16,24,48,.78)';
-  var bx=56, by=202, bw=400, bh=54, br=14; /* dots/hint below stay on screen in landscape */
+  var bx=84, by=202, bw=372, bh=54, br=14; /* dots/hint below stay on screen in landscape */
   ctx.beginPath();
   ctx.moveTo(bx+br,by); ctx.lineTo(bx+bw-br,by); ctx.quadraticCurveTo(bx+bw,by,bx+bw,by+br);
   ctx.lineTo(bx+bw,by+bh-br); ctx.quadraticCurveTo(bx+bw,by+bh,bx+bw-br,by+bh);
