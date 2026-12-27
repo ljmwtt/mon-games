@@ -6223,12 +6223,21 @@ var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,
    on the falls-top map the road leaves the 2-6 node and drops
    steeply down the right cliff face, off the bottom of the
    screen (ROAD_67_TOP); on the ground snow map the same road
-   comes down from above the top of the screen and enters the
-   2-7 node from above (ROAD_67_GROUND). Each stretch is one
-   cubic curve shared by the drawn road, Shiro's walking path,
-   and the road tap hit-test, so all three line up. */
+   comes down from the top of the frozen falls -- the ridge
+   above the falls holds 2-5 and 2-6 -- and enters the 2-7
+   node (ROAD_67_GROUND down the cliff face, then
+   ROAD_67_PLAIN across the snow plain to the node). Each
+   stretch is one cubic curve shared by the drawn road,
+   Shiro's walking path, and the road tap hit-test, so all
+   three line up. */
 var ROAD_67_TOP=[495,150,538,178,550,300,546,440];
-var ROAD_67_GROUND=[566,-110,574,-10,566,100,560,182];
+var ROAD_67_GROUND=[470,38,484,64,488,132,494,188]; /* from the top of the frozen falls (the ridge above it holds 2-5/2-6), hugging the right cliff face down to its foot */
+var ROAD_67_PLAIN=[494,188,516,196,538,190,560,182]; /* from the cliff foot across the snow plain into the 2-7 node */
+function road67GroundLegs(reverse,from){
+  if(reverse)
+    return [road67Leg(ROAD_67_PLAIN,true,from),road67Leg(ROAD_67_GROUND,true)];
+  return [road67Leg(ROAD_67_GROUND,false,from),road67Leg(ROAD_67_PLAIN,false)];
+}
 function road67Leg(road,reverse,from){
   if(reverse)
     return {a:from||{x:road[6],y:road[7]},c:{x:road[4],y:road[5]},
@@ -6901,26 +6910,6 @@ function drawSnowMap(){
   ctx.lineTo(168,96); ctx.lineTo(150,84); ctx.lineTo(132,96); ctx.closePath(); ctx.fill();
   ctx.fillStyle='rgba(127,184,221,0.45)';
   ctx.beginPath(); ctx.moveTo(150,44); ctx.lineTo(294,196); ctx.lineTo(196,196); ctx.closePath(); ctx.fill();
-  if(save.cleared[9]){
-    /* cliff face on the right of the ground snow map: the descent
-       road from the 2-6 slope comes down its pale snow chute from
-       above the top of the screen to the 2-7 boss node */
-    var bossCliff=ctx.createLinearGradient(578,0,720,0);
-    bossCliff.addColorStop(0,'#6e8fb5'); bossCliff.addColorStop(1,'#47688f');
-    ctx.fillStyle=bossCliff;
-    ctx.beginPath(); ctx.moveTo(578,-140); ctx.lineTo(720,-140);
-    ctx.lineTo(720,196); ctx.lineTo(596,196);
-    ctx.quadraticCurveTo(584,40,578,-140); ctx.closePath(); ctx.fill();
-    ctx.fillStyle='rgba(220,243,252,0.9)';
-    ctx.beginPath(); ctx.moveTo(538,-140); ctx.lineTo(586,-140);
-    ctx.quadraticCurveTo(592,40,588,196); ctx.lineTo(538,196);
-    ctx.quadraticCurveTo(550,40,538,-140); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle='rgba(52,82,120,0.45)'; ctx.lineWidth=2;
-    [[600,-40,712,-28],[596,30,714,42],[598,104,712,114]].forEach(function(st){
-      ctx.beginPath(); ctx.moveTo(st[0],st[1]);
-      ctx.quadraticCurveTo((st[0]+st[2])/2,st[1]+8,st[2],st[3]); ctx.stroke();
-    });
-  }
   /* pine forest */
   [[176,196,64],[216,196,48],[262,196,72],[620,196,54]].forEach(function(pn){
     var px=pn[0],py=pn[1],ph=pn[2];
@@ -7144,12 +7133,16 @@ function drawSnowMap(){
   if(exitOpen('a')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+16,238,198,282,196,
            MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8);
   ctx.restore();
-  /* ground snow map: the descent road comes down from above the
-     top of the screen and enters the 2-7 boss node from above */
+  /* ground snow map: only the descent road is drawn -- it hugs
+     the right cliff face of the frozen falls down to its foot,
+     then crosses the snow plain into the 2-7 boss node. */
   ctx.save(); ctx.globalAlpha=outsideAlpha;
-  if(save.cleared[9])
+  if(save.cleared[9]){
     snowRoad(true,ROAD_67_GROUND[0],ROAD_67_GROUND[1],ROAD_67_GROUND[2],ROAD_67_GROUND[3],
              ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
+    snowRoad(true,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],
+             ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
+  }
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]){
@@ -7483,17 +7476,19 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
      sets up the two phases; the map blend follows the selection,
      so the falls-top map stays up while Shiro drops down the
      cliff, and the ground snow map fades in as he comes down
-     from above the screen to the 2-7 node). Phase 1 down ends
-     at the bottom of the cliff road; phase 2 starts above the
-     ground map. Up is the same two stretches in reverse. */
+     from the top of the frozen falls to the 2-7 node). Phase 1
+     down ends at the bottom of the cliff road; phase 2 starts
+     at the top of the falls on the ground map. Up is the same
+     two stretches in reverse. */
   var destCliffFoot=dest&&toCourse===9&&
     dest.x===ROAD_67_TOP[6]&&dest.y===ROAD_67_TOP[7];
   var destAboveGround=dest&&toCourse===10&&
     dest.x===ROAD_67_GROUND[0]&&dest.y===ROAD_67_GROUND[1];
   if(destAboveGround&&fromCourse===10)
-    return [road67Leg(ROAD_67_GROUND,true,from)]; /* climb up off the ground map */
-  if(!dest&&fromCourse===9&&toCourse===10&&from.y<0)
-    return [road67Leg(ROAD_67_GROUND,false)]; /* come down from above to 2-7 */
+    return road67GroundLegs(true,from); /* climb up off the ground map */
+  if(!dest&&fromCourse===9&&toCourse===10&&
+     from.x===ROAD_67_GROUND[0]&&from.y===ROAD_67_GROUND[1])
+    return road67GroundLegs(false); /* phase 2: down the cliff face, across the plain to 2-7 */
   if(!dest&&fromCourse===10&&toCourse===9&&from.y>300)
     return [road67Leg(ROAD_67_TOP,true)]; /* climb the cliff back to 2-6 */
   if(destCliffFoot&&fromCourse===9)
@@ -7502,9 +7497,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     return [{a:from,c:{x:448,y:146},c2:{x:474,y:148},b:mapNodePos(9)},
             road67Leg(ROAD_67_TOP,false)];
   if(!dest&&fromCourse===9&&toCourse===10)
-    return [road67Leg(ROAD_67_TOP,false),road67Leg(ROAD_67_GROUND,false)];
+    return [road67Leg(ROAD_67_TOP,false)].concat(road67GroundLegs(false));
   if(!dest&&fromCourse===10&&toCourse===9)
-    return [road67Leg(ROAD_67_GROUND,true),road67Leg(ROAD_67_TOP,true)];
+    return road67GroundLegs(true).concat([road67Leg(ROAD_67_TOP,true)]);
   if(dest&&fromCourse===8&&toCourse===8){
     if(from.x>300) return [
       {a:from,c:{x:400,y:148},c2:{x:320,y:146},b:{x:222,y:150}},
@@ -7537,10 +7532,13 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
       while(c2!==null&&c2!==undefined){ path.unshift(c2); c2=prev[c2]; }
       var legs=[];
       for(var li=0;li+1<path.length;li++){
-        if(path[li]===9&&path[li+1]===10)
-          legs.push(road67Leg(ROAD_67_TOP,false),road67Leg(ROAD_67_GROUND,false));
-        else if(path[li]===10&&path[li+1]===9)
-          legs.push(road67Leg(ROAD_67_GROUND,true),road67Leg(ROAD_67_TOP,true));
+        if(path[li]===9&&path[li+1]===10){
+          legs.push(road67Leg(ROAD_67_TOP,false));
+          road67GroundLegs(false).forEach(function(l){ legs.push(l); });
+        }else if(path[li]===10&&path[li+1]===9){
+          road67GroundLegs(true).forEach(function(l){ legs.push(l); });
+          legs.push(road67Leg(ROAD_67_TOP,true));
+        }
         else legs.push(leg(li===0?from:pts[path[li]],
                       ctrl[path[li]+'-'+path[li+1]],
                       pts[path[li+1]]));
@@ -7693,9 +7691,9 @@ function selectBranch(dir){
     return;
   }
   /* down from the slope drops down the cliff and comes down from
-     above onto the ground snow map to the 2-7 boss; up from the
-     boss climbs off the top of the ground map and up the cliff
-     back to the slope node */
+     the top of the frozen falls onto the ground snow map to the
+     2-7 boss; up from the boss climbs back to the top of the
+     falls and up the cliff to the slope node */
   if(dir==='down'&&selectedCourse===9&&courseVisible(10)){
     walkSlopeBoss(true);
     return;
@@ -8868,6 +8866,7 @@ function courseRoadSegments(){
         add(4,5,164,166,238,198,282,196,304,190);
       if(save.cleared[9]&&mapSceneBlend<=0.5)
         add(9,10,ROAD_67_GROUND[0],ROAD_67_GROUND[1],ROAD_67_GROUND[2],ROAD_67_GROUND[3],ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
+        add(9,10,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
       if(save.cleared[5]&&mapSceneBlend>0.5)
         add(5,7,334,192,396,208,436,220,452,214);
     }
