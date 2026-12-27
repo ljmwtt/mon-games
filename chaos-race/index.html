@@ -6498,16 +6498,6 @@ function rollItem(k){
   for(key in w){pick-=w[key];if(pick<=0)return key;}
   return "turbo";
 }
-/* Thunder / leader-shell cooldown, scaled by field size. At a
-   flat 9s the 225-kart field fired thunder almost the moment the
-   cooldown expired (measured 14-20 shrinks on the player in one
-   race, shrunk ~40% of the time at 4.5s each), so the player
-   spent the race punished rather than racing. Small fields keep
-   the original 9s; 225 stretches to ~24s, still several per race
-   and the opening chaos is untouched (cooldown starts at 0). */
-function globalItemCd(){
-  return 9+Math.max(0,Math.min(213,karts.length-12))*0.07;
-}
 function giveItem(k){
   var item=rollItem(k);
   if(!k.isPlayer){
@@ -6609,8 +6599,8 @@ function useItem(k,dir){
   if(NET.mode==="guest"&&NET.inRace&&k.isPlayer){
     netSendCtl({t:"itemUse",item:item,dir:dir,charges:k.itemCharges});
     if(item==="shell"||item==="red"||item==="bomb"||item==="banana"||item==="banana3"||item==="blue"||item==="thunder"){
-      if(item==="blue"){blueReadyAt=raceTime+globalItemCd();sfx("blueFire");showSub(T("blueFired"),1.4);}
-      else if(item==="thunder"){thunderReadyAt=raceTime+globalItemCd();sfx("thunder");flashScreen();showSub(T("thunderMsg"),1.6);}
+      if(item==="blue"){blueReadyAt=raceTime+9;sfx("blueFire");showSub(T("blueFired"),1.4);}
+      else if(item==="thunder"){thunderReadyAt=raceTime+9;sfx("thunder");flashScreen();showSub(T("thunderMsg"),1.6);}
       else if(item==="banana"||item==="banana3")sfx(dir>0?"throw":"drop");
       else sfx(item==="shell"?"shellFire":(item==="red"?"redFire":"bombThrow"));
       k.item=null;k.itemCharges=0;k.itemCd=0;
@@ -6637,13 +6627,13 @@ function useItem(k,dir){
   }
   else if(item==="blue"){
     fireProjectile(k,"blue");
-    blueReadyAt=raceTime+globalItemCd();
+    blueReadyAt=raceTime+9;
     if(k.isPlayer){sfx("blueFire");showSub(T("blueFired"),1.4);}
     else if(player.rank===1){sfx("blueWarn");showSub(T("blueIncoming"),1.8);}
     if(NET.mode==="host"&&NET.inRace)netBroadcastCtl({t:"blue"},k.peerId);
   }
   else if(item==="thunder"){
-    thunderReadyAt=raceTime+globalItemCd();
+    thunderReadyAt=raceTime+9;
     sfx("thunder");
     flashScreen();
     if(NET.mode==="host"&&NET.inRace)
