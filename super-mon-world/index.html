@@ -149,8 +149,11 @@
 
   /* spin/jump/dash: same diameter as the d-pad buttons, centres on a
      triangle of side = diameter so all three circles touch each other */
-  .abtns{--ab:74px;position:relative;width:calc(var(--ab)*2);height:calc(var(--ab)*1.866);flex:none}
-  #controls .abtns .pad{position:absolute;width:var(--ab);height:var(--ab);font-size:14px}
+  .abtns{--ab:74px;position:relative;width:calc(var(--ab)*2);height:calc(var(--ab)*1.866);flex:none;filter:drop-shadow(0 2px 0 rgba(0,0,0,.18))}
+  /* circular hit area matching the visible circle: the square corners
+     in the gaps between spin/jump/dash must not register as a press
+     on the neighbouring button */
+  #controls .abtns .pad{position:absolute;width:var(--ab);height:var(--ab);font-size:14px;clip-path:circle(50%)}
   #btnSpin{left:0;top:0}
   #btnJump{left:var(--ab);top:0}
   #btnRun{left:calc(var(--ab)/2);top:calc(var(--ab)*.866)}
@@ -2877,14 +2880,21 @@ function updatePlayer(dt){
   p.prevDir=dir;
   /* jumping: speed table by |sx| band, normal/spin */
   if(p.onGround)p.coyote=0.09;else p.coyote-=dt;
-  if(jumpPressed||spinPressed)p.jbuf=0.12;else p.jbuf-=dt;
-  var wantSpin=spinPressed;
+  /* buffered jump keeps which button was pressed: a spin press just
+     before landing must still spin-jump on landing, not turn into a
+     normal jump when spinPressed clears at the end of the frame.
+     The latest press wins. */
+  if(spinPressed){p.jbuf=0.12;p.jbufSpin=true;}
+  else if(jumpPressed){p.jbuf=0.12;p.jbufSpin=false;}
+  else p.jbuf-=dt;
+  if(p.jbuf<=0)p.jbufSpin=false;
+  var wantSpin=!!p.jbufSpin;
   if(p.jbuf>0&&(p.onGround||p.coyote>0)&&!p.crouch){
     var band=Math.min(7,Math.floor(Math.abs(p.sx)/8));
     var jt=wantSpin?[-74,-76,-78,-80,-82,-85,-87,-90]:[-80,-82,-85,-87,-90,-92,-95,-97];
     p.sy=jt[band];
     p.spinning=wantSpin;
-    p.onGround=false;p.coyote=0;p.jbuf=0;
+    p.onGround=false;p.coyote=0;p.jbuf=0;p.jbufSpin=false;
     sfx(wantSpin?'spin':'jump');
     /* P-speed jump sets takeoff meter 80 frames */
     if(p.pMeter>=112){p.takeoffMeter=80;
