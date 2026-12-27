@@ -3837,16 +3837,28 @@ function drawSnowBoss(){
   var melt=b.mode==='defeated'?clamp(1+b.t/1.7,0.25,1):1;
   var sway=b.mode==='hurt'?Math.sin(frame*0.7)*4:Math.sin(frame*0.03)*2;
   ctx.save();
-  var spinScale=1;
-  if(b.mode==='spin'||b.mode==='spinend'){
-    /* vertical-axis spin (like a top), not a forward roll: the
-       snowman stays upright and its width squeezes/flips as it
-       turns, so head stays on top and feet stay on the ground */
-    var c=Math.cos(b.spinAngle||0);
-    spinScale=(c<0?-1:1)*Math.max(0.14,Math.abs(c));
+  /* vertical-axis spin (like a top), not a forward roll. The head
+     and body are snowballs, so their silhouette keeps almost its
+     full width while turning; squeezing the whole drawing flat
+     made the boss look like a thin board side-on. Instead the
+     face, buttons, scarf tail and stick arms travel around the
+     surface (ca: 1 = front, -1 = back; sa: side profile), the
+     face and buttons disappear around the back, and shading,
+     a ground shadow and kicked-up snow give the turn volume. */
+  var spinning=(b.mode==='spin'||b.mode==='spinend');
+  var ca=spinning?Math.cos(b.spinAngle||0):1;
+  var sa=spinning?Math.sin(b.spinAngle||0):0;
+  if(spinning){
     sway=0;
+    ctx.fillStyle='rgba(70,130,170,0.28)';
+    ctx.beginPath(); ctx.ellipse(cx,gy-2,94,13,0,0,6.283); ctx.fill();
   }
-  ctx.translate(cx+sway,gy); ctx.scale(b.dir*spinScale,1);
+  var bodyRx=76*(spinning?0.92+0.08*Math.abs(ca):1);
+  var headRx=62*(spinning?0.92+0.08*Math.abs(ca):1);
+  var faceX=sa*28;                       /* face centre travels to the profile edge */
+  var spread=spinning?Math.max(0.16,Math.abs(ca)):1; /* face features foreshorten */
+  var showFace=!spinning||ca>-0.25;      /* face/buttons hidden around the back */
+  ctx.translate(cx+sway,gy); ctx.scale(b.dir,1);
   /* throwing gesture: during the windup (mode 'throw') the front
      arm pulls back and up holding a growing snowball, the body
      leans back; on release (gestureT) the arm swings forward and
@@ -3859,17 +3871,23 @@ function drawSnowBoss(){
   ctx.strokeStyle='#6b4423'; ctx.lineCap='round';
   var raise=b.mode==='hurt'?-30:0;
   ctx.lineWidth=7;
-  ctx.beginPath(); ctx.moveTo(-58,-96); ctx.lineTo(-112,-138+raise);
-  ctx.moveTo(-112,-138+raise); ctx.lineTo(-128,-156+raise);
-  ctx.moveTo(-112,-138+raise); ctx.lineTo(-94,-158+raise); ctx.stroke();
+  /* stick arms rotate with the body: each arm keeps a depth offset
+     so side-on the hands sit either side of the body instead of
+     collapsing into the middle, and around the back the arms swap
+     sides */
+  var armX=function(x,z){ return spinning?x*ca+z*sa:x; };
+  ctx.beginPath(); ctx.moveTo(armX(-58,-26),-96); ctx.lineTo(armX(-112,-26),-138+raise);
+  ctx.moveTo(armX(-112,-26),-138+raise); ctx.lineTo(armX(-128,-26),-156+raise);
+  ctx.moveTo(armX(-112,-26),-138+raise); ctx.lineTo(armX(-94,-26),-158+raise); ctx.stroke();
   /* front (throwing) arm: rest -> wound back -> swung forward */
   var hx=112,hy=-128;
   if(wind>0){ var wk=wind*wind*(3-2*wind); hx=112+(24-112)*wk; hy=-128+(-196+128)*wk; }
   if(swing>0){ var sk=1-Math.pow(1-swing,2);
     hx=24+(138-24)*sk; hy=-196+(-58+196)*sk*sk; }
-  ctx.beginPath(); ctx.moveTo(58,-96); ctx.lineTo(hx,hy);
-  ctx.moveTo(hx,hy); ctx.lineTo(hx+16,hy-18);
-  ctx.moveTo(hx,hy); ctx.lineTo(hx-18,hy-20); ctx.stroke();
+  var hxS=armX(hx,26);
+  ctx.beginPath(); ctx.moveTo(armX(58,26),-96); ctx.lineTo(hxS,hy);
+  ctx.moveTo(hxS,hy); ctx.lineTo(armX(hx+16,26),hy-18);
+  ctx.moveTo(hxS,hy); ctx.lineTo(armX(hx-18,26),hy-20); ctx.stroke();
   /* snowball held in the hand while winding up */
   if(wind>0){
     var hr=8+20*wind;
@@ -3881,43 +3899,92 @@ function drawSnowBoss(){
   /* body */
   var bodyC=b.flash>0?'#dff2fc':'#ffffff';
   ctx.fillStyle=bodyC;
-  ctx.beginPath(); ctx.ellipse(0,-62*melt,76,62*melt,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(0,-62*melt,bodyRx,62*melt,0,0,6.283); ctx.fill();
+  /* shading travels across the ball as it turns, and a bright rim
+     on the turning edge keeps the round volume readable */
   ctx.fillStyle='rgba(159,212,242,0.45)';
-  ctx.beginPath(); ctx.ellipse(26,-44*melt,46,38*melt,0,0,6.283); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(26-sa*36,-44*melt,46,38*melt,0,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.ellipse(-30+sa*22,-88*melt,26,18*melt,-0.5,0,6.283); ctx.fill();
   ctx.strokeStyle='rgba(110,168,207,0.85)'; ctx.lineWidth=2.4;
-  ctx.beginPath(); ctx.ellipse(0,-62*melt,76,62*melt,0,0,6.283); ctx.stroke();
-  /* buttons */
-  circle(0,-86*melt,6,'#26324a'); circle(0,-62*melt,6,'#26324a'); circle(0,-38*melt,6,'#26324a');
+  ctx.beginPath(); ctx.ellipse(0,-62*melt,bodyRx,62*melt,0,0,6.283); ctx.stroke();
+  if(spinning&&ca<=-0.25){
+    /* back of the body: a curved seam instead of the buttons */
+    ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(sa*18,-62*melt,34,50*melt,0,-1.1,1.1); ctx.stroke();
+  }
+  /* buttons travel around the front of the body and vanish at the back */
+  if(showFace){
+    var btnX=sa*40, btnR=6*(spinning?0.55+0.45*Math.max(ca,0):1);
+    circle(btnX,-86*melt,btnR,'#26324a'); circle(btnX,-62*melt,btnR,'#26324a');
+    circle(btnX,-38*melt,btnR,'#26324a');
+  }
   /* head */
   var hy=-143*melt;
-  circle(0,hy,62*melt,bodyC);
-  ctx.strokeStyle='rgba(110,168,207,0.85)';
-  ctx.beginPath(); ctx.arc(0,hy,62*melt,0,6.283); ctx.stroke();
-  /* red scarf */
+  ctx.fillStyle=bodyC;
+  ctx.beginPath(); ctx.ellipse(0,hy,headRx,62*melt,0,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(159,212,242,0.35)';
+  ctx.beginPath(); ctx.ellipse(24-sa*32,hy+22*melt,36,30*melt,0,0,6.283); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.55)';
+  ctx.beginPath(); ctx.ellipse(-26+sa*20,hy-30*melt,22,15*melt,-0.5,0,6.283); ctx.fill();
+  ctx.strokeStyle='rgba(110,168,207,0.85)'; ctx.lineWidth=2.4;
+  ctx.beginPath(); ctx.ellipse(0,hy,headRx,62*melt,0,0,6.283); ctx.stroke();
+  if(spinning&&ca<=-0.25){
+    ctx.strokeStyle='rgba(140,190,225,0.8)'; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.ellipse(sa*16,hy,30,48*melt,0,-1.1,1.1); ctx.stroke();
+  }
+  /* red scarf: the band stays around the neck and the tail swings
+     around with the turn */
   ctx.fillStyle='#d92b2b';
-  ctx.beginPath(); ctx.ellipse(0,-104*melt,58,15,0,0,6.283); ctx.fill();
-  R(30,-104*melt,20,58*melt,'#d92b2b');
+  ctx.beginPath(); ctx.ellipse(0,-104*melt,58*(spinning?0.92+0.08*Math.abs(ca):1),15,0,0,6.283); ctx.fill();
+  var tailX=spinning?(30*ca+sa*30-10):30;
+  var tailW=20*(spinning?0.65+0.35*Math.abs(ca):1);
+  R(tailX,-104*melt,tailW,58*melt,'#d92b2b');
   ctx.fillStyle='#ffd83d';
-  R(30,-72*melt,20,5,'#ffd83d'); R(30,-56*melt,20,5,'#ffd83d');
+  R(tailX,-72*melt,tailW,5,'#ffd83d'); R(tailX,-56*melt,tailW,5,'#ffd83d');
   if(b.mode==='defeated'){
     ctx.strokeStyle='#26324a'; ctx.lineWidth=4;
     [[-24,-152],[24,-152]].forEach(function(e){
       ctx.beginPath(); ctx.moveTo(e[0]-8,e[1]*melt-8); ctx.lineTo(e[0]+8,e[1]*melt+8);
       ctx.moveTo(e[0]+8,e[1]*melt-8); ctx.lineTo(e[0]-8,e[1]*melt+8); ctx.stroke();
     });
-  }else{
-    /* angry eyes and brows */
-    circle(-24,-150*melt,8,'#26324a'); circle(24,-150*melt,8,'#26324a');
+  }else if(showFace){
+    /* angry eyes and brows, foreshortening toward the profile */
+    var eyeR=8*(spinning?0.6+0.4*Math.max(ca,0):1);
+    /* side-on only the near eye shows, like a profile */
+    if(!spinning||Math.abs(ca)>=0.35||sa<0)
+      circle(faceX-24*spread,-150*melt,eyeR,'#26324a');
+    if(!spinning||Math.abs(ca)>=0.35||sa>=0)
+      circle(faceX+24*spread,-150*melt,eyeR,'#26324a');
     ctx.strokeStyle='#26324a'; ctx.lineWidth=7;
-    ctx.beginPath(); ctx.moveTo(-40,-172*melt); ctx.lineTo(-12,-160*melt);
-    ctx.moveTo(40,-172*melt); ctx.lineTo(12,-160*melt); ctx.stroke();
+    ctx.beginPath();
+    if(!spinning||Math.abs(ca)>=0.35||sa<0){
+      ctx.moveTo(faceX-40*spread,-172*melt); ctx.lineTo(faceX-12*spread,-160*melt);
+    }
+    if(!spinning||Math.abs(ca)>=0.35||sa>=0){
+      ctx.moveTo(faceX+40*spread,-172*melt); ctx.lineTo(faceX+12*spread,-160*melt);
+    }
+    ctx.stroke();
   }
-  /* carrot nose pointing at Shiro, frown */
-  ctx.fillStyle='#f07818';
-  ctx.beginPath(); ctx.moveTo(2,-140*melt); ctx.lineTo(46,-132*melt); ctx.lineTo(2,-128*melt);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle='#26324a'; ctx.lineWidth=4;
-  ctx.beginPath(); ctx.arc(4,-104*melt,20,Math.PI*1.18,Math.PI*1.72); ctx.stroke();
+  if(showFace){
+    /* carrot nose: front-on it points at Shiro, side-on it sticks
+       out past the head in profile, and it is gone around the back */
+    var noseBase=faceX+2*spread;
+    var noseTip=spinning?faceX+46*spread+24*sa*Math.abs(sa):46;
+    ctx.fillStyle='#f07818';
+    ctx.beginPath(); ctx.moveTo(noseBase,-140*melt); ctx.lineTo(noseTip,-132*melt);
+    ctx.lineTo(noseBase,-128*melt);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#26324a'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.ellipse(faceX+4*spread,-104*melt,20*spread,20,0,Math.PI*1.18,Math.PI*1.72); ctx.stroke();
+  }
+  if(spinning){
+    /* snow kicked up around the spinning body */
+    for(var si=0;si<10;si++){
+      var sang=frame*0.35+si*2.4;
+      circle(Math.cos(sang)*88,-58+Math.sin(sang)*46,3.2,'rgba(255,255,255,0.85)');
+    }
+  }
   /* sparkle on the head: the weak point */
   if(!b.defeated){
     var sp=0.6+0.4*Math.sin(frame*0.25);
