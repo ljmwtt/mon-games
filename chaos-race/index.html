@@ -188,7 +188,9 @@
   }
   @media (max-height:520px){
     #menu{align-items:center;padding-top:8px;padding-bottom:8px}
-    #menu .toggleRow small{display:none}
+    /* keep the drift description visible even in short landscape:
+       how auto-drift ends (counter-steer) is not guessable */
+    #menu .toggleRow small{display:block;font-size:11px;line-height:1.3;margin-top:1px}
     #menu .toggleRow{padding:4px 10px}
     #menuPanel{padding:8px 14px 10px}
     #menu input[type=range]{height:22px}
@@ -1544,6 +1546,14 @@ function crushKart(vic){
 // whatever the course does. There is no rail/auto-turn term anywhere.
 // exp() decay factors cached per dt (the race always steps at 1/60)
 var _expDt=-1,_expSpin=0,_expCrabSpin=0,_expSquash=0,_expGrip=0,_expDriftGrip=0,_expKeep=0,_expAirGrip=0,_expSpinAir=0,_expWaterGrip=0,_expMudGrip=0;
+/* Mini-turbo charge thresholds, shared by the physics, the HUD
+   bar, the sparks and the tier sounds so they can never disagree.
+   Blue at 0.60 / orange at 1.35 with the charge rates below means
+   a corner held through on the touch buttons actually pays out:
+   at the old 0.75/1.7 a binary-steer drift ended (steer released
+   or countered) before charging, so auto-drift almost never
+   produced a mini-turbo for the player while analog AI did. */
+var DRIFT_BLUE=0.60,DRIFT_ORANGE=1.35;
 function stepKart(k,inp,dt){
   if(dt!==_expDt){
     _expDt=dt;
@@ -1607,17 +1617,22 @@ function stepKart(k,inp,dt){
   }else{
     if(!inp.drift||vf<10){
       k.drifting=false;
-      if(k.driftCharge>=1.7)setBoost(k,1.15,15,64);
-      else if(k.driftCharge>=0.75)setBoost(k,0.6,11,58);
+      if(k.driftCharge>=DRIFT_ORANGE)setBoost(k,1.15,15,64);
+      else if(k.driftCharge>=DRIFT_BLUE)setBoost(k,0.6,11,58);
       k.driftCharge=0;
     }else{
-      if(!k.airborne)k.driftCharge+=dt*(steer*k.driftDir>0.25?1.15:0.55);
+      if(!k.airborne)k.driftCharge+=dt*(steer*k.driftDir>0.25?1.35:0.80);
     }
   }
   var yaw;
   if(k.drifting){
-    yaw=k.driftDir*0.98+steer*0.72;
-    if(yaw*k.driftDir<0.22)yaw=0.22*k.driftDir;
+    // Touch steering is binary, so the three steer states must
+    // bracket a real corner's yaw rate (speed x curvature, roughly
+    // 0.5-1.0 rad/s): full-in 1.25, neutral 0.75, counter 0.25.
+    // The old 1.70/0.98/0.26 over-rotated on full-in, forcing a
+    // release that ended the drift before it charged.
+    yaw=k.driftDir*0.75+steer*0.50;
+    if(yaw*k.driftDir<0.20)yaw=0.20*k.driftDir;
     yaw*=0.75+0.25*Math.min(1,Math.abs(vf)/30);
   }else{
     var sf=Math.max(-1,Math.min(1,vf/12));
@@ -2138,7 +2153,7 @@ var STR={
     racers:"レース人数",
     countUnit:"人（1〜225）",countAria:"人数（1〜225）",countSliderAria:"人数スライダー",
     autoDrift:"ドリフト自動",autoDriftAria:"ドリフト自動ON/OFF",start:"スタート！",
-    driftOnDesc:"ON：カーブで自動ドリフト",driftOffDesc:"OFF：ボタンで自分で出す",
+    driftOnDesc:"ON：カーブで自動ドリフト・逆ハンドルで終了",driftOffDesc:"OFF：ボタンで自分で出す",
     left:"ひだり",right:"みぎ",item:"アイテム",itemBack:"うしろ",drift:"ドリフト",brake:"ブレーキ",accel:"アクセル",
     wrongWay:"⚠ 逆走！",pause:"一時停止",sound:"音",resume:"つづける",restart:"最初からやり直す",
     quit:"メニューに戻る",finishHead:"ゴール！ あなたの順位は…",again:"もう1回レース！",
@@ -2175,7 +2190,7 @@ var STR={
     racers:"Racers",
     countUnit:"(1–225)",countAria:"Racers (1-225)",countSliderAria:"Racer count slider",
     autoDrift:"Auto Drift",autoDriftAria:"Auto drift ON/OFF",start:"START!",
-    driftOnDesc:"ON: auto-drifts in corners",driftOffDesc:"OFF: use the drift button",
+    driftOnDesc:"ON: auto-drift in corners, counter-steer to finish",driftOffDesc:"OFF: use the drift button",
     left:"LEFT",right:"RIGHT",item:"ITEM",itemBack:"BACK",drift:"DRIFT",brake:"BRAKE",accel:"GAS",
     wrongWay:"⚠ WRONG WAY!",pause:"PAUSED",sound:"Sound",resume:"Resume",restart:"Restart race",
     quit:"Back to menu",finishHead:"Finish! Your place…",again:"Race again!",
@@ -2290,6 +2305,7 @@ var NET={mode:null,peer:null,peers:[],code:null,members:[],conns:{},hostCtl:null
   leaving:false,grace:{},memberTokens:{},wakeLock:null,wakeLockWanted:false,
   hostPingTimer:0,stateReopenAt:0,skippedSnaps:0};
 var steerHoldDir=0,steerHoldT=0;
+var autoCounterT=0,autoDriftLock=false,autoDriftWas=false;
 var keys={};
 
 function fmtTime(t){var m=Math.floor(t/60),s=t-m*60;return m+":"+(s<10?"0":"")+s.toFixed(2);}
@@ -6190,7 +6206,7 @@ function buildKartModels(){
   // a ground ring keep "which one is me" readable at a glance. The
   // arrow renders through other karts on purpose; the ring does not.
   playerMarker=new THREE.Group();
-  var markerGeo=new THREE.ConeGeometry(0.55,0.95,4);markerGeo.rotateX(Math.PI);
+  var markerGeo=new THREE.ConeGeometry(0.62,1.05,4);markerGeo.rotateX(Math.PI);
   playerMarkerCone=new THREE.Mesh(markerGeo,
     new THREE.MeshBasicMaterial({color:0xffd400,depthTest:false,transparent:true,opacity:0.95}));
   playerMarkerCone.renderOrder=20;
@@ -6198,7 +6214,7 @@ function buildKartModels(){
   var ringGeo=new THREE.TorusGeometry(1.6,0.08,8,28);ringGeo.rotateX(Math.PI/2);
   var markerRing=new THREE.Mesh(ringGeo,
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.75,depthWrite:false}));
-  markerRing.position.y=-2.92;
+  markerRing.position.y=-2.39;
   playerMarker.add(markerRing);
   playerMarker.visible=false;
   scene.add(playerMarker);
@@ -6363,6 +6379,7 @@ function setupRace(count,humans){
   GIM_TIME=0;
   raceTime=0;finishTimer=-1;playerLapShown=1;thunderReadyAt=0;blueReadyAt=0;playerBestInfo=null;
   steerHoldDir=0;steerHoldT=0;shake=0;
+  autoCounterT=0;autoDriftLock=false;autoDriftWas=false;
   var humanCount=humans?humans.length:1;
   var slotHuman={};
   if(humans)humans.forEach(function(hm,j){slotHuman[count-humanCount+j]=hm;});
@@ -6481,6 +6498,16 @@ function rollItem(k){
   for(key in w){pick-=w[key];if(pick<=0)return key;}
   return "turbo";
 }
+/* Thunder / leader-shell cooldown, scaled by field size. At a
+   flat 9s the 225-kart field fired thunder almost the moment the
+   cooldown expired (measured 14-20 shrinks on the player in one
+   race, shrunk ~40% of the time at 4.5s each), so the player
+   spent the race punished rather than racing. Small fields keep
+   the original 9s; 225 stretches to ~24s, still several per race
+   and the opening chaos is untouched (cooldown starts at 0). */
+function globalItemCd(){
+  return 9+Math.max(0,Math.min(213,karts.length-12))*0.07;
+}
 function giveItem(k){
   var item=rollItem(k);
   if(!k.isPlayer){
@@ -6582,8 +6609,8 @@ function useItem(k,dir){
   if(NET.mode==="guest"&&NET.inRace&&k.isPlayer){
     netSendCtl({t:"itemUse",item:item,dir:dir,charges:k.itemCharges});
     if(item==="shell"||item==="red"||item==="bomb"||item==="banana"||item==="banana3"||item==="blue"||item==="thunder"){
-      if(item==="blue"){blueReadyAt=raceTime+9;sfx("blueFire");showSub(T("blueFired"),1.4);}
-      else if(item==="thunder"){thunderReadyAt=raceTime+9;sfx("thunder");flashScreen();showSub(T("thunderMsg"),1.6);}
+      if(item==="blue"){blueReadyAt=raceTime+globalItemCd();sfx("blueFire");showSub(T("blueFired"),1.4);}
+      else if(item==="thunder"){thunderReadyAt=raceTime+globalItemCd();sfx("thunder");flashScreen();showSub(T("thunderMsg"),1.6);}
       else if(item==="banana"||item==="banana3")sfx(dir>0?"throw":"drop");
       else sfx(item==="shell"?"shellFire":(item==="red"?"redFire":"bombThrow"));
       k.item=null;k.itemCharges=0;k.itemCd=0;
@@ -6610,13 +6637,13 @@ function useItem(k,dir){
   }
   else if(item==="blue"){
     fireProjectile(k,"blue");
-    blueReadyAt=raceTime+9;
+    blueReadyAt=raceTime+globalItemCd();
     if(k.isPlayer){sfx("blueFire");showSub(T("blueFired"),1.4);}
     else if(player.rank===1){sfx("blueWarn");showSub(T("blueIncoming"),1.8);}
     if(NET.mode==="host"&&NET.inRace)netBroadcastCtl({t:"blue"},k.peerId);
   }
   else if(item==="thunder"){
-    thunderReadyAt=raceTime+9;
+    thunderReadyAt=raceTime+globalItemCd();
     sfx("thunder");
     flashScreen();
     if(NET.mode==="host"&&NET.inRace)
@@ -6920,12 +6947,44 @@ function playerInput(dt){
   var steer=(input.right||keys.ArrowRight||keys.KeyD?1:0)-(input.left||keys.ArrowLeft||keys.KeyA?1:0);
   if(steer!==0&&steer===steerHoldDir)steerHoldT+=dt;
   else{steerHoldDir=steer;steerHoldT=0;}
+  var throttle=!!(input.accel||keys.ArrowUp||keys.KeyW);
+  var brake=!!(input.brake||keys.ArrowDown||keys.KeyS);
   var driftHeld=input.drift||keys.ShiftLeft||keys.ShiftRight;
-  var drift=driftHeld||(settings.autoDrift&&steer!==0&&steerHoldT>0.28);
+  var drift=driftHeld;
+  if(settings.autoDrift&&player){
+    /* Auto-drift, Mario-style on two thumbs: holding a direction
+       into a corner starts the drift; it then SUSTAINS while the
+       steer is held in or released to neutral (neutral widens the
+       line), and ends -- firing the mini-turbo -- on a held
+       counter-steer, the brake, or lifting off the accelerator.
+       Before, releasing the steer ended the drift at once, so a
+       touch player could not hold a drift through a corner and
+       the charge almost never reached blue. After an auto-drift
+       ends, a new one cannot start until the steer returns to
+       neutral, so the counter-steer that exits a corner does not
+       instantly start a drift the other way. The manual drift
+       button (auto OFF) is unchanged. */
+    if(steer===0)autoDriftLock=false;
+    if(autoDriftWas&&!player.drifting&&steer!==0)autoDriftLock=true;
+    autoDriftWas=player.drifting;
+    if(player.drifting&&!driftHeld){
+      if(steer===-player.driftDir){
+        autoCounterT+=dt;
+        drift=autoCounterT<=0.18;
+      }else{
+        autoCounterT=0;
+        drift=true;
+      }
+      if(brake||!throttle)drift=false;
+    }else{
+      autoCounterT=0;
+      if(!autoDriftLock&&steer!==0&&steerHoldT>0.28)drift=true;
+    }
+  }
   return {
     steer:steer,
-    throttle:!!(input.accel||keys.ArrowUp||keys.KeyW),
-    brake:!!(input.brake||keys.ArrowDown||keys.KeyS),
+    throttle:throttle,
+    brake:brake,
     drift:!!drift
   };
 }
@@ -6979,12 +7038,12 @@ function stepRace(dt){
     var wasDrifting=k.drifting,prevCharge=k.driftCharge,wasAir=k.airborne;
     stepKart(k,inp,dt);
     updateTrackPos(k,dt);
-    if(k.isPlayer&&wasDrifting&&!k.drifting&&prevCharge>=0.75)sfx("boost");
+    if(k.isPlayer&&wasDrifting&&!k.drifting&&prevCharge>=DRIFT_BLUE)sfx("boost");
     // mini-turbo tier cues: eyes stay on the road, so the blue /
     // orange charge thresholds also speak (sparks + bar show them)
     if(k.isPlayer&&k.drifting){
-      if(prevCharge<0.75&&k.driftCharge>=0.75)sfx("driftReady");
-      else if(prevCharge<1.7&&k.driftCharge>=1.7)sfx("driftMax");
+      if(prevCharge<DRIFT_BLUE&&k.driftCharge>=DRIFT_BLUE)sfx("driftReady");
+      else if(prevCharge<DRIFT_ORANGE&&k.driftCharge>=DRIFT_ORANGE)sfx("driftMax");
     }
     if(k.isPlayer&&k.airborne&&!wasAir&&k.vy>3.5)sfx("jump");
     if(k.isPlayer&&wasAir&&!k.airborne&&k.gimmickFx!=="splash"){
@@ -7388,11 +7447,11 @@ function updateHUD(dt){
   if(updateHUD._spd!==spd){updateHUD._spd=spd;hudEls.speed.textContent=spd;}
   var fill=hudEls.fill;
   if(player.drifting){
-    fill.style.width=clamp(player.driftCharge/1.7*100,0,100)+"%";
-    var bg=player.driftCharge>=1.7?"#ff8a00":(player.driftCharge>=0.75?"#37b6ff":"#9adfff");
+    fill.style.width=clamp(player.driftCharge/DRIFT_ORANGE*100,0,100)+"%";
+    var bg=player.driftCharge>=DRIFT_ORANGE?"#ff8a00":(player.driftCharge>=DRIFT_BLUE?"#37b6ff":"#9adfff");
     if(updateHUD._bg!==bg){
       updateHUD._bg=bg;fill.style.background=bg;
-      fill.classList.toggle("orange",player.driftCharge>=1.7);
+      fill.classList.toggle("orange",player.driftCharge>=DRIFT_ORANGE);
     }
   }else if(updateHUD._bg!==""){
     updateHUD._bg="";fill.style.width="0%";
@@ -7508,7 +7567,11 @@ function syncVisuals(dt){
       pScale*(player.squashT>0?1.4:1+0.12*pLandSq));
     if(playerMarker){
       playerMarker.visible=state!=="menu";
-      playerMarker.position.set(player.x,player.y+3.15,player.z);
+      // 2.62, not higher: at 3.15 the arrow projected 50-90px above
+      // the kart and sat over the rivals ahead in a dense pack,
+      // pointing at the wrong kart. Just over the helmet it still
+      // reads through the pack (depthTest off) and stays attached.
+      playerMarker.position.set(player.x,player.y+2.62,player.z);
       playerMarkerCone.position.y=Math.sin(raceTime*5.2)*0.22;
       playerMarkerCone.rotation.y=raceTime*3.2;
     }
@@ -7524,7 +7587,7 @@ function syncVisuals(dt){
     if(boosting){
       var fl=0.8+Math.random()*0.7;
       flameL.scale.set(fl,1,1);flameR.scale.set(0.8+Math.random()*0.7,1,1);
-      var col=player.driftCharge>=1.7?0xff8a00:0x37b6ff;
+      var col=player.driftCharge>=DRIFT_ORANGE?0xff8a00:0x37b6ff;
       flameL.material.color.setHex(player.rocketT>0?0xff8a00:col);
       flameR.material.color.copy(flameL.material.color);
     }
@@ -7538,7 +7601,7 @@ function syncVisuals(dt){
       playerParts.helmet.material.emissive.setHex(0x000000);
     }
     if(player.drifting&&Math.abs(player.vf)>14){
-      var sparkCol=player.driftCharge>=1.7?0xff8a00:(player.driftCharge>=0.75?0x37b6ff:0xd8f4ff);
+      var sparkCol=player.driftCharge>=DRIFT_ORANGE?0xff8a00:(player.driftCharge>=DRIFT_BLUE?0x37b6ff:0xd8f4ff);
       var bx=player.x-Math.cos(player.h)*1.1,bz=player.z-Math.sin(player.h)*1.1;
       for(var si=0;si<3;si++)
         spawnP(bx+(Math.random()-0.5)*1.6,player.y+0.35,bz+(Math.random()-0.5)*1.6,
@@ -7717,8 +7780,11 @@ function updateCamera(dt){
   // corner entry are off-screen. Pull back, raise, and widen as the
   // aspect narrows; landscape (aspect>=1) is unchanged.
   var portT=clamp((1-camera.aspect)/0.55,0,1);
-  var back=(state==="countdown"?12.5:10.2)+2.6*portT;
-  var height=(state==="countdown"?5.8:4.7)+1.5*portT;
+  // Landscape: sit a little farther back and higher than before
+  // (10.2/4.7 cropped the player's kart at the bottom edge of an
+  // 844x390 frame); portrait already pulled back via portT.
+  var back=(state==="countdown"?12.5:11.4)+1.4*portT;
+  var height=(state==="countdown"?5.8:5.2)+1.0*portT;
   if(GIM.branch&&player.level===0){
     var cu=player.sDist/TRACK.L;
     if(cu>GIM.branch.deckU0-0.01&&cu<GIM.branch.deckU1+0.01)height=3.5; // under the deck
@@ -7730,7 +7796,7 @@ function updateCamera(dt){
   var shx=(Math.random()-0.5)*shake*1.5,shy=(Math.random()-0.5)*shake*1.1;
   var rumble=(player.offroad&&!isPowered(player)&&Math.abs(player.vf)>14)?0.09:0;
   camera.position.y+=shy+(Math.random()-0.5)*rumble;
-  camera.lookAt(player.x+fx*9+shx,player.y+1.7,player.z+fz*9);
+  camera.lookAt(player.x+fx*7.5+shx,player.y+1.4,player.z+fz*7.5);
   var targetFov=((player.boostT>0||player.rocketT>0)?74:66)+7*portT;
   if(Math.abs(camera.fov-targetFov)>0.1){
     camera.fov+=(targetFov-camera.fov)*Math.min(1,5*dt);
