@@ -2875,9 +2875,11 @@ function dropReserve(){
 }
 function gainPower(kind,fromReserve){
   sfx('power');
-  /* SMW: an item taken from the stock gives no points, and never refills
-     the stock. Otherwise whatever goes into the stock replaces its
-     previous contents, even a feather replaced by a mushroom. */
+  /* An item taken from the stock gives no points. Whatever goes into
+     the stock replaces its previous contents, even a feather replaced
+     by a mushroom — except that a feather taken while already caped
+     always ends up in the stock, including the feather that was
+     dropped from the stock earlier and picked up last. */
   if(!fromReserve) addScore(1000,player.x+12,player.y-10);
   if(kind==='star'){ /* star shard: 10s invincible, never goes to stock */
     player.starT=10; sfx('bigcoin');
@@ -2889,7 +2891,7 @@ function gainPower(kind,fromReserve){
     if(player.form==='small') setForm(player,'cape');
     else if(player.form==='big'){ setForm(player,'cape');
       if(!fromReserve) reserve='berry'; /* mushroom into the stock */ }
-    else if(!fromReserve) reserve='feather';
+    else reserve='feather'; /* last feather goes into the stock */
   }
   burst(player.x+12,player.y+14,'#fff59d',14,150);
 }
@@ -5998,7 +6000,10 @@ function drawTownBackground(){
     circle(cx,cy,13,'#fff'); circle(cx+16,cy+3,10,'#fff'); circle(cx-16,cy+4,9,'#fff');
     R(cx-22,cy+2,46,8,'#fff');
   }
-  var base=VH-64-cam.y*0.2; /* far bank of the canal */
+  /* Far bank of the canal, tied below the quay floor (row 11 top):
+     with a screen-fixed base the waterline rose above the floor
+     whenever the camera climbed the stairs or rooftops. */
+  var base=Math.max(VH-64-cam.y*0.2,GROUND_Y*TILE-cam.y+18);
   var wallCols=['#e8906f','#f2c48d','#d96c5f','#f6e3c2','#e8a2a2','#f0b26b'];
   var roofCols=['#9c4a32','#8c3f2c','#a85a38','#7a3a2a'];
   for(var layer=0;layer<2;layer++){
@@ -6015,8 +6020,8 @@ function drawTownBackground(){
       ctx.lineTo(hx+ww-1,base-hgt); ctx.closePath(); ctx.fill();
       if(layer===1){
         /* arched windows with shutters and flower boxes */
-        for(var wy=base-hgt+18;wy<base-26;wy+=34)
-          for(var wx=hx+14;wx<hx+ww-26;wx+=30){
+        for(var wy=base-hgt+18,wrow=0;wy<base-26;wy+=34,wrow++)
+          for(var wx=hx+14,wcol=0;wx<hx+ww-26;wx+=30,wcol++){
             ctx.fillStyle='#fdf6e8';
             ctx.beginPath(); ctx.moveTo(wx-2,wy+18); ctx.lineTo(wx-2,wy+4);
             ctx.quadraticCurveTo(wx+6,wy-5,wx+14,wy+4); ctx.lineTo(wx+14,wy+18);
@@ -6026,7 +6031,10 @@ function drawTownBackground(){
             ctx.quadraticCurveTo(wx+6,wy-2,wx+12,wy+5); ctx.lineTo(wx+12,wy+16);
             ctx.closePath(); ctx.fill();
             R(wx-7,wy+2,5,15,'#2e7d6b'); R(wx+14,wy+2,5,15,'#2e7d6b');
-            if(((wx+wy)/10)%2<1){ R(wx-2,wy+18,16,4,'#7a4a16');
+            /* Pick flower boxes by building and window number, not
+               by screen position: a screen-based choice made the
+               boxes blink on and off while walking. */
+            if(((idx+wrow+wcol)&1)===0){ R(wx-2,wy+18,16,4,'#7a4a16');
               circle(wx+2,wy+17,2.6,'#e64980'); circle(wx+9,wy+16,2.6,'#ff8fab'); }
           }
         /* water door opening onto the canal */
@@ -7143,7 +7151,10 @@ function drawVeniceCanals(){
   [[56,57,9],[113,115,8]].forEach(function(cn,ci){
     var x0=cn[0]*TILE-cam.x, x1=(cn[1]+1)*TILE-cam.x;
     if(x1<-40||x0>VW+40) return;
-    var deckY=cn[2]*TILE-cam.y, waterY=deckY+44;
+    var deckY=cn[2]*TILE-cam.y;
+    /* water surface below the quay floor top, matching the canal
+       the player falls into between the bridge banks */
+    var waterY=Math.max(deckY+44,GROUND_Y*TILE-cam.y+18);
     var wg=ctx.createLinearGradient(0,waterY,0,VH);
     wg.addColorStop(0,'#3f9db8'); wg.addColorStop(1,'#1f6f8c');
     ctx.fillStyle=wg; ctx.fillRect(x0,waterY,x1-x0,VH-waterY);
@@ -7169,8 +7180,10 @@ function drawVeniceCanals(){
     drawGondola((x0+x1)/2+Math.sin(frame*0.01+ci*2)*6,waterY+22,ci===1?0.9:0.55,false);
   });
   /* canal water in the foreground below the quay, with a gondola
-     passing and striped mooring poles */
-  var fy=VH-30;
+     passing and striped mooring poles. The surface stays 66px
+     below the quay floor top: fixed at VH-30 it covered the floor
+     and stairs whenever the camera climbed. */
+  var fy=Math.max(VH-30,GROUND_Y*TILE-cam.y+66);
   var fg=ctx.createLinearGradient(0,fy,0,VH);
   fg.addColorStop(0,'#45a8c2'); fg.addColorStop(1,'#1f6f8c');
   ctx.fillStyle=fg; ctx.fillRect(0,fy,VW,VH-fy);
