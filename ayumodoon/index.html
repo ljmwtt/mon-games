@@ -101,6 +101,24 @@
      reads without watching the HP number */
   #hurtVignette { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0;
     box-shadow:inset 0 0 90px 34px rgba(249,115,22,.55); transition:opacity .18s ease; }
+  /* hurt-direction arc: a wedge on a ring around the crosshair pointing
+     toward whoever just hit you (up = ahead, down = behind), so a shot
+     from behind reads at once instead of only shaking the screen */
+  #hurtDir { position:absolute; z-index:6; left:50%; top:50%;
+    width:min(40vmin,184px); height:min(40vmin,184px); min-width:132px; min-height:132px;
+    transform:translate(-50%,-50%); pointer-events:none; opacity:0;
+    transition:opacity .45s ease; }
+  #hurtDirArc { position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(from -44deg at 50% 50%,
+      rgba(249,115,22,0) 0deg, rgba(249,115,22,.95) 20deg,
+      rgba(255,247,237,1) 44deg, rgba(249,115,22,.95) 68deg,
+      rgba(249,115,22,0) 88deg, rgba(249,115,22,0) 360deg);
+    -webkit-mask:radial-gradient(closest-side, transparent 64%, #000 67%, #000 95%, transparent 97%);
+    mask:radial-gradient(closest-side, transparent 64%, #000 67%, #000 95%, transparent 97%);
+    filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
+  /* who is ahead reads from the bar's glow, not only the small numbers */
+  #paintBar.leadBlue { box-shadow:0 0 14px 3px rgba(77,216,255,.75), inset 0 2px 5px rgba(0,0,0,.5); }
+  #paintBar.leadOrange { box-shadow:0 0 14px 3px rgba(255,176,58,.75), inset 0 2px 5px rgba(0,0,0,.5); }
 
   /* ---------- touch controls ---------- */
   #controls { position:absolute; inset:0; z-index:7; pointer-events:none; display:none; }
@@ -255,6 +273,10 @@
     font-size:clamp(22px,6vw,32px); font-variant-numeric:tabular-nums; }
   .resultNums .b { color:#4dd8ff; } .resultNums .o { color:#ffb03a; }
   .resultMode { margin-top:4px; font-weight:900; font-size:17px; color:#fde68a; }
+  #resultMargin { margin-top:2px; font-weight:900; font-size:15px; color:#fde68a;
+    font-variant-numeric:tabular-nums; text-shadow:0 2px 0 rgba(0,0,0,.4); }
+  #resultTitle { animation:resultPop .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes resultPop { 0%{transform:scale(.4);opacity:0} 100%{transform:scale(1);opacity:1} }
   .stats { margin-top:14px; font-weight:800; color:#cbd5e1; font-size:15px; line-height:1.7; }
   @media (min-width:900px) {
     .overlay { justify-content:flex-end; align-items:center; padding-right:4vw; }
@@ -327,6 +349,21 @@
     .bigBtn { margin-top:9px; min-height:46px; font-size:20px; }
     #resultTitle { font-size:42px; }
     .resultBar { margin:10px 0 6px; height:28px; }
+    /* keep both result buttons on one short landscape screen */
+    #resultOverlay .panel { padding:10px 18px; }
+    #resultOverlay #resultTitle { font-size:36px; }
+    #resultOverlay .resultMode { font-size:15px; margin-top:2px; }
+    #resultOverlay .resultBar { margin:8px 0 4px; height:24px; }
+    #resultOverlay .resultNums { font-size:24px; }
+    #resultOverlay .stats { margin-top:5px; line-height:1.4; font-size:13.5px; }
+    #resultOverlay .bigBtn { margin-top:7px; min-height:42px; font-size:19px; }
+    #resultOverlay .ghostBtn { margin-top:7px; min-height:38px; }
+    #resultMargin { font-size:13.5px; }
+    /* same for the super-jump list: cancel must not fall off the bottom */
+    .superPanel { padding:12px 16px; }
+    .superPanel h3 { font-size:19px; margin:0 0 8px; }
+    .superAlly { min-height:42px; margin:6px 0; font-size:15.5px; }
+    #superCancel { margin-top:8px; min-height:38px; }
     #minimapWrap { display:none; }
     #feed { top:calc(76px + env(safe-area-inset-top,0px)); }
     /* landscape phones (e.g. 844x390): menu in two compact columns,
@@ -424,7 +461,7 @@
     .sensBtns button { min-height:36px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    #timer.urgent,#specialBtn.ready { animation:none; }
+    #timer.urgent,#specialBtn.ready,#resultTitle { animation:none; }
   }
 </style>
 </head>
@@ -453,6 +490,7 @@
 </div>
 
 <div id="crosshair"><div class="dot"></div></div>
+<div id="hurtDir"><div id="hurtDirArc"></div></div>
 <div id="hurtVignette"></div>
 
 <div id="controls">
@@ -567,6 +605,7 @@
     <div class="resultMode" id="resultMode"></div>
     <div class="resultBar"><div id="resBlue" style="width:0%"></div><div id="resOrange" style="width:0%"></div></div>
     <div class="resultNums"><span class="b" id="resBlueNum">0.0%</span><span class="o" id="resOrangeNum">0.0%</span></div>
+    <div id="resultMargin"></div>
     <div class="stats" id="resultStats"></div>
     <button class="bigBtn" id="againBtn">もう一回！</button>
     <button class="ghostBtn" id="menuBtn">メニューへ</button>
@@ -630,6 +669,8 @@ var STR = {
     ready:"Ready…", go:"GO!", splatted:"やられた！", youSplat:"相手をたおした！",
     allyDown:"味方がやられた", enemyDown:"相手をたおした",
     lastSpurt:"ラストスパート！", finish:"そこまで！", respawnIn:function(n){ return "復活まで "+n; },
+    leadOurs:"逆転！ リードした！", leadTheirs:"逆転された… リードを取られた",
+    margin:function(v,area){ return area?("カウント差 "+v):("差 "+v+"%"); }, closeGame:"大接戦！",
     stats:function(s,d,p){ return "たおした数 "+s+"　やられた数 "+d+"<br>あなたの塗り "+p+"%"; },
     soundOn:"音 オン", soundOff:"音 オフ", restart:"最初から",
     gyroPermit:"ジャイロ許可", gyroOn:"ジャイロ オン", gyroOff:"ジャイロ オフ",
@@ -687,6 +728,8 @@ var STR = {
     ready:"Ready…", go:"GO!", splatted:"SPLATTED!", youSplat:"You splatted a rival!",
     allyDown:"Ally splatted", enemyDown:"Rival splatted",
     lastSpurt:"LAST SPURT!", finish:"TIME UP!", respawnIn:function(n){ return "Back in "+n; },
+    leadOurs:"WE TAKE THE LEAD!", leadTheirs:"THEY TAKE THE LEAD…",
+    margin:function(v,area){ return area?("Count gap "+v):("Margin "+v+"%"); }, closeGame:"SO CLOSE!",
     stats:function(s,d,p){ return "Splats "+s+"　Splatted "+d+"<br>Your paint "+p+"%"; },
     soundOn:"SOUND ON", soundOff:"SOUND OFF", restart:"Restart",
     gyroPermit:"ALLOW GYRO", gyroOn:"GYRO ON", gyroOff:"GYRO OFF",
@@ -801,7 +844,16 @@ function sfxShot(dist){
 }
 function sfxSplatGround(dist){ noiseS(0.11,Math.max(0.006,0.07-dist/380),650,"lowpass"); }
 function sfxHit(){ tone(880,0.08,"triangle",0.14,1320); }
-function sfxHurt(){ tone(300,0.14,"sawtooth",0.10,150); }
+function sfxHurt(pan){
+  /* pan the hurt blip toward the side the shot came from */
+  var dest=null;
+  if(AC&&AC.createStereoPanner&&pan){
+    dest=AC.createStereoPanner();
+    dest.pan.value=clamp(pan,-0.8,0.8); dest.connect(sfxGain);
+  }
+  tone(300,0.14,"sawtooth",0.10,150,dest);
+  noiseS(0.09,0.06,900,"bandpass",0,dest);
+}
 function sfxSplatDeath(mine){
   noiseS(0.35,0.22,800,"lowpass"); tone(mine?700:500,0.4,"triangle",0.18,90);
   if(mine){ tone(1046,0.12,"triangle",0.12,null,null,0.05); tone(1568,0.18,"triangle",0.12,null,null,0.16); }
@@ -861,6 +913,7 @@ var camBlending=false, camBlendK=1;
 var blendFromPos=new THREE.Vector3(), blendFromLook=new THREE.Vector3();
 var lastIntroPos=new THREE.Vector3(), lastIntroLook=new THREE.Vector3();
 var elapsed=0, shake=0, announcedSpurt=false, lastBeepSec=99;
+var leadTeam=-1, leadMsgAt=-99, hurtDirDeg=0, hurtDirTimer=null, resultCountToken=0;
 var fighters=[], projectiles=[], rainDrops=[];
 var player=null;
 var playerStats={splats:0,deaths:0,paintedCells:0};
@@ -1318,19 +1371,23 @@ function buildArena(){
       arenaGroup.add(trim);
     });
   });
-  /* perimeter walls */
-  var wallMat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.8});
-  function wall(x,z,w,d){
-    var m=new THREE.Mesh(new THREE.BoxGeometry(w,3.4,d),wallMat);
+  /* perimeter walls. Each side gets its own material so the side the
+     camera has backed beyond can fade instead of banding across the
+     view (at spawn the camera sits outside the wall and gate). */
+  perimeterWalls=[];
+  function wall(x,z,w,d,axis,sign,edge){
+    var wm=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.8,transparent:true});
+    var m=new THREE.Mesh(new THREE.BoxGeometry(w,3.4,d),wm);
     m.position.set(x,1.7,z); m.castShadow=true; m.receiveShadow=true; arenaGroup.add(m);
-    var cap=new THREE.Mesh(new THREE.BoxGeometry(w===1.2?1.5:w+0.2,0.24,d===1.2?1.5:d+0.2),
-      new THREE.MeshStandardMaterial({color:pal.cap,roughness:0.6}));
+    var capMat=new THREE.MeshStandardMaterial({color:pal.cap,roughness:0.6,transparent:true});
+    var cap=new THREE.Mesh(new THREE.BoxGeometry(w===1.2?1.5:w+0.2,0.24,d===1.2?1.5:d+0.2),capMat);
     cap.position.set(x,3.52,z); arenaGroup.add(cap);
+    perimeterWalls.push({mats:[wm,capMat],axis:axis,sign:sign,edge:edge});
   }
-  wall(0,-ARENA_D/2-0.6,ARENA_W+2.4,1.2);
-  wall(0, ARENA_D/2+0.6,ARENA_W+2.4,1.2);
-  wall(-ARENA_W/2-0.6,0,1.2,ARENA_D+2.4);
-  wall( ARENA_W/2+0.6,0,1.2,ARENA_D+2.4);
+  wall(0,-ARENA_D/2-0.6,ARENA_W+2.4,1.2,"z",-1,-ARENA_D/2-0.6);
+  wall(0, ARENA_D/2+0.6,ARENA_W+2.4,1.2,"z", 1, ARENA_D/2+0.6);
+  wall(-ARENA_W/2-0.6,0,1.2,ARENA_D+2.4,"x",-1,-ARENA_W/2-0.6);
+  wall( ARENA_W/2+0.6,0,1.2,ARENA_D+2.4,"x", 1, ARENA_W/2+0.6);
   /* area-mode zone: fill, border, corner posts/beams.
      The fill is also laid over any deck inside the zone so it reads on top. */
   clearGroup(zoneGroup,false);
@@ -1376,11 +1433,13 @@ function loadStage(idx){
     b.classList.toggle("on",parseInt(b.getAttribute("data-stage"),10)===stageIdx);
   });
 }
+var perimeterWalls=[], gateMats=[];
 /* team spawn gates + festival banners (same on both stages) */
 (function(){
   for(var t=0;t<2;t++){
     var gx=t===0?-ARENA_W/2+0.15:ARENA_W/2-0.15;
-    var mat=new THREE.MeshStandardMaterial({color:TEAM[t].main,roughness:0.4,emissive:TEAM[t].main,emissiveIntensity:0.25});
+    var mat=new THREE.MeshStandardMaterial({color:TEAM[t].main,roughness:0.4,emissive:TEAM[t].main,emissiveIntensity:0.25,transparent:true});
+    gateMats.push({mat:mat,side:gx});
     [-10.6,10.6].forEach(function(z){
       var post=new THREE.Mesh(new THREE.BoxGeometry(0.55,5.2,0.55),mat);
       post.position.set(gx,0.9+2.6,z); post.castShadow=true; scene.add(post);
@@ -1754,6 +1813,8 @@ function resetMatch(){
   requestGyroRecalibrate();
   matchSec=gameMode==="area"?300:180;
   timeLeft=matchSec; announcedSpurt=false; lastBeepSec=99; bpm=136;
+  leadTeam=-1; leadMsgAt=-99; resultCountToken++;
+  var hd=document.getElementById("hurtDir"); if(hd) hd.style.opacity=0;
   zoneOwner=-1; zoneCount=[100,100]; zoneShare=[0,0]; zoneCheckT=0;
   computeZoneShare(); setZoneVisual();
   zoneGroup.visible=gameMode==="area";
@@ -1904,7 +1965,7 @@ function explodeBomb(b){
   fighters.forEach(function(o){
     if(o.team===b.team||!o.alive||o.superJump) return;
     var d=dist2d(b.x,b.z,o.x,o.z);
-    if(d<4.4&&Math.abs(o.y-b.y)<3) damage(o,Math.round(85*(1-d/5.2)+15),b.owner);
+    if(d<4.4&&Math.abs(o.y-b.y)<3) damage(o,Math.round(85*(1-d/5.2)+15),b.owner,b.x,b.z);
   });
   noiseS(0.45,0.26,700,"lowpass"); tone(140,0.4,"sine",0.24,45);
   if(player&&dist2d(b.x,b.z,player.x,player.z)<13&&!reducedMotion) shake=Math.max(shake,0.22);
@@ -1968,12 +2029,38 @@ function startSuperJump(f,tx,tz){
   tone(420,0.5,"sine",0.14,1250);
 }
 
-function damage(target,amount,attacker){
+function damage(target,amount,attacker,srcX,srcZ){
   if(!target.alive||target.invulnT>0||target.superJump||state!=="playing") return;
   target.hp-=amount; target.hurtT=3; target.flashT=0.14;
   burst(target.x,target.y+1.4,target.z,attacker.team,8,5);
   if(attacker.isPlayer){ sfxHit(); flashHitmarker(); }
-  if(target.isPlayer){ sfxHurt(); if(!reducedMotion) shake=Math.max(shake,0.16); }
+  if(target.isPlayer){
+    /* point the arc at the source relative to where the camera faces:
+       up = ahead, right = your right, down = behind you. Bombs and the
+       special rain pass their blast centre; shots use the shooter. */
+    var sx=(srcX===undefined?attacker.x:srcX), sz=(srcZ===undefined?attacker.z:srcZ);
+    var dx=sx-target.x, dz=sz-target.z, dd=Math.hypot(dx,dz);
+    var pan=0;
+    if(dd>0.4){
+      var fx=Math.sin(camYaw), fz=Math.cos(camYaw);
+      var rx=-Math.cos(camYaw), rz=Math.sin(camYaw);
+      var fwd=(dx*fx+dz*fz)/dd, right=(dx*rx+dz*rz)/dd;
+      hurtDirDeg=Math.atan2(right,fwd)*180/Math.PI;
+      pan=right;
+      var hd=document.getElementById("hurtDir");
+      if(hd){
+        hd.style.transition="none";
+        hd.style.transform="translate(-50%,-50%) rotate("+hurtDirDeg.toFixed(1)+"deg)";
+        hd.style.opacity=Math.min(1,0.5+amount/55).toFixed(2);
+        void hd.offsetWidth;
+        hd.style.transition="";
+        clearTimeout(hurtDirTimer);
+        hurtDirTimer=setTimeout(function(){ hd.style.opacity=0; },900);
+      }
+    }
+    sfxHurt(pan);
+    if(!reducedMotion) shake=Math.max(shake,0.16);
+  }
   if(target.hp<=0) splatFighter(target,attacker);
 }
 function splatFighter(target,attacker){
@@ -3357,7 +3444,7 @@ function updateProjectiles(dt){
       paintGround(d.x,d.z,rand(2.9,3.5),d.team,d.owner);
       burst(d.x,0.7,d.z,d.team,16,6);
       fighters.forEach(function(o){
-        if(o.team!==d.team&&o.alive&&dist2d(d.x,d.z,o.x,o.z)<3.3) damage(o,26,d.owner);
+        if(o.team!==d.team&&o.alive&&dist2d(d.x,d.z,o.x,o.z)<3.3) damage(o,26,d.owner,d.x,d.z);
       });
       if(player) sfxSplatGround(dist2d(d.x,d.z,player.x,player.z));
       d.mesh.visible=false; d.warn.visible=false;
@@ -3419,6 +3506,19 @@ function update(dt){
   }
   var sec=Math.ceil(timeLeft);
   if(timeLeft<=5.05&&sec!==lastBeepSec&&sec>=1){ lastBeepSec=sec; sfxBeep(false); }
+  if(gameMode==="turf"){
+    /* track who leads (with a small deadband); a flip in the last minute
+       is the match turning, so say it instead of leaving it to the % */
+    var diff=pct(0)-pct(1);
+    var leader=diff>0.4?0:(diff<-0.4?1:-1);
+    if(leader!==-1&&leadTeam!==-1&&leader!==leadTeam&&
+       timeLeft<=60&&elapsed-leadMsgAt>6){
+      leadMsgAt=elapsed;
+      addFeed(leader===0?T("leadOurs"):T("leadTheirs"),leader===0?"#4dd8ff":"#ffb03a");
+      sfxZone(leader===0);
+    }
+    if(leader!==-1) leadTeam=leader;
+  }
   if(timeLeft<=0){ timeLeft=0; endMatch(); return; }
   applyGyro(dt);
   fighters.forEach(function(f){
@@ -3510,6 +3610,21 @@ function syncVisuals(dt){
     }
   });
 }
+function updateOccluderFade(){
+  /* when the camera backs outside the arena (spawn, respawn, pinned to a
+     wall), the perimeter wall and spawn gate on that side sit between
+     camera and player as a solid band. Fade just that side. */
+  var cx=camera.position.x, cz=camera.position.z;
+  perimeterWalls.forEach(function(w){
+    var beyond=w.axis==="x"?(w.sign<0?cx<w.edge:cx>w.edge)
+                           :(w.sign<0?cz<w.edge:cz>w.edge);
+    w.mats.forEach(function(m){ m.opacity=beyond?0.13:1; m.depthWrite=!beyond; });
+  });
+  gateMats.forEach(function(g){
+    var beyond=g.side<0?cx<g.side+0.4:cx>g.side-0.4;
+    g.mat.opacity=beyond?0.10:1; g.mat.depthWrite=!beyond;
+  });
+}
 function updateCamera(dt){
   if(!player) return;
   var portrait=stageH>stageW;
@@ -3532,6 +3647,7 @@ function updateCamera(dt){
     camera.position.copy(pos);
     camera.lookAt(look);
     lastIntroPos.copy(pos); lastIntroLook.copy(look);
+    updateOccluderFade();
     return;
   }
   var dist, el, lookPitch, rightOff;
@@ -3589,17 +3705,19 @@ function updateCamera(dt){
                   lerp(blendFromLook.y,ly,be),
                   lerp(blendFromLook.z,lz,be));
     if(camBlendK>=1) camBlending=false;
+    updateOccluderFade();
     return;
   }
   camera.position.set(cx+shx,cy+shy,cz);
   camera.lookAt(lx,ly,lz);
+  updateOccluderFade();
 }
 
 /* ================= HUD / minimap / flow ================= */
 var el={};
 ["pctBlue","pctOrange","barBlue","barOrange","timer","modeStatus","inkFill","inkBar","specialBtn","specialLabel",
  "bigMsg","menuOverlay","resultOverlay","resultTitle","resultMode","resBlue","resOrange","resBlueNum","resOrangeNum",
- "resultStats","feed","soundBtn"].forEach(function(id){ el[id]=document.getElementById(id); });
+ "resultStats","feed","soundBtn","paintBar","resultMargin"].forEach(function(id){ el[id]=document.getElementById(id); });
 var lastHud="", lastChargeShown=-1;
 function fmtTime(s){
   s=Math.max(0,Math.ceil(s));
@@ -3613,7 +3731,8 @@ function zoneStatusText(){
 function updateHud(force){
   var pb=pct(0), po=pct(1);
   var status=gameMode==="area"?zoneStatusText():"";
-  var key=gameMode+"|"+pb.toFixed(1)+"|"+po.toFixed(1)+"|"+fmtTime(timeLeft)+"|"+
+  var leadCls=gameMode!=="turf"?"":(pb-po>0.4?"leadBlue":(po-pb>0.4?"leadOrange":""));
+  var key=gameMode+"|"+leadCls+"|"+pb.toFixed(1)+"|"+po.toFixed(1)+"|"+fmtTime(timeLeft)+"|"+
     Math.ceil(zoneCount[0])+"|"+Math.ceil(zoneCount[1])+"|"+
     Math.round(zoneShare[0]*100)+"|"+Math.round(zoneShare[1]*100)+"|"+status+"|"+zoneOwner;
   if(!force&&key===lastHud) return;
@@ -3633,6 +3752,7 @@ function updateHud(force){
     el.barOrange.style.width=po+"%";
     el.modeStatus.textContent="";
   }
+  if(el.paintBar) el.paintBar.className=leadCls;
   el.timer.textContent=fmtTime(timeLeft);
   el.timer.className=timeLeft<=10&&state==="playing"?"urgent":"";
   el.timer.id="timer";
@@ -3843,13 +3963,41 @@ function endMatch(koTeam){
     el.resultTitle.id="resultTitle";
     el.resultMode.textContent=T("modeName")[gameMode]+"　"+T("stages")[STAGES[stageIdx].id].name+
       (gameMode==="area"?"　"+(isKO?T("koResult"):T("timeResult")):"");
-    el.resBlueNum.textContent=blueNum;
-    el.resOrangeNum.textContent=orangeNum;
+    var marginVal=gameMode==="area"?Math.abs(Math.ceil(zoneCount[0])-Math.ceil(zoneCount[1]))
+                                   :Math.abs(pb-po).toFixed(1);
+    var close=!draw&&((gameMode==="area"&&marginVal<=5)||(gameMode!=="area"&&marginVal<2));
+    el.resultMargin.textContent=T("margin")(marginVal,gameMode==="area")+(close?"　"+T("closeGame"):"");
+    el.resultTitle.style.animation="none"; void el.resultTitle.offsetWidth;
+    el.resultTitle.style.animation="";
     /* paintedCells is cumulative (repainting counts again), so the
        share can pass 100%; cap the displayed percentage */
     var myPct=Math.min(100,playerStats.paintedCells/paintableTotal*100).toFixed(1);
     el.resultStats.innerHTML=T("stats")(playerStats.splats,playerStats.deaths,myPct);
     el.resultOverlay.hidden=false;
+    /* numbers count up with the bars instead of appearing finished */
+    var token=++resultCountToken;
+    var blueFinal=gameMode==="area"?Math.ceil(zoneCount[0]):pb;
+    var orangeFinal=gameMode==="area"?Math.ceil(zoneCount[1]):po;
+    function fmtRes(v){ return gameMode==="area"?String(Math.round(v)):v.toFixed(1)+"%"; }
+    if(reducedMotion){
+      el.resBlueNum.textContent=blueNum; el.resOrangeNum.textContent=orangeNum;
+    }else{
+      el.resBlueNum.textContent=fmtRes(0); el.resOrangeNum.textContent=fmtRes(0);
+      var t0=performance.now();
+      (function countUp(now){
+        if(token!==resultCountToken||el.resultOverlay.hidden) return;
+        var k=Math.min(1,((now||t0)-t0)/950), e=1-Math.pow(1-k,3);
+        el.resBlueNum.textContent=fmtRes(blueFinal*e);
+        el.resOrangeNum.textContent=fmtRes(orangeFinal*e);
+        if(k<1) requestAnimationFrame(countUp);
+        else{ el.resBlueNum.textContent=blueNum; el.resOrangeNum.textContent=orangeNum; }
+      })(t0);
+      /* if rAF stalls (background tab), still land on the final numbers */
+      setTimeout(function(){
+        if(token!==resultCountToken||el.resultOverlay.hidden) return;
+        el.resBlueNum.textContent=blueNum; el.resOrangeNum.textContent=orangeNum;
+      },1200);
+    }
     el.resBlue.style.width="0%"; el.resOrange.style.width="0%";
     requestAnimationFrame(function(){
       requestAnimationFrame(function(){
@@ -4123,6 +4271,9 @@ window.AyumodoonDebug={
                 x:Math.round(f.x*10)/10,y:Math.round(f.y*10)/10,z:Math.round(f.z*10)/10,
                 alive:f.alive,hp:Math.round(f.hp)}; }),
       zoneOwner:zoneOwner, zoneCount:zoneCount.slice(), zoneShare:zoneShare.slice(),
+      leadTeam:leadTeam, hurtDirDeg:Math.round(hurtDirDeg),
+      hurtDirOpacity:(function(){ var h=document.getElementById("hurtDir");
+        return h?parseFloat(h.style.opacity||0):null; })(),
       zoneVisible:zoneGroup.visible,
       superJump:!!(player&&player.superJump), climbing:!!(player&&player.climbing),
       btnFire:btnFire, btnSwim:btnSwim, stickVec:{x:stickVec.x,y:stickVec.y,mag:stickVec.mag},
