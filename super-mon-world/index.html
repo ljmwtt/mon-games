@@ -94,6 +94,7 @@
     .pad.jump{width:62px;height:64px;font-size:12px}
     .pad.spin,.pad.run{font-size:11px}
     .pad.down{width:44px;height:48px;font-size:17px}
+    #controls .dpad{grid-template-columns:52px 44px 52px;grid-template-rows:56px 56px}
     .cluster{gap:5px}
     #controls{padding:8px 8px 10px;gap:4px}
     #util button{min-width:36px;height:36px;padding:0 7px;font-size:13px}
@@ -129,10 +130,11 @@
     #saveBtn{transform:scale(.8);margin-top:-34px}
   }
 
-  .dpad{display:grid;grid-template-columns:56px 8px 56px;grid-template-rows:56px 56px;gap:4px}
-  #btnD{justify-self:center}
-  #btnL{grid-column:1;grid-row:1}
-  #btnR{grid-column:3;grid-row:1}
+  .dpad{display:grid;grid-template-columns:56px 54px 56px;grid-template-rows:56px 56px;gap:4px}
+  #btnU,#btnD{justify-self:center}
+  #btnU{grid-column:2;grid-row:1}
+  #btnL{grid-column:1;grid-row:2}
+  #btnR{grid-column:3;grid-row:2}
   #btnD{grid-column:2;grid-row:2}
 
   .abtns{display:grid;grid-template-columns:repeat(2,64px);grid-template-rows:64px 64px;gap:4px}
@@ -200,7 +202,7 @@
     #overlay p{font-size:13.5px;line-height:1.5}
     #courseNav button{height:38px!important;min-width:56px!important;font-size:18px!important}
     #bigBtn{min-height:54px;padding:11px 40px;font-size:20px}
-    .dpad{grid-template-columns:64px 8px 64px;grid-template-rows:64px 64px}
+    .dpad{grid-template-columns:64px 56px 64px;grid-template-rows:64px 64px}
     .abtns{grid-template-columns:repeat(2,72px);grid-template-rows:72px 72px}
     .pad{width:64px;height:64px;font-size:25px}
     .pad.down{width:56px;height:56px;font-size:21px}
@@ -859,6 +861,7 @@
 <div id="controls" aria-label="タッチ操作ボタン">
   <div class="cluster dpad">
     <button class="pad" id="btnL" type="button" aria-label="左へ">◀</button>
+    <button class="pad down" id="btnU" type="button" aria-label="上へ">▲</button>
     <button class="pad down" id="btnD" type="button" aria-label="しゃがむ・急降下">▼</button>
     <button class="pad" id="btnR" type="button" aria-label="右へ">▶</button>
   </div>
@@ -1003,7 +1006,7 @@ function courseBigTaken(idx){ return Array.isArray(save.big[idx])?save.big[idx]:
 var GROUND_Y=11;               // default ground top row
 
 /* ---------- input ---------- */
-var keys={left:false,right:false,down:false,run:false,jump:false,spin:false};
+var keys={left:false,right:false,up:false,down:false,run:false,jump:false,spin:false};
 /* Touch adaptation: sliding dash->jump latches dash held through the jump
    release (SMW flight needs run held the whole flight; on touch the same
    finger cannot hold dash and jump). Latch clears on landing or on a fresh
@@ -1011,12 +1014,12 @@ var keys={left:false,right:false,down:false,run:false,jump:false,spin:false};
 var slideRunLatch=false;
 var jumpPressed=false, spinPressed=false, runPressed=false;
 function entranceLocked(){ return typeof entranceT!=='undefined'&&entranceT>0&&state==='play'; }
-function clearInput(){ keys.left=keys.right=keys.down=keys.run=keys.jump=keys.spin=false;
+function clearInput(){ keys.left=keys.right=keys.up=keys.down=keys.run=keys.jump=keys.spin=false;
   jumpPressed=spinPressed=runPressed=false; slideRunLatch=false; }
 function pressRun(){ if(entranceLocked())return; if(!keys.run) runPressed=true; keys.run=true; }
 function pressJump(){ if(entranceLocked())return; if(!keys.jump) jumpPressed=true; keys.jump=true; }
 function pressSpin(){ if(entranceLocked())return; if(!keys.spin) spinPressed=true; keys.spin=true; }
-var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowDown:'down',KeyS:'down',
+var KEYMAP={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',
   ShiftLeft:'run',ShiftRight:'run',KeyX:'run',KeyK:'run'};
 window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
@@ -1047,7 +1050,7 @@ window.addEventListener('keydown',function(e){
   else if(state==='title'&&e.code==='Escape') showStageSelect();
   if(KEYMAP[e.code]==='run') pressRun();
   else if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=true;
-  else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='KeyW') pressJump();
+  else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ') pressJump();
   else if(e.code==='KeyC'||e.code==='KeyL') pressSpin();
   else if(e.code==='KeyV') dropReserve();
   else if(e.code==='KeyM') toggleMute();
@@ -1056,7 +1059,7 @@ window.addEventListener('keydown',function(e){
 });
 window.addEventListener('keyup',function(e){
   if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=false;
-  else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ'||e.code==='ArrowUp'||e.code==='KeyW') keys.jump=false;
+  else if(e.code==='Space'||e.code==='KeyZ'||e.code==='KeyJ') keys.jump=false;
   else if(e.code==='KeyC'||e.code==='KeyL') keys.spin=false;
 });
 var lastTouch=0;
@@ -1075,6 +1078,7 @@ function bindPad(id,on,off){
 }
 bindPad('btnL',function(){if(!entranceLocked())keys.left=true;},function(){keys.left=false;});
 bindPad('btnR',function(){if(!entranceLocked())keys.right=true;},function(){keys.right=false;});
+bindPad('btnU',function(){if(!entranceLocked())keys.up=true;},function(){keys.up=false;});
 bindPad('btnD',function(){if(!entranceLocked())keys.down=true;},function(){keys.down=false;});
 bindPad('btnRun',pressRun,function(){if(!slideRunLatch)keys.run=false;});
 bindPad('btnJump',pressJump,function(){keys.jump=false;});
@@ -2023,7 +2027,7 @@ function buildCourse8(){
   blocks(24,21,'S'); blocks(28,21,'?'); coinRow(20,17,5);
   blocks(34,33,'M'); blocks(37,36,'M'); coinRow(38,34,5);
   blocks(42,45,'?'); coinRow(40,44,3);
-  blocks(53,58,'M'); coinRow(56,57,5);
+  blocks(53,57,'M'); coinRow(56,57,5);
   blocks(58,63,'S'); coinRow(63,62,3);
   coinRow(80,78,5); blocks(90,77,'?'); blocks(97,79,'S');
   coinRow(103,79,3); coinCol(105,77,3);
@@ -2597,15 +2601,30 @@ function updatePlayer(dt){
     /* swimming: left/right swim, jump strokes upward, down dives;
        gentle buoyancy and drag, no cape flight underwater */
     p.flying=0; p.spinning=false; p.crouch=false;
+    /* cape attack works underwater too, as in the original: a fresh
+       dash press spins the cape (enemy contact is handled by the
+       shared capeSpinSide check in updateEnemies); holding dash
+       still fast-swims, so the swim itself is unchanged */
+    if(runPressed&&p.form==='cape'){ p.capeAtkT=14; sfx('spin'); }
+    if(p.capeAtkT>0)p.capeAtkT--;
     var swimCap=(keys.run||keys.spin)?235:140; /* spin: fast swim */
     if(dir!==0){ p.vx+=dir*620*dt; p.face=dir; }
     else p.vx-=p.vx*Math.min(1,2.2*dt);
     p.vx=clamp(p.vx,-swimCap,swimCap);
-    if(jumpPressed) p.vy=Math.min(p.vy,-320);    /* tap: one swim stroke up, enough to bump a ? block above a shelf */
-    if(keys.jump&&(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE))) p.vy=-560;      /* jump out of the water */
-    else if(keys.jump) p.vy-=980*dt;             /* hold jump: keep stroking up */
-    else if(keys.down) p.vy+=760*dt;            /* dive */
-    else p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;   /* drift, slight sink */
+    /* original-style swimming: each fresh jump/spin press is one
+       stroke up; holding the button does not keep rising. Up held
+       with the stroke rises faster (and jumps out at the surface),
+       down held with the stroke keeps the swim near-horizontal,
+       left/right with the stroke swims that way while rising */
+    var atSurface=(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
+    if(jumpPressed||spinPressed){
+      if(keys.up&&atSurface) p.vy=-560;          /* jump out of the water */
+      else if(keys.down) p.vy=Math.min(p.vy,-150); /* near-horizontal stroke: rise cancels the dive between strokes */
+      else if(keys.up) p.vy=Math.min(p.vy,-430);  /* fast rise */
+      else p.vy=Math.min(p.vy,-320);              /* one stroke up, enough to bump a ? block above a shelf */
+    }
+    if(keys.down&&!jumpPressed&&!spinPressed) p.vy+=760*dt; /* dive */
+    else if(!(jumpPressed||spinPressed)) p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt; /* drift, slight sink */
     /* currents: entrance pushes down-right, bottom pushes right,
        shaft pushes up toward the surface */
     if(p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
@@ -5771,7 +5790,7 @@ var SIGNS_7=[
   {tx:24,gy:69,lines:['氷のリフトは乗ると沈むよ。','落ちる前に跳び移ろう。']}
 ];
 var SIGNS_8=[
-  {tx:5,lines:['湖の底へ潜ろう。','ジャンプで泳ぎ上がり、下で潜るよ。']},
+  {tx:5,lines:['湖の底へ潜ろう。','ジャンプを繰り返し押して泳ぎ上がろう。']},
   {tx:130,gy:32,lines:['奥のレバーを引こう。','レバーの前で下を押すと引けるよ。']}
 ];
 var SIGNS_9=[
@@ -9117,7 +9136,7 @@ window.SHIRO_GAME={
 
 /* slide finger between direction buttons */
 (function(){
-  var dirs={btnL:'left',btnR:'right',btnD:'down',btnRun:'run'};
+  var dirs={btnL:'left',btnR:'right',btnU:'up',btnD:'down',btnRun:'run'};
   var active={}; var jumped={}; var runOrigin={}; var latchAir=false;
   function setDir(id,on){ if(dirs[id])keys[dirs[id]]=on;
     var el=document.getElementById(id); if(el)el.classList.toggle('on',on); }
@@ -9186,7 +9205,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプで泳ぎ上がり、下で潜るよ。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりの丘」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりの丘": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりの丘": "Beginning Hill", "とげの丘": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりの丘": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "丘のてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「丘」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "丘": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "雪山": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "丘の季節の星を手に入れた！": "You got the Hill Season Star!", "雪山の季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "丘の季節の星": "Hill Season Star", "雪山の季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "雪山のボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
