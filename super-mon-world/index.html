@@ -2214,6 +2214,7 @@ var player, cam={x:0,y:0}, score, coinCount, lives, timeLeft, timerAcc;
 var camLook=1;      /* smoothed facing (-1..1) for dual-forward-focus */
 var camGroundY=null; /* player centre Y when last grounded: platform-snap anchor */
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
+var checkpointKeep={}; /* checkpoint passed, kept across a miss return to the map */
 var entryForm='small', entryReserve=null; /* form/reserve at course entry */
 var entryScore=0, entryCoins=0, entryBig=[], attemptCoinLives=0; /* score/coins/big coins at entry */
 var stompChain=0; /* consecutive stomps without landing (SMW point ladder) */
@@ -2275,30 +2276,39 @@ function startCourse(idx,keepSession){
   entryScore=score; entryCoins=coinCount;
   entryBig=courseBigTaken(idx).slice(); attemptCoinLives=0;
   buildLevel();
-  reserve=keepReserve; checkpointHit=false; newlyUnlocked=false; newlyRoad=null;
+  reserve=keepReserve; newlyUnlocked=false; newlyRoad=null;
+  if(!keepSession) checkpointKeep[idx]=false;
+  checkpointHit=!!checkpointKeep[idx];
   newlyStar=false; seasonStarFly=null;
   timeLeft=COURSES[courseIdx].timer||180; timerAcc=0; elapsed=0;
-  player=newPlayer((COURSES[courseIdx].spawnX||2.5)*TILE,GROUND_Y*TILE-28);
+  var cDefS=COURSES[courseIdx];
+  var sxS=checkpointHit?(cDefS.checkSpawn?cDefS.checkSpawn[0]*TILE:CHECK_X+10)
+                        :(cDefS.spawnX||2.5)*TILE;
+  var syS=checkpointHit&&cDefS.checkSpawn?cDefS.checkSpawn[1]*TILE-28:GROUND_Y*TILE-28;
+  player=newPlayer(sxS,syS);
   if(keepForm!=='small') setForm(player,keepForm);
-  beginEntrance();
-  cam.x=0; cam.y=ROWS*TILE-VH;
+  if(checkpointHit){ entranceT=0; entrancePhase=0; } else beginEntrance();
+  cam.x=checkpointHit?Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW)):0;
+  cam.y=checkpointHit?clamp(player.y-VH*0.55,-700,ROWS*TILE-VH):ROWS*TILE-VH;
+  if(checkpointHit) camGroundY=null;
   state='play'; hideOverlay(); stopMusicNotes(); musicStep=0; nextNoteAt=0;
   sfx('power');
 }
-function respawn(){
-  var keepScore=score, keepCoins=coinCount, keepLives=lives, keepBig=bigGot, keepReserve=reserve;
-  buildLevel();
-  score=keepScore; coinCount=keepCoins; lives=keepLives; bigGot=keepBig; reserve=keepReserve;
-  timeLeft=COURSES[courseIdx].timer||180; timerAcc=0;
-  var cDef2=COURSES[courseIdx];
-  var sx=checkpointHit?(cDef2.checkSpawn?cDef2.checkSpawn[0]*TILE:CHECK_X+10)
-                      :(cDef2.spawnX||2.5)*TILE;
-  var sy=checkpointHit&&cDef2.checkSpawn?cDef2.checkSpawn[1]*TILE-28:GROUND_Y*TILE-28;
-  player=newPlayer(sx,sy);
-  if(!checkpointHit) beginEntrance(); else { entranceT=0; entrancePhase=0; }
-  cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
-  cam.y=clamp(player.y-VH*0.55,-700,ROWS*TILE-VH); camGroundY=null;
-  state='play';
+function missReturnToMap(){
+  /* Every miss returns Shiro to the map, like the original game
+     (pic's rule): the life is already spent, the form goes back to
+     small, the reserve stock stays, and score/coins/big coins
+     revert to the values held
+     when the course was entered, exactly like quitting to the map
+     without clearing. The checkpoint stays passed, so re-entering
+     the course resumes at the checkpoint. */
+  checkpointKeep[courseIdx]=checkpointHit;
+  score=entryScore; coinCount=entryCoins;
+  if(!save.big||typeof save.big!=='object') save.big={};
+  save.big[courseIdx]=entryBig.slice();
+  lives=Math.max(0,lives-attemptCoinLives); attemptCoinLives=0;
+  if(player) setForm(player,'small');
+  showMap(courseIdx,'keep');
 }
 
 /* ---------- helpers ---------- */
@@ -3016,6 +3026,7 @@ function updatePlayer(dt){
 
 function clearCourse(secret){
   var p=player;
+  checkpointKeep[courseIdx]=false;
   state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0; stopMusicNotes();
   secretFound=!!secret;
   sfx('goal');
@@ -4266,8 +4277,8 @@ function update(dt){
     if(player.y<ROWS*TILE+80){ player.vy+=1500*dt; player.y+=player.vy*dt; }
     if(deadT>1.5){
       lives--;
-      if(lives<0){ state='over'; revertToSaved(); showOverlay('ゲームオーバー','スコア '+score+' ／ コイン '+coinCount+'枚<br>もう一度挑戦しよう！','▶ マップへ'); }
-      else respawn();
+      if(lives<0){ state='over'; checkpointKeep={}; revertToSaved(); showOverlay('ゲームオーバー','スコア '+score+' ／ コイン '+coinCount+'枚<br>もう一度挑戦しよう！','▶ マップへ'); }
+      else missReturnToMap();
     }
   }else if(state==='clear'){
     clearT+=dt;
