@@ -1668,7 +1668,7 @@ function buildCourse1(){
   walker(17); coinRow(24,9,5);
   /* --- hilltop --- */
   blocks(33,6,'RR'); coinRow(32,7,7); turtle(37); walker(39);
-  coinArc(42,9);
+  coinRow(18,9,5); /* small coins apart from the big coin at x=42 */
   /* --- pipe garden: pipes climb 2-3-4 --- */
   blocks(45,8,'?');
   pipe(47,2); coinRow(47,8,2); walker(50);
@@ -1679,7 +1679,7 @@ function buildCourse1(){
   blocks(69,8,'B?B'); walker(73); walker(75);
   blocks(78,5,'F'); /* cape feather */
   coinArc(82,9); pipe(84,2); coinRow(84,8,2);
-  coinArc(90,9);
+  coinRow(98,9,5); /* small coins apart from the big coin at x=90 */
   /* --- checkpoint meadow (gate at x=100) --- */
   blocks(95,8,'?B?'); walker(104); turtle(107);
   coinRow(108,9,2); pipe(110,3); coinRow(110,7,2);
@@ -1688,7 +1688,7 @@ function buildCourse1(){
   blocks(129,5,'P'); coinRow(128,6,6); walker(132);
   /* --- downhill --- */
   turtle(140); blocks(146,7,'?'); walker(149);
-  coinArc(153,9);
+  coinRow(141,8,5); /* small coins apart from the big coin at x=153 */
   /* --- finale --- */
   blocks(158,8,'B?B?B'); walker(163);
   stairs(166,4,1); coinRow(172,7,3); turtle(176);
@@ -1722,7 +1722,7 @@ function buildCourse2(){
   /* --- opening flower meadow --- */
   blocks(7,8,'?'); spike(11);
   blocks(14,8,'B?B'); blocks(15,5,'P');
-  coinArc(20,9);
+  coinRow(9,9,5); /* small coins apart from the big coin at x=20 */
   /* --- raised flower field --- */
   coinRow(23,8,6); turtle(28); spike(31); blocks(33,7,'R');
   /* --- meadow before the river --- */
@@ -1736,14 +1736,14 @@ function buildCourse2(){
   /* --- flower hilltop --- */
   coinRow(74,8,5); spike(78);
   blocks(83,6,'?B?'); coinRow(82,7,5); turtle(86);
-  coinArc(90,9);
+  coinRow(96,9,5); /* small coins apart from the big coin at x=90 */
   /* --- checkpoint meadow --- */
   blocks(95,8,'?'); walker(102); spike(105);
   blocks(108,8,'B?B');
   /* --- windmill hilltop --- */
   coinRow(112,8,4); blocks(121,6,'F'); /* second feather */
   coinRow(120,7,5); spike(124);
-  coinArc(128,9);
+  coinRow(134,9,5); /* small coins apart from the big coin at x=128 */
   /* --- thorn meadow --- */
   turtle(134); spike(137); blocks(140,8,'?B?');
   walker(144); spike(146);
@@ -1789,7 +1789,7 @@ function buildCourse3(){
   /* --- sunset plateau, then open ground --- */
   spike(57); blocks(59,6,'RR'); coinRow(55,7,6);
   turtle(66); walker(70); flyer(73,7); blocks(75,8,'B?B');
-  coinArc(80,9);
+  coinRow(70,9,5); /* small coins apart from the big coin at x=80 */
   /* --- bird meadow --- */
   blocks(86,8,'?B?'); spike(90); flyer(94,6);
   coinRow(97,9,4); turtle(101);
@@ -1808,7 +1808,7 @@ function buildCourse3(){
   walker(150); flyer(154,7);
   blocks(159,6,'RR'); coinRow(158,7,6); turtle(162);
   blocks(165,8,'?');
-  coinArc(169,9);
+  coinRow(180,9,5); /* small coins apart from the big coin at x=169 */
   /* --- finale --- */
   blocks(175,8,'B?B?B'); turtle(180); flyer(184,6);
   walker(187); walker(189); blocks(192,8,'?');
@@ -1840,7 +1840,7 @@ function buildCourse4(){
   walker(15); diver(19,6);
   pillar(23,6,8); /* portcullis: walk under it */
   coinRow(20,9,2);
-  coinArc(26,9);
+  coinRow(14,9,5); /* small coins apart from the big coin at x=26 */
   /* --- wall-walk: stairs up, along the top of the wall --- */
   stairs(32,4,1); ground(36,46,7);
   diver(40,3); blocks(42,4,'F'); /* cape feather above the wall */
@@ -2227,19 +2227,19 @@ function buildCourse9(){
   blocks(130,11,'=='); blocks(164,11,'==');
   /* --- first bank: learn the wind --- */
   blocks(8,7,'M'); coinRow(12,9,5); flyer(20,7); /* first bank top is row 10, so the block sits at row 7 for the usual 2-tile headroom */
-  coinArc(28,8);
+  coinRow(18,8,5); /* small coins apart from the big coin at x=28 */
   /* --- second bank: star shard before the bird pack --- */
   blocks(38,7,'S'); coinRow(42,8,5);
   flyer(48,6); spike(53);
-  coinArc(61,8);
+  coinRow(51,8,5); /* small coins apart from the big coin at x=61 */
   /* --- third bank --- */
   walker(70); blocks(76,8,'?'); flyer(84,7); coinRow(80,9,4);
   /* --- checkpoint cloud (gate x=99, both posts on the cloud top row 10) --- */
   blocks(102,7,'M'); coinRow(106,8,5); flyer(114,6); spike(120);
-  coinArc(131,8);
+  coinRow(121,8,5); /* small coins apart from the big coin at x=131 */
   /* --- fourth bank (upper route) --- */
   turtle(140); blocks(146,8,'B?B'); flyer(154,7); coinRow(150,9,4);
-  coinArc(164,7);
+  coinRow(153,7,5); /* small coins apart from the big coin at x=164 */
   /* --- goal cloud: two goals on the upper path --- */
   blocks(158,8,'F'); /* cape feather before the goal cloud */
   blocks(169,8,'=='); blocks(172,7,'=='); coinRow(176,8,4); flyer(180,8);
@@ -2369,7 +2369,7 @@ function buildCourse11(){
   ground(15,16,10);                /* one-tile terrace */
   enemyAt('walker',15,10);
   blocks(16,7,'B?B');              /* jump from the terrace to the big coin */
-  coinArc(17,8);
+  coinRow(35,8,5); /* small coins apart from the big coin at x=17 */
   /* --- 2. pine forest (x=22-42): shelves between the trees --- */
   blocks(24,9,'==='); coinRow(24,8,3);
   walker(28);
@@ -2378,7 +2378,7 @@ function buildCourse11(){
   ground(36,38,10);                /* terrace in the pines */
   enemyAt('walker',37,10);
   flyer(39,5);
-  coinArc(40,8);
+  coinRow(55,8,5); /* small coins apart from the big coin at x=40 */
   icicle(41);
   /* --- 3. crystal stretch and checkpoint (x=44-66) --- */
   blocks(45,7,'F');                /* feather among the crystals */
@@ -2389,7 +2389,7 @@ function buildCourse11(){
   /* checkpoint gate at x=56, the middle of the approach */
   ground(58,60,10);
   enemyAt('walker',59,10);
-  blocks(61,7,'?B?'); coinArc(62,8);
+  blocks(61,7,'?B?'); coinRow(73,8,5); /* small coins apart from the big coin at x=62 */
   icicle(63);
   flyer(64,5);
   walker(66);
@@ -2401,7 +2401,7 @@ function buildCourse11(){
   movingPlat(82,9,'y',1.4,3.4,1.0);
   icicle(80); icicle(85);
   walker(86);
-  coinArc(87,8);
+  coinRow(64,10,5); /* small coins apart from the big coin at x=87 */
   /* --- 5. the 100-step staircase (x=90-139) up to the arena ---
      100 half-tile treads rising 9 tiles to the arena floor at
      row 2. Signs stand before the climb and near the top. */
@@ -2432,9 +2432,9 @@ function buildCourse11(){
         spinDir:1,spinAngle:0,spinFrom:0,spinTo:0};
   bigCoins=[
     {x:17*TILE+16,y:5*TILE+16,taken:false},   /* over the entrance terrace */
-    {x:40*TILE+16,y:5*TILE+16,taken:false},   /* pine forest coin arc */
+    {x:40*TILE+16,y:5*TILE+16,taken:false},   /* pine forest */
     {x:62*TILE+16,y:4*TILE+16,taken:false},   /* above the checkpoint blocks */
-    {x:87*TILE+16,y:5*TILE+16,taken:false},   /* frozen pond coin arc */
+    {x:87*TILE+16,y:5*TILE+16,taken:false},   /* frozen pond */
     {x:159*TILE+16,y:-7*TILE+16,taken:false}   /* high over the boss */
   ];
 }
@@ -2468,13 +2468,13 @@ function buildCourse12(){
   blocks(24,6,'B?B'); blocks(30,8,'H'); coinRow(21,7,5); walker(33);
   blocks(42,5,'F'); /* cape feather */ blocks(48,7,'H'); coinRow(44,6,5);
   spike(51); flyer(46,4);
-  coinArc(56,8);
+  coinRow(37,7,5); /* small coins apart from the big coin at x=56 */
   /* --- roofs and street --- */
   blocks(64,6,'?'); turtle(69); blocks(72,8,'H'); coinRow(66,7,5);
   walker(82); blocks(86,8,'P'); spike(90); coinRow(80,9,5);
   /* checkpoint gate at x=96 */
   blocks(102,6,'?B?'); walker(108); coinRow(104,7,5);
-  coinArc(114,7);
+  coinRow(97,7,5); /* small coins apart from the big coin at x=114 */
   /* --- tall roofs --- */
   blocks(122,4,'?'); blocks(128,6,'H'); coinRow(120,5,6); spike(131);
   flyer(126,3);
@@ -2505,8 +2505,41 @@ var camLook=1;      /* smoothed facing (-1..1) for dual-forward-focus */
 var camGroundY=null; /* player centre Y when last grounded: platform-snap anchor */
 var checkpointHit=false, reserve=null, bigGot=0, elapsed=0, clearT=0, deadT=0, shake=0;
 var checkpointKeep={}; /* checkpoint passed, kept across a miss return to the map */
+var checkpointData={}; /* per course: score/coins/big coins/small coins at the checkpoint */
+var attemptCoinBlocks=[]; /* coin blocks hit during this attempt */
 var entryForm='small', entryReserve=null; /* form/reserve at course entry */
 var entryScore=0, entryCoins=0, entryBig=[], attemptCoinLives=0; /* score/coins/big coins at entry */
+function snapshotCheckpoint(){
+  var big=[];
+  bigCoins.forEach(function(c,i){ if(c.taken) big.push(i); });
+  checkpointData[courseIdx]={
+    score:score, coins:coinCount, big:big,
+    small:coins.filter(function(c){return c.taken;})
+      .map(function(c){return c.x+','+c.y;}),
+    coinBlocks:attemptCoinBlocks.slice(), coinLives:attemptCoinLives
+  };
+}
+function applyCheckpointData(){
+  var d=checkpointData[courseIdx]; if(!d) return;
+  var small=(d.small||[]).slice();
+  coins.forEach(function(c){
+    var i=small.indexOf(c.x+','+c.y);
+    if(i>=0){ c.taken=true; small.splice(i,1); }
+  });
+  (d.coinBlocks||[]).forEach(function(k){
+    var p=k.split(','), tx=+p[0], ty=+p[1];
+    if(get(tx,ty)==='qcoin') set(tx,ty,'used');
+  });
+}
+function passCheckpoint(floatY,burstY){
+  if(checkpointHit) return;
+  checkpointHit=true; sfx('checkpoint');
+  floats.push({x:CHECK_X,y:floatY,text:'チェックポイント!',t:0});
+  burst(CHECK_X,burstY,'#a5d6a7',18,170);
+  if(player.form==='small') setForm(player,'big');
+  addScore(1000);
+  snapshotCheckpoint();
+}
 var stompChain=0; /* consecutive stomps without landing (SMW point ladder) */
 function chainAward(chain,x,y){
   /* 100,200,400,500,800,1000,2000,4000,8000 then 1UP, as in SMW */
@@ -2565,11 +2598,26 @@ function startCourse(idx,keepSession){
      up inside an unfinished course do not carry over. Clearing keeps
      them, and the next entry re-snapshots. */
   entryScore=score; entryCoins=coinCount;
-  entryBig=courseBigTaken(idx).slice(); attemptCoinLives=0;
+  entryBig=courseBigTaken(idx).slice(); attemptCoinLives=0; attemptCoinBlocks=[];
   buildLevel();
   reserve=keepReserve; newlyUnlocked=false; newlyRoad=null;
   if(!keepSession) checkpointKeep[idx]=false;
   checkpointHit=!!checkpointKeep[idx];
+  if(checkpointHit){
+    var chkData=checkpointData[idx];
+    if(!chkData){
+      chkData=checkpointData[idx]={score:entryScore,coins:entryCoins,
+        big:entryBig.slice(),small:[],coinBlocks:[],coinLives:0};
+    }else{
+      /* The taken-coin state stays at the checkpoint. The rollback
+         values for this attempt are the values held at entry: right
+         after a miss those are the checkpoint values, and after a
+         detour through another course they include that progress. */
+      chkData.score=entryScore; chkData.coins=entryCoins;
+      chkData.big=entryBig.slice(); chkData.coinLives=0;
+    }
+    applyCheckpointData();
+  }else delete checkpointData[idx];
   newlyStar=false; seasonStarFly=null;
   timeLeft=COURSES[courseIdx].timer||180; timerAcc=0; elapsed=0;
   var cDefS=COURSES[courseIdx];
@@ -2588,16 +2636,26 @@ function startCourse(idx,keepSession){
 function missReturnToMap(){
   /* Every miss returns Shiro to the map, like the original game
      (pic's rule): the life is already spent, the form goes back to
-     small, the reserve stock stays, and score/coins/big coins
-     revert to the values held
-     when the course was entered, exactly like quitting to the map
-     without clearing. The checkpoint stays passed, so re-entering
-     the course resumes at the checkpoint. */
+     small, and the reserve stock stays. Before the checkpoint,
+     score/coins/big coins revert to the values held when the course
+     was entered. After the checkpoint, they revert to the values
+     recorded when the checkpoint was passed, so coins collected up
+     to the checkpoint carry over and only later gains are undone.
+     The checkpoint stays passed, so re-entering the course resumes
+     at the checkpoint. */
   checkpointKeep[courseIdx]=checkpointHit;
-  score=entryScore; coinCount=entryCoins;
+  var chkData=checkpointHit?checkpointData[courseIdx]:null;
   if(!save.big||typeof save.big!=='object') save.big={};
-  save.big[courseIdx]=entryBig.slice();
-  lives=Math.max(0,lives-attemptCoinLives); attemptCoinLives=0;
+  if(chkData){
+    score=chkData.score; coinCount=chkData.coins;
+    save.big[courseIdx]=chkData.big.slice(); bigGot=chkData.big.length;
+    lives=Math.max(0,lives-Math.max(0,attemptCoinLives-(chkData.coinLives||0)));
+  }else{
+    score=entryScore; coinCount=entryCoins;
+    save.big[courseIdx]=entryBig.slice(); bigGot=entryBig.length;
+    lives=Math.max(0,lives-attemptCoinLives);
+  }
+  attemptCoinLives=0;
   if(player) setForm(player,'small');
   showMap(courseIdx,'keep');
 }
@@ -2703,8 +2761,10 @@ function moveCollide(e,dt,isPlayer){
       }
     }
   }
-  /* stand exactly on the 100 treads while climbing or descending */
-  if(isPlayer&&courseIdx===10&&e.vy>=0&&e.x+e.w/2>=SNOW_STAIR_X0&&
+  /* stand exactly on the 100 treads while climbing or descending:
+     Shiro, enemies, shells and items all ride the tread surface,
+     so nothing sinks into the staircase body */
+  if(courseIdx===10&&e.vy>=0&&e.x+e.w/2>=SNOW_STAIR_X0&&
      e.x+e.w/2<SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W){
     var stairY=snowStairSurfaceY(e.x+e.w/2);
     if(e.y+e.h>stairY-42&&e.y+e.h<stairY+10){
@@ -2721,6 +2781,7 @@ function hitBlock(tx,ty){
   var k=key(tx,ty);
   if(t==='qcoin'){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('coin');
+    if(attemptCoinBlocks.indexOf(k)<0) attemptCoinBlocks.push(k);
     coinCount++; addScore(200,tx*TILE+16,ty*TILE-6);
     particles.push({x:tx*TILE+16,y:ty*TILE-10,vx:0,vy:-260,t:0,life:0.45,color:'#ffd83d',size:7,coin:true});
     checkCoinLife();
@@ -2986,11 +3047,7 @@ function updatePlayer(dt){
     var cDefS=COURSES[courseIdx];
     if(!checkpointHit&&cDefS.checkY!==undefined&&
        p.y+p.h<=(cDefS.checkY+1)*TILE&&p.y+p.h>=(cDefS.checkY-2)*TILE&&Math.abs(p.x+p.w/2-CHECK_X)<TILE){
-      checkpointHit=true; sfx('checkpoint');
-      floats.push({x:CHECK_X,y:cDefS.checkY*TILE-120,text:'チェックポイント!',t:0});
-      burst(CHECK_X,cDefS.checkY*TILE-90,'#a5d6a7',18,170);
-      if(p.form==='small') setForm(p,'big');
-      addScore(1000);
+      passCheckpoint(cDefS.checkY*TILE-120,cDefS.checkY*TILE-90);
     }
     return;
   }
@@ -3333,15 +3390,11 @@ function updatePlayer(dt){
 
   /* checkpoint (x-based normally; height-based on the falls climb) */
   var cDef0=COURSES[courseIdx];
-  if(!checkpointHit&&(cDef0.checkY!==undefined
+  if(!checkpointHit&&state==='play'&&!p.dead&&(cDef0.checkY!==undefined
         ? (p.y+p.h<=(cDef0.checkY+1)*TILE&&p.y+p.h>=(cDef0.checkY-2)*TILE&&Math.abs(p.x+p.w/2-CHECK_X)<TILE)
-        : p.x+p.w>CHECK_X)){
-    checkpointHit=true; sfx('checkpoint');
+        : (p.x+p.w>CHECK_X&&p.y+p.h<=(GROUND_Y+1)*TILE))){
     var chkGy=cDef0.checkY!==undefined?cDef0.checkY*TILE:GROUND_Y*TILE;
-    floats.push({x:CHECK_X,y:chkGy-120,text:'チェックポイント!',t:0});
-    burst(CHECK_X,chkGy-90,'#a5d6a7',18,170);
-    if(p.form==='small') setForm(p,'big');
-    addScore(1000);
+    passCheckpoint(chkGy-120,chkGy-90);
   }
   /* two goals: the pipe-cave gate and the goal tape at the far end */
   var cDef=COURSES[courseIdx];
@@ -3372,7 +3425,7 @@ function updatePlayer(dt){
 
 function clearCourse(secret,stay){
   var p=player;
-  checkpointKeep[courseIdx]=false;
+  checkpointKeep[courseIdx]=false; delete checkpointData[courseIdx];
   state='clear'; clearT=0; p.goalWalk=!stay; p.clearStay=!!stay;
   if(stay){ p.vx=0; p.sx=0; }
   p.spinning=false; p.flying=0; stopMusicNotes();
@@ -3537,6 +3590,11 @@ function updateEnemies(dt){
         if(eTx>=SLOPE_X0&&eTx<=SLOPE_X1)
           e.y=slopeSurfaceY(e.x+e.w/2)-e.h;
       }
+      /* on the 2-7 staircase enemies climb the treads like Shiro,
+         but turn at the top instead of entering the boss arena */
+      if(courseIdx===10&&e.dir>0&&
+         e.x+e.w/2>=SNOW_STAIR_X0+SNOW_STAIR_STEPS*SNOW_STAIR_STEP_W-TILE)
+        e.dir=-1;
       /* turn at ledges for turtles (walkers march off, classic style) */
       if((e.kind==='turtle'||e.kind==='spike')&&e.onGround){
         var aheadX=e.dir>0?e.x+e.w+2:e.x-2;
@@ -4699,7 +4757,7 @@ function update(dt){
     if(player.y<ROWS*TILE+80){ player.vy+=1500*dt; player.y+=player.vy*dt; }
     if(deadT>1.5){
       lives--;
-      if(lives<0){ state='over'; checkpointKeep={}; revertToSaved(); showOverlay('ゲームオーバー','スコア '+score+' ／ コイン '+coinCount+'枚<br>もう一度挑戦しよう！','▶ マップへ'); }
+      if(lives<0){ state='over'; checkpointKeep={}; checkpointData={}; revertToSaved(); showOverlay('ゲームオーバー','スコア '+score+' ／ コイン '+coinCount+'枚<br>もう一度挑戦しよう！','▶ マップへ'); }
       else missReturnToMap();
     }
   }else if(state==='clear'){
