@@ -288,7 +288,7 @@
     text-shadow:2px 2px 0 #ffe8cc,4px 4px 0 rgba(43,138,62,.35)}
   #overlay:is(.stage-mode,.map-mode) h1.theme-snow{color:#1c7ed6;
     text-shadow:2px 2px 0 #e7f5ff,4px 4px 0 rgba(116,192,252,.5)}
-  #overlay:is(.stage-mode,.map-mode) h1.theme-locked{color:#868e96;
+  #overlay:is(.stage-mode,.map-mode) h1.theme-town{color:#d9480f;\n    text-shadow:2px 2px 0 #ffe8cc,4px 4px 0 rgba(217,72,15,.35)}\n  #overlay:is(.stage-mode,.map-mode) h1.theme-locked{color:#868e96;
     text-shadow:2px 2px 0 #e9ecef}
   #overlay:is(.stage-mode,.map-mode) p{font-size:14px;line-height:1.45}
   #courseNav .navCenter{display:none}
@@ -924,7 +924,8 @@ var COURSES=[
   {id:'2-4',name:'こおりのちていこ',theme:'icecave',stage:2,w:156,rows:92,groundY:11,check:44,goal:136,checkY:48,checkSpawn:[44,48],leverY:32,spawnX:5,mapScene:'lake',timer:240},
   {id:'2-5',name:'こごえるかぜ',theme:'snow',stage:2,w:196,rows:16,groundY:10,check:99,goal:182,secret:176,secretY:-10,secretBand:true,mapScene:'cloud',timer:240},
   {id:'2-6',name:'こおりのさか',theme:'snow',stage:2,w:196,rows:42,groundY:7,check:98,checkY:20,checkSpawn:[98,20],goal:182,goalY:31,mapScene:'cloud',timer:240},
-  {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:192,groundY:11,check:56,goal:184,timer:360,bossCourse:true}
+  {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:192,groundY:11,check:56,goal:184,timer:360,bossCourse:true},
+  {id:'3-1',name:'まちのいりぐち',theme:'town',stage:3,w:196,check:96,checkY:9,checkSpawn:[96,9],goal:182,timer:240}
 ];
 /* Stages (worlds): stage 1 is the hill stage with courses 1-1..1-4.
    Later stages are listed locked until their courses are built;
@@ -935,7 +936,7 @@ var COURSES=[
 var STAGES=[
   {n:1,name:'おか',open:true,star:'#43c465'},
   {n:2,name:'ゆきやま',open:false,star:'#7fd4f7'},
-  {n:3,name:'？',open:false,star:'#ff8c42'},
+  {n:3,name:'みずのみやこ',open:false,star:'#ff8c42'},
   {n:4,name:'？',open:false,star:'#ec6ba5'},
   {n:5,name:'？',open:false,star:'#9b6dd6'},
   {n:6,name:'？',open:false,star:'#2bb3a3'},
@@ -998,6 +999,7 @@ function courseLocked(i){
   if(i===8) return !(save.cleared[6]&&save.cleared[7]); /* 2-5: falls clear AND lake mechanism released */
   if(i===9) return !exitOpen('a',8); /* 2-6 slope opens with the 2-5 goal-cloud goal */
   if(i===10) return !save.cleared[9]; /* 2-7 boss opens with the slope clear */
+  if(i===11) return !save.cleared[10]; /* 3-1 opens with the 2-7 boss clear */
   return !!(COURSES[i]&&COURSES[i].unbuilt)||i>=save.unlocked;
 }
 /* snow-map appearance rule: a branch road, its scenery picture and
@@ -1029,7 +1031,9 @@ function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=
   if(save.cleared[6]&&save.cleared[7]&&save.unlocked<9) save.unlocked=9;
   if(exitOpen('a',8)&&save.unlocked<10) save.unlocked=10; /* 2-5 goal-cloud goal opens the 2-6 slope */
   if(save.cleared[9]&&save.unlocked<11) save.unlocked=11; /* slope clear opens the 2-7 boss */
-  STAGES[1].open=!!save.cleared[3]||save.unlocked>=5; }
+  if(save.cleared[10]&&save.unlocked<12) save.unlocked=12; /* 2-7 boss clear opens world 3 (town) */
+  STAGES[1].open=!!save.cleared[3]||save.unlocked>=5;
+  STAGES[2].open=!!save.cleared[10]; }
 refreshStageOpen();
 function starCount(){ return save.stars.filter(Boolean).length; }
 function stageStarColor(i){ return (STAGES[i]&&STAGES[i].star)||'#ffd83d'; }
@@ -1397,7 +1401,7 @@ function desiredMusicMode(){
   if(state==='opening') return 'opening';
   if(state==='stage') return 'stage-select';
   if(state==='title')
-    return selectedStage===1?'menu-snow':'menu-hill';
+    return selectedStage===1?'menu-snow':'menu-hill'; /* town map shares the bright hill loop */
   if(state!=='play') return '';
   /* Boss music starts only once the gate has closed behind Shiro
      (the boss leaves 'wait'), and stops when the boss is defeated:
@@ -1451,7 +1455,7 @@ function musicTick(){
       mel=inPipeCave?MEL_CAVE:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))));
       bass=inPipeCave?BASS_CAVE:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))));
       var soft=theme!=='hill';
-      stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit')?0.19:0.21)));
+      stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit'||theme==='town')?0.19:0.21)));
       if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78; /* hurry-up tempo */
       melType=soft?'triangle':'square'; melVol=soft?0.045:0.028; bassVol=0.05;
     }
@@ -1629,7 +1633,7 @@ function buildLevel(){
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
   warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0; lakeLeverPulled=false;
   boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[];
-  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else buildCourse1();
+  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else buildCourse1();
   /* ground enemies stand on the surface of their column (terraces and
      ledges are higher than the default ground row, so spawning at the
      default row buried them inside the hill) */
@@ -2039,7 +2043,7 @@ function buildCourse6(){
     {x:38*TILE+16,y:5*TILE+16,taken:false},
     {x:62*TILE+16,y:6*TILE+16,taken:false},
     {x:140*TILE+16,y:6*TILE+16,taken:false},
-    {x:164*TILE+16,y:6*TILE+16,taken:false}
+    {x:164*TILE+16,y:7*TILE+16,taken:false}
   ];
 }
 
@@ -2440,6 +2444,54 @@ function buildCourse11(){
 var state='stage';           // opening | stage | title(map) | rift(place, not a course) | play | dead | clear | over | pause
 var openingScene=0, openingT=0;
 var OPENING_KEY='super-mon-world-opening-seen-v1';
+
+function buildCourse12(){
+  /* 3-1 Venice entrance: canal-side quay, stone bridges over the
+     canals, colourful rooftops, then the bell-tower plaza goal.
+     The gaps at 56-57 and 113-115 are canals: fall in and it is a
+     miss, but a stone bridge (plat tiles) crosses each one. */
+  SIGNS=SIGNS_12;
+  ground(0,18);                    /* canal-side quay */
+  ground(19,36,9);                 /* rooftops */
+  ground(37,55,8);                 /* higher rooftops */
+  /* canal 56-57 */ ground(58,76,9);
+  blocks(56,9,'==');               /* stone bridge over the canal */
+  ground(77,94);                   /* quay, checkpoint ahead */
+  ground(95,112,9);                /* rooftops past the checkpoint */
+  /* canal 113-115 */ ground(116,134,7); /* tall rooftops */
+  blocks(113,8,'===');             /* stone bridge over the canal */
+  ground(135,152,8);
+  ground(153,195);                 /* bell-tower plaza */
+  /* --- canal-side quay --- */
+  blocks(8,8,'?'); walker(13); coinRow(14,9,4);
+  /* --- rooftops: chimneys and dormers --- */
+  blocks(24,6,'B?B'); blocks(30,8,'H'); coinRow(21,7,5); walker(33);
+  blocks(42,5,'F'); /* cape feather */ blocks(48,7,'H'); coinRow(44,6,5);
+  spike(51); flyer(46,4);
+  coinArc(56,8);
+  /* --- roofs and street --- */
+  blocks(64,6,'?'); turtle(69); blocks(72,8,'H'); coinRow(66,7,5);
+  walker(82); blocks(86,8,'P'); spike(90); coinRow(80,9,5);
+  /* checkpoint gate at x=96 */
+  blocks(102,6,'?B?'); walker(108); coinRow(104,7,5);
+  coinArc(114,7);
+  /* --- tall roofs --- */
+  blocks(122,4,'?'); blocks(128,6,'H'); coinRow(120,5,6); spike(131);
+  flyer(126,3);
+  blocks(140,5,'B?B'); walker(146); coinRow(142,6,5);
+  /* --- plaza --- */
+  turtle(158); blocks(162,8,'?'); walker(168); coinRow(164,9,5);
+  stairs(172,4,1); coinRow(176,7,3);
+  /* goal gate at x=182 in the plaza, before the bell tower */
+  bigCoins=[
+    {x:30*TILE+16,y:6*TILE+16,taken:false},
+    {x:56*TILE+16,y:6*TILE+16,taken:false},
+    {x:88*TILE+16,y:6*TILE+16,taken:false},
+    {x:114*TILE+16,y:5*TILE+16,taken:false},
+    {x:164*TILE+16,y:7*TILE+16,taken:false}
+  ];
+}
+
 function openingEn(){
   try{
     var q=new URLSearchParams(location.search).get('lang');
@@ -2478,7 +2530,7 @@ function newPlayer(x,y){
   return {x:x,y:y,w:24,h:28,vx:0,vy:0,sx:0,sy:0,pMeter:0,takeoffMeter:0,phase:0,phaseT:0,budget:0,prevDir:0,face:1,onGround:false,coyote:0,jbuf:0,
           form:'small', /* small | big | cape */
           spinning:false,invuln:0,starT:0,skid:false,crouch:false,gliding:false,flying:0,
-          animT:0,dead:false,goalWalk:false};
+          animT:0,dead:false,goalWalk:false,clearStay:false};
 }
 function setForm(p,form){
   var oldH=p.h;
@@ -2674,7 +2726,8 @@ function hitBlock(tx,ty){
     checkCoinLife();
   }else if(t==='qpower'||t==='qcape'||t==='qberry'||t==='qstar'){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('sprout');
-    var kind=(t==='qcape')?'feather':t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':'feather';
+    /* small form gets a berry from a feather block too; big/cape get the feather */
+    var kind=t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':'feather';
     items.push({kind:kind,x:tx*TILE+4,y:ty*TILE,w:24,h:24,vx:0,vy:0,state:'rise',t:0,dir:1,onGround:false});
   }else if(t==='brick'){
     if(player.form!=='small'&&!player.spinning){
@@ -2751,6 +2804,11 @@ function updatePlayer(dt){
   if(p.invuln>0) p.invuln-=dt;
   if(p.starT>0){ p.starT-=dt;
     if(frame%3===0) particles.push({x:p.x+Math.random()*24,y:p.y+Math.random()*p.h,vx:(Math.random()-0.5)*40,vy:-30-Math.random()*40,t:0,life:0.5,color:['#ffd83d','#ff8a65','#7fd4f7','#ec6ba5'][frame%4],size:3});
+  }
+  if(p.clearStay){
+    /* 2-4 lever clear: stay where the lever was pulled */
+    p.vx=0; p.sx=0; p.vy=Math.min(p.vy+1500*dt,620);
+    moveCollide(p,dt,true); return;
   }
   if(p.goalWalk){
     p.vx=95; p.face=1; p.vy=Math.min(p.vy+1500*dt,620);
@@ -3303,7 +3361,7 @@ function updatePlayer(dt){
     burst(GOAL_X,COURSES[7].leverY*TILE-90,'#7fd4f7',34,240);
     burst(GOAL_X,COURSES[7].leverY*TILE-40,'#ffffff',22,180);
     floats.push({x:GOAL_X,y:COURSES[7].leverY*TILE-150,text:'仕掛けが解除された！',t:0});
-    clearCourse(false);
+    clearCourse(false,true); /* stay at the lever: no goal walk */
   }else if(courseIdx!==7&&!cDef.bossCourse&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
            (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
     /* x<229: the pipe cave appended past the far goal must not
@@ -3312,10 +3370,12 @@ function updatePlayer(dt){
   }
 }
 
-function clearCourse(secret){
+function clearCourse(secret,stay){
   var p=player;
   checkpointKeep[courseIdx]=false;
-  state='clear'; clearT=0; p.goalWalk=true; p.spinning=false; p.flying=0; stopMusicNotes();
+  state='clear'; clearT=0; p.goalWalk=!stay; p.clearStay=!!stay;
+  if(stay){ p.vx=0; p.sx=0; }
+  p.spinning=false; p.flying=0; stopMusicNotes();
   secretFound=!!secret;
   sfx('goal');
   save.cleared[courseIdx]=true;
@@ -3338,6 +3398,7 @@ function clearCourse(secret){
       if(which8==='a'&&save.unlocked<10){ save.unlocked=10; newlyUnlocked=true; }
     }
     if(courseIdx===9&&save.unlocked<11){ save.unlocked=11; newlyUnlocked=true; }
+    if(courseIdx===10&&save.unlocked<12){ save.unlocked=12; newlyUnlocked=true; } /* 2-7 clear opens world 3 */
   }else if(courseIdx===4){
     save.exits[4]=save.exits[4]||{};
     var which=secret?'a':'b';
@@ -4671,7 +4732,8 @@ function update(dt){
          newlyRoad==='cloud-a'?'<br>ゴールでクリア！2-6坂への道が開いた！':
          newlyRoad==='cloud-b'?'<br>上のゴールでクリア！くうかんのはざまへの道が開いた！':
          newlyUnlocked?'<br>新しいコースが開いた！':'')+
-        (courseIdx===3?'<br>ワールド2への道が開いた！':
+        (courseIdx===10?'<br>ワールド3「みずのみやこ」への道が開いた！':
+         courseIdx===3?'<br>ワールド2への道が開いた！':
          (courseIdx===5||courseIdx===6)?'<br>霧の先への道が開いた！':'')+'<br>セーブしますか？',
         '▶ マップへ');
     }
@@ -5684,6 +5746,7 @@ function drawBackground(){
   if(theme==='cave'){ drawCaveBackground(); return; }
   if(theme==='sunset'){ drawSunsetBackground(); return; }
   if(theme==='fort'){ drawFortBackground(); return; }
+  if(theme==='town'){ drawTownBackground(); return; }
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#2f9df6'); g.addColorStop(0.7,'#79c7f7'); g.addColorStop(1,'#bde8ff');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
@@ -5750,6 +5813,134 @@ function drawBackground(){
     circle(bx,by,17,'#35a047'); circle(bx+20,by+3,13,'#35a047'); circle(bx-20,by+4,12,'#35a047');
     circle(bx-6,by-6,3,'#7ed957'); circle(bx+14,by-2,3,'#7ed957');
   }
+}
+
+
+function drawCampanile(cx,baseY,s){
+  /* Venice bell tower: tall brick shaft, white belfry with arched
+     openings, green pyramid spire with a golden tip. */
+  ctx.save(); ctx.translate(cx,baseY); ctx.scale(s,s);
+  R(-17,-168,34,168,'#b56a4a'); R(-17,-168,9,168,'#9c5638');
+  R(-17,-168,34,5,'#c97e58');
+  for(var ly=-150;ly<-14;ly+=26) R(-17,ly,34,3,'rgba(122,58,29,0.45)');
+  R(-6,-96,12,20,'#5a3a2a'); /* slit window */
+  ctx.beginPath(); ctx.arc(0,-96,6,Math.PI,0); ctx.fill();
+  /* white belfry */
+  R(-21,-206,42,40,'#f6efe2'); R(-21,-206,42,5,'#e3d5bd');
+  [-13,3].forEach(function(ax){
+    ctx.fillStyle='#4a3a30';
+    ctx.beginPath(); ctx.moveTo(ax,-172); ctx.lineTo(ax,-192);
+    ctx.quadraticCurveTo(ax+5,-200,ax+10,-192); ctx.lineTo(ax+10,-172);
+    ctx.closePath(); ctx.fill();
+  });
+  circle(-8,-186,4.4,'#8a6a2a'); circle(8,-186,4.4,'#8a6a2a'); /* bells */
+  R(-24,-212,48,7,'#d9c9a8');
+  /* green pyramid spire */
+  ctx.fillStyle='#2e7d6b';
+  ctx.beginPath(); ctx.moveTo(-24,-212); ctx.lineTo(0,-252); ctx.lineTo(24,-212);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#3a9a83';
+  ctx.beginPath(); ctx.moveTo(0,-252); ctx.lineTo(24,-212); ctx.lineTo(0,-212);
+  ctx.closePath(); ctx.fill();
+  R(-1.6,-266,3.2,15,'#8a6a2a'); circle(0,-269,4,'#ffd83d');
+  ctx.restore();
+}
+function drawGondola(gx,gy,s,flip){
+  /* black gondola with raised prow/stern, red seats, standing
+     gondolier with an oar. gy is the waterline. */
+  ctx.save(); ctx.translate(gx,gy); ctx.scale((flip?-1:1)*s,s);
+  ctx.fillStyle='#1c1e26';
+  ctx.beginPath();
+  ctx.moveTo(-46,-8); ctx.quadraticCurveTo(-52,-20,-44,-24);
+  ctx.quadraticCurveTo(-38,-13,-26,-9); ctx.lineTo(28,-9);
+  ctx.quadraticCurveTo(42,-13,48,-26); ctx.quadraticCurveTo(52,-14,44,-6);
+  ctx.quadraticCurveTo(20,3,-20,3); ctx.quadraticCurveTo(-40,1,-46,-8);
+  ctx.closePath(); ctx.fill();
+  R(-46,-26,4,9,'#c9cede'); /* ferro prow iron */
+  R(-18,-13,30,6,'#a5273a'); R(-18,-17,8,6,'#c93a4a'); /* seats */
+  /* gondolier */
+  R(-34,-34,7,24,'#2b2f3a'); circle(-30.5,-40,5.5,'#f2c79b');
+  R(-37,-47,13,4,'#e8d9a8'); /* straw hat */
+  ctx.strokeStyle='#7a4a16'; ctx.lineWidth=3; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(-28,-30); ctx.lineTo(-52,4); ctx.stroke(); /* oar */
+  ctx.restore();
+}
+function drawTownBackground(){
+  /* Venice: warm sky, colourful palazzi along a canal, gondolas
+     on the water, the bell tower waiting at the plaza. */
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#57a8e0'); g.addColorStop(0.55,'#a5d4f2'); g.addColorStop(1,'#ffe0bd');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  circle(64,42,22,'#fff3b0'); circle(64,42,36,'rgba(255,243,176,0.35)');
+  ctx.fillStyle='#ffffff';
+  for(var i=0;i<6;i++){
+    var cx=((i*211+40-cam.x*0.18)%(VW+180)+VW+180)%(VW+180)-90;
+    var cy=22+(i%3)*22;
+    circle(cx,cy,13,'#fff'); circle(cx+16,cy+3,10,'#fff'); circle(cx-16,cy+4,9,'#fff');
+    R(cx-22,cy+2,46,8,'#fff');
+  }
+  var base=VH-64-cam.y*0.2; /* far bank of the canal */
+  var wallCols=['#e8906f','#f2c48d','#d96c5f','#f6e3c2','#e8a2a2','#f0b26b'];
+  var roofCols=['#9c4a32','#8c3f2c','#a85a38','#7a3a2a'];
+  for(var layer=0;layer<2;layer++){
+    var par=layer===0?0.32:0.52, hh=layer===0?92:126, ww=layer===0?78:96;
+    var off=-((cam.x*par)%ww);
+    for(var hx=off-ww;hx<VW+ww;hx+=ww){
+      var idx=Math.round((hx+cam.x*par)/ww);
+      var hgt=hh+((idx*41)%31);
+      var wc=wallCols[((idx%6)+6)%6];
+      R(hx,base-hgt,ww-6,hgt,layer===0?'rgba(214,170,140,0.85)':wc);
+      /* tiled roof with a shallow pitch */
+      ctx.fillStyle=roofCols[((idx%4)+4)%4];
+      ctx.beginPath(); ctx.moveTo(hx-5,base-hgt); ctx.lineTo(hx+(ww-6)/2,base-hgt-20);
+      ctx.lineTo(hx+ww-1,base-hgt); ctx.closePath(); ctx.fill();
+      if(layer===1){
+        /* arched windows with shutters and flower boxes */
+        for(var wy=base-hgt+18;wy<base-26;wy+=34)
+          for(var wx=hx+14;wx<hx+ww-26;wx+=30){
+            ctx.fillStyle='#fdf6e8';
+            ctx.beginPath(); ctx.moveTo(wx-2,wy+18); ctx.lineTo(wx-2,wy+4);
+            ctx.quadraticCurveTo(wx+6,wy-5,wx+14,wy+4); ctx.lineTo(wx+14,wy+18);
+            ctx.closePath(); ctx.fill();
+            ctx.fillStyle='#7fb6c9';
+            ctx.beginPath(); ctx.moveTo(wx,wy+16); ctx.lineTo(wx,wy+5);
+            ctx.quadraticCurveTo(wx+6,wy-2,wx+12,wy+5); ctx.lineTo(wx+12,wy+16);
+            ctx.closePath(); ctx.fill();
+            R(wx-7,wy+2,5,15,'#2e7d6b'); R(wx+14,wy+2,5,15,'#2e7d6b');
+            if(((wx+wy)/10)%2<1){ R(wx-2,wy+18,16,4,'#7a4a16');
+              circle(wx+2,wy+17,2.6,'#e64980'); circle(wx+9,wy+16,2.6,'#ff8fab'); }
+          }
+        /* water door opening onto the canal */
+        ctx.fillStyle='#4a3a30';
+        ctx.beginPath(); ctx.moveTo(hx+ww/2-10,base); ctx.lineTo(hx+ww/2-10,base-24);
+        ctx.quadraticCurveTo(hx+ww/2,base-34,hx+ww/2+10,base-24);
+        ctx.lineTo(hx+ww/2+10,base); ctx.closePath(); ctx.fill();
+      }
+    }
+  }
+  /* canal water with drifting gondolas */
+  var wy0=base;
+  var wg=ctx.createLinearGradient(0,wy0,0,VH);
+  wg.addColorStop(0,'#3f9db8'); wg.addColorStop(1,'#1f6f8c');
+  ctx.fillStyle=wg; ctx.fillRect(0,wy0,VW,VH-wy0);
+  ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=2; ctx.lineCap='round';
+  for(var wv=0;wv<9;wv++){
+    var wxx=((wv*149+30-cam.x*0.6+frame*0.7)%(VW+120)+VW+120)%(VW+120)-60;
+    var wyy=wy0+8+(wv%3)*13;
+    ctx.beginPath(); ctx.moveTo(wxx,wyy); ctx.lineTo(wxx+26,wyy); ctx.stroke();
+  }
+  for(var gi=0;gi<3;gi++){
+    var gx=((gi*389+120-cam.x*0.62+frame*(gi%2?0.55:-0.4))%(VW+320)+VW+320)%(VW+320)-160;
+    drawGondola(gx,wy0+26+(gi%2)*16,0.82,gi%2===1);
+  }
+  /* mooring poles striped red and white */
+  for(var mp=0;mp<5;mp++){
+    var mx=((mp*197+60-cam.x*0.7)%(VW+140)+VW+140)%(VW+140)-70;
+    for(var ps=0;ps<5;ps++) R(mx,wy0-16+ps*8,5,8,ps%2?'#f6efe2':'#c93a4a');
+  }
+  /* the bell tower ahead at the plaza */
+  var tx=40+(188*TILE-cam.x)*0.62;
+  if(tx>-140&&tx<VW+140) drawCampanile(tx,base+4,0.86);
 }
 
 function drawTile(t,tx,ty,sx,sy){
@@ -5857,6 +6048,26 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx,sy+11,32,2,'#3c4054');
     R(sx+15,sy+13,2,19,'#454a61'); R(sx+4,sy+21,5,3,'#454a61'); R(sx+22,sy+26,5,3,'#454a61');
     if((tx*11)%13===0){ R(sx+6,sy-3,8,3,'#a5273a'); } /* fallen banner cloth */
+  }else if(t==='ground'&&th==='town'){
+    if(ty>=11){ /* stone quay along the canal */
+      R(sx,sy,32,32,'#b8a88e'); R(sx,sy,32,8,'#d9cbb0');
+      R(sx,sy+8,32,3,'#9a8a6e'); R(sx+15,sy+11,3,21,'#9a8a6e');
+      R(sx+4,sy+20,7,4,'#a89878');
+      if((tx%6)===3){ /* mooring ring on the quay edge */
+        ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.4;
+        ctx.beginPath(); ctx.arc(sx+16,sy+15,4.5,0,6.283); ctx.stroke();
+      }
+    }else{ /* terracotta roof tiles */
+      R(sx,sy,32,32,'#a8502f');
+      R(sx,sy,32,9,'#c96a42'); R(sx,sy,32,3,'#e89a6a');
+      ctx.strokeStyle='rgba(110,48,24,0.85)'; ctx.lineWidth=2;
+      ctx.beginPath(); ctx.moveTo(sx+8,sy+9); ctx.lineTo(sx+8,sy+32);
+      ctx.moveTo(sx+24,sy+9); ctx.lineTo(sx+24,sy+32);
+      ctx.moveTo(sx,sy+20); ctx.lineTo(sx+32,sy+20); ctx.stroke();
+      ctx.strokeStyle='rgba(232,154,106,0.7)'; ctx.lineWidth=1.6;
+      ctx.beginPath(); ctx.moveTo(sx+4,sy+12); ctx.lineTo(sx+4,sy+30);
+      ctx.moveTo(sx+20,sy+12); ctx.lineTo(sx+20,sy+30); ctx.stroke();
+    }
   }else if(t==='ground'){
     R(sx,sy,32,32,'#8a5a2b');
     R(sx,sy,32,11,'#37b24d'); R(sx,sy,32,4,'#69db7c');
@@ -5893,6 +6104,28 @@ function drawTile(t,tx,ty,sx,sy){
     R(sx,sy,32,32,'#454a61');
     R(sx+5,sy+7,6,4,'#565a70'); R(sx+19,sy+17,7,4,'#565a70'); R(sx+10,sy+25,5,3,'#343849');
     R(sx,sy,2,32,'#343849'); R(sx,sy+15,32,2,'#3c4054');
+  }else if(t==='dirt'&&th==='town'){
+    /* colourful palazzo wall under a roof, quay stone below */
+    var palCols=['#e8906f','#f2c48d','#d96c5f','#f6e3c2','#e8a2a2','#f0b26b'];
+    R(sx,sy,32,32,ty>11?'#a89878':palCols[((Math.floor(tx/6)%6)+6)%6]);
+    if(ty<=11){
+      if(ty===10&&(tx%3)===0){ /* arched window, shutters, flowers */
+        ctx.fillStyle='#fdf6e8';
+        ctx.beginPath(); ctx.moveTo(sx+7,sy+27); ctx.lineTo(sx+7,sy+10);
+        ctx.quadraticCurveTo(sx+16,sy,sx+25,sy+10); ctx.lineTo(sx+25,sy+27);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#7fb6c9';
+        ctx.beginPath(); ctx.moveTo(sx+10,sy+25); ctx.lineTo(sx+10,sy+11);
+        ctx.quadraticCurveTo(sx+16,sy+4,sx+22,sy+11); ctx.lineTo(sx+22,sy+25);
+        ctx.closePath(); ctx.fill();
+        R(sx+1,sy+8,5,18,'#2e7d6b'); R(sx+26,sy+8,5,18,'#2e7d6b');
+        R(sx+7,sy+27,18,4,'#7a4a16');
+        circle(sx+12,sy+26,2.8,'#e64980'); circle(sx+20,sy+25,2.8,'#ff8fab');
+      }
+      else if(ty===10&&(tx%3)===1){ R(sx+5,sy+4,22,9,'#c93a4a'); R(sx+8,sy+16,16,13,'#fff7dd'); }
+      else if(ty===11&&(tx%4)===2) R(sx+9,sy+8,14,18,'#7fb6c9');
+      R(sx,sy,2,32,'rgba(122,74,22,0.35)');
+    }else{ R(sx+5,sy+8,7,4,'#9a8a6e'); R(sx+19,sy+19,7,4,'#9a8a6e'); }
   }else if(t==='dirt'){
     R(sx,sy,32,32,'#8a5a2b');
     R(sx+5,sy+7,6,4,'#6d4520'); R(sx+19,sy+17,7,4,'#6d4520'); R(sx+10,sy+25,5,3,'#a06a35');
@@ -5930,6 +6163,12 @@ function drawTile(t,tx,ty,sx,sy){
     ctx.strokeStyle='rgba(40,60,85,0.6)'; ctx.lineWidth=1.6;
     ctx.beginPath(); ctx.moveTo(sx+22,sy+4); ctx.lineTo(sx+17,sy+16);
     ctx.lineTo(sx+21,sy+28); ctx.stroke();
+  }else if(t==='hard'&&th==='town'){
+    /* brick chimney / sign post footing */
+    R(sx,sy,32,32,'#a34a3a'); R(sx,sy,32,5,'#c96a5a');
+    ctx.fillStyle='#7a3327';
+    ctx.fillRect(sx,sy+10,32,3); ctx.fillRect(sx,sy+21,32,3);
+    ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+7,sy+13,3,8); ctx.fillRect(sx+23,sy+13,3,8);
   }else if(t==='hard'&&th==='snow'){
     R(sx,sy,32,32,'#8fb8d8'); R(sx+2,sy+2,28,28,'#b9dcf2');
     R(sx+2,sy+2,28,6,'#ffffff');
@@ -5995,7 +6234,11 @@ function drawTile(t,tx,ty,sx,sy){
     circle(0,0,3,'#b97a06');
     ctx.restore();
   }else if(t==='plat'){
-    if(th==='snow'||th==='icecave'){
+    if(th==='town'){ /* stone bridge deck */
+      R(sx,sy,32,12,'#cbb894');
+      R(sx,sy,32,5,'#e6d9bc'); R(sx,sy,32,2,'#f6efe2');
+      R(sx+3,sy+8,4,3,'#9a8a6e'); R(sx+24,sy+8,4,3,'#9a8a6e');
+    }else if(th==='snow'||th==='icecave'){
       R(sx,sy,32,12,'#9fd4f2'); R(sx,sy,32,5,'#ffffff'); R(sx,sy,32,2,'#ffffff');
       R(sx+3,sy+8,4,3,'#6ea8cf'); R(sx+24,sy+8,4,3,'#6ea8cf');
     }else if(th==='cave'){
@@ -6530,6 +6773,11 @@ var SIGNS_11=[
   {tx:87,lines:['雪玉を踏んでジャンプ！','高く跳んで頭を3回踏もう。']},
   {tx:135,lines:['踏んだら回転してくるよ！','回転中も雪玉を踏もう！']}
 ];
+var SIGNS_12=[
+  {tx:5,lines:['まちのいりぐちだよ。','運河と石橋を渡って進もう！']},
+  {tx:80,lines:['建物の屋根の上も進めるよ。']},
+  {tx:156,lines:['広場の鐘楼がゴールだよ！']}
+];
 var SIGNS=SIGNS_1;
 function activeSign(){
   if(!player) return null;
@@ -6770,6 +7018,56 @@ function drawLakeLever(){
     circle(x,gy-34,44,'#bdeaff'); ctx.globalAlpha=1;
   }
 }
+function drawVeniceCanals(){
+  /* canal water filling the two gaps, stone bridge arches under
+     the plat decks, and a gondola passing beneath one bridge. */
+  [[56,57,9],[113,115,8]].forEach(function(cn,ci){
+    var x0=cn[0]*TILE-cam.x, x1=(cn[1]+1)*TILE-cam.x;
+    if(x1<-40||x0>VW+40) return;
+    var deckY=cn[2]*TILE-cam.y, waterY=deckY+44;
+    var wg=ctx.createLinearGradient(0,waterY,0,VH);
+    wg.addColorStop(0,'#3f9db8'); wg.addColorStop(1,'#1f6f8c');
+    ctx.fillStyle=wg; ctx.fillRect(x0,waterY,x1-x0,VH-waterY);
+    ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=2; ctx.lineCap='round';
+    for(var wv=0;wv<4;wv++){
+      var wxx=x0+6+((wv*37+frame*0.8)%Math.max(20,(x1-x0-30)));
+      var wyy=waterY+10+wv*16;
+      ctx.beginPath(); ctx.moveTo(wxx,wyy); ctx.lineTo(wxx+22,wyy); ctx.stroke();
+    }
+    /* bridge arch under the deck */
+    ctx.fillStyle='#b8a88e';
+    ctx.beginPath();
+    ctx.moveTo(x0-6,deckY+12); ctx.lineTo(x1+6,deckY+12); ctx.lineTo(x1+6,waterY+16);
+    ctx.quadraticCurveTo((x0+x1)/2,deckY+6,x0-6,waterY+16);
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#9a8a6e'; ctx.lineWidth=3;
+    ctx.beginPath();
+    ctx.moveTo(x0-6,waterY+16);
+    ctx.quadraticCurveTo((x0+x1)/2,deckY+6,x1+6,waterY+16); ctx.stroke();
+    /* balustrade posts on the deck */
+    for(var bp=x0+4;bp<x1-2;bp+=14) R(bp,deckY-9,4,9,'#e6d9bc');
+    R(x0-2,deckY-12,x1-x0+4,4,'#f6efe2');
+    drawGondola((x0+x1)/2+Math.sin(frame*0.01+ci*2)*6,waterY+22,ci===1?0.9:0.55,false);
+  });
+  /* canal water in the foreground below the quay, with a gondola
+     passing and striped mooring poles */
+  var fy=VH-30;
+  var fg=ctx.createLinearGradient(0,fy,0,VH);
+  fg.addColorStop(0,'#45a8c2'); fg.addColorStop(1,'#1f6f8c');
+  ctx.fillStyle=fg; ctx.fillRect(0,fy,VW,VH-fy);
+  R(0,fy,VW,3,'#d9cbb0');
+  ctx.strokeStyle='rgba(255,255,255,0.55)'; ctx.lineWidth=2; ctx.lineCap='round';
+  for(var fw=0;fw<7;fw++){
+    var fxx=((fw*131+20-cam.x*0.85+frame*0.9)%(VW+100)+VW+100)%(VW+100)-50;
+    ctx.beginPath(); ctx.moveTo(fxx,fy+12+(fw%2)*9); ctx.lineTo(fxx+24,fy+12+(fw%2)*9); ctx.stroke();
+  }
+  var fgx=((140-cam.x*0.85+frame*0.6)%(VW+340)+VW+340)%(VW+340)-170;
+  drawGondola(fgx,fy+16,0.78,false);
+  for(var fp=0;fp<4;fp++){
+    var fmx=((fp*223+90-cam.x*0.9)%(VW+140)+VW+140)%(VW+140)-70;
+    for(var fps=0;fps<4;fps++) R(fmx,fy-18+fps*9,5,9,fps%2?'#f6efe2':'#c93a4a');
+  }
+}
 function drawGate(xWorld,isGoal,active,gyRow,ballColor){
   var x=xWorld-cam.x, gy=(gyRow!==undefined?gyRow:GROUND_Y)*TILE-cam.y;
   if(x<-110||x>VW+110) return;
@@ -6973,6 +7271,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
+var MAP_NODES_3=[{x:150,y:212}]; /* 3-1 on the town map */
 var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}]; /* 2-7 boss on the ground snow map, right of the 2-6 slope node */
 /* The 2-6 <-> 2-7 road descends from above in two stretches, one
    per map, and the map switches between them (walkSlopeBoss):
@@ -7003,7 +7302,7 @@ function road67Leg(road,reverse,from){
 }
 /* snow map branches out of 2-1 and never merges: lower road to the
    2-2 cave node, upper road to the 2-3 frozen-falls node */
-function mapNodes(){ return selectedStage===1?MAP_NODES_2:MAP_NODES; }
+function mapNodes(){ return selectedStage===1?MAP_NODES_2:(selectedStage===2?MAP_NODES_3:MAP_NODES); }
 var mapCam=null, mapView=null, mapCtlCorner='', mapPlaceSig='';
 var mapSceneBlend=0; /* 0 = outside map, 1 = inside-scene map (e.g. cave) */
 var mapCloudBlend=0; /* same, for the cloud map */
@@ -7064,6 +7363,7 @@ function beginCourseMap(){
   ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
   var sky=ctx.createLinearGradient(0,0,0,view.h);
   if(selectedStage===1){ sky.addColorStop(0,'#8fc7e8'); sky.addColorStop(1,'#eaf6ff'); }
+  else if(selectedStage===2){ sky.addColorStop(0,'#4aa3e8'); sky.addColorStop(1,'#ffe3c2'); }
   else{ sky.addColorStop(0,'#2f9df6'); sky.addColorStop(0.7,'#79c7f7');
         sky.addColorStop(1,'#bde8ff'); }
   ctx.fillStyle=sky; ctx.fillRect(0,0,view.w,view.h);
@@ -7988,6 +8288,9 @@ function drawSnowMap(){
              ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
     snowRoad(true,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],
              ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
+    /* 2-7 clear opens the road east, under the arena, to world 3 */
+    if(save.cleared[10])
+      snowRoad(true,560,196,640,224,710,224,790,206);
   }
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapSceneBlend;
@@ -8071,8 +8374,134 @@ function drawSnowMap(){
   ctx.restore();
   endCourseMap(mc);
 }
+
+function drawTownMap(){
+  var mc=beginCourseMap();
+  ctx.save(); ctx.translate(0,34);
+  /* Venice: a canal curving through colourful palazzi, stone
+     bridges, gondolas, and the bell tower over the plaza. */
+  var wallCols=['#e8906f','#f2c48d','#d96c5f','#f6e3c2','#e8a2a2','#f0b26b'];
+  var roofCols=['#9c4a32','#8c3f2c','#a85a38','#7a3a2a'];
+  /* far bank palazzi */
+  for(var hi=0;hi<7;hi++){
+    var hx=-50+hi*88, hh=74+((hi*37)%34);
+    R(hx,150-hh,80,hh,wallCols[hi%6]);
+    ctx.fillStyle=roofCols[hi%4];
+    ctx.beginPath(); ctx.moveTo(hx-5,150-hh); ctx.lineTo(hx+40,150-hh-24);
+    ctx.lineTo(hx+85,150-hh); ctx.closePath(); ctx.fill();
+    for(var wy=150-hh+14;wy<126;wy+=28)
+      for(var wx=hx+12;wx<hx+62;wx+=26){
+        ctx.fillStyle='#fdf6e8';
+        ctx.beginPath(); ctx.moveTo(wx,wy+15); ctx.lineTo(wx,wy+4);
+        ctx.quadraticCurveTo(wx+6,wy-3,wx+12,wy+4); ctx.lineTo(wx+12,wy+15);
+        ctx.closePath(); ctx.fill();
+        R(wx+2,wy+3,8,11,'#7fb6c9');
+      }
+  }
+  drawCampanile(452,150,0.72);
+  /* canal */
+  var cg=ctx.createLinearGradient(0,150,0,254);
+  cg.addColorStop(0,'#3f9db8'); cg.addColorStop(1,'#1f6f8c');
+  ctx.fillStyle=cg;
+  ctx.beginPath();
+  ctx.moveTo(-800,150); ctx.lineTo(1800,150); ctx.lineTo(1800,206);
+  ctx.bezierCurveTo(420,232,300,196,150,206);
+  ctx.bezierCurveTo(40,214,-200,196,-800,210);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=2.4; ctx.lineCap='round';
+  [[30,172],[190,186],[330,168],[470,190],[110,196]].forEach(function(wv){
+    ctx.beginPath(); ctx.moveTo(wv[0],wv[1]); ctx.lineTo(wv[0]+30,wv[1]); ctx.stroke();
+  });
+  drawGondola(96,182,0.95,false);
+  drawGondola(386,176,0.85,true);
+  /* near quay */
+  ctx.fillStyle='#cbb894';
+  ctx.beginPath();
+  ctx.moveTo(-800,700); ctx.lineTo(-800,210);
+  ctx.bezierCurveTo(-200,196,40,214,150,206);
+  ctx.bezierCurveTo(300,196,420,232,1800,206);
+  ctx.lineTo(1800,700); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#9a8a6e'; ctx.lineWidth=4;
+  ctx.beginPath();
+  ctx.moveTo(-800,210);
+  ctx.bezierCurveTo(-200,196,40,214,150,206);
+  ctx.bezierCurveTo(300,196,420,232,1800,206);
+  ctx.stroke();
+  /* stone bridge over the canal to the far bank */
+  ctx.fillStyle='#d9cbb0';
+  ctx.beginPath();
+  ctx.moveTo(238,214); ctx.quadraticCurveTo(292,158,346,214);
+  ctx.lineTo(330,214); ctx.quadraticCurveTo(292,180,254,214);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#f6efe2'; ctx.lineWidth=4;
+  ctx.beginPath(); ctx.moveTo(240,208); ctx.quadraticCurveTo(292,154,344,208); ctx.stroke();
+  for(var bp=0;bp<7;bp++){
+    var bt=bp/6, bx2=244+bt*96, by2=206-Math.sin(bt*Math.PI)*44;
+    R(bx2,by2-8,4,9,'#e6d9bc');
+  }
+  /* mooring poles */
+  [36,214,420].forEach(function(mx){
+    for(var ps=0;ps<5;ps++) R(mx,158+ps*9,5,9,ps%2?'#f6efe2':'#c93a4a');
+  });
+  /* near palazzi at the edges */
+  [[-46,86],[520,96]].forEach(function(hs,hi2){
+    R(hs[0],238-hs[1],84,hs[1],wallCols[(hi2+2)%6]);
+    ctx.fillStyle=roofCols[hi2%4];
+    ctx.beginPath(); ctx.moveTo(hs[0]-5,238-hs[1]); ctx.lineTo(hs[0]+42,238-hs[1]-24);
+    ctx.lineTo(hs[0]+89,238-hs[1]); ctx.closePath(); ctx.fill();
+    for(var wy2=238-hs[1]+14;wy2<216;wy2+=28)
+      for(var wx2=hs[0]+12;wx2<hs[0]+66;wx2+=26) R(wx2,wy2,12,16,'#7fb6c9');
+  });
+  /* stone path in from the left edge to the 3-1 node, onward right */
+  ctx.strokeStyle='#f3e2c2'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
+  ctx.beginPath(); ctx.moveTo(-30,234);
+  ctx.bezierCurveTo(50,240,96,226,MAP_NODES_3[0].x,MAP_NODES_3[0].y+18);
+  ctx.bezierCurveTo(240,240,330,240,452,240);
+  ctx.stroke(); ctx.setLineDash([]);
+  /* 3-1 node */
+  var n=MAP_NODES_3[0], i=11;
+  var locked=courseLocked(i), cleared=!!save.cleared[i];
+  if(i===selectedCourse){
+    var pulse=21+Math.sin(frame*0.14)*2.5;
+    ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(n.x,n.y,pulse,0,6.283); ctx.stroke();
+  }
+  circle(n.x,n.y,17,locked?'#9aa3ad':(cleared?'#ffd83d':'#ffffff'));
+  ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.arc(n.x,n.y,17,0,6.283); ctx.stroke();
+  ctx.fillStyle='#7a4a16'; ctx.font='bold 12px sans-serif'; ctx.textAlign='center';
+  ctx.fillText(COURSES[i].id,n.x,n.y+4);
+  if(cleared){
+    circle(n.x+14,n.y-14,8,'#43c465');
+    ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
+    ctx.fillText('★',n.x+14,n.y-10);
+  }
+  if(locked){
+    R(n.x-6,n.y+8,12,10,'#5a4632');
+    ctx.strokeStyle='#5a4632'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(n.x,n.y+8,5,Math.PI,0); ctx.stroke();
+    circle(n.x,n.y+13,2,'#ffd83d');
+  }
+  var got=courseBigTaken(i).length;
+  for(var d=0;d<5;d++){
+    circle(n.x-24+d*12,n.y+27,4.4,d<got?'#ffd83d':'rgba(255,255,255,0.45)');
+    ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
+  }
+  var sn=mapShiroPos();
+  var saveCam={x:cam.x,y:cam.y};
+  cam.x=0; cam.y=0;
+  var tp=newPlayer(0,0);
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
+  drawShiro(tp);
+  cam.x=saveCam.x; cam.y=saveCam.y;
+  ctx.restore();
+  endCourseMap(mc);
+}
 function drawTitle(){
   if(selectedStage===1){ drawSnowMap(); return; }
+  if(selectedStage===2){ drawTownMap(); return; }
   var mc=beginCourseMap();
   ctx.save(); ctx.translate(0,34);
   /* daytime bird hill with a big tree (course 1-3) */
@@ -8280,7 +8709,7 @@ function exitRift(){
 }
 function mapNodePos(ci){
   var list=stageCourses(COURSES[ci].stage-1);
-  var nodes=COURSES[ci].stage===2?MAP_NODES_2:MAP_NODES;
+  var nodes=COURSES[ci].stage===2?MAP_NODES_2:(COURSES[ci].stage===3?MAP_NODES_3:MAP_NODES);
   return nodes[list.indexOf(ci)]||nodes[0];
 }
 function mapRoadLegs(fromCourse,toCourse,from,dest){
@@ -8777,7 +9206,33 @@ function drawStageSelect(){
      stage 2 the snow mountain, locked stages faint shapes in fog */
   STAGES.forEach(function(st,i){
     var n=STAGE_NODES[i];
-    if(st.open&&i===1){
+    if(st.open&&i===2){
+      /* Venice: colourful palazzi, a canal with a gondola and a
+         stone bridge, and the bell tower */
+      [[-58,50,'#e8906f','#9c4a32'],[-24,64,'#f2c48d','#8c3f2c'],[12,46,'#d96c5f','#a85a38']].forEach(function(hs){
+        R(n.x+hs[0],n.y+18-hs[1],32,hs[1],hs[2]);
+        ctx.fillStyle=hs[3];
+        ctx.beginPath(); ctx.moveTo(n.x+hs[0]-4,n.y+18-hs[1]);
+        ctx.lineTo(n.x+hs[0]+16,n.y+2-hs[1]); ctx.lineTo(n.x+hs[0]+36,n.y+18-hs[1]);
+        ctx.closePath(); ctx.fill();
+        R(n.x+hs[0]+6,n.y+26-hs[1],8,11,'#7fb6c9');
+        R(n.x+hs[0]+19,n.y+26-hs[1],8,11,'#7fb6c9');
+        R(n.x+hs[0]+3,n.y+8,26,6,'#c93a4a');
+      });
+      drawCampanile(n.x+56,n.y+18,0.34);
+      /* canal in front */
+      R(n.x-64,n.y+18,128,12,'#2f8aa8');
+      ctx.strokeStyle='rgba(255,255,255,0.6)'; ctx.lineWidth=2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(n.x-52,n.y+24); ctx.lineTo(n.x-26,n.y+24);
+      ctx.moveTo(n.x+16,n.y+27); ctx.lineTo(n.x+42,n.y+27); ctx.stroke();
+      drawGondola(n.x-14,n.y+26,0.52,false);
+      /* little stone bridge */
+      ctx.fillStyle='#d9cbb0';
+      ctx.beginPath();
+      ctx.moveTo(n.x+22,n.y+30); ctx.quadraticCurveTo(n.x+40,n.y+8,n.x+58,n.y+30);
+      ctx.lineTo(n.x+50,n.y+30); ctx.quadraticCurveTo(n.x+40,n.y+18,n.x+30,n.y+30);
+      ctx.closePath(); ctx.fill();
+    }else if(st.open&&i===1){
       ctx.fillStyle='#7fb0d4';
       ctx.beginPath(); ctx.moveTo(n.x-60,n.y+26); ctx.lineTo(n.x,n.y-58);
       ctx.lineTo(n.x+60,n.y+26); ctx.closePath(); ctx.fill();
@@ -9031,6 +9486,7 @@ function draw(){
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
   drawLava();
+  if(courseIdx===11) drawVeniceCanals();
   drawSnowArenaGround(); /* 2-7 ice-band and gate dressing */
   if(courseIdx===9) drawSlopeSurface();
   drawPlatforms();
@@ -9156,7 +9612,7 @@ function refreshMapOverlay(){
     bigBtn.textContent=RIFT_ENTRY_LOCKED?'🔒 まだ入れない':'▶ 入る';
   }else{
     ovTitle.textContent=c.name;
-    ovTitle.className='theme-'+(['hill','thorn','bird','summit','snow','snow','snow','snow','snow','snow'][selectedCourse]||'hill');
+    ovTitle.className='theme-'+(['hill','thorn','bird','summit','snow','snow','snow','snow','snow','snow','snow','town'][selectedCourse]||'hill');
     bigBtn.textContent=locked?'🔒 まだあそべない':'▶ スタート';
   }
   ovText.innerHTML=''; ovText.style.display='none';
@@ -9177,7 +9633,7 @@ function refreshStageOverlay(){
   overlay.classList.add('stage-mode');
   var st=STAGES[selectedStage];
   ovTitle.textContent=st.open?st.name:'？';
-  ovTitle.className=st.open?('theme-'+(selectedStage===1?'snow':'hill')):'theme-locked';
+  ovTitle.className=st.open?('theme-'+(selectedStage===1?'snow':(selectedStage===2?'town':'hill'))):'theme-locked';
   ovText.innerHTML=''; ovText.style.display='none';
   bigBtn.textContent=st.open?'▶ 入る':'🔒 まだあそべない';
   document.getElementById('saveBtn').style.display='none';
@@ -9496,6 +9952,14 @@ function selectCourse(i){
       if(state==='title') refreshMapOverlay();
       return;
     }
+    if(d0>0&&selectedCourse===10&&save.cleared[10]){
+      /* right from the 2-7 boss crosses to world 3 (town) */
+      mapRift=false; mapStopPos=null;
+      startMapWalk(fromPos,{x:790,y:206},
+        {stage:2,course:11,from:{x:-24,y:190}},10);
+      if(state==='title') refreshMapOverlay();
+      return;
+    }
     if(d0>0||selectedCourse!==4){ sfx('bump'); return; }
     /* left from 2-1 falls through to the stage crossing below */
   }
@@ -9694,6 +10158,8 @@ function courseRoadSegments(){
     add(2,3,300,140,352,196,388,196,432,142);
     if(save.cleared[3])
       add(3,'crossNext',448,142,478,196,496,190,516,182);
+  }else if(selectedStage===2){
+    add('crossPrev',11,-30,224,50,230,96,216,150,202);
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
       if(save.cleared[6]){
@@ -9717,6 +10183,8 @@ function courseRoadSegments(){
       if(save.cleared[9]&&mapSceneBlend<=0.5)
         add(9,10,ROAD_67_GROUND[0],ROAD_67_GROUND[1],ROAD_67_GROUND[2],ROAD_67_GROUND[3],ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
         add(9,10,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
+      if(save.cleared[10]&&mapSceneBlend<=0.5)
+        add(10,'crossNext',560,196,640,224,710,224,790,206);
       if(save.cleared[5]&&mapSceneBlend>0.5)
         add(5,7,334,192,396,208,436,220,452,214);
     }
@@ -9876,7 +10344,7 @@ function loop(now){
     if(n===8) acc=0;
   }
   draw();
-  var wantTheme=state==='stage'?'hill':(state==='title'?(selectedStage===1?'snow':'hill'):theme);
+  var wantTheme=state==='stage'?'hill':(state==='title'?(selectedStage===1?'snow':(selectedStage===2?'town':'hill')):theme);
   if(document.body.dataset.theme!==wantTheme) document.body.dataset.theme=wantTheme;
   syncReserveBtn();
 }
@@ -10075,7 +10543,7 @@ window.SHIRO_GAME={
 <script>
 /* MON-GAMES i18n: JP/EN toggle */
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
