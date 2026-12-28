@@ -89,9 +89,10 @@
   .bigBtn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ff7043,#e64a19);color:#fff;font-size:18px;font-weight:900;box-shadow:0 4px 0 #bf360c;margin-top:10px}
   .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #bf360c}
   .ghostBtn{display:block;width:100%;min-height:48px;border:2px solid #b0bec5;border-radius:16px;background:#fff;color:#455a64;font-size:15px;font-weight:900;margin-top:8px}
+  .ghostBtn:disabled{opacity:.45;cursor:default}
   table.settle{width:100%;border-collapse:collapse;font-weight:800;font-size:14px}
   table.settle td,table.settle th{padding:7px 6px;border-bottom:1px solid #eee3bd;text-align:right;white-space:nowrap}
-  table.settle td:first-child,table.settle th:first-child{text-align:left}
+  table.settle td:first-child,table.settle th:first-child{text-align:left;white-space:normal;word-break:break-word;line-height:1.45}
   /* title */
   #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
   #title[hidden]{display:none}
@@ -114,8 +115,10 @@
     #panel{grid-area:panel;border-top:0;border-left:3px solid #f2b705;overflow:auto}
     #msg{height:64px;font-size:14px}
     #panelHint{display:block}
-    .sheet{padding:12px 16px}
+    .sheet{padding:12px 16px;width:min(94vw,560px)}
     .sheet h2{font-size:19px}
+    table.settle{font-size:13px}
+    table.settle td,table.settle th{padding:4px 6px}
     .sheet .lead{font-size:12px;margin-bottom:8px}
     .prop{padding:6px 10px;margin-bottom:6px}
     .buyBtn{padding:8px 11px}
@@ -333,7 +336,7 @@ function dist(a,b){return distMap(a)[b];}
 let G=null;
 function newGame(years){
   G={years,monthIdx:0,turn:0,dest:null,destBonus:0,god:-1,over:false,
-     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0};
+     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0};
   pickDest('tokyo',true);
 }
 function assets(p){let v=p.cash;for(const id of ORDER)for(const pr of ST[id].props)if(pr.owner===G.players.indexOf(p))v+=pr.price;return v;}
@@ -341,7 +344,8 @@ function ranks(){return G.players.map((p,i)=>({i,a:assets(p)})).sort((x,y)=>y.a-
 function infl(){return 1+Math.floor(G.monthIdx/12)*0.25;}
 function pickDest(fromId,first){
   const d=distMap(fromId);
-  const cand=ORDER.filter(id=>d[id]>=(first?9:11)&&ST[id].type==='prop');
+  const occupied=new Set(G.players.map(p=>p.pos));
+  const cand=ORDER.filter(id=>d[id]>=(first?9:11)&&ST[id].type==='prop'&&!occupied.has(id));
   G.dest=cand[Math.floor(Math.random()*cand.length)]||'sapporo';
   G.destBonus=Math.round(Math.min(12000,(2000+d[G.dest]*280)*infl())/10)*10;
 }
@@ -399,7 +403,8 @@ function banner(main,sub,ms=1700){
 }
 function renderHUD(){
   if(!G)return;
-  const year=Math.floor(G.monthIdx/12)+1,mi=G.monthIdx%12;
+  const shownIdx=Math.min(G.monthIdx,G.years*12-1);
+  const year=Math.floor(shownIdx/12)+1,mi=shownIdx%12;
   $('yearLabel').textContent=T.year(year)+' / '+G.years+(lang==='ja'?'年':' yr');
   $('monthLabel').textContent=(lang==='ja'?MONTHS_JA:MONTHS_EN)[mi];
   $('destLabel').textContent=T.dest();$('bonusLabel').textContent=T.bonus();
@@ -619,7 +624,7 @@ function renderCards(){
   if(G.over||G.turn!==0)return;
   p.cards.forEach((c,i)=>{
     const b=document.createElement('button');b.className='cardBtn';
-    b.textContent=CARDS[c].icon+' '+(lang==='ja'?CARDS[c].ja:CARDS[c].en);
+    b.textContent=CARDS[c].icon+' '+(lang==='ja'?CARDS[c].ja+'（'+CARDS[c].dja+'）':CARDS[c].en+' ('+CARDS[c].den+')');
     b.title=lang==='ja'?CARDS[c].dja:CARDS[c].den;
     b.disabled=busy;
     b.onclick=()=>useCardHuman(i);
@@ -795,7 +800,7 @@ async function cpuBuy(p,s){
   let bought=[];
   for(const pr of sorted){
     const monopoly=s.props.every(q=>q.owner===pi||q===pr);
-    const reserve=p.kind==='gambler'?600:p.kind==='property'?2600:1000;
+    const reserve=p.kind==='gambler'?600:p.kind==='property'?1200:1000;
     if(p.cash-pr.price>=reserve&&(pr.rate>=9||monopoly||p.kind==='property')){
       pr.owner=pi;p.cash-=pr.price;bought.push(pr);
     }
@@ -828,7 +833,7 @@ function humanBuy(p,s){
           return `<div class="prop"><div class="pi"><div class="pn">${pr.name[lang==='ja'?0:1]}</div>
             <div class="pd">${T.man(pr.price)} / ${lang==='ja'?'収益率':'Yield'} <b>${pr.rate}%</b>（${lang==='ja'?'年':'yr'} ${T.man(Math.round(pr.price*pr.rate/100))}）</div></div>${right}</div>`;
         }).join('')+
-        (s.props.filter(pr=>pr.owner<0).length>=2?`<button class="ghostBtn" id="buyAll">${lang==='ja'?'まとめ買い（買えるだけ）':'Buy all I can afford'}</button>`:'')+
+        (s.props.filter(pr=>pr.owner<0).length>=2?`<button class="ghostBtn" id="buyAll" ${s.props.some(pr=>pr.owner<0&&p.cash>=pr.price)?'':'disabled'}>${lang==='ja'?'まとめ買い（買えるだけ）':'Buy all I can afford'}</button>`:'')+
         `<button class="bigBtn" id="buyDone">${lang==='ja'?'出発する 🚂':'Depart 🚂'}</button>`;
       sheet.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
         const pr=s.props[+b.dataset.buy];
@@ -946,9 +951,9 @@ async function settlement(final){
       if(!mine.length)continue;
       const mono=mine.length===s.props.length;
       const inc=Math.round(mine.reduce((a,pr)=>a+pr.price*pr.rate/100,0)*(mono?2:1));
-      income+=inc;detail.push(stName(s)+(mono?'★':''));
+      income+=inc;detail.push(stName(s)+(mono?'★':'')+' +'+T.manShort(inc));
     }
-    p.cash+=income;
+    p.cash+=income;p.incomeTotal=(p.incomeTotal||0)+income;
     let sold=[];
     if(p.cash<0){
       const mine=[];
@@ -1035,7 +1040,9 @@ async function finishGame(){
     sheet.innerHTML=`<h2>🏆 ${lang==='ja'?'最終結果':'Final Results'}</h2>
       <p class="lead">${lang==='ja'?`${G.years}年間の旅、おつかれさまでした！`:`Thanks for ${G.years} year(s) on the rails!`}</p>
       <table class="settle"><tr><th></th><th>${T.cash()}</th><th>${T.assets()}</th></tr>
-      ${rk.map((r,i)=>{const p=G.players[r.i];return `<tr><td>${['🥇','🥈','🥉','4.'][i]} <span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${p.color}"></span> ${plName(p)}<br><small style="color:#90a4ae">🚩×${p.arrivals}</small></td>
+      ${rk.map((r,i)=>{const p=G.players[r.i];
+        const propN=ORDER.reduce((a,id)=>a+ST[id].props.filter(pr=>pr.owner===r.i).length,0);
+        return `<tr><td>${['🥇','🥈','🥉','4.'][i]} <span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${p.color}"></span> ${plName(p)}<br><small style="color:#90a4ae">🚩×${p.arrivals}　🏠×${propN}　${lang==='ja'?'収益':'Income'} +${T.manShort(p.incomeTotal||0)}</small></td>
         <td>${T.man(p.cash)}</td><td><b>${T.man(r.a)}</b></td></tr>`;}).join('')}</table>
       <button class="bigBtn" id="againBtn">${lang==='ja'?'もう一度あそぶ':'Play again'}</button>`;
     $('modal').classList.add('open');
@@ -1047,7 +1054,7 @@ function saveGame(){
   try{localStorage.setItem('montetsu-save',JSON.stringify({
     v:2,years:G.years,monthIdx:G.monthIdx,dest:G.dest,destBonus:G.destBonus,god:G.god,
     lastArriver:G.lastArriver,streak:G.streak,
-    players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals})),
+    players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals,incomeTotal:p.incomeTotal||0})),
     owners:ORDER.map(id=>ST[id].props.map(pr=>pr.owner))}));}catch(e){}
 }
 function loadGame(){
@@ -1068,6 +1075,7 @@ function loadGame(){
       if(Number.isFinite(sp.cash))p.cash=sp.cash;
       p.cards=Array.isArray(sp.cards)?sp.cards.filter(c=>CARDS[c]).slice(0,5):[];
       p.arrivals=Number.isFinite(sp.arrivals)?Math.max(0,sp.arrivals|0):0;
+      p.incomeTotal=Number.isFinite(sp.incomeTotal)?Math.max(0,sp.incomeTotal|0):0; // old saves: default
       p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;});
     if(Array.isArray(s.owners))ORDER.forEach((id,k)=>{
       const row=Array.isArray(s.owners[k])?s.owners[k]:[];
