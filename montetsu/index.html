@@ -540,13 +540,6 @@ function draw(now){
     const icon=s.type==='card'?'🃏':s.type==='plus'?'＋':s.type==='minus'?'−':'';
     if(icon){ctx.font=`900 ${Math.max(10,r*1.15)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle=s.type==='card'?'#4527a0':'#fff';ctx.fillText(icon,sx,sy+1);}
-    if(cam.zoom>fitZoom()*1.25||s.tier>=5){
-      ctx.font=`900 ${Math.max(11,13*Math.min(1.6,cam.zoom))}px "Hiragino Maru Gothic ProN",sans-serif`;
-      ctx.textAlign='center';ctx.textBaseline='bottom';
-      ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.92)';
-      const label=stName(s);
-      ctx.strokeText(label,sx,sy-r-3);ctx.fillStyle='#173a5e';ctx.fillText(label,sx,sy-r-3);
-    }
   }
   // destination flag
   {const s=ST[G.dest],[sx,sy]=toScreen(s.x,s.y),bob=Math.sin(t*4)*4;
@@ -582,6 +575,18 @@ function draw(now){
     ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
     ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
     ctx.fillText(d===0?'🚩':String(d),bx,by+0.5);
+  }
+  // station labels last, so trains and choice rings never hide a name
+  for(const id of ORDER){
+    const s=ST[id],[sx,sy]=toScreen(s.x,s.y);
+    if(sx<-60||sx>w+60||sy<-60||sy>h+60)continue;
+    if(!(cam.zoom>fitZoom()*1.25||s.tier>=5))continue;
+    const r=Math.max(6,9*cam.zoom);
+    ctx.font=`900 ${Math.max(11,13*Math.min(1.6,cam.zoom))}px "Hiragino Maru Gothic ProN",sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='bottom';
+    ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.92)';
+    const label=stName(s);
+    ctx.strokeText(label,sx,sy-r-3);ctx.fillStyle='#173a5e';ctx.fillText(label,sx,sy-r-3);
   }
   // particles
   particles=particles.filter(p=>p.life>0);
@@ -1040,16 +1045,33 @@ async function finishGame(){
 /* save / load (at human turn start) */
 function saveGame(){
   try{localStorage.setItem('montetsu-save',JSON.stringify({
-    years:G.years,monthIdx:G.monthIdx,dest:G.dest,destBonus:G.destBonus,god:G.god,
+    v:2,years:G.years,monthIdx:G.monthIdx,dest:G.dest,destBonus:G.destBonus,god:G.god,
+    lastArriver:G.lastArriver,streak:G.streak,
     players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals})),
     owners:ORDER.map(id=>ST[id].props.map(pr=>pr.owner))}));}catch(e){}
 }
 function loadGame(){
-  try{const s=JSON.parse(localStorage.getItem('montetsu-save'));if(!s)return false;
-    newGame(s.years);
-    G.monthIdx=s.monthIdx;G.dest=s.dest;G.destBonus=s.destBonus;G.god=s.god;
-    s.players.forEach((sp,i)=>{Object.assign(G.players[i],sp);G.players[i].rx=ST[sp.pos].x;G.players[i].ry=ST[sp.pos].y;});
-    ORDER.forEach((id,k)=>ST[id].props.forEach((pr,j)=>pr.owner=s.owners[k][j]));
+  try{const s=JSON.parse(localStorage.getItem('montetsu-save'));if(!s||typeof s!=='object')return false;
+    const years=[1,2,3].includes(s.years)?s.years:2;
+    newGame(years);
+    G.monthIdx=Number.isFinite(s.monthIdx)?Math.max(0,Math.min(years*12-1,s.monthIdx|0)):0;
+    if(ST[s.dest]){G.dest=s.dest;
+      G.destBonus=Number.isFinite(s.destBonus)?s.destBonus:G.destBonus;}
+    G.god=(s.god>=-1&&s.god<4)?s.god|0:-1;
+    G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1; // old saves: default
+    G.streak=Number.isFinite(s.streak)?Math.max(0,s.streak|0):0;
+    if(Array.isArray(s.players))s.players.forEach((sp,i)=>{
+      if(!sp||i>=G.players.length)return;
+      const p=G.players[i];
+      if(ST[sp.pos])p.pos=sp.pos;
+      p.prev=ST[sp.prev]?sp.prev:null;
+      if(Number.isFinite(sp.cash))p.cash=sp.cash;
+      p.cards=Array.isArray(sp.cards)?sp.cards.filter(c=>CARDS[c]).slice(0,5):[];
+      p.arrivals=Number.isFinite(sp.arrivals)?Math.max(0,sp.arrivals|0):0;
+      p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;});
+    if(Array.isArray(s.owners))ORDER.forEach((id,k)=>{
+      const row=Array.isArray(s.owners[k])?s.owners[k]:[];
+      ST[id].props.forEach((pr,j)=>{const o=row[j];pr.owner=(o>=-1&&o<4)?o|0:-1;});});
     return true;}catch(e){return false;}
 }
 function refreshContinue(){$('continueBtn').hidden=!localStorage.getItem('montetsu-save');}
@@ -1105,7 +1127,7 @@ addEventListener('keydown',e=>{
   else if(k===' '||k==='Enter'){
     if(!$('title').hidden){$('startBtn').click();return;}
     if($('modal').classList.contains('open')){
-      const b=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose');if(b)b.click();return;}
+      const b=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay');if(b)b.click();return;}
     if(rollResolve)$('rollBtn').click();
   }
 });
@@ -1123,7 +1145,7 @@ setInterval(()=>{
   if(hit(0)){ // A
     if(!$('title').hidden)$('startBtn').click();
     else if($('modal').classList.contains('open')){
-      const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose');if(btn)btn.click();}
+      const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay');if(btn)btn.click();}
     else if(rollResolve)$('rollBtn').click();
   }
   padPrev=b;
@@ -1136,9 +1158,9 @@ $('years').querySelectorAll('.yearBtn').forEach(b=>b.onclick=()=>{
   $('years').querySelectorAll('.yearBtn').forEach(x=>x.classList.toggle('sel',x===b));
   beep(880,0.08,'triangle',0.06);
 });
-function startPlay(){
+function startPlay(keepOwners){
   $('title').hidden=true;
-  for(const id of ORDER)ST[id].props.forEach(pr=>pr.owner=-1);
+  if(!keepOwners)for(const id of ORDER)ST[id].props.forEach(pr=>pr.owner=-1);
   renderHUD();setRoll(false);
   focusCam(G.players[0].pos);cam.x=cam.tx;cam.y=cam.ty;
   banner('🚂 '+(lang==='ja'?'出発！':'All aboard!'),
@@ -1146,7 +1168,7 @@ function startPlay(){
   gameLoop();
 }
 $('startBtn').onclick=()=>{newGame(selYears);SFX.goal();startPlay();};
-$('continueBtn').onclick=()=>{if(loadGame()){SFX.card();startPlay();}};
+$('continueBtn').onclick=()=>{if(loadGame()){SFX.card();startPlay(true);}};
 $('overviewBtn').onclick=()=>{
   overview=!overview;
   if(overview){cam.tx=380;cam.ty=560;cam.tzoom=fitZoom();$('overviewBtn').textContent=T.follow();}
@@ -1155,6 +1177,22 @@ $('overviewBtn').onclick=()=>{
 $('speedBtn').onclick=()=>{fast=!fast;$('speedBtn').textContent=fast?T.normal():T.fast();};
 $('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)SFX.card();};
 $('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
+$('backLink').addEventListener('click',e=>{
+  if($('title').hidden&&G&&!G.over){
+    e.preventDefault();
+    if($('modal').classList.contains('open'))return; // don't clobber buy/settlement sheet
+    const sheet=$('sheet');
+    sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
+      <p class="lead">${lang==='ja'
+        ?'つづきは保存されています。タイトルの「つづきから」で再開できます。'
+        :'Your game is saved. Use “Continue” on the title screen to resume.'}</p>
+      <button class="bigBtn" id="backStay">${lang==='ja'?'つづける':'Keep playing'}</button>
+      <button class="ghostBtn" id="backLeave">${lang==='ja'?'トップにもどる':'Back to top'}</button>`;
+    $('modal').classList.add('open');
+    $('backStay').onclick=()=>$('modal').classList.remove('open');
+    $('backLeave').onclick=()=>{location.href=$('backLink').href;};
+  }
+});
 function applyLang(){
   document.documentElement.lang=lang;
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
