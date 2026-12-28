@@ -205,8 +205,10 @@ function signMesh(text,w){
   face.position.z=0.08;g.add(board,face);return g;
 }
 function nameSprite(text,icon){
-  const fs=text.length>6?42:56;
-  const cw=Math.max(264,Math.ceil(text.length*fs*1.04)+(icon?118:76));
+  const fs=text.length>6?46:60;
+  // 文字の実幅に札を合わせる（短い名前で余白ばかり大きくならないように）
+  const textW=[...text].reduce((a,ch)=>a+(ch.codePointAt(0)>0x2e7f?1:0.58),0)*fs;
+  const cw=Math.max(196,Math.ceil(textW)+(icon?112:56));
   const tex=canvasTex(cw,112,(c)=>{
     c.fillStyle='rgba(255,251,235,.97)';c.beginPath();c.roundRect(8,14,cw-16,84,42);c.fill();
     c.strokeStyle='#8a5a2b';c.lineWidth=7;c.stroke();
@@ -224,7 +226,9 @@ function nameSprite(text,icon){
   });
   // depthTestを切って、木・柱・ひさしの後ろでも名札だけは読めるようにする
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
-  s.scale.set(cw/112*0.8,0.8,1);s.renderOrder=40;return s;
+  let sw=cw/112*0.86,sh=0.86;
+  if(sw>3.3){sh*=3.3/sw;sw=3.3;} // 長い名前でも画面を塞がない
+  s.scale.set(sw,sh,1);s.renderOrder=40;return s;
 }
 function prismGeo(w,h,d){
   // triangular prism, ridge along z
@@ -1051,7 +1055,7 @@ function addTreeInstanced(x,z,pink,fruit,s){
 }
 const fadeInst=[]; // 主人公を隠す木・茂み（薄くして見通す。形は変えない）
 const buildingFades=[]; // 主人公を隠す建物（建物ごと薄くする）
-function registerBuildingFade(group,x,z,hw,hd,h){
+function registerBuildingFade(group,x,z,hw,hd,h,main){
   const mats=[],seen=new Set();
   group.traverse(o=>{
     if(!o.isMesh||o.userData.noFade)return;
@@ -1061,8 +1065,9 @@ function registerBuildingFade(group,x,z,hw,hd,h){
       mats.push({m:m,base:m.opacity==null?1:m.opacity});
     });
   });
-  buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,seen:seen,f:1});
-  occluders.push(group);
+  buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,seen:seen,f:1,main:!!main});
+  // 名前札・輪の判定は建物だけ（街灯の笠や噴水で誤って出さない。薄くする判定は全て行う）
+  if(main)occluders.push(group);
 }
 function adoptBuildingFade(group,root){
   // 言語切替で差し替えた看板など、後から足した部品も一緒に薄くする
@@ -1220,7 +1225,7 @@ function makeGrandpa(){
   [1.58,1.38,1.18].forEach(y=>g.add(mesh(new THREE.SphereGeometry(0.055,10,8),mat(0xffd75e,0.45),0,y,0.52,false)));
   const chief=mesh(new THREE.ConeGeometry(0.16,0.34,4),mat(0xffffff,0.85),0.34,1.62,0.48,false);
   chief.rotation.y=Math.PI/4;g.add(chief);
-  const tag=nameSprite(T[lang].mayor);tag.position.y=3.95;g.add(tag);
+  const tag=nameSprite(T[lang].mayor);tag.position.y=4.15;g.add(tag);
   g.userData.tag=tag;g.userData.person=p;
   return g;
 }
@@ -1246,7 +1251,7 @@ function makeUmi(){
     bow.scale.set(1.35,0.62,0.5);bow.rotation.z=0.45*sd;g.add(bow);
   });
   g.add(mesh(new THREE.SphereGeometry(0.1,10,8),mat(0xffd75e,0.5),0,1.86,0.5,false));
-  const tag=nameSprite(T[lang].umi,'shop');tag.position.y=3.75;g.add(tag);
+  const tag=nameSprite(T[lang].umi,'shop');tag.position.y=4.05;g.add(tag);
   g.userData.tag=tag;g.userData.person=p;
   return g;
 }
@@ -1338,6 +1343,7 @@ function buildScene(){
   let touchPid=null;
   const touchDir=(clientX,clientY)=>{
     const rect=renderer.domElement.getBoundingClientRect();
+    camera.updateMatrixWorld(); // 開始直後の最初のタップでも主人公の画面位置を正しく測る
     const v=new THREE.Vector3(player.x,groundH(player.x,player.z)+1.2,player.z).project(camera);
     const px=rect.left+(v.x*0.5+0.5)*rect.width;
     const py=rect.top+(-v.y*0.5+0.5)*rect.height;
@@ -1348,8 +1354,9 @@ function buildScene(){
     const wasZero=joyVec.x===0&&joyVec.y===0;
     if(dist<dead*(wasZero?1.15:0.75)){joyVec.x=0;joyVec.y=0;return;}
     // 近くはそっと、walkAtで歩きの最高速、runAt以上で走る（歩きの1.45倍）
+    const runT=Math.min(1,Math.max(0,(dist-walkAt)/(runAt-walkAt)));
     const mag=dist<=walkAt?0.2+Math.max(0,(dist-dead)/(walkAt-dead))*0.8
-      :1+Math.min(0.45,(dist-walkAt)/(runAt-walkAt)*0.45);
+      :1+0.45*(runT*runT*(3-2*runT));
     // 画面で見た斜めの向きに進むよう、奥行き方向の縮みを補う
     // （補わないと、斜め上を押しても横へ流れて見える）
     const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
@@ -1616,17 +1623,17 @@ function buildScene(){
   }
 
   // 建物
-  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,9);
+  const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,9,true);
   solidBox(-39,-35,8.1,5.9);
-  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8.4);
+  const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8.4,true);
   solidBox(39,-35,7.4,5.5);
-  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);registerBuildingFade(houseN,0,-44,5.9,4.9,7.4);
+  const houseN=makeHouse('#e8452c','#b92f1c','#fff3d6');houseN.position.set(0,0,-44);scene.add(houseN);registerBuildingFade(houseN,0,-44,5.9,4.9,7.4,true);
   solidBox(0,-44,5.9,4.9);
-  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);registerBuildingFade(houseSW,-49,30,5.9,4.9,7.4);
+  const houseSW=makeHouse('#3a7bd5','#28579e','#e8f3ff');houseSW.position.set(-49,0,30);houseSW.rotation.y=0.1;scene.add(houseSW);registerBuildingFade(houseSW,-49,30,5.9,4.9,7.4,true);
   solidBox(-49,30,5.9,4.9);
-  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);registerBuildingFade(houseSE,49,30,5.9,4.9,7.4);
+  const houseSE=makeHouse('#43a047','#2e7d32','#eef7e2');houseSE.position.set(49,0,30);houseSE.rotation.y=-0.1;scene.add(houseSE);registerBuildingFade(houseSE,49,30,5.9,4.9,7.4,true);
   solidBox(49,30,5.9,4.9);
-  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,6.9,3.1,8.8);
+  const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,6.9,3.1,8.8,true);
   solidBox(0,-16,7.6,3.4);
 
   // 広場の噴水とベンチ
@@ -1730,14 +1737,14 @@ function buildScene(){
   // 村の外周の生け垣
   const hedgeMat=new THREE.MeshStandardMaterial({color:0x4e9a3d,map:(sharedLeafTex||(sharedLeafTex=leafTex())),roughness:1});
   const hedgeGeo=new THREE.SphereGeometry(1.7,10,7);
-  const hedgeCount=150;
+  const hedgeCount=185;
   const hedge=new THREE.InstancedMesh(hedgeGeo,hedgeMat,hedgeCount);
   const dummy=new THREE.Object3D();let hi=0;
   for(let i=0;i<hedgeCount;i++){
     const t=i/hedgeCount*Math.PI*2;
     if(Math.sin(t)>0.62){dummy.position.set(0,-8,0);dummy.scale.set(0.01,0.01,0.01);}
     else dummy.position.set(Math.cos(t)*87,0.95,Math.sin(t)*64);
-    if(Math.sin(t)<=0.62)dummy.scale.set(1.25,0.82,1.1);dummy.rotation.y=rnd()*3;
+    if(Math.sin(t)<=0.62)dummy.scale.set(1.38,0.9,1.18);dummy.rotation.y=rnd()*3;
     dummy.updateMatrix();hedge.setMatrixAt(hi++,dummy.matrix);
   }
   hedge.castShadow=true;hedge.receiveShadow=true;scene.add(hedge);
@@ -2364,8 +2371,9 @@ function inputVec(){
   const pads=navigator.getGamepads?navigator.getGamepads():[];
   for(const p of pads){if(!p)continue;
     const ax=p.axes[0]||0,ay=p.axes[1]||0;
-    if(Math.abs(ax)>0.25)x+=ax;
-    if(Math.abs(ay)>0.25)y+=ay;
+    // スティックは円形の遊びで判定する（軸ごとだと斜めで向きが跳ねる）
+    const aLen=Math.hypot(ax,ay);
+    if(aLen>0.22){const k=Math.min(1,(aLen-0.22)/0.78)/aLen;x+=ax*k;y+=ay*k;}
     if(p.buttons[14]&&p.buttons[14].pressed)x-=1;
     if(p.buttons[15]&&p.buttons[15].pressed)x+=1;
     if(p.buttons[12]&&p.buttons[12].pressed)y-=1;
@@ -2375,6 +2383,16 @@ function inputVec(){
     break;}
   const len=Math.hypot(x,y);
   if(len>1){x/=len;y/=len;}
+  // キー・パッドの斜めも、指と同じく画面で見た斜めの向きに進むよう奥行きの縮みを補う
+  // （速さの大きさは変えない。joyVecは押した時点で補正済み）
+  if(camera&&(x!==0||y!==0)){
+    const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
+    const ky=Math.min(2.05,1/Math.max(0.4,-fwd.y));
+    const mag=Math.hypot(x,y);
+    y*=ky;
+    const nl=Math.hypot(x,y)||1;
+    x=x/nl*mag;y=y/nl*mag;
+  }
   x+=joyVec.x;y+=joyVec.y;
   const total=Math.hypot(x,y);
   if(total>1.45){x*=1.45/total;y*=1.45/total;}
@@ -2472,13 +2490,23 @@ addEventListener('gamepadconnected',()=>{
   }
 });
 /* ---------- 音（足音と鳥。操作の手触りのためだけに、ごく小さく） ---------- */
-let audioCtx=null,audioMaster=null,nextBirdAt=0;
+let audioCtx=null,audioMaster=null,nextBirdAt=0,waterGain=null;
 function ensureAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
   try{
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     audioMaster=audioCtx.createGain();audioMaster.gain.value=0.9;
     audioMaster.connect(audioCtx.destination);
+    // 水の音の土台（音量は場所で変える。最初は無音）
+    const wbuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+    const wch=wbuf.getChannelData(0);let lp=0;
+    for(let i=0;i<wch.length;i++){lp=lp*0.94+(Math.random()*2-1)*0.06;wch[i]=lp*3.2;}
+    const wsrc=audioCtx.createBufferSource();wsrc.buffer=wbuf;wsrc.loop=true;
+    const wflt=audioCtx.createBiquadFilter();wflt.type='bandpass';
+    wflt.frequency.value=900;wflt.Q.value=0.55;
+    waterGain=audioCtx.createGain();waterGain.gain.value=0;
+    wsrc.connect(wflt);wflt.connect(waterGain);waterGain.connect(audioMaster);
+    wsrc.start();
   }catch(e){audioCtx=null;}
 }
 function footstep(run,hard){
@@ -2638,12 +2666,13 @@ function loop(now){
       ?Math.min(9.3,6.4*mag*(dashHeld?1.35:1))
       :6.4*(player.hurry||1)*Math.min(1,mag))*turnSlow;
     // 加速はきびきび、止まるときは短く滑って止まる
-    const rate=wantSpeed>player.speed?9:6.8;
+    const rate=wantSpeed>player.speed?9:(hasInput?6.8:8.6);
     player.speed+=(wantSpeed-player.speed)*Math.min(1,dt*rate);
     if(!hasInput&&player.speed<0.35)player.speed=0;
     player.moving=player.speed>0.35;
     if(player.speed>0.02){
       const mdt=Math.min(dt,0.09);
+      const startX=player.x,startZ=player.z;
       const steps=Math.max(1,Math.ceil(mdt/0.03)),sdt=mdt/steps;
       for(let i=0;i<steps;i++){
         const sp=player.speed*sdt;
@@ -2663,7 +2692,11 @@ function loop(now){
           }
         }
       }
-      player.phase+=Math.min(dt,0.09)*(2.6+player.speed*1.02);
+      // 壁・噴水などに当たって進めていないときは、脚だけ走らないよう速さを落とす
+      if(hasInput&&player.speed*mdt>0.02&&
+         Math.hypot(player.x-startX,player.z-startZ)<player.speed*mdt*0.3)
+        player.speed=Math.min(player.speed,1.5);
+      player.phase+=Math.min(dt,0.09)*(2.9+player.speed*1.08);
       const stepIdx=Math.floor(player.phase/Math.PI);
       if(stepIdx!==loop._stepIdx){
         loop._stepIdx=stepIdx;
@@ -2684,13 +2717,22 @@ function loop(now){
     playerObj.rotation.y=player.angle;
     animatePerson(playerPerson,player.phase,player.moving,now,player.speed);
     if(now>nextBirdAt){nextBirdAt=now+7000+Math.random()*9000;birdChirp();}
+    if(waterGain&&audioCtx){
+      const dFount=Math.hypot(player.x-PLAZA.x,player.z-PLAZA.z);
+      const dPond=Math.max(0,Math.hypot((player.x-POND.x)/1.9,player.z-POND.z)-5.5);
+      const dStream=Math.abs(player.x)<11?Math.abs(player.z-streamZ(player.x)):99;
+      const dSea=Math.max(0,50-player.z); // 海辺の波
+      const dWater=Math.min(dFount,dPond,dStream+1.5,dSea);
+      const wantW=Math.max(0,Math.min(0.05,(13-dWater)/13*0.05));
+      waterGain.gain.setTargetAtTime(wantW,audioCtx.currentTime,0.4);
+    }
     // カメラ追従（主人公を大きく、行き先側を少し先読み）
     const portrait=camera.aspect<1;
     const offY=portrait?12.1:10.3,offZ=portrait?16.1:14.1;
     const desired=new THREE.Vector3(player.x,offY+py*0.5,player.z+offZ);
     camPos.lerp(desired,Math.min(1,dt*5.4));
     camera.position.copy(camPos);
-    const lead=player.moving?1.15:0;
+    const lead=player.moving?0.55+player.speed*0.11:0;
     const wantLook=new THREE.Vector3(
       player.x+player.vx*lead,1.35+py,player.z-2.4+player.vz*lead*0.6);
     camLook.lerp(wantLook,Math.min(1,dt*6));
@@ -2721,6 +2763,9 @@ function loop(now){
     animatePerson(grandpa.userData.person,0,false,now);
     facePlayer(grandpa,Math.sin(now/2400)*0.22);
     grandpa.userData.person.armR.rotation.x=Math.sin(now/900)*0.16;
+    // 杖に体重を預けて、ゆっくり左右へ揺れる
+    grandpa.userData.person.body.rotation.z=Math.sin(now/1500)*0.035;
+    grandpa.userData.person.head.rotation.x=0.06+Math.sin(now/2600)*0.05;
   }
   if(umi){
     animatePerson(umi.userData.person,0,false,now+700);
@@ -2729,6 +2774,9 @@ function loop(now){
     const waveTarget=near?2.45+Math.sin(now/160)*0.4:0.16;
     const armR=umi.userData.person.armR;
     armR.rotation.z+=(waveTarget-armR.rotation.z)*Math.min(1,dt*(near?10:6));
+    // 近づくと小さく弾んで手を振る。離れているときは鼻歌のように揺れる
+    umi.userData.person.body.rotation.z=Math.sin(now/(near?300:1100))*0.04;
+    if(near)umi.userData.person.body.position.y+=Math.abs(Math.sin(now/300))*0.07;
   }
   if(shiro){
     const b=shiro.userData.body;
@@ -2833,12 +2881,14 @@ function updateOcclusion(now){
       }
       if(want===1){
         // カメラのすぐ手前で画面端に大きく写る木・茂みも、近さに応じて薄くする
-        const cd=Math.hypot(b.p[0]-cam.x,b.p[1]-cam.y,b.p[2]-cam.z);
+        // （冠の半径ぶん差し引く。中心が遠くても冠の端が画面を塞ぐため）
+        const cd=Math.hypot(b.p[0]-cam.x,b.p[1]-cam.y,b.p[2]-cam.z)
+          -Math.max(b.s[0],b.s[2]);
         if(cd<11.5)want=Math.max(entry.mode==='thin'?0.45:0.25,
-          Math.min(1,(cd-4)/7.5));
+          Math.min(1,(cd-3.2)/8.3));
       }
       if(Math.abs(b.f-want)>0.02){
-        b.f+=(want-b.f)*Math.min(1,dtOcc*7);
+        b.f+=(want-b.f)*Math.min(1,dtOcc*(want<b.f?9:5));
         if(Math.abs(b.f-want)<=0.02)b.f=want;
         entry.alphaAttr.setX(i,b.f);changed=true;
       }
@@ -2846,27 +2896,39 @@ function updateOcclusion(now){
     if(changed)entry.alphaAttr.needsUpdate=true;
   }
   // カメラと主人公の間に入って隠す建物も、形はそのままで薄くする
+  let behindBuilding=false;
   for(const b of buildingFades){
     let want=1;
-    for(const tg of targets){
+    for(let ti=0;ti<targets.length;ti++){
+      const tg=targets[ti];
       const t=segHitsBox(cam.x,cam.y,cam.z,tg.x,tg.y,tg.z,b);
-      if(t>0.02&&t<0.97){want=0.3;break;}
+      if(t>0.02&&t<0.97){want=0.24;if(ti===0&&b.main)behindBuilding=true;break;}
     }
     if(Math.abs(b.f-want)>0.02){
-      b.f+=(want-b.f)*Math.min(1,dtOcc*7);
+      b.f+=(want-b.f)*Math.min(1,dtOcc*(want<b.f?9:5));
       if(Math.abs(b.f-want)<=0.02)b.f=want;
-      for(const e of b.mats)e.m.opacity=e.base*b.f;
+      for(const e of b.mats){e.m.opacity=e.base*b.f;e.m.depthWrite=b.f>0.98;}
     }
   }
   // それでも隠れているときは、名前札と足元の輪で位置を示す
-  const head=new THREE.Vector3(player.x,py+1.9,player.z);
-  const dir=head.clone().sub(cam);
-  const dist=dir.length();
-  occRay.camera=camera;
-  occRay.set(cam,dir.normalize());
-  occRay.far=dist-0.9;
-  const hits=occRay.intersectObjects(occluders,true);
-  playerOccluded=hits.length>0;
+  // 体の左右も含めて判定する（街灯の柱など細い物一本では出さない）
+  let blockedPts=0;
+  if(!behindBuilding){
+    const dx=player.x-cam.x,dz=player.z-cam.z;
+    const dl=Math.hypot(dx,dz)||1,px=dz/dl*0.5,pz=-dx/dl*0.5;
+    const pts=[[0,1.9,0],[px,1.9,pz],[-px,1.9,-pz],[px,1.0,pz],[-px,1.0,-pz]];
+    occRay.camera=camera;
+    for(let i=0;i<pts.length;i++){
+      if(blockedPts>=3||blockedPts+(pts.length-i)<3)break;
+      const pt=new THREE.Vector3(player.x+pts[i][0],py+pts[i][1],player.z+pts[i][2]);
+      const dir=pt.clone().sub(cam);
+      const dist=dir.length();
+      occRay.set(cam,dir.normalize());
+      occRay.far=dist-0.9;
+      if(occRay.intersectObjects(occluders,true).length>0)blockedPts++;
+    }
+  }
+  playerOccluded=behindBuilding||blockedPts>=3;
   if(playerTag)playerTag.visible=playerOccluded;
   if(playerRing){
     playerRing.visible=playerOccluded;
@@ -2917,7 +2979,7 @@ function refreshSigns(){
     d.obj.remove(old);disposeObj(old);d.obj.add(fresh);d.obj.userData.sign=fresh;
     adoptBuildingFade(d.obj,fresh);
   });
-  [[grandpa,T[lang].mayor,3.95,null],[umi,T[lang].umi,3.75,'shop'],[shiro,T[lang].shiro,3.55,null]].forEach(([o,text,y,icon])=>{
+  [[grandpa,T[lang].mayor,4.15,null],[umi,T[lang].umi,4.05,'shop'],[shiro,T[lang].shiro,3.55,null]].forEach(([o,text,y,icon])=>{
     if(!o||!o.userData.tag)return;
     o.remove(o.userData.tag);disposeObj(o.userData.tag);
     const tag=nameSprite(text,icon);tag.position.y=y;o.add(tag);o.userData.tag=tag;
