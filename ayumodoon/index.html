@@ -299,33 +299,34 @@
   @media (max-width:560px) {
     .pct { min-width:64px; }
     .panel { padding:10px 14px; }
-    .langRow { margin-bottom:3px; flex-wrap:nowrap; gap:4px; }
+    .langRow { margin-bottom:3px; flex-wrap:wrap; gap:4px; }
+    .langRow>* { flex:none; }
     .langSeg button { min-height:32px; padding:3px 7px; font-size:12.5px; white-space:nowrap; }
     #menuGyroBtn,#sensBtn,#padGyroBtn { min-height:32px; padding:3px 4px; font-size:11px; white-space:nowrap; }
-    h1.logo { font-size:36px; }
-    .tagline { font-size:13.5px; margin-top:2px; }
-    .howto { gap:6px; margin-top:8px; }
-    .howto div { padding:6px 8px; font-size:12px; line-height:1.42; word-break:keep-all; overflow-wrap:anywhere; }
+    h1.logo { font-size:32px; }
+    .tagline { font-size:13px; margin-top:1px; }
+    .howto { gap:5px; margin-top:6px; }
+    .howto div { padding:5px 7px; font-size:11.5px; line-height:1.35; word-break:keep-all; overflow-wrap:anywhere; }
     .howto b { font-size:11.5px; letter-spacing:-.5px; }
     .segLabel { margin:5px 0 2px; font-size:11px; }
-    .seg button { min-height:37px; padding:4px 13px; }
-    .weaponSeg button { min-height:37px; padding:4px 10px; font-size:13px; }
+    .seg button { min-height:34px; padding:3px 12px; }
+    .weaponSeg button { min-height:34px; padding:3px 9px; font-size:13px; }
     #weaponDesc { margin-top:2px; font-size:11.5px; min-height:15px; }
     #modeDesc { margin-top:3px; font-size:11px; line-height:1.32; }
     .modeSeg button { padding:3px 10px; font-size:13px; }
     .howto { grid-template-columns:1fr 1fr 1fr; }
     #stageRow { margin-top:7px; gap:6px; }
     #stageLabel { flex-basis:50px; font-size:11px; letter-spacing:.04em; }
-    .stageBtn { flex-direction:column; justify-content:center; min-height:72px;
-      padding:5px 6px; gap:3px; text-align:center; }
-    .stagePreview { width:66px; height:38px; }
+    .stageBtn { flex-direction:column; justify-content:center; min-height:60px;
+      padding:4px 6px; gap:2px; text-align:center; }
+    .stagePreview { width:60px; height:32px; }
     .stageText { align-items:center; }
     .stageName { font-size:14px; }
     .stageDesc { display:none; }
     .gearRow { margin-top:2px; gap:5px; }
     .gearRow .gearName { width:42px; font-size:12px; white-space:nowrap; }
-    .swatch { width:30px; height:30px; }
-    .bigBtn { margin-top:9px; min-height:52px; font-size:20px; }
+    .swatch { width:27px; height:27px; }
+    .bigBtn { margin-top:7px; min-height:48px; font-size:20px; }
     #inkWrap { left:41%; }
     #minimap { width:96px; height:66px; }
     #feed { top:calc(150px + env(safe-area-inset-top,0px)); }
@@ -382,9 +383,10 @@
           "mode gear"
           "modeDesc stage"
           "start start"; }
-      #menuOverlay .langRow { grid-area:lang; flex-wrap:nowrap; margin:0; gap:6px; }
-      #menuOverlay .langSeg button { min-height:28px; padding:2px 8px; font-size:12px; white-space:nowrap; }
-      #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn,#menuOverlay #padGyroBtn { min-height:28px; padding:2px 5px; font-size:10.5px; white-space:nowrap; }
+      #menuOverlay .langRow { grid-area:lang; flex-wrap:nowrap; margin:0; gap:3px; }
+      #menuOverlay .langRow>* { flex:none; }
+      #menuOverlay .langSeg button { min-height:28px; padding:2px 5px; font-size:10.5px; white-space:nowrap; }
+      #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn,#menuOverlay #padGyroBtn { min-height:28px; padding:2px 3px; font-size:9px; white-space:nowrap; }
       #menuOverlay h1.logo { grid-area:logo; font-size:36px; line-height:1.1; }
       #menuOverlay .tagline { grid-area:tagline; font-size:14px; margin:2px 0 0; }
       #menuOverlay .segLabel { margin:5px 0 2px; font-size:11px; }
@@ -421,9 +423,9 @@
     .gearRow { margin-top:1px; }
     .swatch { width:26px; height:26px; }
     #stageRow { margin-top:5px; }
-    .stageBtn { min-height:56px; }
-    .stagePreview { height:30px; }
-    .bigBtn { margin-top:7px; min-height:48px; }
+    .stageBtn { min-height:50px; }
+    .stagePreview { height:26px; }
+    .bigBtn { margin-top:6px; min-height:46px; }
     #modeDesc { margin-top:2px; }
   }
 
@@ -666,8 +668,13 @@ var STR = {
     ink:"インク", special:"スペシャル", specialReady:"スペシャル！",
     fire:"発射", jump:"ジャンプ", swim:"潜る", move:"移動",
     win:"かち！", lose:"まけ…", draw:"ひきわけ",
-    ready:"Ready…", go:"GO!", splatted:"やられた！", youSplat:"相手をたおした！",
-    allyDown:"味方がやられた", enemyDown:"相手をたおした",
+    ready:"Ready…", go:"GO!", splatted:"やられた！",
+    youSplat:function(n){ return n+"をたおした！"; },
+    splattedBy:function(n){ return n+"にやられた！"; },
+    splattedInk:"相手インクでやられた！",
+    allyDown:function(n){ return n+"がやられた"; },
+    enemyDown:function(n){ return n+"をたおした"; },
+    fighterNames:[["そら","あなた","はな","ゆき"],["かげ","ほむら","つき","かぜ"]],
     lastSpurt:"ラストスパート！", finish:"そこまで！", respawnIn:function(n){ return "復活まで "+n; },
     leadOurs:"逆転！ リードした！", leadTheirs:"逆転された… リードを取られた",
     margin:function(v,area){ return area?("カウント差 "+v):("差 "+v+"%"); }, closeGame:"大接戦！",
@@ -725,8 +732,13 @@ var STR = {
     ink:"INK", special:"SPECIAL", specialReady:"SPECIAL!",
     fire:"FIRE", jump:"JUMP", swim:"SWIM", move:"MOVE",
     win:"WIN!", lose:"LOSE…", draw:"DRAW",
-    ready:"Ready…", go:"GO!", splatted:"SPLATTED!", youSplat:"You splatted a rival!",
-    allyDown:"Ally splatted", enemyDown:"Rival splatted",
+    ready:"Ready…", go:"GO!", splatted:"SPLATTED!",
+    youSplat:function(n){ return "You splatted "+n+"!"; },
+    splattedBy:function(n){ return "Splatted by "+n+"!"; },
+    splattedInk:"Splatted by rival ink!",
+    allyDown:function(n){ return n+" was splatted"; },
+    enemyDown:function(n){ return n+" was splatted"; },
+    fighterNames:[["Sora","You","Hana","Yuki"],["Kage","Homura","Tsuki","Kaze"]],
     lastSpurt:"LAST SPURT!", finish:"TIME UP!", respawnIn:function(n){ return "Back in "+n; },
     leadOurs:"WE TAKE THE LEAD!", leadTheirs:"THEY TAKE THE LEAD…",
     margin:function(v,area){ return area?("Count gap "+v):("Margin "+v+"%"); }, closeGame:"SO CLOSE!",
@@ -841,9 +853,10 @@ function sfxShot(dist){
   var now=performance.now(); if(now-lastShotSfx<55) return; lastShotSfx=now;
   var v=Math.max(0.012,0.11-dist/260);
   tone(540+Math.random()*170,0.09,"square",v*0.5,180); noiseS(0.07,v,1600,"bandpass");
+  if(dist<14) tone(230,0.07,"sine",v*0.55,95);
 }
 function sfxSplatGround(dist){ noiseS(0.11,Math.max(0.006,0.07-dist/380),650,"lowpass"); }
-function sfxHit(){ tone(880,0.08,"triangle",0.14,1320); }
+function sfxHit(){ tone(880,0.08,"triangle",0.14,1320); noiseS(0.05,0.07,2600,"bandpass"); }
 function sfxHurt(pan){
   /* pan the hurt blip toward the side the shot came from */
   var dest=null;
@@ -856,6 +869,7 @@ function sfxHurt(pan){
 }
 function sfxSplatDeath(mine){
   noiseS(0.35,0.22,800,"lowpass"); tone(mine?700:500,0.4,"triangle",0.18,90);
+  tone(190,0.32,"sine",0.20,48); noiseS(0.16,0.10,2400,"bandpass",0.02);
   if(mine){ tone(1046,0.12,"triangle",0.12,null,null,0.05); tone(1568,0.18,"triangle",0.12,null,null,0.16); }
 }
 function sfxEmpty(){ tone(190,0.07,"square",0.07,140); }
@@ -2063,6 +2077,7 @@ function damage(target,amount,attacker,srcX,srcZ){
   }
   if(target.hp<=0) splatFighter(target,attacker);
 }
+function fighterName(f){ return T("fighterNames")[f.team][f.idx]; }
 function splatFighter(target,attacker){
   /* attacker may be null (enemy-ink damage over time): nobody gets
      the charge or the splat credit, but the fighter still goes down */
@@ -2073,10 +2088,15 @@ function splatFighter(target,attacker){
   burst(target.x,1.3,target.z,target.team,36,8.5);
   burst(target.x,1.3,target.z,1-target.team,20,6.5);
   if(attacker) attacker.charge=clamp(attacker.charge+0.16,0,1);
-  if(attacker&&attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat"),"#4dd8ff"); }
-  else if(target.isPlayer){ playerStats.deaths++; showBig(T("splatted"),"#ffb03a",950); }
-  else if(target.team===0) addFeed(T("allyDown"),"#93c5fd");
-  else addFeed(T("enemyDown"),"#fdba74");
+  if(attacker&&attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat")(fighterName(target)),"#4dd8ff"); }
+  else if(target.isPlayer){
+    playerStats.deaths++; showBig(T("splatted"),"#ffb03a",950);
+    /* who got you, kept in the feed through the respawn countdown
+       (the big message is overwritten by that countdown) */
+    addFeed(attacker?T("splattedBy")(fighterName(attacker)):T("splattedInk"),"#ffb03a");
+  }
+  else if(target.team===0) addFeed(T("allyDown")(fighterName(target)),"#93c5fd");
+  else addFeed(T("enemyDown")(fighterName(target)),"#fdba74");
   sfxSplatDeath(!!(attacker&&attacker.isPlayer));
 }
 function useSpecial(f){
@@ -4019,7 +4039,7 @@ function openSuperJump(){
     var b=document.createElement("button");
     b.className="superAlly";
     var d=Math.round(dist2d(player.x,player.z,a.x,a.z));
-    b.textContent=T("ally")+(a.idx+1)+"　"+T("weapons")[a.weapon]+
+    b.textContent=fighterName(a)+"　"+T("weapons")[a.weapon]+
       (a.alive?"　"+d+"m":"　"+T("down"));
     b.disabled=!a.alive;
     b.addEventListener("click",function(){
