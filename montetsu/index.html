@@ -16,7 +16,7 @@
   #band a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em;font-size:16px;white-space:nowrap}
   #band .gname .en{font-size:11px;opacity:.75;letter-spacing:.18em;margin-left:6px}
-  .bandBtn{background:#26507e;color:#fff;border:1px solid #4a7db0;border-radius:8px;padding:4px 9px;font-weight:800;font-size:13px;min-height:30px}
+  .bandBtn{white-space:nowrap;background:#26507e;color:#fff;border:1px solid #4a7db0;border-radius:8px;padding:4px 9px;font-weight:800;font-size:13px;min-height:30px}
   #app{padding-top:44px;height:100dvh;display:flex;flex-direction:column}
   /* HUD */
   #hud{display:flex;align-items:stretch;gap:6px;padding:6px 8px 4px;background:linear-gradient(180deg,#a8dcf5,#8fd0f0)}
@@ -37,7 +37,7 @@
   .rank .rn{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
   .rank .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
   .rank .ra{font-size:13px;font-weight:900;white-space:nowrap}
-  .rank .rc{font-size:10px;font-weight:700;color:#607d8b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rank .rc{font-size:10px;font-weight:700;color:#607d8b;line-height:1.3;overflow-wrap:anywhere}
   .rank .god{position:absolute;top:-9px;right:2px;font-size:15px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
   .neg{color:#c62828!important}
   /* map */
@@ -51,7 +51,7 @@
   #banner .sub{display:block;font-size:.62em;color:#ffd83d;margin-top:2px}
   /* bottom panel */
   #panel{flex:0 0 auto;background:#fffdf4;border-top:3px solid #f2b705;padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
-  #msg{font-size:15px;font-weight:800;line-height:1.45;height:44px;overflow:hidden;display:flex;align-items:center}
+  #msg{font-size:15px;font-weight:800;line-height:1.45;min-height:44px;max-height:68px;overflow:auto;display:flex;align-items:center}
   #msg .who{flex:0 0 auto;width:13px;height:13px;border-radius:50%;margin-right:7px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
   #controls{display:flex;align-items:center;gap:10px}
   #diceBox{display:flex;gap:6px;flex:0 0 auto}
@@ -86,6 +86,7 @@
   .buyBtn{flex:0 0 auto;border:0;border-radius:12px;background:linear-gradient(180deg,#66bb6a,#2e7d32);color:#fff;font-weight:900;font-size:14px;padding:10px 13px;box-shadow:0 3px 0 #1b5e20;white-space:nowrap}
   .buyBtn:disabled{background:#cfd8dc;box-shadow:none;color:#78909c}
   .ownedTag{flex:0 0 auto;font-weight:900;font-size:12px;padding:6px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+  .sheet .bigBtn{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 #bf360c,0 -8px 18px rgba(255,253,244,.95)}
   .bigBtn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ff7043,#e64a19);color:#fff;font-size:18px;font-weight:900;box-shadow:0 4px 0 #bf360c;margin-top:10px}
   .bigBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #bf360c}
   .ghostBtn{display:block;width:100%;min-height:48px;border:2px solid #b0bec5;border-radius:16px;background:#fff;color:#455a64;font-size:15px;font-weight:900;margin-top:8px}
@@ -113,7 +114,8 @@
     #ranks{grid-area:ranks;padding:1px 8px 4px}
     #mapWrap{grid-area:map;min-height:0}
     #panel{grid-area:panel;border-top:0;border-left:3px solid #f2b705;overflow:auto}
-    #msg{height:64px;font-size:14px}
+    #panel>*{flex:none}
+    #msg{min-height:64px;max-height:88px;font-size:14px}
     #panelHint{display:block}
     .sheet{padding:12px 16px;width:min(94vw,560px)}
     .sheet h2{font-size:19px}
@@ -306,9 +308,11 @@ const T={
    if(lang==='ja'){s=a>=10000?Math.floor(a/10000)+'億'+(a%10000? (a%10000).toLocaleString()+'万':'')+'円':a.toLocaleString()+'万円';}
    else{s='¥'+(a*10000).toLocaleString();}
    return (v<0?'−':'')+s;},
- manShort:v=>{if(lang!=='ja')return T.man(v);
+ manShort:v=>{if(lang!=='ja'){const a=Math.abs(v),m=a/100;
+   const t=m>=100?String(Math.round(m)):String(Math.round(m*10)/10);
+   return (v<0?'−':'')+'¥'+t+'M';}
    const a=Math.abs(v);let t;
-   if(a>=1000){t=(a/10000).toFixed(a%10000?2:0).replace(/0+$/,'').replace(/\.$/,'')+'億';}
+   if(a>=10000){t=(a/10000).toFixed(a%10000?2:0).replace(/0+$/,'').replace(/\.$/,'')+'億';}
    else t=a.toLocaleString()+'万';
    return (v<0?'−':'')+t;},
  assets:()=>lang==='ja'?'総資産':'Assets',
@@ -336,7 +340,7 @@ function dist(a,b){return distMap(a)[b];}
 let G=null;
 function newGame(years){
   G={years,monthIdx:0,turn:0,dest:null,destBonus:0,god:-1,over:false,
-     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0};
+     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0,resumeTurn:0};
   pickDest('tokyo',true);
 }
 function assets(p){let v=p.cash;for(const id of ORDER)for(const pr of ST[id].props)if(pr.owner===G.players.indexOf(p))v+=pr.price;return v;}
@@ -415,7 +419,7 @@ function renderHUD(){
     `<div class="rank${G.turn===i&&!G.over?' turn':''}">${G.god===i?'<span class="god">👹</span>':''}
      <div class="rn"><span class="dot" style="background:${p.color}"></span>${rankOf[i]}. ${plName(p)}</div>
      <div class="ra${assets(p)<0?' neg':''}">${T.manShort(assets(p))}</div>
-     <div class="rc">${lang==='ja'?'あと':'Goal '}${dist(p.pos,G.dest)} / ${T.manShort(p.cash)}${p.cards.length?' 🃏×'+p.cards.length:''}</div></div>`).join('');
+     <div class="rc">${lang==='ja'?'あと'+dist(p.pos,G.dest)+' / ':'Goal '+dist(p.pos,G.dest)+'/'}${T.manShort(p.cash)}${p.cards.length?' 🃏×'+p.cards.length:''}</div></div>`).join('');
 }
 const PIPS={1:[[50,50,'red']],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],
  4:[[28,28],[72,28],[28,72],[72,72]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],
@@ -611,7 +615,8 @@ function draw(now){
    }}
 }
 /* ================= flow ================= */
-let busy=false,moveResolve=null,cardMode=null; // cardMode: 'express' pending for this roll
+let busy=false,moveResolve=null,cardMode=null,propsOpen=false,sheetRender=null;
+async function waitPropsClosed(){while(propsOpen)await sleep(200);} // cardMode: 'express' pending for this roll
 function setRoll(enabled){$('rollBtn').disabled=!enabled;}
 function renderCards(){
   const p=G.players[0],box=$('cards');box.innerHTML='';
@@ -626,13 +631,14 @@ function renderCards(){
     const b=document.createElement('button');b.className='cardBtn';
     b.textContent=CARDS[c].icon+' '+(lang==='ja'?CARDS[c].ja+'（'+CARDS[c].dja+'）':CARDS[c].en+' ('+CARDS[c].den+')');
     b.title=lang==='ja'?CARDS[c].dja:CARDS[c].den;
-    b.disabled=busy;
+    b.disabled=busy||(c==='express'&&cardMode==='express');
     b.onclick=()=>useCardHuman(i);
     box.append(b);
   });
 }
 function showMyProps(){
   if($('modal').classList.contains('open'))return;
+  propsOpen=true;sheetRender=()=>{propsOpen=false;$('modal').classList.remove('open');showMyProps();};
   const sheet=$('sheet');let totalPrice=0,totalIncome=0;const rows=[];
   for(const id of ORDER){const st=ST[id],mine=st.props.filter(pr=>pr.owner===0);
     if(!mine.length)continue;
@@ -640,7 +646,7 @@ function showMyProps(){
     const inc=Math.round(mine.reduce((a,pr)=>a+pr.price*pr.rate/100,0)*(mono?2:1));
     totalPrice+=mine.reduce((a,pr)=>a+pr.price,0);totalIncome+=inc;
     rows.push(`<div class="prop"><div class="pi"><div class="pn">${stName(st)}${mono?' ★':''}</div>
-      <div class="pd">${mine.map(pr=>pr.name[lang==='ja'?0:1]).join('・')}</div></div>
+      <div class="pd">${mine.map(pr=>pr.name[lang==='ja'?0:1]).join(lang==='ja'?'・':', ')}</div></div>
       <div style="text-align:right;font-weight:900;white-space:nowrap">${T.man(mine.reduce((a,pr)=>a+pr.price,0))}
       <div style="font-size:11px;color:#2e7d32">${lang==='ja'?'決算見込み':'Income'} +${T.man(inc)}</div></div></div>`);}
   sheet.innerHTML=`<h2>🏠 ${lang==='ja'?'わたしの物件':'My properties'}</h2>
@@ -650,7 +656,7 @@ function showMyProps(){
     ${rows.join('')||`<p class="lead">${lang==='ja'?'まだ物件を持っていません。物件駅に止まって買ってみましょう！':'No properties yet. Stop at a property station and buy one!'}</p>`}
     <button class="bigBtn" id="propsClose">${lang==='ja'?'とじる':'Close'}</button>`;
   $('modal').classList.add('open');
-  $('propsClose').onclick=()=>$('modal').classList.remove('open');
+  $('propsClose').onclick=()=>{propsOpen=false;sheetRender=null;$('modal').classList.remove('open');};
 }
 async function rollDice(n){
   SFX.dice();
@@ -815,7 +821,7 @@ async function cpuBuy(p,s){
     await sleep(800);
   }
 }
-function humanBuy(p,s){
+async function humanBuy(p,s){await waitPropsClosed();
   return new Promise(resolve=>{
     const pi=0;
     const sheet=$('sheet');
@@ -831,25 +837,25 @@ function humanBuy(p,s){
             ?`<button class="buyBtn" data-buy="${i}" ${p.cash<pr.price?'disabled':''}>${lang==='ja'?'買う':'Buy'} ${T.man(pr.price)}</button>`
             :`<span class="ownedTag" style="background:${G.players[pr.owner].color}">${plName(G.players[pr.owner])}</span>`;
           return `<div class="prop"><div class="pi"><div class="pn">${pr.name[lang==='ja'?0:1]}</div>
-            <div class="pd">${T.man(pr.price)} / ${lang==='ja'?'収益率':'Yield'} <b>${pr.rate}%</b>（${lang==='ja'?'年':'yr'} ${T.man(Math.round(pr.price*pr.rate/100))}）</div></div>${right}</div>`;
+            <div class="pd">${T.man(pr.price)} / ${lang==='ja'?'収益率':'Yield'} <b>${pr.rate}%</b>${lang==='ja'?'（年 ':' (yr '}${T.man(Math.round(pr.price*pr.rate/100))}${lang==='ja'?'）':')'}</div></div>${right}</div>`;
         }).join('')+
         (s.props.filter(pr=>pr.owner<0).length>=2?`<button class="ghostBtn" id="buyAll" ${s.props.some(pr=>pr.owner<0&&p.cash>=pr.price)?'':'disabled'}>${lang==='ja'?'まとめ買い（買えるだけ）':'Buy all I can afford'}</button>`:'')+
         `<button class="bigBtn" id="buyDone">${lang==='ja'?'出発する 🚂':'Depart 🚂'}</button>`;
       sheet.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
         const pr=s.props[+b.dataset.buy];
         if(p.cash<pr.price)return;
-        pr.owner=pi;p.cash-=pr.price;SFX.buy();burst(s.x,s.y,p.color,20);renderHUD();draw();
+        pr.owner=pi;p.cash-=pr.price;SFX.buy();burst(s.x,s.y,p.color,20);renderHUD();saveGame(0);draw();
       });
       const ba=$('buyAll');
       if(ba)ba.onclick=()=>{
         const sorted=s.props.filter(pr=>pr.owner<0).sort((a,b)=>b.rate-a.rate);
         let bought=0;
         for(const pr of sorted)if(p.cash>=pr.price){pr.owner=pi;p.cash-=pr.price;bought++;}
-        if(bought){SFX.buy();burst(s.x,s.y,p.color,26);renderHUD();draw();}
+        if(bought){SFX.buy();burst(s.x,s.y,p.color,26);renderHUD();saveGame(0);draw();}
       };
-      $('buyDone').onclick=()=>{$('modal').classList.remove('open');resolve();};
+      $('buyDone').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');resolve();};
     };
-    draw();$('modal').classList.add('open');
+    sheetRender=draw;draw();$('modal').classList.add('open');
   });
 }
 async function godPhase(p){
@@ -884,11 +890,12 @@ function cpuCardDecision(p){
   return null;
 }
 function warpRandom(p){
-  const ids=ORDER.filter(id=>id!==p.pos);
+  const ids=ORDER.filter(id=>id!==p.pos&&id!==G.dest);
   p.prev=null;p.pos=ids[Math.floor(Math.random()*ids.length)];p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;
   SFX.card();burst(ST[p.pos].x,ST[p.pos].y,'#b39ddb',30);
   if(!overview){cam.tx=ST[p.pos].x;cam.ty=ST[p.pos].y;}
   msg(lang==='ja'?`${plName(p)}は${stName(ST[p.pos])}へぶっとんだ！`:`${plName(p)} warped to ${stName(ST[p.pos])}!`,p.color);
+  godTransferOnLand(p);
 }
 function warpNearGoal(p){
   const d=distMap(G.dest);
@@ -898,6 +905,15 @@ function warpNearGoal(p){
   if(!overview){cam.tx=ST[p.pos].x;cam.ty=ST[p.pos].y;}
   msg(lang==='ja'?`${plName(p)}は近道で${stName(ST[p.pos])}へ！目的地まであと${d[p.pos]}マス`
                  :`${plName(p)} took a shortcut to ${stName(ST[p.pos])}! ${d[p.pos]} to goal`,p.color);
+  godTransferOnLand(p);
+}
+function godTransferOnLand(p){
+  const pi=G.players.indexOf(p);
+  if(G.god!==pi)return;
+  const other=G.players.findIndex((q,j)=>j!==pi&&q.pos===p.pos);
+  if(other>=0){G.god=other;SFX.god();renderHUD();
+    banner('👹 '+(lang==='ja'?'いたずら神が移った！':'The Trickster moved!'),
+      plName(p)+' → '+plName(G.players[other]));}
 }
 async function useCardHuman(i){
   const p=G.players[0],c=p.cards[i];
@@ -910,12 +926,12 @@ async function useCardHuman(i){
     msg(lang==='ja'?`おこづかい+${T.man(1000)}！`:`Allowance +${T.man(1000)}!`,p.color);}
   if(c==='warp')warpRandom(p);
   if(c==='shortcut')warpNearGoal(p);
-  renderCards();renderHUD();
+  renderCards();renderHUD();saveGame(0);
   await sleep(1100);
   busy=false;setRoll(true);renderCards();
 }
 async function takeTurn(p){
-  G.turn=G.players.indexOf(p);busy=true;renderHUD();renderCards();
+  G.turn=G.players.indexOf(p);busy=true;renderHUD();renderCards();saveGame(G.turn);
   if(!overview)focusCam(p.pos);
   msg(lang==='ja'?`${plName(p)}の番。目的地${stName(ST[G.dest])}まであと${dist(p.pos,G.dest)}マス。`
                  :`${p.cpu?plName(p)+"'s":'Your'} turn. ${dist(p.pos,G.dest)} to ${stName(ST[G.dest])}.`,p.color);
@@ -942,7 +958,7 @@ async function takeTurn(p){
 }
 let rollResolve=null;
 $('rollBtn').onclick=()=>{if(rollResolve){const r=rollResolve;rollResolve=null;r();}};
-async function settlement(final){
+async function settlement(final){await waitPropsClosed();
   SFX.settle();
   const rows=G.players.map((p,i)=>{
     let income=0,detail=[];
@@ -951,7 +967,7 @@ async function settlement(final){
       if(!mine.length)continue;
       const mono=mine.length===s.props.length;
       const inc=Math.round(mine.reduce((a,pr)=>a+pr.price*pr.rate/100,0)*(mono?2:1));
-      income+=inc;detail.push(stName(s)+(mono?'★':'')+' +'+T.manShort(inc));
+      income+=inc;detail.push({id,mono,inc});
     }
     p.cash+=income;p.incomeTotal=(p.incomeTotal||0)+income;
     let sold=[];
@@ -960,35 +976,39 @@ async function settlement(final){
       for(const id of ORDER)for(const pr of ST[id].props)if(pr.owner===i)mine.push(pr);
       mine.sort((a,b)=>a.rate-b.rate);
       for(const pr of mine){if(p.cash>=0)break;
-        pr.owner=-1;p.cash+=Math.round(pr.price/2);sold.push(pr.name[lang==='ja'?0:1]);}
+        pr.owner=-1;p.cash+=Math.round(pr.price/2);sold.push(pr.name);}
     }
     return {p,income,detail,sold};
   });
   renderHUD();
   await new Promise(resolve=>{
     const sheet=$('sheet');
-    sheet.innerHTML=`<h2>🧾 ${lang==='ja'?'3月 決算':'March Settlement'}</h2>
+    const render=()=>{sheet.innerHTML=`<h2>🧾 ${lang==='ja'?'3月 決算':'March Settlement'}</h2>
       <p class="lead">${lang==='ja'?'物件の収益が入りました。★は独占で2倍！':'Property income paid. ★ = monopoly 2×!'}</p>
       <table class="settle"><tr><th></th><th>${lang==='ja'?'収益':'Income'}</th><th>${T.assets()}</th></tr>
-      ${rows.map(r=>`<tr><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${r.p.color}"></span> ${plName(r.p)}<br><small style="color:#90a4ae">${r.detail.join('・')||(lang==='ja'?'物件なし':'No properties')}${r.sold&&r.sold.length?'<br><span style="color:#c62828">'+(lang==='ja'?'借金で売却: ':'Sold for debt: ')+r.sold.join('・')+'</span>':''}</small></td>
-        <td>+${T.man(r.income)}</td><td>${T.man(assets(r.p))}</td></tr>`).join('')}</table>
+      ${rows.map(r=>`<tr><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${r.p.color}"></span> ${plName(r.p)}<br><small style="color:#90a4ae">${r.detail.map(d=>stName(ST[d.id])+(d.mono?'★':'')+' +'+T.manShort(d.inc)).join(lang==='ja'?'・':' / ')||(lang==='ja'?'物件なし':'No properties')}${r.sold&&r.sold.length?'<br><span style="color:#c62828">'+(lang==='ja'?'借金で売却: ':'Sold for debt: ')+r.sold.map(n=>n[lang==='ja'?0:1]).join(lang==='ja'?'・':', ')+'</span>':''}</small></td>
+        <td>+${T.manShort(r.income)}</td><td>${T.manShort(assets(r.p))}</td></tr>`).join('')}</table>
       <button class="bigBtn" id="settleOk">${final?(lang==='ja'?'最終結果へ':'Final results'):(lang==='ja'?'次の年へ 🚂':'Next year 🚂')}</button>`;
-    $('modal').classList.add('open');
-    $('settleOk').onclick=()=>{$('modal').classList.remove('open');resolve();};
+    $('settleOk').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');resolve();};};
+    sheetRender=render;render();$('modal').classList.add('open');
   });
 }
 async function gameLoop(){
+  let startI=G.resumeTurn||0;G.resumeTurn=0;
   while(!G.over){
-    for(let i=0;i<4;i++){
+    for(let i=startI;i<4;i++){
       await takeTurn(G.players[i]);
+      saveGame(i+1);
       if(G.over)return;
     }
+    startI=0;
     const mi=G.monthIdx%12;
     G.monthIdx++;
     if(mi===11){ // March done
       const final=G.monthIdx>=G.years*12;
       await settlement(final);
       if(final){await finishGame();return;}
+      saveGame(0);
     }
     if(G.monthIdx===G.years*12-1){
       banner('🏁 '+(lang==='ja'?'最後の月！':'Final month!'),
@@ -1026,7 +1046,7 @@ async function monthlyEvent(){
   }
   renderHUD();await sleep(1500);
 }
-async function finishGame(){
+async function finishGame(){await waitPropsClosed();
   G.over=true;localStorage.removeItem('montetsu-save');
   const rk=ranks(),win=G.players[rk[0].i];
   SFX.goal();
@@ -1037,22 +1057,22 @@ async function finishGame(){
   msg(lang==='ja'?`優勝は${plName(win)}！`:`${plName(win)} wins!`,win.color);
   await new Promise(resolve=>{
     const sheet=$('sheet');
-    sheet.innerHTML=`<h2>🏆 ${lang==='ja'?'最終結果':'Final Results'}</h2>
+    const render=()=>{sheet.innerHTML=`<h2>🏆 ${lang==='ja'?'最終結果':'Final Results'}</h2>
       <p class="lead">${lang==='ja'?`${G.years}年間の旅、おつかれさまでした！`:`Thanks for ${G.years} year(s) on the rails!`}</p>
       <table class="settle"><tr><th></th><th>${T.cash()}</th><th>${T.assets()}</th></tr>
       ${rk.map((r,i)=>{const p=G.players[r.i];
         const propN=ORDER.reduce((a,id)=>a+ST[id].props.filter(pr=>pr.owner===r.i).length,0);
         return `<tr><td>${['🥇','🥈','🥉','4.'][i]} <span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${p.color}"></span> ${plName(p)}<br><small style="color:#90a4ae">🚩×${p.arrivals}　🏠×${propN}　${lang==='ja'?'収益':'Income'} +${T.manShort(p.incomeTotal||0)}</small></td>
-        <td>${T.man(p.cash)}</td><td><b>${T.man(r.a)}</b></td></tr>`;}).join('')}</table>
+        <td>${T.manShort(p.cash)}</td><td><b>${T.manShort(r.a)}</b></td></tr>`;}).join('')}</table>
       <button class="bigBtn" id="againBtn">${lang==='ja'?'もう一度あそぶ':'Play again'}</button>`;
-    $('modal').classList.add('open');
-    $('againBtn').onclick=()=>{$('modal').classList.remove('open');$('title').hidden=false;refreshContinue();resolve();};
+    $('againBtn').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');$('title').hidden=false;refreshContinue();resolve();};};
+    sheetRender=render;render();$('modal').classList.add('open');
   });
 }
 /* save / load (at human turn start) */
-function saveGame(){
+function saveGame(nextTurn){if(!G||G.over)return;
   try{localStorage.setItem('montetsu-save',JSON.stringify({
-    v:2,years:G.years,monthIdx:G.monthIdx,dest:G.dest,destBonus:G.destBonus,god:G.god,
+    v:2,years:G.years,monthIdx:G.monthIdx,nextTurn:(nextTurn===undefined?0:nextTurn),dest:G.dest,destBonus:G.destBonus,god:G.god,
     lastArriver:G.lastArriver,streak:G.streak,
     players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals,incomeTotal:p.incomeTotal||0})),
     owners:ORDER.map(id=>ST[id].props.map(pr=>pr.owner))}));}catch(e){}
@@ -1065,6 +1085,7 @@ function loadGame(){
     if(ST[s.dest]){G.dest=s.dest;
       G.destBonus=Number.isFinite(s.destBonus)?s.destBonus:G.destBonus;}
     G.god=(s.god>=-1&&s.god<4)?s.god|0:-1;
+    G.resumeTurn=(s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn|0:0; // old saves: month start
     G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1; // old saves: default
     G.streak=Number.isFinite(s.streak)?Math.max(0,s.streak|0):0;
     if(Array.isArray(s.players))s.players.forEach((sp,i)=>{
@@ -1128,6 +1149,7 @@ function pickByDirection(dx,dy){
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
+  if($('modal').classList.contains('open')&&k.startsWith('Arrow'))return;
   if(k==='ArrowLeft')pickByDirection(-1,0);
   else if(k==='ArrowRight')pickByDirection(1,0);
   else if(k==='ArrowUp')pickByDirection(0,-1);
@@ -1146,10 +1168,11 @@ setInterval(()=>{
   if(!gp)return;
   const b=gp.buttons.map(x=>x.pressed);
   const hit=i=>b[i]&&!padPrev[i];
-  if(hit(14))pickByDirection(-1,0);
-  if(hit(15))pickByDirection(1,0);
-  if(hit(12))pickByDirection(0,-1);
-  if(hit(13))pickByDirection(0,1);
+  const modalOpen=$('modal').classList.contains('open');
+  if(!modalOpen&&hit(14))pickByDirection(-1,0);
+  if(!modalOpen&&hit(15))pickByDirection(1,0);
+  if(!modalOpen&&hit(12))pickByDirection(0,-1);
+  if(!modalOpen&&hit(13))pickByDirection(0,1);
   if(hit(0)){ // A
     if(!$('title').hidden)$('startBtn').click();
     else if($('modal').classList.contains('open')){
@@ -1171,8 +1194,8 @@ function startPlay(keepOwners){
   if(!keepOwners)for(const id of ORDER)ST[id].props.forEach(pr=>pr.owner=-1);
   renderHUD();setRoll(false);
   focusCam(G.players[0].pos);cam.x=cam.tx;cam.y=cam.ty;
-  banner('🚂 '+(lang==='ja'?'出発！':'All aboard!'),
-    (lang==='ja'?'最初の目的地 ':'First goal ')+stName(ST[G.dest]),1700);
+  banner('🚂 '+(keepOwners?(lang==='ja'?'再開！':'Resumed!'):(lang==='ja'?'出発！':'All aboard!')),
+    (keepOwners?(lang==='ja'?'目的地 ':'Goal '):(lang==='ja'?'最初の目的地 ':'First goal '))+stName(ST[G.dest]),1700);
   gameLoop();
 }
 $('startBtn').onclick=()=>{newGame(selYears);SFX.goal();startPlay();};
@@ -1190,15 +1213,15 @@ $('backLink').addEventListener('click',e=>{
     e.preventDefault();
     if($('modal').classList.contains('open'))return; // don't clobber buy/settlement sheet
     const sheet=$('sheet');
-    sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
+    const render=()=>{sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
       <p class="lead">${lang==='ja'
         ?'つづきは保存されています。タイトルの「つづきから」で再開できます。'
         :'Your game is saved. Use “Continue” on the title screen to resume.'}</p>
       <button class="bigBtn" id="backStay">${lang==='ja'?'つづける':'Keep playing'}</button>
       <button class="ghostBtn" id="backLeave">${lang==='ja'?'トップにもどる':'Back to top'}</button>`;
-    $('modal').classList.add('open');
-    $('backStay').onclick=()=>$('modal').classList.remove('open');
-    $('backLeave').onclick=()=>{location.href=$('backLink').href;};
+    $('backStay').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');};
+    $('backLeave').onclick=()=>{location.href=$('backLink').href;};};
+    sheetRender=render;render();$('modal').classList.add('open');
   }
 });
 function applyLang(){
@@ -1224,7 +1247,10 @@ function applyLang(){
   $('panelHint').textContent=lang==='ja'
     ?'操作：駅をタップ／矢印キー／コントローラー（十字キー＋Aボタン）。地図はドラッグで動かせます。'
     :'Controls: tap a station / arrow keys / gamepad (D-pad + A). Drag the map to pan.';
+  document.querySelector('#band .gname .en').style.display=lang==='ja'?'':'none';
+  document.querySelector('#title .logoEn').style.display=lang==='ja'?'':'none';
   renderHUD();renderCards();
+  if($('modal').classList.contains('open')&&sheetRender)sheetRender();
 }
 /* ================= boot ================= */
 newGame(2); // backdrop state for the title map
