@@ -26,7 +26,7 @@
   #itemSlot.roulette{animation:slotShake .12s infinite alternate}
   @keyframes slotShake{from{transform:rotate(-2deg) scale(1.03)}to{transform:rotate(2deg) scale(1.03)}}
   #minimapWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);right:12px;background:rgba(8,40,20,.45);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:4px}
-  #minimap{display:block;width:148px;height:118px}
+  #minimap{display:block;width:152px;height:auto}
   #speedBox{margin-top:2px;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
   #speedNum{font-size:24px;font-weight:900;font-style:italic;font-variant-numeric:tabular-nums}
   #speedBox small{font-size:12px;font-weight:800}
@@ -65,7 +65,7 @@
   #btnBrake{width:72px;height:72px;background:rgba(200,30,30,.5)}
   @media (max-width:560px){
     #rankNum{font-size:42px}
-    #minimap{width:104px;height:84px}
+    #minimap{width:120px}
     #itemSlot{width:74px;height:74px}
     #itemIcon{font-size:32px}
     #btnLeft,#btnRight{width:76px;height:76px}
@@ -105,7 +105,7 @@
     #itemIcon{font-size:28px}
     #itemName{font-size:10px;margin-top:2px}
     #minimapWrap{top:calc(env(safe-area-inset-top,0px) + 82px);right:calc(env(safe-area-inset-right,0px) + 20px);border-width:2px;border-radius:11px;padding:3px}
-    #minimap{width:92px;height:74px}
+    #minimap{width:114px}
   }
   .overlay{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;background:linear-gradient(180deg,rgba(20,80,180,.15),rgba(0,20,60,.42))}
   #menu{align-items:flex-end;padding-bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 14px);background:linear-gradient(180deg,rgba(20,80,180,0),rgba(0,20,60,.30))}
@@ -233,6 +233,57 @@
     #netMembers{font-size:13px}
     #netStatus{font-size:12px;margin-top:5px}
     #startBtn,#againBtn{min-height:48px;margin-top:10px;font-size:22px}
+    /* pause panel in short landscape: title, drift row and all
+       three buttons fit one screen (the quit button used to be
+       cut off below the fold) */
+    #pauseMenu .panel{padding:8px 16px 10px}
+    #pauseMenu h1.title{font-size:28px!important;line-height:1.1}
+    #pauseMenu .secLbl{margin:4px 0 3px}
+    #pauseMenu .toggleRow{padding:4px 12px}
+    #pauseMenu .ghostBtn{min-height:40px;margin-top:7px;font-size:16px}
+    #pauseMenu #resumeBtn{min-height:44px!important;font-size:19px!important}
+    /* solo best line adds a row: tighten the menu so the online
+       buttons are not half-covered by the sticky start button */
+    #menuPanel{padding:6px 14px 8px}
+    #menu .chip{min-height:30px}
+    #menu .customRow input{height:30px}
+    #menu input[type=range]{height:18px}
+    #bestLine{font-size:13px;margin:0}
+    #menu .toggleRow{padding:3px 10px}
+    #menu .netBtn{min-height:32px}
+    #menu #startBtn{min-height:42px;margin-top:6px}
+    /* finish panel with the solo-best line still fits */
+    #finishMenu .panel{padding:8px 16px 10px}
+    #finishRank{font-size:38px}
+    #finishBest{font-size:16px;margin:0}
+    #topList{font-size:13.5px;line-height:1.35}
+  }
+  /* narrow landscape (small phones sideways): the centred panel
+     ran under the language toggle, hiding the last course chip,
+     and at 360px tall the online buttons sat half under the
+     sticky start button. Shift the panel left, shrink the
+     toggle, and tighten the rows a little more. */
+  @media (orientation:landscape) and (max-width:720px){
+    #menu{justify-content:flex-start}
+    #menu .panel{max-width:452px}
+    .langBtn{font-size:12px;padding:6px 9px}
+  }
+  @media (max-height:400px){
+    #menuPanel{padding:5px 12px 7px}
+    #menuPanel::before{height:6px;margin-bottom:4px}
+    #menu .secLbl{font-size:12px;margin:3px 0 2px}
+    #menu .chip{min-height:26px}
+    #menu .customRow input{height:26px;font-size:17px}
+    #menu input[type=range]{height:14px}
+    #menu .toggleRow{padding:2px 10px}
+    #menu .toggleRow small{font-size:10px}
+    #menu .netBtn{min-height:29px}
+    #menu #startBtn{min-height:38px;margin-top:5px;font-size:20px}
+  }
+  /* narrow portrait: Japanese course names must not break
+     mid-word (サーキッ / ト) */
+  @media (max-width:420px){
+    html[lang="ja"] #menu #courseChips .chip{white-space:nowrap;font-size:10px;letter-spacing:-2px}
   }
 </style>
 </head>
@@ -254,7 +305,7 @@
     <button class="iconBtn" id="muteBtn" aria-label="音" data-i18n-aria="sound">🔊</button>
   </div>
   <div id="itemSlot"><div id="itemIcon">？</div><div id="itemName"></div></div>
-  <div id="minimapWrap"><canvas id="minimap" width="296" height="236"></canvas></div>
+  <div id="minimapWrap"><canvas id="minimap" width="360" height="140"></canvas></div>
   <div id="msg"></div>
   <div id="subMsg"></div>
   <div id="wrongWay" class="hidden" data-i18n="wrongWay">⚠ 逆走！</div>
@@ -7268,7 +7319,14 @@ function drawMinimap(){
         minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z);
       });
     });
-    var pad=26;
+    /* Every course is about 3:1 wide, so a near-square map box
+       was mostly empty sky above and below the outline. Size the
+       canvas to the course bounds instead: the box hugs the
+       course, the outline draws bigger, and the HUD gives the
+       freed height back to the road ahead. */
+    var pad=20;
+    var wantH=Math.round(cv.width*((maxZ-minZ)+pad*2)/((maxX-minX)+pad*2));
+    cv.height=Math.max(100,Math.min(176,wantH));
     var s=Math.min((cv.width-pad*2)/(maxX-minX),(cv.height-pad*2)/(maxZ-minZ));
     minimapScale={s:s,ox:pad-minX*s+(cv.width-pad*2-(maxX-minX)*s)/2,oz:pad-minZ*s+(cv.height-pad*2-(maxZ-minZ)*s)/2};
     // the course outline never changes: render it once, blit it after
@@ -7363,9 +7421,11 @@ function drawMinimap(){
     GIM.mud.forEach(function(m){dotAt(m.s,m.lat,4,"#6b4423");});
     GIM.gates.forEach(function(g){dotAt(g.s,g.lat,3.6,"#ff2e88");});
     GIM.obstacles.forEach(function(o){dotAt(o.s,o.lat,3.2,"#ff8a00");});
-    var sp=TRACK.pts[0];
-    bc.fillStyle="#e60012";
-    bc.fillRect(sp[0]*ms0.s+ms0.ox-3,sp[1]*ms0.s+ms0.oz-3,6,6);
+    var sp=TRACK.pts[0],sx=sp[0]*ms0.s+ms0.ox,sy=sp[1]*ms0.s+ms0.oz;
+    bc.fillStyle="#fff";bc.fillRect(sx-5,sy-5,10,10);
+    bc.fillStyle="#111";
+    bc.fillRect(sx-5,sy-5,5,5);bc.fillRect(sx,sy,5,5);
+    bc.lineWidth=1.5;bc.strokeStyle="#e60012";bc.strokeRect(sx-5,sy-5,10,10);
   }
   var ms=minimapScale;
   c.clearRect(0,0,cv.width,cv.height);
@@ -7377,13 +7437,13 @@ function drawMinimap(){
     var k=karts[i];
     if(k.isPlayer||k.netHuman)continue;
     if(k.rank===1){leader=k;continue;}
-    c.rect(k.x*ms.s+ms.ox-3,k.z*ms.s+ms.oz-3,6,6);
+    c.rect(k.x*ms.s+ms.ox-3.5,k.z*ms.s+ms.oz-3.5,7,7);
   }
   c.fillStyle="rgba(70,80,95,0.85)";
   c.fill();
   if(leader){
     c.beginPath();
-    c.arc(leader.x*ms.s+ms.ox,leader.z*ms.s+ms.oz,4.5,0,6.29);
+    c.arc(leader.x*ms.s+ms.ox,leader.z*ms.s+ms.oz,6,0,6.29);
     c.fillStyle="#ffd400";c.fill();
   }
   // other humans: kart-coloured dots with a white ring
@@ -7391,15 +7451,24 @@ function drawMinimap(){
     var hk=karts[hi2];
     if(!hk.netHuman||hk.isPlayer)continue;
     c.beginPath();
-    c.arc(hk.x*ms.s+ms.ox,hk.z*ms.s+ms.oz,5,0,6.29);
+    c.arc(hk.x*ms.s+ms.ox,hk.z*ms.s+ms.oz,6.5,0,6.29);
     c.fillStyle="#"+("000000"+PALETTE[hk.colorIdx].toString(16)).slice(-6);c.fill();
     c.lineWidth=2;c.strokeStyle="#fff";c.stroke();
   }
   if(player){
+    /* arrow, not a dot: which way the kart faces on the map is
+       the first thing you look for after a spin or a shortcut.
+       Map x is world x and map y is world z, so the heading
+       angle carries over unchanged. */
+    c.save();
+    c.translate(player.x*ms.s+ms.ox,player.z*ms.s+ms.oz);
+    c.rotate(player.h);
     c.beginPath();
-    c.arc(player.x*ms.s+ms.ox,player.z*ms.s+ms.oz,6,0,6.29);
+    c.moveTo(10,0);c.lineTo(-7,-6.5);c.lineTo(-3.5,0);c.lineTo(-7,6.5);
+    c.closePath();
     c.fillStyle="#"+("000000"+PALETTE[player.colorIdx].toString(16)).slice(-6);c.fill();
-    c.lineWidth=2.5;c.strokeStyle="#fff";c.stroke();
+    c.lineWidth=2.5;c.lineJoin="round";c.strokeStyle="#fff";c.stroke();
+    c.restore();
   }
 }
 var minimapTimer=0;
