@@ -1371,6 +1371,7 @@ function sfx(name){
   else if(name==='rumble'){ [55,49,62,44,58,41].forEach(function(f,i){tone(f,0.7,'sawtooth',0.085,f*0.8,i*0.28);}); tone(36,2.2,'sine',0.1,28,0.1); }
   else if(name==='summon'){ tone(1568,0.16,'square',0.045,2093); tone(1568,0.16,'square',0.045,2093,0.2); }
   else if(name==='whisper'){ [0,0.3,0.62].forEach(function(d,i){ musicNoise(d,0.24,0.032,'bandpass',2100+i*650,true); }); tone(392,0.5,'sine',0.012,330,0.05); }
+  else if(name==='ghost'){ tone(740,0.75,'sine',0.028,1180); tone(1180,0.65,'sine',0.02,830,null,0.4); tone(370,0.9,'triangle',0.012,466,null,0.05); }
   else if(name==='meow'){ tone(720,0.16,'sine',0.035,980); tone(980,0.22,'sine',0.03,620,null,0.14); tone(1440,0.18,'triangle',0.012,1240,null,0.05); }
 }
                                                               
@@ -1766,6 +1767,9 @@ var alleyCat=null;
 function resetAlleyCat(){ alleyCat={x:9.5,mode:'sit',face:-1,stop:0,t:0,phase:0,meowCool:0}; }
 resetAlleyCat();
 var alleyWindowOff=false, alleyPawPrints=[], alleyPawLastX=0;
+var alleyGhost=null;
+function resetAlleyGhost(){ alleyGhost={x:72.5,alpha:0,mode:'hidden',stage:0,t:0,face:-1,rise:0}; }
+resetAlleyGhost();
 function alleyLampAlpha(localX){
   if(localX!==57&&localX!==83) return 1;
   var cyc=((frame/60)+(localX===83?3.1:0))%7;
@@ -1836,7 +1840,7 @@ function buildLevel(){
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
   warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0; townPortals=[]; portalCoolT=0; lakeLeverPulled=false;
   townSubMap=false; townMapKind='outer'; townOuterState=null; townHouseState=null; townAlleyState=null;
-  alleyWhisperT=0; alleyWhisperCool=0; resetAlleyCat(); alleyWindowOff=false; alleyPawPrints=[];
+  alleyWhisperT=0; alleyWhisperCool=0; resetAlleyCat(); resetAlleyGhost(); alleyWindowOff=false; alleyPawPrints=[];
   boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[]; iceBalls=[];
   if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else if(courseIdx===12) buildCourse13(); else buildCourse1();
                                                                       
@@ -3395,6 +3399,32 @@ function updatePlayer(dt){
     for(var ppi=alleyPawPrints.length-1;ppi>=0;ppi--){
       alleyPawPrints[ppi].t+=dt;
       if(alleyPawPrints[ppi].t>9) alleyPawPrints.splice(ppi,1);
+    }
+     
+     
+     
+    var gh=alleyGhost, ghSpots=[72.5,88.5,94.8];
+    gh.t+=dt;
+    if(apcx<10&&(gh.mode==='gone'||gh.stage>0)){ resetAlleyGhost(); gh=alleyGhost; }
+    if(gh.mode==='hidden'){
+      gh.x=ghSpots[gh.stage]; gh.rise=0;
+      if(apcx>gh.x-11&&apfeet>9&&apfeet<12.5){ gh.mode='emerge'; gh.t=0; sfx('ghost'); }
+    }else if(gh.mode==='emerge'){
+      gh.alpha=Math.min(0.78,gh.alpha+dt*0.55);
+      gh.face=apcx<gh.x?-1:1;
+      if(gh.alpha>=0.78){ gh.mode='float'; gh.t=0; }
+    }else if(gh.mode==='float'){
+      gh.face=apcx<gh.x?-1:1;
+      var catNear=alleyCat&&(alleyCat.mode==='walk'||alleyCat.mode==='done')&&Math.abs(alleyCat.x-gh.x)<5.5;
+      if(Math.abs(apcx-gh.x)<4.2||catNear){ gh.mode='flee'; gh.t=0; sfx('ghost'); }
+    }else if(gh.mode==='flee'){
+      gh.x+=dt*7.5; gh.rise+=dt*46;
+      gh.alpha=Math.max(0,gh.alpha-dt*0.75);
+      if(gh.alpha<=0){
+        gh.stage++;
+        if(gh.stage>=ghSpots.length){ gh.mode='gone'; }
+        else{ gh.mode='hidden'; gh.x=ghSpots[gh.stage]; gh.rise=0; }
+      }
     }
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
@@ -7237,6 +7267,53 @@ function drawTownHouseExtras(){
       ctx.strokeStyle='rgba(190,215,240,'+(0.5*(1-rip))+')'; ctx.lineWidth=1.4;
       ctx.beginPath(); ctx.ellipse(pudPx,pudPy,8+rip*30,1.6+rip*3.4,0,0,6.283); ctx.stroke();
     });
+  }
+   
+  if(townMapKind==='alley'&&alleyGhost&&alleyGhost.alpha>0.01){
+    var gh2=alleyGhost;
+    var ghx=gh2.x*TILE-cam.x;
+    var ghy=11*TILE-cam.y-74+Math.sin(frame*0.045)*5-gh2.rise;
+    if(ghx>-90&&ghx<VW+90){
+      var ghPulse=gh2.mode==='float'?0.88+0.12*Math.sin(frame*0.09):1;
+      ctx.save();
+      ctx.globalAlpha=0.20*gh2.alpha*ghPulse;
+      circle(ghx,ghy,46,'#bcd6f2');
+      ctx.globalAlpha=gh2.alpha*ghPulse;
+       
+      for(var gw=1;gw<=3;gw++){
+        ctx.globalAlpha=gh2.alpha*0.16*(4-gw)/3;
+        circle(ghx-gh2.face*gw*13,ghy+6+Math.sin(frame*0.06+gw)*3,17-gw*3,'#dbe9f7');
+      }
+      ctx.globalAlpha=gh2.alpha*ghPulse;
+      var sway=Math.sin(frame*0.07)*2.4;
+      ctx.fillStyle='#e6eef8';
+      ctx.beginPath();
+      ctx.arc(ghx,ghy-12,19,Math.PI,0);
+      ctx.lineTo(ghx+19,ghy+20);
+      for(var hem=0;hem<4;hem++){
+        var hx0=ghx+19-hem*9.5;
+        ctx.quadraticCurveTo(hx0-4.75,ghy+20+((hem%2)?9:-3)+sway*(hem%2?1:-1),hx0-9.5,ghy+20);
+      }
+      ctx.lineTo(ghx-19,ghy-12);
+      ctx.closePath(); ctx.fill();
+       
+      ctx.strokeStyle='#e6eef8'; ctx.lineCap='round'; ctx.lineWidth=7;
+      var armLift=gh2.mode==='flee'?-16:4;
+      ctx.beginPath(); ctx.moveTo(ghx-16,ghy+2);
+      ctx.quadraticCurveTo(ghx-27,ghy+armLift,ghx-30,ghy+armLift-9+sway); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ghx+16,ghy+2);
+      ctx.quadraticCurveTo(ghx+27,ghy+armLift,ghx+30,ghy+armLift-9-sway); ctx.stroke();
+       
+      var look=gh2.face*3.2;
+      ctx.fillStyle='#232a3d';
+      ctx.beginPath(); ctx.ellipse(ghx-7+look,ghy-14,3.4,5.2,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ghx+7+look,ghy-14,3.4,5.2,0,0,6.283); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(ghx+look,ghy-2,3.6,gh2.mode==='flee'?5.4:4.2,0,0,6.283); ctx.fill();
+      ctx.globalAlpha=gh2.alpha*0.5;
+      circle(ghx-12,ghy-6,4,'#c9d9ec'); circle(ghx+12,ghy-6,4,'#c9d9ec');
+      ctx.restore();
+      ctx.globalAlpha=1;
+    }
   }
    
   if(alleyWhisperT>0&&player&&townMapKind==='alley'){
@@ -12267,6 +12344,7 @@ window.SHIRO_GAME={
   get townSubMap(){return townSubMap;},
   get townMapKind(){return townMapKind;},
   get alleyCat(){return alleyCat?{x:+alleyCat.x.toFixed(2),mode:alleyCat.mode,face:alleyCat.face,stop:alleyCat.stop}:null;},
+  get alleyGhost(){return alleyGhost?{x:+alleyGhost.x.toFixed(2),alpha:+alleyGhost.alpha.toFixed(2),mode:alleyGhost.mode,stage:alleyGhost.stage,face:alleyGhost.face}:null;},
   get alleyGimmicks(){return {windowOff:alleyWindowOff,lamp57:+alleyLampAlpha(57).toFixed(2),lamp83:+alleyLampAlpha(83).toFixed(2),pawPrints:alleyPawPrints.length};},
   get levelW(){return LEVEL_W;},
   get entranceFade(){return entranceFade;},
