@@ -367,8 +367,8 @@
     }
     origRemove.call(this,k);
   };
-  function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(flush,2000); }
-  window.addEventListener('online',function(){ flush(); });
+  function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(function(){ flush().catch(function(){}); },2000); }
+  window.addEventListener('online',function(){ flush().catch(function(){}); });
                     
   window.addEventListener('storage',function(e){
     if(e.key===SESSION_KEY && e.newValue===null && session){
@@ -504,16 +504,17 @@
     }
   }
   function flush(){
-    if(!session) return;
-    if(!Object.keys(pending).length) return;
+    if(!session) return Promise.resolve();
+    if(!Object.keys(pending).length) return Promise.resolve();
     var keys=Object.keys(pending); pending={};
-    encryptBundle(session.encKey,session.id).then(function(save){
+    return encryptBundle(session.encKey,session.id).then(function(save){
       return api('save',{id:session.id,token:session.token,save:save});
     }).then(function(data){
       if(data) adoptExp(data.exp);
     }).catch(function(err){
       keys.forEach(function(k){ pending[k]=1; });
       if(err&&err.code==='invalid-session') handleSessionInvalid();
+      throw err;
     });
   }
                                    
@@ -536,7 +537,7 @@
         sessionStorage.setItem(flag,'1'); location.reload(); return;
       }
     }
-    if(localNewer) flush();
+    if(localNewer) flush().catch(function(){});
   }
   function syncDown(){
     if(!session) return;
@@ -546,7 +547,7 @@
                                            
         if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
           SAVE_KEYS.forEach(function(k){ pending[k]=1; });
-          flush();
+          flush().catch(function(){});
         }
         return;
       }
@@ -611,6 +612,20 @@
     if(code==='too-many')
       return en?'Too many attempts. Please wait a minute and try again.'
                :'試行が多すぎます。1分待ってからもう一度';
+    if(code==='recover-none')
+      return en?'Previous save not found. Check your ID, name and password.'
+               :'前のセーブが見つかりませんでした。ID・名前・パスワードを確認してください';
+    if(code==='recover-closed')
+      return en?'Save recovery has ended.':'セーブの引き継ぎは終了しました';
+    if(code==='server-fetch')
+      return en?'Sign-in failed (server-fetch). Please tell the developer.'
+               :'ログインできませんでした（server-fetch）。開発者に伝えてください';
+    if(code==='server-sig')
+      return en?'Sign-in failed (server-sig). Please tell the developer.'
+               :'ログインできませんでした（server-sig）。開発者に伝えてください';
+    if(code==='server-code')
+      return en?'Sign-in failed (server-code). Please tell the developer.'
+               :'ログインできませんでした（server-code）。開発者に伝えてください';
     if(code==='not-configured')
       return en?'Login is not available yet.':'ログインはまだ使えません';
     if(code==='network')
@@ -686,6 +701,7 @@
     }
     var loginBtn=makeBtn(true); loginBtn.id='monLoginSubmit';
     var createBtn=makeBtn(false); createBtn.id='monLoginCreate';
+    var recoverBtn=makeBtn(false); recoverBtn.id='monLoginRecover';
     var closeBtn=makeBtn(false); closeBtn.id='monLoginClose';
     closeBtn.style.cssText+='height:40px;margin-bottom:0;border-color:transparent;background:transparent;color:#b9c4d8;';
     panel.appendChild(title);
@@ -693,18 +709,18 @@
     panel.appendChild(idLabel); panel.appendChild(idInput);
     panel.appendChild(pwLabel); panel.appendChild(pwInput);
     panel.appendChild(modalErr); panel.appendChild(note);
-    panel.appendChild(loginBtn); panel.appendChild(createBtn); panel.appendChild(closeBtn);
+    panel.appendChild(loginBtn); panel.appendChild(createBtn); panel.appendChild(recoverBtn); panel.appendChild(closeBtn);
     overlay.appendChild(panel);
     var style=document.createElement('style');
     style.textContent='@media (max-height:500px){'+
       '#monLoginOverlay{padding:8px 16px !important}'+
-      '#monLoginPanel{margin-top:0 !important;padding:10px 16px 6px !important}'+
-      '#monLoginTitle{font-size:15px !important;margin-bottom:6px !important}'+
-      '#monLoginOverlay label{font-size:12px !important;margin-bottom:2px !important}'+
-      '#monLoginOverlay input{height:34px !important;margin-bottom:6px !important}'+
-      '#monLoginNote{font-size:11px !important;margin-bottom:6px !important}'+
-      '#monLoginOverlay button{height:36px !important;margin-bottom:5px !important}'+
-      '#monLoginClose{height:30px !important;margin-bottom:0 !important}}';
+      '#monLoginPanel{margin-top:0 !important;padding:8px 16px 4px !important}'+
+      '#monLoginTitle{font-size:15px !important;margin-bottom:4px !important}'+
+      '#monLoginOverlay label{font-size:12px !important;margin-bottom:1px !important}'+
+      '#monLoginOverlay input{height:30px !important;margin-bottom:4px !important}'+
+      '#monLoginNote{font-size:10px !important;margin-bottom:4px !important}'+
+      '#monLoginOverlay button{height:32px !important;margin-bottom:4px !important}'+
+      '#monLoginClose{height:26px !important;margin-bottom:0 !important}}';
     overlay.appendChild(style);
 
     var modalErrorCode=null, busyMode=null;
@@ -723,12 +739,15 @@
                                              :(en?'Log in':'ログイン');
       createBtn.textContent=busyMode==='create'?(en?'Creating…':'作成中…')
                                                :(en?'Create account':'アカウント作成');
+      recoverBtn.textContent=busyMode==='recover'?(en?'Recovering…':'引き継ぎ中…')
+                                                 :(en?'Recover previous save':'前のセーブを引き継ぐ');
       closeBtn.textContent=en?'Close':'閉じる';
       var busy=!!busyMode;
-      loginBtn.disabled=busy; createBtn.disabled=busy; closeBtn.disabled=busy;
+      loginBtn.disabled=busy; createBtn.disabled=busy; recoverBtn.disabled=busy; closeBtn.disabled=busy;
       nameInput.disabled=busy; idInput.disabled=busy; pwInput.disabled=busy;
       loginBtn.style.opacity=busy?'0.65':'1';
       createBtn.style.opacity=busy?'0.65':'1';
+      recoverBtn.style.opacity=busy?'0.65':'1';
       var msg=modalErrorCode?loginErrorText(modalErrorCode,en):'';
       modalErr.textContent=msg;
       modalErr.style.display=msg?'block':'none';
@@ -752,6 +771,65 @@
       if(e.key==='Escape' && overlay.style.display==='block' && !busyMode) closeModal();
     });
 
+    function recoverFlow(id,displayName,pw){
+      var salt=crypto.getRandomValues(new Uint8Array(16));
+      return deriveKeys(pw,salt).then(function(keys){
+        return api('create',{id:id,name:displayName,salt:b64enc(salt),verifier:keys.verifier})
+          .then(function(data){ return {data:data,keys:keys}; })
+          .catch(function(err){
+            if(!err||err.code!=='id-taken') throw err;
+            return api('salt',{id:id}).then(function(data){
+              return deriveKeys(pw,b64dec(data.salt));
+            }).then(function(loginKeys){
+              return api('login',{id:id,verifier:loginKeys.verifier})
+                .then(function(data){ return {data:data,keys:loginKeys}; });
+            });
+          });
+      }).then(function(result){
+        var data=result.data;
+        session={id:id,name:data.name||displayName||'',token:data.token,exp:data.exp,encKey:result.keys.encKeyRaw};
+        try{ origSet.call(localStorage,SESSION_KEY,JSON.stringify(session)); }catch(e){}
+        gateOpen=true;
+        if(data.save){
+          return decryptBundle(session.encKey,id,data.save)
+            .then(applyCloudSave)
+            .catch(function(){})
+            .then(function(){ return result; });
+        }
+        return api('recover',{id:id,token:data.token,name:displayName})
+          .then(function(res){
+            var candidates=(res&&res.candidates)||[];
+            var chain=Promise.resolve(null);
+            candidates.forEach(function(cand){
+              chain=chain.then(function(found){
+                if(found) return found;
+                return deriveKeys(pw,b64dec(cand.salt)).then(function(oldKeys){
+                  return decryptBundle(oldKeys.encKeyRaw,id,cand.save);
+                }).then(function(bundle){ return bundle; })
+                  .catch(function(){ return null; });
+              });
+            });
+            return chain;
+          })
+          .then(function(bundle){
+            if(!bundle){
+              var err=new Error('recover-none'); err.code='recover-none';
+              throw err;
+            }
+            SAVE_KEYS.forEach(function(k){
+              var c=bundle[k];
+              if(c&&c.ts>localTs(k)){
+                if(c.data==null) origRemove.call(localStorage,k);
+                else origSet.call(localStorage,k,c.data);
+                origSet.call(localStorage,tsKey(k),String(c.ts));
+              }
+              pending[k]=1;
+            });
+            return flush();
+          })
+          .then(function(){ return result; });
+      });
+    }
     function submit(mode){
       if(busyMode) return;
       var id=idInput.value.trim().toLowerCase();
@@ -769,14 +847,16 @@
         modalErrorCode='invalid-credentials'; renderModal(); return;
       }
       var displayName=nameInput.value.trim();
-      if(mode==='create' && (Array.from(displayName).length<1 ||
+      if((mode==='create'||mode==='recover') && (Array.from(displayName).length<1 ||
           Array.from(displayName).length>10 || /[\u0000-\u001f\u007f]/.test(displayName))){
         modalErrorCode='invalid-name'; renderModal(); return;
       }
       busyMode=mode; modalErrorCode=null; signingIn=true;
       renderModal(); render();
       var flow;
-      if(mode==='create'){
+      if(mode==='recover'){
+        flow=recoverFlow(id,displayName,pw);
+      }else if(mode==='create'){
         var salt=crypto.getRandomValues(new Uint8Array(16));
         flow=deriveKeys(pw,salt).then(function(keys){
           return api('create',{id:id,name:displayName,salt:b64enc(salt),verifier:keys.verifier})
@@ -803,7 +883,7 @@
         }else if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
                               
           SAVE_KEYS.forEach(function(k){ pending[k]=1; });
-          flush();
+          flush().catch(function(){});
         }
       }).catch(function(err){
         signingIn=false; busyMode=null;
@@ -813,6 +893,7 @@
     }
     loginBtn.onclick=function(){ submit('login'); };
     createBtn.onclick=function(){ submit('create'); };
+    recoverBtn.onclick=function(){ submit('recover'); };
     [nameInput,idInput,pwInput].forEach(function(i){
       i.addEventListener('keydown',function(e){
         if(e.key==='Enter'){ e.preventDefault(); submit('login'); }

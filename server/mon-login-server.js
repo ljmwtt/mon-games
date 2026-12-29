@@ -1,5 +1,3 @@
-                                                             
-                                                                                   
    
                                          
   
@@ -25,17 +23,33 @@
   
                                       
                       
+  
+                                                  
+                                    
+                                      
+                                    
+  
+                                         
+                                              
+                                         
+                  
    
 
 var FOLDER_NAME = 'mon-games-saves';
-var TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;  
-var MAX_CREATES_PER_DAY = 50;  
-var LOCK_RETRY_MS = 60 * 1000;  
+var TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;                
+var MAX_CREATES_PER_DAY = 50;                          
+var LOCK_RETRY_MS = 60 * 1000;                      
 var MAX_FAILS = 5;
-var FAIL_WINDOW_SEC = 900;  
-var MAX_CIPHERTEXT_LEN = 65536;  
+var FAIL_WINDOW_SEC = 900;       
+var MAX_CIPHERTEXT_LEN = 65536;             
 var ID_RE = /^[a-z0-9_-]{3,20}$/;
 var B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
+var SECRET_BACKUP_NAME = 'mon-secret-backup.json';
+                                                    
+var RECOVER_CUTOFF_MS = Date.UTC(2026, 11, 29, 2, 30, 0);
+                                         
+var RECOVER_UNTIL_MS = Date.UTC(2027, 2, 31, 15, 0, 0);
+var RECOVER_MAX_CANDIDATES = 20;
 
 function handleRequest(e) {
   try {
@@ -47,6 +61,7 @@ function handleRequest(e) {
     if (action === 'fetch') return reply(handleFetch(req));
     if (action === 'save') return reply(handleSave(req));
     if (action === 'logout') return reply(handleLogout(req));
+    if (action === 'recover') return reply(handleRecover(req));
     return reply({ ok: false, error: 'unknown-action' });
   } catch (err) {
     return reply({ ok: false, error: 'server' });
@@ -59,19 +74,83 @@ function reply(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
+var cachedSecret = null;
+var secretBackupChecked = false;
+
 function secret() {
+  if (cachedSecret) return cachedSecret;
   var props = PropertiesService.getScriptProperties();
   var s = props.getProperty('MON_SECRET');
-  if (s && s.length >= 32) return s;
+  if (s && s.length >= 32) {
+    cachedSecret = s;
+    ensureSecretBackup(s);
+    return s;
+  }
   return withLock(function () {
     s = props.getProperty('MON_SECRET');
-    if (s && s.length >= 32) return s;
+    if (s && s.length >= 32) {
+      cachedSecret = s;
+      ensureSecretBackup(s);
+      return s;
+    }
+                                     
+    var restored = readSecretBackup();
+    if (restored) {
+      props.setProperty('MON_SECRET', restored);
+      cachedSecret = restored;
+      secretBackupChecked = true;
+      return restored;
+    }
     var generated = sha256Hex(
       Utilities.getUuid() + '|' + Utilities.getUuid() + '|' +
       Utilities.getUuid() + '|' + Date.now());
     props.setProperty('MON_SECRET', generated);
+    cachedSecret = generated;
+    writeSecretBackup(generated);
     return generated;
   });
+}
+
+                                      
+function ensureSecretBackup(s) {
+  if (secretBackupChecked) return;
+  secretBackupChecked = true;
+  try {
+    if (!findNamedFile(SECRET_BACKUP_NAME)) writeSecretBackup(s);
+  } catch (e) {                     }
+}
+
+function readSecretBackup() {
+  try {
+    var file = findNamedFile(SECRET_BACKUP_NAME);
+    if (!file) return null;
+    var data = JSON.parse(downloadAccountText(file.id));
+    if (data && typeof data.secret === 'string' && data.secret.length >= 32) {
+      return data.secret;
+    }
+  } catch (e) {                       }
+  return null;
+}
+
+function writeSecretBackup(s) {
+  try {
+    var folderId = getFolderId();
+    var blob = Utilities.newBlob(
+      JSON.stringify({ v: 1, secret: s }), 'text/plain', SECRET_BACKUP_NAME);
+    var existing = findNamedFile(SECRET_BACKUP_NAME);
+    if (existing) {
+      Drive.Files.update(
+        { name: SECRET_BACKUP_NAME, mimeType: 'text/plain' },
+        existing.id, blob, { fields: 'id' });
+    } else {
+      Drive.Files.create({
+        name: SECRET_BACKUP_NAME,
+        mimeType: 'text/plain',
+        parents: [folderId]
+      }, blob, { fields: 'id' });
+    }
+    secretBackupChecked = true;
+  } catch (e) {                     }
 }
 
 function hex(bytes) {
@@ -224,6 +303,29 @@ function findAccountFile(id) {
   return null;
 }
 
+                                 
+function findNamedFile(name) {
+  var folderId = getFolderId();
+  var query = "'" + escapeDriveQueryValue(folderId) + "' in parents" +
+    " and name = '" + escapeDriveQueryValue(name) + "'" +
+    " and mimeType = 'text/plain' and trashed = false";
+  var result = Drive.Files.list({
+    q: query,
+    spaces: 'drive',
+    pageSize: 2,
+    fields: 'files(id,name,mimeType,parents)'
+  });
+  var files = result && result.files ? result.files : [];
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    if (file && file.id && file.name === name &&
+        file.parents && file.parents.indexOf(folderId) !== -1) {
+      return file;
+    }
+  }
+  return null;
+}
+
 function downloadAccountText(fileId) {
   if (!/^[A-Za-z0-9_-]+$/.test(fileId)) throw new Error('invalid file id');
   var response = UrlFetchApp.fetch(
@@ -297,7 +399,9 @@ function clearFails(id) {
   CacheService.getScriptCache().remove(failKey(id));
 }
 
-                            
+                       
+                           
+                                        
 function createCountKey() {
   return 'creates_' +
     Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
@@ -305,19 +409,22 @@ function createCountKey() {
 
 function createLimitReached() {
   var count = Number(
-    PropertiesService.getScriptProperties().getProperty(createCountKey()) || 0);
+    CacheService.getScriptCache().get(createCountKey()) || 0);
   return count >= MAX_CREATES_PER_DAY;
 }
 
 function recordCreate() {
-  var props = PropertiesService.getScriptProperties();
+  var cache = CacheService.getScriptCache();
   var key = createCountKey();
-  var count = Number(props.getProperty(key) || 0) + 1;
-  props.setProperty(key, String(count));
-                            
-  var yesterday = 'creates_' + Utilities.formatDate(
-    new Date(Date.now() - 24 * 60 * 60 * 1000), 'Asia/Tokyo', 'yyyyMMdd');
-  if (yesterday !== key) props.deleteProperty(yesterday);
+  var count = Number(cache.get(key) || 0) + 1;
+  try { cache.put(key, String(count), 21600); } catch (e) {                }
+                              
+  try {
+    var props = PropertiesService.getScriptProperties();
+    props.deleteProperty(key);
+    props.deleteProperty('creates_' + Utilities.formatDate(
+      new Date(Date.now() - 24 * 60 * 60 * 1000), 'Asia/Tokyo', 'yyyyMMdd'));
+  } catch (e) {                     }
 }
 
                       
@@ -344,13 +451,13 @@ function handleSalt(req) {
   if (cached) return { ok: true, salt: cached };
   var account = readAccount(req.id);
   if (account && account.salt) {
-    cacheSalt(req.id, account.salt, 21600);  
+    cacheSalt(req.id, account.salt, 21600);       
     return { ok: true, salt: account.salt };
   }
   var fake = Utilities.base64Encode(
     Utilities.computeHmacSha256Signature('salt|' + req.id, secret())
       .slice(0, 16));
-  cacheSalt(req.id, fake, 300);  
+  cacheSalt(req.id, fake, 300);        
   return { ok: true, salt: fake };
 }
 
@@ -491,5 +598,105 @@ function handleLogout(req) {
     account.tokenExp = 0;
     writeAccount(req.id, account);
     return { ok: true };
+  });
+}
+
+                   
+                                
+                                
+                                
+                           
+                                   
+                                
+                           
+                                          
+                          
+                                 
+function recoverRateLimited(id) {
+  var cache = CacheService.getScriptCache();
+  var key = 'recover_' + hmacHex('recover|' + id).slice(0, 40);
+  var now = Date.now();
+  var state = { n: 0, first: now };
+  try {
+    var raw = cache.get(key);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      if (parsed && typeof parsed.n === 'number' &&
+          now - Number(parsed.first || 0) < 60 * 60 * 1000) {
+        state = { n: parsed.n, first: Number(parsed.first) };
+      }
+    }
+  } catch (e) {                   }
+  if (state.n >= 5) return true;
+  state.n += 1;
+  try { cache.put(key, JSON.stringify(state), 3600); } catch (e) {                }
+                     
+  var globalKey = 'recover_all_' +
+    Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
+  var total = Number(cache.get(globalKey) || 0);
+  if (total >= 100) return true;
+  try { cache.put(globalKey, String(total + 1), 21600); } catch (e) {                }
+  return false;
+}
+
+function handleRecover(req) {
+  if (Date.now() >= RECOVER_UNTIL_MS) {
+    return { ok: false, error: 'recover-closed' };
+  }
+  if (!validName(req.name)) return { ok: false, error: 'invalid-name' };
+  var wantedName = req.name.trim();
+  return withLock(function () {
+    var account = checkToken(req);
+    if (!account) return { ok: false, error: 'invalid-session' };
+    if (recoverRateLimited(req.id)) return { ok: false, error: 'too-many' };
+    var folderId = getFolderId();
+    var currentName = fileNameFor(req.id);
+    var query = "'" + escapeDriveQueryValue(folderId) + "' in parents" +
+      " and mimeType = 'text/plain' and trashed = false";
+    var candidates = [];
+    var pageToken = null;
+    var scanned = 0;
+    for (var page = 0; page < 5; page++) {
+      var options = {
+        q: query,
+        spaces: 'drive',
+        pageSize: 100,
+        fields: 'nextPageToken,files(id,name,mimeType,parents,createdTime)'
+      };
+      if (pageToken) options.pageToken = pageToken;
+      var result = Drive.Files.list(options);
+      var files = result && result.files ? result.files : [];
+      for (var i = 0; i < files.length; i++) {
+        var file = files[i];
+        if (!file || !file.id || file.name === currentName ||
+            file.name === SECRET_BACKUP_NAME) continue;
+        if (!file.parents || file.parents.indexOf(folderId) === -1) continue;
+        var created = Date.parse(file.createdTime || '');
+        if (!(created < RECOVER_CUTOFF_MS)) continue;
+        if (++scanned > 200) break;
+        var old;
+        try {
+          old = JSON.parse(downloadAccountText(file.id));
+        } catch (e) { continue; }
+        if (!old || old.name !== wantedName) continue;
+        if (!validB64(old.salt, 16, 64)) continue;
+        if (!old.save || !validB64(old.save.ciphertext, 16, MAX_CIPHERTEXT_LEN) ||
+            !validB64(old.save.iv, 12, 32) ||
+            typeof old.save.ts !== 'number') continue;
+        candidates.push({
+          salt: old.salt,
+          save: {
+            ciphertext: old.save.ciphertext,
+            iv: old.save.iv,
+            ts: old.save.ts
+          }
+        });
+        if (candidates.length >= RECOVER_MAX_CANDIDATES) break;
+      }
+      if (candidates.length >= RECOVER_MAX_CANDIDATES || scanned > 200) break;
+      pageToken = result && result.nextPageToken ? result.nextPageToken : null;
+      if (!pageToken) break;
+    }
+    return { ok: true, candidates: candidates };
   });
 }
