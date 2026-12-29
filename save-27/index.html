@@ -18,7 +18,7 @@ a{color:#7fd4f7}
 <h1>セーブ書き換え</h1>
 <p id="msg">確認しています…</p>
 <button id="apply" type="button" disabled>2-7までクリアにする</button>
-<p><a href="../super-mon-world/">スーパーモンワールドを開く</a></p>
+<p><a id="gameLink" href="../super-mon-world/">スーパーモンワールドを開く</a></p>
 </main>
 <script>
 "use strict";
@@ -84,9 +84,22 @@ btn.addEventListener("click",function(){
       var ts=Math.max(now,bundle["ayumon-save-v1"].ts||0);
       return api("save",{id:session.id,token:session.token,save:{ciphertext:b64enc(ct),iv:b64enc(iv),ts:ts}});
     }).then(function(){
-      localStorage.setItem("super-mon-world-save-v1",bundle["super-mon-world-save-v1"].data);
-      localStorage.setItem("super-mon-world-save-v1:ts",String(now));
-      msg.textContent="できました。2-7までクリア、3-1が開いた状態です。";
+      return api("fetch",{id:session.id,token:session.token});
+    }).then(function(data){
+      if(!data.save)throw new Error("save-not-found");
+      return importKey(session.encKey).then(function(key){
+        return crypto.subtle.decrypt({name:"AES-GCM",iv:b64dec(data.save.iv),additionalData:new TextEncoder().encode(session.id)},key,b64dec(data.save.ciphertext));
+      });
+    }).then(function(pt){
+      var check=JSON.parse(new TextDecoder().decode(pt))||{};
+      var entry=check["super-mon-world-save-v1"];
+      var got=entry&&entry.data?JSON.parse(entry.data):null;
+      if(!got||!Array.isArray(got.cleared)||!got.cleared[10])throw new Error("verify-failed");
+      localStorage.setItem("super-mon-world-save-v1",entry.data);
+      localStorage.setItem("super-mon-world-save-v1:ts",String(entry.ts||now));
+      try{sessionStorage.removeItem("mon-drive-reloaded");}catch(e){}
+      document.getElementById("gameLink").href="../super-mon-world/?v="+Date.now();
+      msg.textContent="できました。保存を確認しました。2-7までクリア、3-1が開いた状態です。下のリンクから開いてください。";
     });
   }).catch(function(e){
     msg.textContent="できませんでした（"+(e&&e.message?e.message:"error")+"）。ログインし直してから、もう一度試してください。";
