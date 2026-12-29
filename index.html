@@ -762,39 +762,6 @@
       if(e.key==='Escape' && overlay.style.display==='block' && !busyMode) closeModal();
     });
 
-    function legacyLogin(id,pw){
-      return api('legacy-salts',{id:id}).then(function(res){
-        var candidates=(res&&res.candidates)||[];
-        var chain=Promise.resolve(null);
-        candidates.forEach(function(cand){
-          chain=chain.then(function(found){
-            if(found) return found;
-            return deriveKeys(pw,b64dec(cand.salt)).then(function(keys){
-              return api('legacy-login',{id:id,ref:cand.ref,trial:res.trial,
-                  verifier:keys.verifier,encKey:keys.encKeyRaw})
-                .then(function(data){ return {data:data,keys:keys}; })
-                .catch(function(err){
-                  if(err&&err.code==='invalid-credentials') return null;
-                  throw err;
-                });
-            });
-          });
-        });
-        return chain;
-      }).then(function(result){
-        if(!result){
-          var err=new Error('invalid-credentials');
-          err.code='invalid-credentials'; throw err;
-        }
-        return result;
-      }).catch(function(err){
-        if(err&&err.code==='too-many'){
-          var e2=new Error('invalid-credentials');
-          e2.code='invalid-credentials'; throw e2;
-        }
-        throw err;
-      });
-    }
     function submit(mode){
       if(busyMode) return;
       var id=idInput.value.trim().toLowerCase();
@@ -831,9 +798,6 @@
         }).then(function(keys){
           return api('login',{id:id,verifier:keys.verifier})
             .then(function(data){ return {data:data,keys:keys}; });
-        }).catch(function(err){
-          if(!err||err.code!=='invalid-credentials') throw err;
-          return legacyLogin(id,pw);
         });
       }
       flow.then(function(result){
