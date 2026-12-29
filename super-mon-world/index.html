@@ -11279,6 +11279,18 @@ function drawTownMap(){
   ctx.fillStyle='#a85a38';
   ctx.beginPath(); ctx.moveTo(642,168); ctx.lineTo(688,194); ctx.lineTo(642,194);
   ctx.closePath(); ctx.fill();
+  drawGearShape(642,182,9,frame*0.01,'#d9a83c','rgba(70,50,26,0.75)');
+  ctx.fillStyle='#5d3a22';
+  ctx.beginPath(); ctx.moveTo(630,238); ctx.lineTo(630,212);
+  ctx.quadraticCurveTo(642,202,654,212); ctx.lineTo(654,238);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#e6d7b8'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(630,238); ctx.lineTo(630,212);
+  ctx.quadraticCurveTo(642,202,654,212); ctx.lineTo(654,238); ctx.stroke();
+  ctx.strokeStyle='#2e1c10'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(642,206); ctx.lineTo(642,238); ctx.stroke();
+  R(630,220,24,5,'#3a3f52');
+  circle(637,229,2.8,'#e8c15a'); circle(647,229,2.8,'#e8c15a');
   for(var mst=0;mst<7;mst++){
     var msx=584+mst*8, msy=234-(mst+1)*6;
     R(msx,msy,9,234-msy,'#e6d9bc');
