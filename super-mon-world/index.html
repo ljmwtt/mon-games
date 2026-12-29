@@ -2713,8 +2713,7 @@ function buildCourse13(){
     {key:'down',x0:79,x1:80,feet:9,toX:233.5,toFeet:7},
     {key:'up',x0:233,x1:234.6,feet:7,toX:80.6,toFeet:10},
     {key:'up',x0:245,x1:247,feet:11,toX:248.7,toFeet:11},
-    {key:'up',x0:248,x1:249.7,feet:11,toX:245.3,toFeet:11},
-    {key:'up',x0:268.4,x1:270.6,feet:11,toX:94.5,toFeet:11}
+    {key:'up',x0:248,x1:249.7,feet:11,toX:245.3,toFeet:11}
   ];
   blocks(98,8,'F'); blocks(102,8,'R'); walker(104); blocks(108,7,'==='); coinRow(108,6,3);
   blocks(114,8,'?'); turtle(121); coinRow(112,9,5);
@@ -6701,18 +6700,6 @@ function drawHouseAlleyBackground(){
     ctx.quadraticCurveTo(ddx+20,floorY-68,ddx+36,floorY-56);
     ctx.lineTo(ddx+36,floorY); ctx.closePath(); ctx.fill();
     circle(ddx+10,floorY-30,3.2,'#c9a86a');
-    var ex=wx(268.7);
-    ctx.fillStyle='#0e1018'; ctx.beginPath();
-    ctx.moveTo(ex,floorY); ctx.lineTo(ex,floorY-84);
-    ctx.quadraticCurveTo(ex+26,floorY-104,ex+52,floorY-84);
-    ctx.lineTo(ex+52,floorY); ctx.closePath(); ctx.fill();
-    var eg=ctx.createLinearGradient(0,floorY-96,0,floorY);
-    eg.addColorStop(0,'#57a8e0'); eg.addColorStop(0.7,'#a5d4f2'); eg.addColorStop(1,'#3f9db8');
-    ctx.fillStyle=eg; ctx.beginPath();
-    ctx.moveTo(ex+7,floorY); ctx.lineTo(ex+7,floorY-82);
-    ctx.quadraticCurveTo(ex+26,floorY-97,ex+45,floorY-82);
-    ctx.lineTo(ex+45,floorY); ctx.closePath(); ctx.fill();
-    ctx.globalAlpha=0.35; circle(ex+26,floorY-44,40,'#ffe0bd'); ctx.globalAlpha=1;
      
     R(wx(256.2),floorY-26,26,26,'#4a3a26'); R(wx(256.2),floorY-26,26,5,'#5e4a30');
     ctx.strokeStyle='#2e2114'; ctx.lineWidth=2; ctx.strokeRect(wx(256.2)+1,floorY-25,24,24);
