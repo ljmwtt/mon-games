@@ -2776,6 +2776,7 @@ function setForm(p,form){
   p.w=24;
 }
 var newlyUnlocked=false, newlyRoad=null, newlyStar=false, seasonStarFly=null;
+var roadAnim=null, pendingRoadAnim=null;
 function resetGame(full){
   courseIdx=selectedCourse;
   buildLevel();
@@ -2804,6 +2805,7 @@ function startCourse(idx,keepSession){
   entryBig=courseBigTaken(idx).slice(); attemptCoinLives=0; attemptCoinBlocks=[];
   buildLevel();
   reserve=keepReserve; newlyUnlocked=false; newlyRoad=null;
+  roadAnim=null; pendingRoadAnim=null;
   if(!keepSession) checkpointKeep[idx]=false;
   checkpointHit=!!checkpointKeep[idx];
   if(checkpointHit){
@@ -3689,6 +3691,7 @@ function clearCourse(secret,stay){
   if(stay){ p.vx=0; p.sx=0; }
   p.spinning=false; p.flying=0; dropHeld(); stopMusicNotes();
   secretFound=!!secret;
+  pendingRoadAnim=roadAnimIdFor(courseIdx,!!secret);
   sfx('goal');
   save.cleared[courseIdx]=true;
   if(courseIdx===5||courseIdx===6||courseIdx===7||courseIdx===8||courseIdx===9||courseIdx===10){
@@ -5179,6 +5182,9 @@ function update(dt){
     var rdir=(keys.right?1:0)-(keys.left?1:0);
     if(rdir){ riftFace=rdir; riftX=clamp(riftX+rdir*95*dt,178,334); }
     return;
+  }
+  if(state==='title'&&roadAnim&&!roadAnim.sounded&&roadAnimRaw()>=1){
+    roadAnim.sounded=true; sfx('checkpoint');
   }
   if(state==='stage'||state==='title'){
     var menuLoginOv=document.getElementById('monLoginOverlay');
@@ -7924,7 +7930,85 @@ function drawHUD(){
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
 var MAP_NODES_3=[{x:150,y:212},{x:392,y:212}];                          
-var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}];                                                                   
+var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}];
+var ROAD_ANIM_DEFS={
+ '0':{scene:null,origin:{x:58,y:132},dest:1,focus:{x:118,y:150}},
+ '1':{scene:null,origin:{x:178,y:96},dest:2,focus:{x:239,y:150}},
+ '2':{scene:null,origin:{x:300,y:122},dest:3,focus:{x:366,y:150}},
+ '3':{scene:null,origin:{x:432,y:104},dest:null,focus:{x:474,y:150}},
+ '4a':{scene:'outside',origin:{x:150,y:150},dest:5,focus:{x:234,y:180}},
+ '4b':{scene:'outside',origin:{x:150,y:150},dest:6,focus:{x:274,y:140}},
+ '5':{scene:'cave',origin:{x:318,y:182},dest:7,focus:{x:393,y:200}},
+ '6':{scene:'outside',origin:{x:400,y:150},dest:8,focus:{x:414,y:82}},
+ '7':{scene:'cloud',origin:{x:222,y:150},dest:8,focus:{x:304,y:150}},
+ '8a':{scene:'cloud',origin:{x:400,y:150},dest:9,focus:{x:448,y:150}},
+ '8b':{scene:'cloud',origin:{x:400,y:150},dest:null,focus:{x:365,y:108}},
+ '9':{scene:'outside',origin:{x:470,y:38},dest:10,focus:{x:515,y:120}},
+ '10':{scene:'outside',origin:{x:560,y:182},dest:null,focus:{x:675,y:200}},
+ '11':{scene:null,origin:{x:150,y:212},dest:12,focus:{x:271,y:225}}
+};
+function roadAnimIdFor(idx,secret){
+  if(idx===4) return secret?'4a':'4b';
+  if(idx===8) return secret?'8b':'8a';
+  if(idx>=0&&idx<=11) return String(idx);
+  return null;
+}
+function startRoadAnim(){
+  if(!pendingRoadAnim||!ROAD_ANIM_DEFS[pendingRoadAnim]){ pendingRoadAnim=null; return; }
+  roadAnim={id:pendingRoadAnim,t0:performance.now(),delay:300,dur:1700,hold:450,sounded:false};
+  var animScene=ROAD_ANIM_DEFS[pendingRoadAnim].scene;
+  if(animScene==='cloud'){ mapSceneBlend=0; mapCloudBlend=1; }
+  else if(animScene==='cave'){ mapSceneBlend=1; mapCloudBlend=0; }
+  else if(animScene==='outside'){ mapSceneBlend=0; mapCloudBlend=0; }
+  pendingRoadAnim=null;
+}
+function roadAnimRaw(){
+  if(!roadAnim) return null;
+  var el=performance.now()-roadAnim.t0;
+  if(el>roadAnim.delay+roadAnim.dur+roadAnim.hold){ roadAnim=null; return null; }
+  return Math.max(0,Math.min(1,(el-roadAnim.delay)/roadAnim.dur));
+}
+function roadAnimProgress(){
+  var r=roadAnimRaw(); if(r===null) return null;
+  return r<0.5?2*r*r:1-Math.pow(-2*r+2,2)/2;
+}
+function roadAnimActive(){ return roadAnimRaw()!==null; }
+function finishRoadAnim(){ roadAnim=null; }
+function roadSegFrac(id,index,total){
+  if(!roadAnim||roadAnim.id!==id) return null;
+  var pr=roadAnimProgress(); if(pr===null) return null;
+  return Math.max(0,Math.min(1,pr*(total||1)-(index||0)));
+}
+function strokeRoadPartial(seg,frac){
+  if(frac<=0) return;
+  var steps=Math.max(2,Math.ceil(48*frac));
+  ctx.beginPath();
+  for(var i=0;i<=steps;i++){
+    var t=frac*i/steps, u=1-t;
+    var x=u*u*u*seg[0]+3*u*u*t*seg[2]+3*u*t*t*seg[4]+t*t*t*seg[6];
+    var y=u*u*u*seg[1]+3*u*u*t*seg[3]+3*u*t*t*seg[5]+t*t*t*seg[7];
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  }
+  ctx.stroke();
+  if(frac<1){
+    var u2=1-frac;
+    var hx=u2*u2*u2*seg[0]+3*u2*u2*frac*seg[2]+3*u2*frac*frac*seg[4]+frac*frac*frac*seg[6];
+    var hy=u2*u2*u2*seg[1]+3*u2*u2*frac*seg[3]+3*u2*frac*frac*seg[5]+frac*frac*frac*seg[7];
+    ctx.save(); ctx.setLineDash([]);
+    ctx.globalAlpha*=0.35+0.3*Math.sin(frame*0.35);
+    circle(hx,hy,13,'#ffd83d');
+    ctx.globalAlpha*=2.2; circle(hx,hy,5,'#fff3bf');
+    ctx.restore();
+  }
+}
+function roadDestAlpha(i){
+  if(!roadAnim) return 1;
+  var def=ROAD_ANIM_DEFS[roadAnim.id];
+  if(!def||def.dest!==i) return 1;
+  var pr=roadAnimProgress(); if(pr===null) return 1;
+  return Math.max(0,Math.min(1,(pr-0.82)/0.18));
+}
+                                                                   
                                                                  
                                                               
                                                               
@@ -7972,6 +8056,8 @@ function beginCourseMap(){
                                                                   
   if(selectedStage===1&&view.h>view.w)
     zoom*=1-0.09*clamp((sn.x-495)/65,0,1);
+  if(roadAnim&&ROAD_ANIM_DEFS[roadAnim.id]&&roadAnimActive())
+    sn=ROAD_ANIM_DEFS[roadAnim.id].focus;
   var viewW=view.w/zoom, viewH=view.h/zoom;
   function camTarget(fx,fy){
     var xOff=(selectedStage===1&&view.w>view.h)?36:0;
@@ -8603,12 +8689,19 @@ function drawSnowMap(){
                                                       
   var sceneTarget=((COURSES[selectedCourse]&&COURSES[selectedCourse].mapScene==='cave')||
                    selectedCourse===7)&&courseVisible(selectedCourse)?1:0;
-  mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
-  if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
+
                                                                
                                                               
                                                               
-  var cloudTarget=((selectedCourse===8||selectedCourse===9)&&courseVisible(selectedCourse))?1:0;                                           
+  var cloudTarget=((selectedCourse===8||selectedCourse===9)&&courseVisible(selectedCourse))?1:0;
+  if(roadAnim&&ROAD_ANIM_DEFS[roadAnim.id]&&roadAnimActive()){
+    var animScene=ROAD_ANIM_DEFS[roadAnim.id].scene;
+    if(animScene==='cloud'){ sceneTarget=0; cloudTarget=1; }
+    else if(animScene==='cave'){ sceneTarget=1; cloudTarget=0; }
+    else if(animScene==='outside'){ sceneTarget=0; cloudTarget=0; }
+  }                                           
+  mapSceneBlend+=(sceneTarget-mapSceneBlend)*0.07;
+  if(Math.abs(sceneTarget-mapSceneBlend)<0.012) mapSceneBlend=sceneTarget;
   mapCloudBlend+=(cloudTarget-mapCloudBlend)*0.2;
   if(Math.abs(cloudTarget-mapCloudBlend)<0.012) mapCloudBlend=cloudTarget;
   var mc=beginCourseMap();
@@ -8770,24 +8863,31 @@ function drawSnowMap(){
                                                                      
                                                                
                                                                    
-  function snowRoad(open,x1,y1,c1x,c1y,c2x,c2y,x2,y2){
+  function snowRoad(open,x1,y1,c1x,c1y,c2x,c2y,x2,y2,animId,animIndex,animTotal){
+    var frac=animId?roadSegFrac(animId,animIndex||0,animTotal||1):null;
+    var seg=[x1,y1,c1x,c1y,c2x,c2y,x2,y2];
     ctx.lineCap='round'; ctx.setLineDash([2,15]);
     ctx.strokeStyle='rgba(90,70,40,0.55)'; ctx.lineWidth=open?14:9;
-    ctx.beginPath(); ctx.moveTo(x1,y1);
-    ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2); ctx.stroke();
+    if(frac===null){
+      ctx.beginPath(); ctx.moveTo(x1,y1);
+      ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2); ctx.stroke();
+    }else strokeRoadPartial(seg,frac);
     ctx.strokeStyle=open?'#f3d9ae':'rgba(200,215,230,0.55)';
     ctx.lineWidth=open?11:7;
-    ctx.beginPath(); ctx.moveTo(x1,y1);
-    ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
-    ctx.stroke(); ctx.setLineDash([]);
+    if(frac===null){
+      ctx.beginPath(); ctx.moveTo(x1,y1);
+      ctx.bezierCurveTo(c1x,c1y,c2x,c2y,x2,y2);
+      ctx.stroke();
+    }else strokeRoadPartial(seg,frac);
+    ctx.setLineDash([]);
   }
   var outsideAlpha=Math.max(0,1-mapSceneBlend-mapCloudBlend);
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(exitOpen('b')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y-8,252,116,330,132,
-           MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2);
+           MAP_NODES_2[2].x-16,MAP_NODES_2[2].y-2,'4b');
                                                                 
                                                           
-  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,420,90,422,56,424,28);
+  if(save.cleared[6]) snowRoad(true,MAP_NODES_2[2].x+4,MAP_NODES_2[2].y-16,420,90,422,56,424,28,'6');
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapCloudBlend;
   if(save.cleared[6]){
@@ -8796,16 +8896,16 @@ function drawSnowMap(){
                                                              
                                                               
                                  
-    snowRoad(true,110,440,120,300,190,180,222,150);
+    snowRoad(true,110,440,120,300,190,180,222,150,'6');
                                                                  
                                         
-    snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y);
+    snowRoad(!!save.cleared[7],222,150,320,146,400,148,MAP_NODES_2[4].x-14,MAP_NODES_2[4].y,'7');
                                                                
                                                             
                                                                  
                            
     if(exitOpen('a',8))
-      snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,448,146,474,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y);
+      snowRoad(true,MAP_NODES_2[4].x+14,MAP_NODES_2[4].y,448,146,474,148,MAP_NODES_2[5].x-14,MAP_NODES_2[5].y,'8a');
                                                                   
                                                                   
                                                                   
@@ -8813,7 +8913,7 @@ function drawSnowMap(){
                 
     if(riftOpen())
       snowRoad(true,MAP_NODES_2[4].x,MAP_NODES_2[4].y-14,
-               385,108,352,88,RIFT_POS.x,RIFT_POS.y+8);
+               385,108,352,88,RIFT_POS.x,RIFT_POS.y+8,'8b');
     if(save.cleared[9])
       snowRoad(true,ROAD_67_TOP[0],ROAD_67_TOP[1],ROAD_67_TOP[2],ROAD_67_TOP[3],
                ROAD_67_TOP[4],ROAD_67_TOP[5],ROAD_67_TOP[6],ROAD_67_TOP[7]);                                                                
@@ -8844,7 +8944,7 @@ function drawSnowMap(){
   ctx.restore();
   ctx.save(); ctx.globalAlpha=Math.max(outsideAlpha,mapSceneBlend);
   if(exitOpen('a')) snowRoad(true,MAP_NODES_2[0].x+14,MAP_NODES_2[0].y+16,238,198,282,196,
-           MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8);
+           MAP_NODES_2[1].x-14,MAP_NODES_2[1].y+8,'4a');
   ctx.restore();
                                                               
                                                               
@@ -8938,18 +9038,18 @@ function drawSnowMap(){
   ctx.save(); ctx.globalAlpha=outsideAlpha;
   if(save.cleared[9]){
     snowRoad(true,ROAD_67_GROUND[0],ROAD_67_GROUND[1],ROAD_67_GROUND[2],ROAD_67_GROUND[3],
-             ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
+             ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7],'9',0,2);
     snowRoad(true,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],
-             ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
+             ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7],'9',1,2);
                                                                     
     if(save.cleared[10])
-      snowRoad(true,560,196,640,224,710,224,790,206);
+      snowRoad(true,560,196,640,224,710,224,790,206,'10');
   }
   ctx.restore();
   ctx.save(); ctx.globalAlpha=mapSceneBlend;
   if(save.cleared[5]){
     snowRoad(true,MAP_NODES_2[1].x+16,MAP_NODES_2[1].y+10,396,208,436,220,
-             MAP_NODES_2[3].x-16,MAP_NODES_2[3].y);
+             MAP_NODES_2[3].x-16,MAP_NODES_2[3].y,'5');
   }
   ctx.restore();
                                                               
@@ -8963,6 +9063,7 @@ function drawSnowMap(){
       :COURSES[i].mapScene==='lake'?mapSceneBlend
       :COURSES[i].mapScene==='cloud'?mapCloudBlend
       :outsideAlpha;
+    ctx.globalAlpha*=roadDestAlpha(i);
     if(ctx.globalAlpha<0.02){ ctx.restore(); return; }
     var locked=courseLocked(i), cleared=!!save.cleared[i];
     if(i===selectedCourse&&!mapRift){
@@ -9111,15 +9212,20 @@ function drawTownMap(){
   ctx.bezierCurveTo(50,240,96,226,MAP_NODES_3[0].x,MAP_NODES_3[0].y+18);
   ctx.stroke();
   if(save.cleared[11]){
-    ctx.beginPath(); ctx.moveTo(MAP_NODES_3[0].x,MAP_NODES_3[0].y+18);
-    ctx.bezierCurveTo(240,240,330,240,MAP_NODES_3[1].x,MAP_NODES_3[1].y+18);
-    ctx.stroke();
+    var townSeg=[MAP_NODES_3[0].x,MAP_NODES_3[0].y+18,240,240,330,240,MAP_NODES_3[1].x,MAP_NODES_3[1].y+18];
+    var townFrac=roadSegFrac('11',0,1);
+    if(townFrac===null){
+      ctx.beginPath(); ctx.moveTo(townSeg[0],townSeg[1]);
+      ctx.bezierCurveTo(townSeg[2],townSeg[3],townSeg[4],townSeg[5],townSeg[6],townSeg[7]);
+      ctx.stroke();
+    }else strokeRoadPartial(townSeg,townFrac);
   }
   ctx.setLineDash([]);
                 
   MAP_NODES_3.forEach(function(n,ni){
   var i=11+ni;
   if(!courseVisible(i)) return;
+  ctx.save(); ctx.globalAlpha*=roadDestAlpha(i);
   var locked=courseLocked(i), cleared=!!save.cleared[i];
   if(i===selectedCourse){
     var pulse=21+Math.sin(frame*0.14)*2.5;
@@ -9153,6 +9259,7 @@ function drawTownMap(){
     ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif';
     ctx.fillText('鍵',n.x-14,n.y-10.5);
   }
+  ctx.restore();
   });
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
@@ -9240,21 +9347,32 @@ function drawTitle(){
   R(-800,196,2600,500,'#37b24d'); R(-800,196,2600,8,'#69db7c');
                                                
   ctx.strokeStyle='#f3d9ae'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
-  ctx.beginPath(); ctx.moveTo(MAP_NODES[0].x,MAP_NODES[0].y+14);
-  ctx.bezierCurveTo(110,196,130,196,MAP_NODES[1].x,MAP_NODES[1].y+40);
-  ctx.bezierCurveTo(228,196,252,196,MAP_NODES[2].x,MAP_NODES[2].y+18);
-  ctx.bezierCurveTo(352,196,388,196,MAP_NODES[3].x,MAP_NODES[3].y+38);
-  ctx.stroke();
+  [[MAP_NODES[0].x,MAP_NODES[0].y+14,110,196,130,196,MAP_NODES[1].x,MAP_NODES[1].y+40,'0'],
+   [MAP_NODES[1].x,MAP_NODES[1].y+40,228,196,252,196,MAP_NODES[2].x,MAP_NODES[2].y+18,'1'],
+   [MAP_NODES[2].x,MAP_NODES[2].y+18,352,196,388,196,MAP_NODES[3].x,MAP_NODES[3].y+38,'2']
+  ].forEach(function(hseg){
+    var hfrac=roadSegFrac(hseg[8],0,1);
+    if(hfrac===null){
+      ctx.beginPath(); ctx.moveTo(hseg[0],hseg[1]);
+      ctx.bezierCurveTo(hseg[2],hseg[3],hseg[4],hseg[5],hseg[6],hseg[7]);
+      ctx.stroke();
+    }else strokeRoadPartial(hseg,hfrac);
+  });
                                                                
   if(save.cleared[3]){
-    ctx.beginPath(); ctx.moveTo(MAP_NODES[3].x+16,MAP_NODES[3].y+38);
-    ctx.bezierCurveTo(478,196,496,190,516,182);
-    ctx.stroke();
+    var exitSeg=[MAP_NODES[3].x+16,MAP_NODES[3].y+38,478,196,496,190,516,182];
+    var exitFrac=roadSegFrac('3',0,1);
+    if(exitFrac===null){
+      ctx.beginPath(); ctx.moveTo(exitSeg[0],exitSeg[1]);
+      ctx.bezierCurveTo(exitSeg[2],exitSeg[3],exitSeg[4],exitSeg[5],exitSeg[6],exitSeg[7]);
+      ctx.stroke();
+    }else strokeRoadPartial(exitSeg,exitFrac);
     ctx.setLineDash([]);
   }
   ctx.setLineDash([]);
              
   MAP_NODES.forEach(function(n,i){
+    ctx.save(); ctx.globalAlpha*=roadDestAlpha(i);
     var locked=i>=save.unlocked, cleared=!!save.cleared[i];
     if(i===selectedCourse){
       var pulse=21+Math.sin(frame*0.14)*2.5;
@@ -9288,6 +9406,7 @@ function drawTitle(){
       ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
       ctx.beginPath(); ctx.arc(dotX+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
     }
+    ctx.restore();
   });
                                                                 
   var sn=mapShiroPos();
@@ -9508,6 +9627,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
 }
 function mapShiroPos(){
   var n=mapNodePos(selectedCourse);
+  if(roadAnim&&ROAD_ANIM_DEFS[roadAnim.id]&&roadAnimActive()&&!mapWalk)
+    return {x:ROAD_ANIM_DEFS[roadAnim.id].origin.x,
+            y:ROAD_ANIM_DEFS[roadAnim.id].origin.y,face:1,walking:false};
   if(!mapWalk||mapWalk.to!==selectedCourse){
     if(mapRift&&selectedCourse===8)
       return {x:RIFT_POS.x,y:RIFT_POS.y,face:1,walking:false};
@@ -9606,6 +9728,7 @@ function walkSlopeBoss(down){
                                                                 
                                                                     
 function selectBranch(dir){
+  if(roadAnimActive()){ finishRoadAnim(); return; }
   if(selectedStage!==1){ sfx('bump'); return; }
                                                                 
                                                                 
@@ -10717,6 +10840,7 @@ function drawOpening(){
 }
 
 function showStageSelect(){
+  if(roadAnimActive()){ finishRoadAnim(); return; }
   state='stage'; mapRift=false;
   stageCam=null; stageCtlCorner=''; stagePlaceSig='';
   refreshStageOverlay();
@@ -10736,6 +10860,7 @@ function walkToIceWall(){
   if(state==='title') refreshMapOverlay();
 }
 function selectCourse(i){
+  if(roadAnimActive()){ finishRoadAnim(); return; }
   var fromPos=mapShiroPos(), fromCourse=selectedCourse;
   if(selectedStage===1){
                                                                     
@@ -10873,6 +10998,7 @@ function bigAction(){
     }
     else sfx('bump');
   }else if(state==='title'){
+    if(roadAnimActive()){ finishRoadAnim(); return; }
     if(mapShiroPos().walking) return;
     if(mapRift&&selectedCourse===8) enterRift();
     else if(!courseLocked(selectedCourse)) startCourse(selectedCourse,true);
@@ -10885,7 +11011,8 @@ function bigAction(){
                                                                         
                                                                  
                                                                    
-    showMap(courseIdx===8?8:courseIdx===9?10:(courseIdx>=5?courseIdx:Math.min(courseIdx+1,COURSES.length-1)),'keep');
+    showMap(courseIdx===3?3:courseIdx===8?8:courseIdx===9?10:(courseIdx>=5?courseIdx:Math.min(courseIdx+1,COURSES.length-1)),'keep');
+    startRoadAnim();
   }
 }
 bigBtn.addEventListener('click',bigAction);
@@ -11230,6 +11357,7 @@ window.SHIRO_GAME={
   get snowballs(){return snowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir};});},
   get bossSnowballs(){return bossSnowballs.map(function(b){return {x:b.x,y:b.y,r:b.r,dir:b.dir,vx:b.vx};});},
   get secretFound(){return secretFound;},
+  get roadAnim(){return roadAnim?{id:roadAnim.id,progress:roadAnimProgress()}:null;},
   get boss(){return boss?{hp:boss.hp,phase:boss.phase,mode:boss.mode,x:boss.x,y:boss.y,defeated:boss.defeated,invuln:boss.invuln||0,vx:boss.vx||0,spinDir:boss.spinDir||0,spinAngle:boss.spinAngle||0,gestureT:boss.gestureT||0}:null;},
   get projectileCount(){return projectiles.length;},
   get shockwaveCount(){return shockwaves.length;},
