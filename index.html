@@ -375,6 +375,10 @@
       session=null; gateOpen=false;
       if(renderBtn)renderBtn();
       if(isGamePage() && onTitleScreen()) location.reload();
+      return;
+    }
+    if(isGamePage() && SAVE_KEYS.indexOf(e.key)>=0 && onTitleScreen()){
+      location.reload();
     }
   });
 
@@ -507,8 +511,20 @@
     if(!session) return Promise.resolve();
     if(!Object.keys(pending).length) return Promise.resolve();
     var keys=Object.keys(pending); pending={};
-    return encryptBundle(session.encKey,session.id).then(function(save){
-      return api('save',{id:session.id,token:session.token,save:save});
+    return api('fetch',{id:session.id,token:session.token}).then(function(data){
+      adoptExp(data.exp);
+      if(!data.save) return null;
+      return decryptBundle(session.encKey,session.id,data.save);
+    }).then(function(bundle){
+      if(bundle){
+        var cloudNewer=SAVE_KEYS.some(function(k){
+          return bundle[k] && bundle[k].ts>localTs(k);
+        });
+        if(cloudNewer){ applyCloudSave(bundle); return null; }
+      }
+      return encryptBundle(session.encKey,session.id).then(function(save){
+        return api('save',{id:session.id,token:session.token,save:save});
+      });
     }).then(function(data){
       if(data) adoptExp(data.exp);
     }).catch(function(err){
@@ -519,7 +535,7 @@
   }
                                    
   function applyCloudSave(bundle){
-    var needReload=false, localNewer=false;
+    var needReload=false, localNewer=false, appliedTs=0;
     SAVE_KEYS.forEach(function(k){
       var c=bundle?bundle[k]:null;
       if(!c){ if(rawGet(k)) localNewer=true; return; }
@@ -527,14 +543,15 @@
         if(c.data==null) origRemove.call(localStorage,k);
         else origSet.call(localStorage,k,c.data);
         origSet.call(localStorage,tsKey(k),String(c.ts));
+        if(c.ts>appliedTs) appliedTs=c.ts;
         needReload=true;
       }else if(localTs(k)>c.ts){ localNewer=true; }
     });
     if(localNewer) SAVE_KEYS.forEach(function(k){ pending[k]=1; });
     if(needReload){
       var flag='mon-drive-reloaded';
-      if(!sessionStorage.getItem(flag)){
-        sessionStorage.setItem(flag,'1'); location.reload(); return;
+      if(sessionStorage.getItem(flag)!==String(appliedTs)){
+        sessionStorage.setItem(flag,String(appliedTs)); location.reload(); return;
       }
     }
     if(localNewer) flush().catch(function(){});
@@ -574,7 +591,7 @@
   function onTitleScreen(){
     var t=document.getElementById('title');
     if(t) return t.style.display!=='none';
-    if(typeof window.state!=='undefined') return window.state==='title';
+    if(typeof window.state!=='undefined') return window.state==='title'||window.state==='stage';
     return false;
   }
 
