@@ -9,6 +9,9 @@ body{font-family:sans-serif;margin:0;padding:24px;background:#101820;color:#fff;
 main{max-width:420px;margin:40px auto}
 button{display:block;width:100%;padding:16px;font-size:18px;font-weight:700;border:0;border-radius:999px;background:#ffd83d;color:#222}
 button:disabled{opacity:.5}
+input{display:block;width:100%;box-sizing:border-box;padding:14px;margin:0 0 12px;border:1px solid #46536a;border-radius:10px;background:#0b1220;color:#fff;font-size:16px}
+#loginBox{display:none;margin:0 0 16px}
+#loginBtn{background:#7fd4f7}
 a{color:#7fd4f7}
 #msg{line-height:1.7;min-height:3em}
 </style>
@@ -17,6 +20,11 @@ a{color:#7fd4f7}
 <main>
 <h1>セーブ書き換え</h1>
 <p id="msg">確認しています…</p>
+<div id="loginBox">
+<input id="loginId" type="text" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ID">
+<input id="loginPw" type="password" autocomplete="current-password" placeholder="パスワード">
+<button id="loginBtn" type="button">ログイン</button>
+</div>
 <button id="apply" type="button" disabled>2-7までクリアにする</button>
 <p><a id="gameLink" href="../super-mon-world/">スーパーモンワールドを開く</a></p>
 </main>
@@ -26,6 +34,8 @@ var ENDPOINT="https://script.google.com/macros/s/AKfycbwfNhgXnVkSKk5vTP9Lm3te_sY
 var TOKEN_HASH="b746b942372909538733ccd23247049f928c4a52d998235309b7858eeed6c594";
 var msg=document.getElementById("msg");
 var btn=document.getElementById("apply");
+var loginBox=document.getElementById("loginBox");
+var loginBtn=document.getElementById("loginBtn");
 function b64enc(buf){var b=new Uint8Array(buf),s="";for(var i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s);}
 function b64dec(str){var s=atob(str),b=new Uint8Array(s.length);for(var i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
 function hex(buf){return Array.from(new Uint8Array(buf)).map(function(x){return x.toString(16).padStart(2,"0");}).join("");}
@@ -40,9 +50,50 @@ try{session=JSON.parse(localStorage.getItem("mon-drive-session"));}catch(e){}
 if(!session||!session.id||!session.token||!session.encKey||!(session.exp>Date.now()))session=null;
 crypto.subtle.digest("SHA-256",new TextEncoder().encode(location.hash.slice(1))).then(function(h){
   if(hex(h)!==TOKEN_HASH){msg.textContent="このリンクは使えません。";return;}
-  if(!session){msg.innerHTML="トップでログインしてから、もう一度このリンクを開いてください。<br><a href=\"../\">トップを開く</a>";return;}
+  if(!session){msg.textContent="このページでログインしてください。";loginBox.style.display="block";return;}
+  showReady();
+});
+function deriveKeys(password,saltBytes){
+  var enc=new TextEncoder();
+  return crypto.subtle.importKey("raw",enc.encode(password),"PBKDF2",false,["deriveBits"])
+  .then(function(key){return crypto.subtle.deriveBits({name:"PBKDF2",salt:saltBytes,iterations:210000,hash:"SHA-256"},key,256);})
+  .then(function(master){
+    var m=new Uint8Array(master);
+    function cat(label){var l=enc.encode(label),o=new Uint8Array(m.length+l.length);o.set(m);o.set(l,m.length);return o;}
+    return Promise.all([
+      crypto.subtle.digest("SHA-256",cat("|mon-games verifier v1")),
+      crypto.subtle.digest("SHA-256",cat("|mon-games enc key v1"))
+    ]);
+  }).then(function(parts){return {verifier:b64enc(parts[0]),encKey:b64enc(parts[1])};});
+}
+function showReady(){
+  loginBox.style.display="none";
   msg.textContent=(session.name?session.name+" さんの":"")+"セーブを、2-7までクリアした状態に書き換えます。";
   btn.disabled=false;
+}
+loginBtn.addEventListener("click",function(){
+  var id=document.getElementById("loginId").value.trim().toLowerCase();
+  var pw=document.getElementById("loginPw").value;
+  if(!/^[a-z0-9_-]{3,20}$/.test(id)){msg.textContent="IDは英数字と _ - で3〜20文字です。";return;}
+  if(pw.length<6){msg.textContent="パスワードが違います。";return;}
+  loginBtn.disabled=true;
+  msg.textContent="ログインしています…";
+  api("salt",{id:id}).then(function(data){
+    return deriveKeys(pw,b64dec(data.salt));
+  }).then(function(keys){
+    return api("login",{id:id,verifier:keys.verifier}).then(function(data){
+      session={id:id,name:data.name||"",token:data.token,exp:data.exp,encKey:keys.encKey};
+      try{localStorage.setItem("mon-drive-session",JSON.stringify(session));}catch(e){}
+      document.getElementById("loginPw").value="";
+      showReady();
+    });
+  }).catch(function(e){
+    loginBtn.disabled=false;
+    var code=e&&e.message?e.message:"error";
+    msg.textContent=code==="invalid-credentials"?"IDかパスワードが違います。":
+      code==="too-many"?"試行が多すぎます。1分待ってからもう一度。":
+      "ログインできませんでした（"+code+"）。";
+  });
 });
 function applyCleared(save){
   if(!save||typeof save!=="object"||Array.isArray(save))save={};
