@@ -1152,6 +1152,7 @@ function applyLang(){
   $('nameOk').textContent=lang==='ja'?'これで決定':'Start with this name';
   $('nameCancel').textContent=lang==='ja'?'やめる':'Cancel';
   if(menuOpen)renderMenu();
+  if(shopOpen)renderShop();
   document.title=T[lang].name;
   document.querySelectorAll('#bmenu button').forEach(b=>{
     b.textContent=T[lang].cmd[b.dataset.cmd]+(b.dataset.cmd==='item'?' ×'+hero.herbs:b.dataset.cmd==='spell'?' MP3':'');
