@@ -567,11 +567,6 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
     if(code==='too-many')
       return en?'Too many attempts. Please wait a minute and try again.'
                :'試行が多すぎます。1分待ってからもう一度';
-    if(code==='recover-none')
-      return en?'Previous save not found. Check your ID, name and password.'
-               :'前のセーブが見つかりませんでした。ID・名前・パスワードを確認してください';
-    if(code==='recover-closed')
-      return en?'Save recovery has ended.':'セーブの引き継ぎは終了しました';
     if(code==='server-fetch')
       return en?'Sign-in failed (server-fetch). Please tell the developer.'
                :'ログインできませんでした（server-fetch）。開発者に伝えてください';
@@ -656,7 +651,6 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
     }
     var loginBtn=makeBtn(true); loginBtn.id='monLoginSubmit';
     var createBtn=makeBtn(false); createBtn.id='monLoginCreate';
-    var recoverBtn=makeBtn(false); recoverBtn.id='monLoginRecover';
     var closeBtn=makeBtn(false); closeBtn.id='monLoginClose';
     closeBtn.style.cssText+='height:40px;margin-bottom:0;border-color:transparent;background:transparent;color:#b9c4d8;';
     panel.appendChild(title);
@@ -664,7 +658,7 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
     panel.appendChild(idLabel); panel.appendChild(idInput);
     panel.appendChild(pwLabel); panel.appendChild(pwInput);
     panel.appendChild(modalErr); panel.appendChild(note);
-    panel.appendChild(loginBtn); panel.appendChild(createBtn); panel.appendChild(recoverBtn); panel.appendChild(closeBtn);
+    panel.appendChild(loginBtn); panel.appendChild(createBtn); panel.appendChild(closeBtn);
     overlay.appendChild(panel);
     var style=document.createElement('style');
     style.textContent='@media (max-height:500px){'+
@@ -694,15 +688,12 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
                                              :(en?'Log in':'ログイン');
       createBtn.textContent=busyMode==='create'?(en?'Creating…':'作成中…')
                                                :(en?'Create account':'アカウント作成');
-      recoverBtn.textContent=busyMode==='recover'?(en?'Recovering…':'引き継ぎ中…')
-                                                 :(en?'Recover previous save':'前のセーブを引き継ぐ');
       closeBtn.textContent=en?'Close':'閉じる';
       var busy=!!busyMode;
-      loginBtn.disabled=busy; createBtn.disabled=busy; recoverBtn.disabled=busy; closeBtn.disabled=busy;
+      loginBtn.disabled=busy; createBtn.disabled=busy; closeBtn.disabled=busy;
       nameInput.disabled=busy; idInput.disabled=busy; pwInput.disabled=busy;
       loginBtn.style.opacity=busy?'0.65':'1';
       createBtn.style.opacity=busy?'0.65':'1';
-      recoverBtn.style.opacity=busy?'0.65':'1';
       var msg=modalErrorCode?loginErrorText(modalErrorCode,en):'';
       modalErr.textContent=msg;
       modalErr.style.display=msg?'block':'none';
@@ -726,63 +717,37 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
       if(e.key==='Escape' && overlay.style.display==='block' && !busyMode) closeModal();
     });
 
-    function recoverFlow(id,displayName,pw){
-      var salt=crypto.getRandomValues(new Uint8Array(16));
-      return deriveKeys(pw,salt).then(function(keys){
-        return api('create',{id:id,name:displayName,salt:b64enc(salt),verifier:keys.verifier})
-          .then(function(data){ return {data:data,keys:keys}; })
-          .catch(function(err){
-            if(!err||err.code!=='id-taken') throw err;
-            return api('salt',{id:id}).then(function(data){
-              return deriveKeys(pw,b64dec(data.salt));
-            }).then(function(loginKeys){
-              return api('login',{id:id,verifier:loginKeys.verifier})
-                .then(function(data){ return {data:data,keys:loginKeys}; });
+    function legacyLogin(id,pw){
+      return api('legacy-salts',{id:id}).then(function(res){
+        var candidates=(res&&res.candidates)||[];
+        var chain=Promise.resolve(null);
+        candidates.forEach(function(cand){
+          chain=chain.then(function(found){
+            if(found) return found;
+            return deriveKeys(pw,b64dec(cand.salt)).then(function(keys){
+              return api('legacy-login',{id:id,ref:cand.ref,trial:res.trial,
+                  verifier:keys.verifier,encKey:keys.encKeyRaw})
+                .then(function(data){ return {data:data,keys:keys}; })
+                .catch(function(err){
+                  if(err&&err.code==='invalid-credentials') return null;
+                  throw err;
+                });
             });
           });
+        });
+        return chain;
       }).then(function(result){
-        var data=result.data;
-        session={id:id,name:data.name||displayName||'',token:data.token,exp:data.exp,encKey:result.keys.encKeyRaw};
-        try{ origSet.call(localStorage,SESSION_KEY,JSON.stringify(session)); }catch(e){}
-        gateOpen=true;
-        if(data.save){
-          return decryptBundle(session.encKey,id,data.save)
-            .then(applyCloudSave)
-            .catch(function(){})
-            .then(function(){ return result; });
+        if(!result){
+          var err=new Error('invalid-credentials');
+          err.code='invalid-credentials'; throw err;
         }
-        return api('recover',{id:id,token:data.token,name:displayName})
-          .then(function(res){
-            var candidates=(res&&res.candidates)||[];
-            var chain=Promise.resolve(null);
-            candidates.forEach(function(cand){
-              chain=chain.then(function(found){
-                if(found) return found;
-                return deriveKeys(pw,b64dec(cand.salt)).then(function(oldKeys){
-                  return decryptBundle(oldKeys.encKeyRaw,id,cand.save);
-                }).then(function(bundle){ return bundle; })
-                  .catch(function(){ return null; });
-              });
-            });
-            return chain;
-          })
-          .then(function(bundle){
-            if(!bundle){
-              var err=new Error('recover-none'); err.code='recover-none';
-              throw err;
-            }
-            SAVE_KEYS.forEach(function(k){
-              var c=bundle[k];
-              if(c&&c.ts>localTs(k)){
-                if(c.data==null) origRemove.call(localStorage,k);
-                else origSet.call(localStorage,k,c.data);
-                origSet.call(localStorage,tsKey(k),String(c.ts));
-              }
-              pending[k]=1;
-            });
-            return flush();
-          })
-          .then(function(){ return result; });
+        return result;
+      }).catch(function(err){
+        if(err&&err.code==='too-many'){
+          var e2=new Error('invalid-credentials');
+          e2.code='invalid-credentials'; throw e2;
+        }
+        throw err;
       });
     }
     function submit(mode){
@@ -802,16 +767,14 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
         modalErrorCode='invalid-credentials'; renderModal(); return;
       }
       var displayName=nameInput.value.trim();
-      if((mode==='create'||mode==='recover') && (Array.from(displayName).length<1 ||
+      if(mode==='create' && (Array.from(displayName).length<1 ||
           Array.from(displayName).length>10 || /[\u0000-\u001f\u007f]/.test(displayName))){
         modalErrorCode='invalid-name'; renderModal(); return;
       }
       busyMode=mode; modalErrorCode=null; signingIn=true;
       renderModal(); render();
       var flow;
-      if(mode==='recover'){
-        flow=recoverFlow(id,displayName,pw);
-      }else if(mode==='create'){
+      if(mode==='create'){
         var salt=crypto.getRandomValues(new Uint8Array(16));
         flow=deriveKeys(pw,salt).then(function(keys){
           return api('create',{id:id,name:displayName,salt:b64enc(salt),verifier:keys.verifier})
@@ -823,6 +786,9 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
         }).then(function(keys){
           return api('login',{id:id,verifier:keys.verifier})
             .then(function(data){ return {data:data,keys:keys}; });
+        }).catch(function(err){
+          if(!err||err.code!=='invalid-credentials') throw err;
+          return legacyLogin(id,pw);
         });
       }
       flow.then(function(result){
@@ -848,7 +814,6 @@ body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!importa
     }
     loginBtn.onclick=function(){ submit('login'); };
     createBtn.onclick=function(){ submit('create'); };
-    recoverBtn.onclick=function(){ submit('recover'); };
     [nameInput,idInput,pwInput].forEach(function(i){
       i.addEventListener('keydown',function(e){
         if(e.key==='Enter'){ e.preventDefault(); submit('login'); }

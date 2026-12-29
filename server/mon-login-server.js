@@ -29,10 +29,14 @@
                                       
                                     
   
-                                         
-                                              
-                                         
-                  
+                                    
+                                  
+                                           
+                                          
+                               
+                                     
+                                   
+                                    
    
 
 var FOLDER_NAME = 'mon-games-saves';
@@ -45,11 +49,11 @@ var MAX_CIPHERTEXT_LEN = 65536;
 var ID_RE = /^[a-z0-9_-]{3,20}$/;
 var B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 var SECRET_BACKUP_NAME = 'mon-secret-backup.json';
-                                                    
-var RECOVER_CUTOFF_MS = Date.UTC(2026, 11, 29, 2, 30, 0);
-                                         
-var RECOVER_UNTIL_MS = Date.UTC(2027, 2, 31, 15, 0, 0);
-var RECOVER_MAX_CANDIDATES = 20;
+                                                       
+var LEGACY_CUTOFF_MS = Date.UTC(2026, 11, 29, 2, 30, 0);
+                                            
+var LEGACY_UNTIL_MS = Date.UTC(2027, 2, 31, 15, 0, 0);
+var LEGACY_MAX_CANDIDATES = 20;
 
 function handleRequest(e) {
   try {
@@ -61,7 +65,8 @@ function handleRequest(e) {
     if (action === 'fetch') return reply(handleFetch(req));
     if (action === 'save') return reply(handleSave(req));
     if (action === 'logout') return reply(handleLogout(req));
-    if (action === 'recover') return reply(handleRecover(req));
+    if (action === 'legacy-salts') return reply(handleLegacySalts(req));
+    if (action === 'legacy-login') return reply(handleLegacyLogin(req));
     return reply({ ok: false, error: 'unknown-action' });
   } catch (err) {
     return reply({ ok: false, error: 'server' });
@@ -601,20 +606,22 @@ function handleLogout(req) {
   });
 }
 
-                   
+                            
                                 
+                                  
+                            
+                               
                                 
-                                
-                           
-                                   
-                                
-                           
-                                          
-                          
+                                  
+                               
                                  
-function recoverRateLimited(id) {
+                                  
+                        
+                                         
+                     
+function legacyRateLimited(id) {
   var cache = CacheService.getScriptCache();
-  var key = 'recover_' + hmacHex('recover|' + id).slice(0, 40);
+  var key = 'legacy_' + hmacHex('legacy|' + id).slice(0, 40);
   var now = Date.now();
   var state = { n: 0, first: now };
   try {
@@ -631,7 +638,7 @@ function recoverRateLimited(id) {
   state.n += 1;
   try { cache.put(key, JSON.stringify(state), 3600); } catch (e) {                }
                      
-  var globalKey = 'recover_all_' +
+  var globalKey = 'legacy_all_' +
     Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
   var total = Number(cache.get(globalKey) || 0);
   if (total >= 100) return true;
@@ -639,64 +646,299 @@ function recoverRateLimited(id) {
   return false;
 }
 
-function handleRecover(req) {
-  if (Date.now() >= RECOVER_UNTIL_MS) {
-    return { ok: false, error: 'recover-closed' };
-  }
-  if (!validName(req.name)) return { ok: false, error: 'invalid-name' };
-  var wantedName = req.name.trim();
-  return withLock(function () {
-    var account = checkToken(req);
-    if (!account) return { ok: false, error: 'invalid-session' };
-    if (recoverRateLimited(req.id)) return { ok: false, error: 'too-many' };
-    var folderId = getFolderId();
-    var currentName = fileNameFor(req.id);
-    var query = "'" + escapeDriveQueryValue(folderId) + "' in parents" +
-      " and mimeType = 'text/plain' and trashed = false";
-    var candidates = [];
-    var pageToken = null;
-    var scanned = 0;
-    for (var page = 0; page < 5; page++) {
-      var options = {
-        q: query,
-        spaces: 'drive',
-        pageSize: 100,
-        fields: 'nextPageToken,files(id,name,mimeType,parents,createdTime)'
-      };
-      if (pageToken) options.pageToken = pageToken;
-      var result = Drive.Files.list(options);
-      var files = result && result.files ? result.files : [];
-      for (var i = 0; i < files.length; i++) {
-        var file = files[i];
-        if (!file || !file.id || file.name === currentName ||
-            file.name === SECRET_BACKUP_NAME) continue;
-        if (!file.parents || file.parents.indexOf(folderId) === -1) continue;
-        var created = Date.parse(file.createdTime || '');
-        if (!(created < RECOVER_CUTOFF_MS)) continue;
-        if (++scanned > 200) break;
-        var old;
-        try {
-          old = JSON.parse(downloadAccountText(file.id));
-        } catch (e) { continue; }
-        if (!old || old.name !== wantedName) continue;
-        if (!validB64(old.salt, 16, 64)) continue;
-        if (!old.save || !validB64(old.save.ciphertext, 16, MAX_CIPHERTEXT_LEN) ||
-            !validB64(old.save.iv, 12, 32) ||
-            typeof old.save.ts !== 'number') continue;
-        candidates.push({
-          salt: old.salt,
-          save: {
-            ciphertext: old.save.ciphertext,
-            iv: old.save.iv,
-            ts: old.save.ts
-          }
-        });
-        if (candidates.length >= RECOVER_MAX_CANDIDATES) break;
-      }
-      if (candidates.length >= RECOVER_MAX_CANDIDATES || scanned > 200) break;
-      pageToken = result && result.nextPageToken ? result.nextPageToken : null;
-      if (!pageToken) break;
+function legacyRef(fileId) {
+  return hmacHex('legacy-file|' + fileId).slice(0, 40);
+}
+
+                                
+function legacyCandidates(id) {
+  var folderId = getFolderId();
+  var currentName = fileNameFor(id);
+  var query = "'" + escapeDriveQueryValue(folderId) + "' in parents" +
+    " and mimeType = 'text/plain' and trashed = false";
+  var candidates = [];
+  var pageToken = null;
+  var scanned = 0;
+  for (var page = 0; page < 5; page++) {
+    var options = {
+      q: query,
+      spaces: 'drive',
+      pageSize: 100,
+      fields: 'nextPageToken,files(id,name,mimeType,parents,createdTime)'
+    };
+    if (pageToken) options.pageToken = pageToken;
+    var result = Drive.Files.list(options);
+    var files = result && result.files ? result.files : [];
+    for (var i = 0; i < files.length; i++) {
+      var file = files[i];
+      if (!file || !file.id || file.name === currentName ||
+          file.name === SECRET_BACKUP_NAME) continue;
+      if (!file.parents || file.parents.indexOf(folderId) === -1) continue;
+      var created = Date.parse(file.createdTime || '');
+      if (!(created < LEGACY_CUTOFF_MS)) continue;
+      if (++scanned > 200) break;
+      var old;
+      try {
+        old = JSON.parse(downloadAccountText(file.id));
+      } catch (e) { continue; }
+      if (!old || !validName(old.name)) continue;
+      if (!validB64(old.salt, 16, 64)) continue;
+      if (!old.save || !validB64(old.save.ciphertext, 16, MAX_CIPHERTEXT_LEN) ||
+          !validB64(old.save.iv, 12, 32) ||
+          typeof old.save.ts !== 'number') continue;
+      candidates.push({ file: file, old: old });
+      if (candidates.length >= LEGACY_MAX_CANDIDATES) break;
     }
-    return { ok: true, candidates: candidates };
+    if (candidates.length >= LEGACY_MAX_CANDIDATES || scanned > 200) break;
+    pageToken = result && result.nextPageToken ? result.nextPageToken : null;
+    if (!pageToken) break;
+  }
+  return candidates;
+}
+
+function handleLegacySalts(req) {
+  if (!validId(req.id)) return { ok: false, error: 'invalid-id' };
+  if (Date.now() >= LEGACY_UNTIL_MS) {
+    return { ok: false, error: 'invalid-credentials' };
+  }
+  return withLock(function () {
+    if (legacyRateLimited(req.id)) return { ok: false, error: 'too-many' };
+    var candidates = legacyCandidates(req.id);
+    if (!candidates.length) {
+      return { ok: true, candidates: [], trial: null };
+    }
+                                      
+    var trial = Utilities.getUuid();
+    try {
+      CacheService.getScriptCache().put(
+        'legacy_trial_' + hmacHex('trial|' + trial).slice(0, 40),
+        JSON.stringify({ id: req.id, left: candidates.length }), 600);
+    } catch (e) {                          }
+    return {
+      ok: true,
+      trial: trial,
+      candidates: candidates.map(function (c) {
+        return { ref: legacyRef(c.file.id), salt: c.old.salt };
+      })
+    };
   });
+}
+
+function handleLegacyLogin(req) {
+  if (!validId(req.id) || !validB64(req.verifier, 32, 64) ||
+      !validB64(req.encKey, 40, 48) ||
+      typeof req.ref !== 'string' || typeof req.trial !== 'string') {
+    return { ok: false, error: 'invalid-credentials' };
+  }
+  if (Date.now() >= LEGACY_UNTIL_MS) {
+    return { ok: false, error: 'invalid-credentials' };
+  }
+  return withLock(function () {
+    var cache = CacheService.getScriptCache();
+    var trialKey = 'legacy_trial_' +
+      hmacHex('trial|' + req.trial).slice(0, 40);
+    var trialState = null;
+    try {
+      var raw = cache.get(trialKey);
+      if (raw) trialState = JSON.parse(raw);
+    } catch (e) { trialState = null; }
+    if (!trialState || trialState.id !== req.id ||
+        !(trialState.left > 0)) {
+      return { ok: false, error: 'invalid-credentials' };
+    }
+    trialState.left -= 1;
+    try {
+      if (trialState.left > 0) {
+        cache.put(trialKey, JSON.stringify(trialState), 600);
+      } else {
+        cache.remove(trialKey);
+      }
+    } catch (e) {                }
+
+    var candidates = legacyCandidates(req.id);
+    var found = null;
+    for (var i = 0; i < candidates.length; i++) {
+      if (constantTimeEqual(legacyRef(candidates[i].file.id), req.ref)) {
+        found = candidates[i];
+        break;
+      }
+    }
+    if (!found) return { ok: false, error: 'invalid-credentials' };
+
+                                 
+    var current = readAccount(req.id);
+    if (current && current.save) {
+      return { ok: false, error: 'invalid-credentials' };
+    }
+
+    var key = b64Bytes(req.encKey);
+    var iv = b64Bytes(found.old.save.iv);
+    var ct = b64Bytes(found.old.save.ciphertext);
+    var aad = [];
+    for (var j = 0; j < req.id.length; j++) aad.push(req.id.charCodeAt(j));
+    if (key.length !== 32 || iv.length !== 12 ||
+        !gcmTagValid(key, iv, aad, ct)) {
+      return { ok: false, error: 'invalid-credentials' };
+    }
+
+    var account = {
+      v: 1,
+      name: found.old.name.trim(),
+      salt: found.old.salt,
+      verifierHash: verifierHash(found.old.salt, req.verifier),
+      tokenHash: null,
+      tokenExp: 0,
+      save: {
+        ciphertext: found.old.save.ciphertext,
+        iv: found.old.save.iv,
+        ts: found.old.save.ts
+      }
+    };
+    var issued = issueToken(account);
+    writeAccount(req.id, account);
+                                         
+    try {
+      Drive.Files.update({ trashed: true }, found.file.id, null,
+        { fields: 'id' });
+    } catch (e) {                       }
+    clearFails(req.id);
+    cacheSalt(req.id, account.salt, 21600);
+    return {
+      ok: true, token: issued.token, exp: issued.exp,
+      name: account.name, save: account.save
+    };
+  });
+}
+
+                              
+                                         
+                 
+function b64Bytes(s) {
+  return Utilities.base64Decode(s).map(function (b) {
+    return b < 0 ? b + 256 : b;
+  });
+}
+
+function gfMul8(a, b) {
+  var p = 0;
+  while (b) {
+    if (b & 1) p ^= a;
+    var hi = a & 0x80;
+    a = (a << 1) & 0xff;
+    if (hi) a ^= 0x1b;
+    b >>= 1;
+  }
+  return p;
+}
+
+var aesSboxCache = null;
+function aesSbox() {
+  if (aesSboxCache) return aesSboxCache;
+  var box = [0x63];
+  for (var i = 1; i < 256; i++) {
+    var inv = 1;
+    for (var j = 1; j < 256; j++) {
+      if (gfMul8(i, j) === 1) { inv = j; break; }
+    }
+    var s = inv;
+    for (var r = 1; r <= 4; r++) {
+      s ^= ((inv << r) | (inv >> (8 - r))) & 0xff;
+    }
+    box[i] = (s ^ 0x63) & 0xff;
+  }
+  aesSboxCache = box;
+  return box;
+}
+
+function aesEncryptBlock(key, block) {
+  var box = aesSbox();
+  var w = key.slice();
+  var rcon = 1;
+  while (w.length < 240) {
+    var temp = w.slice(w.length - 4);
+    if (w.length % 32 === 0) {
+      temp = [box[temp[1]] ^ rcon, box[temp[2]], box[temp[3]], box[temp[0]]];
+      rcon = gfMul8(rcon, 2);
+    } else if (w.length % 32 === 16) {
+      temp = temp.map(function (b) { return box[b]; });
+    }
+    for (var i = 0; i < 4; i++) {
+      w.push(w[w.length - 32] ^ temp[i]);
+    }
+  }
+  var s = block.slice();
+  function addRound(round) {
+    for (var i = 0; i < 16; i++) s[i] ^= w[round * 16 + i];
+  }
+  function subShift() {
+    var t = s.map(function (b) { return box[b]; });
+    for (var r = 0; r < 4; r++) {
+      for (var c = 0; c < 4; c++) {
+        s[r + 4 * c] = t[r + 4 * ((c + r) % 4)];
+      }
+    }
+  }
+  addRound(0);
+  for (var round = 1; round < 14; round++) {
+    subShift();
+    for (var c = 0; c < 4; c++) {
+      var a0 = s[4 * c], a1 = s[4 * c + 1], a2 = s[4 * c + 2], a3 = s[4 * c + 3];
+      s[4 * c]     = gfMul8(a0, 2) ^ gfMul8(a1, 3) ^ a2 ^ a3;
+      s[4 * c + 1] = a0 ^ gfMul8(a1, 2) ^ gfMul8(a2, 3) ^ a3;
+      s[4 * c + 2] = a0 ^ a1 ^ gfMul8(a2, 2) ^ gfMul8(a3, 3);
+      s[4 * c + 3] = gfMul8(a0, 3) ^ a1 ^ a2 ^ gfMul8(a3, 2);
+    }
+    addRound(round);
+  }
+  subShift();
+  addRound(14);
+  return s;
+}
+
+function ghashMul(x, y) {
+  var z = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  var v = y.slice();
+  for (var i = 0; i < 128; i++) {
+    if ((x[i >> 3] >> (7 - (i & 7))) & 1) {
+      for (var j = 0; j < 16; j++) z[j] ^= v[j];
+    }
+    var lsb = v[15] & 1;
+    for (var k = 15; k > 0; k--) {
+      v[k] = (v[k] >> 1) | ((v[k - 1] & 1) << 7);
+    }
+    v[0] >>= 1;
+    if (lsb) v[0] ^= 0xe1;
+  }
+  return z;
+}
+
+function gcmTagValid(key, iv, aad, ctWithTag) {
+  if (ctWithTag.length < 16) return false;
+  var ct = ctWithTag.slice(0, ctWithTag.length - 16);
+  var tag = ctWithTag.slice(ctWithTag.length - 16);
+  var h = aesEncryptBlock(key, [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]);
+  var y = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  function absorb(data) {
+    for (var off = 0; off < data.length; off += 16) {
+      for (var i = 0; i < 16 && off + i < data.length; i++) {
+        y[i] ^= data[off + i];
+      }
+      y = ghashMul(y, h);
+    }
+  }
+  absorb(aad);
+  absorb(ct);
+  var lenBlock = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+  var aadBits = aad.length * 8;
+  var ctBits = ct.length * 8;
+  for (var i = 7; i >= 0; i--) {
+    lenBlock[i] = aadBits & 0xff; aadBits = Math.floor(aadBits / 256);
+    lenBlock[8 + i] = ctBits & 0xff; ctBits = Math.floor(ctBits / 256);
+  }
+  for (var j = 0; j < 16; j++) y[j] ^= lenBlock[j];
+  y = ghashMul(y, h);
+  var mask = aesEncryptBlock(key, iv.concat([0, 0, 0, 1]));
+  var diff = 0;
+  for (var k = 0; k < 16; k++) diff |= (y[k] ^ mask[k]) ^ tag[k];
+  return diff === 0;
 }
