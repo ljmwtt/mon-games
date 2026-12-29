@@ -1788,7 +1788,7 @@ function inTownWater(p){
   if(courseIdx!==11&&courseIdx!==12){ p.townSwim=false; p.townZone=null; return false; }
   var cy=p.y+p.h/2;
   if(p.townSwim){
-    if(p.onGround||cy<GROUND_Y*TILE-p.h/2-6){ p.townSwim=false; p.townZone=null; }
+    if(p.onGround||(cy<townWaterY()&&p.vy<0)){ p.townSwim=false; p.townZone=null; }
   }else if(cy>=townWaterY()-8){
     var z=townWaterZoneFor(p);
     if(z){ p.townSwim=true; p.townZone=z; }
@@ -3274,7 +3274,7 @@ function updatePlayer(dt){
                                                                 
     var atSurface=(courseIdx===11||courseIdx===12)?(p.y+p.h/2<townWaterY()+20):(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
     if(jumpPressed||spinPressed){
-      if(keys.up&&atSurface) p.vy=-560;                                     
+      if(keys.up&&atSurface) p.vy=(courseIdx===11||courseIdx===12)?-680:-560;                                     
       else if(keys.down) p.vy=Math.min(p.vy,-150);                                                                    
       else if(keys.up) p.vy=Math.min(p.vy,-430);                 
       else p.vy=Math.min(p.vy,-320);                                                                         
@@ -3308,7 +3308,7 @@ function updatePlayer(dt){
       p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
       p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     }
-    p.vy=clamp(p.vy,-560,235);
+    p.vy=clamp(p.vy,(courseIdx===11||courseIdx===12)?-680:-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
@@ -3702,7 +3702,7 @@ function updatePlayer(dt){
     burst(GOAL_X,COURSES[7].leverY*TILE-40,'#ffffff',22,180);
     floats.push({x:GOAL_X,y:COURSES[7].leverY*TILE-150,text:'仕掛けが解除された！',t:0});
     clearCourse(false,true);                                      
-  }else if(courseIdx!==7&&!cDef.bossCourse&&!inTownWater(p)&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
+  }else if(courseIdx!==7&&!cDef.bossCourse&&!inTownWater(p)&&((courseIdx!==11&&courseIdx!==12)||p.y+p.h<=(GROUND_Y+1)*TILE)&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
            (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
                                                                
                                                       
