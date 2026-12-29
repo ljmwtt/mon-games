@@ -171,9 +171,9 @@ if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prot
  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h){this.rect(x,y,w,h);return this;};
 }
 if(typeof THREE==='undefined')showLoadError();
-/* ================= 3D ================= */
+                                            
 const WORLD={w:168,h:120};
-const solids=[]; // {x,z,hw,hd} or {x,z,r}
+const solids=[];  
 function solidBox(x,z,hw,hd){solids.push({x,z,hw,hd});}
 function solidCircle(x,z,r){solids.push({x,z,r});}
 let seed=1234567;
@@ -206,7 +206,7 @@ function signMesh(text,w){
 }
 function nameSprite(text,icon){
   const fs=text.length>6?46:60;
-  // 文字の実幅に札を合わせる（短い名前で余白ばかり大きくならないように）
+   
   const textW=[...text].reduce((a,ch)=>a+(ch.codePointAt(0)>0x2e7f?1:0.58),0)*fs;
   const cw=Math.max(196,Math.ceil(textW)+(icon?112:56));
   const tex=canvasTex(cw,112,(c)=>{
@@ -214,7 +214,7 @@ function nameSprite(text,icon){
     c.strokeStyle='#8a5a2b';c.lineWidth=7;c.stroke();
     let tx=cw/2;
     if(icon==='shop'){
-      // 買い物かごの印（店長だと一目で分かる）
+       
       c.strokeStyle='#2e8b7a';c.lineWidth=8;c.lineCap='round';
       c.beginPath();c.arc(68,52,20,Math.PI,0);c.stroke();
       c.fillStyle='#2e8b7a';c.beginPath();c.roundRect(34,52,68,38,9);c.fill();
@@ -224,14 +224,14 @@ function nameSprite(text,icon){
     c.fillStyle='#5b3a17';c.font='900 '+fs+'px "Zen Maru Gothic",sans-serif';
     c.textAlign='center';c.textBaseline='middle';c.fillText(text,tx,58);
   });
-  // depthTestを切って、木・柱・ひさしの後ろでも名札だけは読めるようにする
+   
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false,depthTest:false}));
   let sw=cw/112*0.86,sh=0.86;
-  if(sw>3.3){sh*=3.3/sw;sw=3.3;} // 長い名前でも画面を塞がない
+  if(sw>3.3){sh*=3.3/sw;sw=3.3;}  
   s.scale.set(sw,sh,1);s.renderOrder=40;return s;
 }
 function prismGeo(w,h,d){
-  // triangular prism, ridge along z
+   
   const hw=w/2,hd=d/2;
   const v=[-hw,0,-hd, hw,0,-hd, 0,h,-hd, -hw,0,hd, hw,0,hd, 0,h,hd];
   const idx=[0,2,1, 3,4,5, 0,3,5,0,5,2, 1,2,5,1,5,4, 0,1,4,0,4,3];
@@ -394,7 +394,7 @@ function woodTex(){
   t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
 }
 
-/* ---------- 地面 ---------- */
+                              
 const POND={x:-32,z:35,rx:11,rz:5.2};
 const PLAZA={x:0,z:9,r:9};
 const FLAT_RECTS=[[-39,-35,10,7.5],[39,-35,9.5,7],[0,-44,7.5,6.5],[-49,30,7.5,6.5],[49,30,7.5,6.5],[0,-16,9.5,5]];
@@ -420,13 +420,13 @@ function groundTexture(){
     const grad=c.createLinearGradient(0,0,W,H);
     grad.addColorStop(0,'#79c653');grad.addColorStop(0.5,'#63b544');grad.addColorStop(1,'#4f9e3a');
     c.fillStyle=grad;c.fillRect(0,0,W,H);
-    // 芝のまだら（丸い斑点）
+     
     for(let i=0;i<900;i++){
       const x=rnd()*W,y=rnd()*H,r=18+rnd()*70;
       c.fillStyle=rnd()<0.5?'rgba(255,255,220,0.055)':'rgba(30,90,25,0.06)';
       c.beginPath();c.ellipse(x,y,r,r*0.55,rnd()*3,0,7);c.fill();
     }
-    // 芝の三角・丸パターン（村らしい模様）
+     
     for(let gy=0;gy<22;gy++)for(let gx=0;gx<30;gx++){
       const x=gx*(W/30)+(gy%2)*34,y=gy*(H/22);
       c.fillStyle=(gx+gy)%2?'rgba(255,255,220,0.028)':'rgba(28,92,28,0.028)';
@@ -436,7 +436,7 @@ function groundTexture(){
       c.fillStyle='rgba(46,125,50,.16)';
       c.beginPath();c.ellipse(rnd()*W,rnd()*H,7+rnd()*13,4+rnd()*7,rnd()*3,0,7);c.fill();
     }
-    // 草の細かい線
+     
     for(let i=0;i<7000;i++){
       const x=rnd()*W,y=rnd()*H;
       c.strokeStyle=rnd()<0.5?'rgba(46,125,50,.35)':'rgba(190,240,150,.32)';
@@ -458,7 +458,7 @@ function groundTexture(){
     path([[0,-16],[19,-25],[36,-25]],3.6);
     path([[-38,9],[-45,20],[-47,27]],3.2);
     path([[38,9],[45,20],[47,27]],3.2);
-    // 道の石
+     
     for(let i=0;i<500;i++){
       const onV=rnd()<0.55;
       const x=onV?X((rnd()*4.4-2.2)):X(rnd()*160-80);
@@ -466,7 +466,7 @@ function groundTexture(){
       c.fillStyle='rgba(170,140,90,'+(0.08+rnd()*0.13)+')';
       c.beginPath();c.ellipse(x,y,5+rnd()*9,3+rnd()*5,rnd()*3,0,7);c.fill();
     }
-    // 広場
+     
     const px=X(PLAZA.x),pz=Z(PLAZA.z),pr=PLAZA.r*sx;
     c.fillStyle='#e3c98f';c.beginPath();c.arc(px,pz,pr,0,7);c.fill();
     c.strokeStyle='rgba(175,145,88,.5)';
@@ -489,7 +489,7 @@ function groundTexture(){
     }
     c.strokeStyle='#c9ab6d';c.lineWidth=10;c.beginPath();c.arc(px,pz,pr-5,0,7);c.stroke();
     c.fillStyle='#dcc48e';c.beginPath();c.arc(px,pz,pr*0.2,0,7);c.fill();
-    // 広場の石タイルの色むら
+     
     for(let ring=0;ring<5;ring++)for(let i=0;i<20;i++){
       const a0=i/20*Math.PI*2,a1=(i+1)/20*Math.PI*2;
       const r0=pr*(0.2+ring*0.15),r1=pr*(0.2+(ring+1)*0.15);
@@ -497,12 +497,12 @@ function groundTexture(){
       c.beginPath();
       c.arc(px,pz,r1,a0,a1);c.arc(px,pz,r0,a1,a0,true);c.closePath();c.fill();
     }
-    // 小川の砂のふち
+     
     c.lineCap='round';c.strokeStyle='#e6d29a';c.lineWidth=5.4*sx;
     c.beginPath();
     for(let x=-8;x<=8.01;x+=0.5){const px2=X(x),pz2=Z(streamZ(x));x===-8?c.moveTo(px2,pz2):c.lineTo(px2,pz2);}
     c.stroke();
-    // 南の海岸（砂浜）
+     
     const sandGrad=c.createLinearGradient(0,Z(45),0,H);
     sandGrad.addColorStop(0,'rgba(246,224,168,0)');
     sandGrad.addColorStop(0.35,'#f2dcab');sandGrad.addColorStop(1,'#ecd096');
@@ -514,13 +514,13 @@ function groundTexture(){
       c.fillStyle='rgba(190,155,95,'+(0.12+rnd()*0.2)+')';
       c.beginPath();c.ellipse(rnd()*W,Z(47.8)+rnd()*(H-Z(47.8)),3+rnd()*6,2+rnd()*3,rnd()*3,0,7);c.fill();
     }
-    // 池のふちの砂
+     
     c.fillStyle='#e6d29a';
     c.beginPath();c.ellipse(X(POND.x),Z(POND.z),(POND.rx+1.1)*sx,(POND.rz+1.1)*sz,0,0,7);c.fill();
   });
 }
 
-/* ---------- キャラクター ---------- */
+                                  
 function starShape(r){
   const s=new THREE.Shape();
   for(let i=0;i<10;i++){
@@ -531,7 +531,7 @@ function starShape(r){
   s.closePath();return s;
 }
 function buildPerson(o){
-  // o: skin,hairColor,clothes (hex), hair, eyes, scale
+   
   const g=new THREE.Group();
   const blob=new THREE.Mesh(new THREE.CircleGeometry(0.68,20),
     new THREE.MeshBasicMaterial({color:0x1d3a14,transparent:true,opacity:0.2,depthWrite:false}));
@@ -540,7 +540,7 @@ function buildPerson(o){
   const skin=mat(o.skin,0.62),hairM=mat(o.hairColor,0.72),cloth=new THREE.MeshStandardMaterial({color:o.clothes,map:sharedClothTex,roughness:0.84});
   const dark=mat(0x33302a,0.5);
   const body=new THREE.Group();g.add(body);
-  // 脚
+   
   function leg(side){
     const hip=new THREE.Group();hip.position.set(0.21*side,0.92,0);
     const l=mesh(new THREE.CapsuleGeometry(0.17,0.5,4,10),mat(o.pants||'#5b4a6e',0.85),0,-0.34,0);
@@ -548,7 +548,7 @@ function buildPerson(o){
     shoe.scale.set(1,0.62,1.45);hip.add(l,shoe);body.add(hip);return hip;
   }
   const legL=leg(-1),legR=leg(1);
-  // 胴
+   
   const torso=mesh(new THREE.CapsuleGeometry(0.52,0.55,6,16),cloth,0,1.32,0);
   torso.scale.set(1,1,0.86);body.add(torso);
   const collar=mesh(new THREE.TorusGeometry(0.3,0.09,8,18),mat(0xffffff,0.8),0,1.82,0);
@@ -562,7 +562,7 @@ function buildPerson(o){
   pocket.rotation.x=-0.12;body.add(pocket);
   const belt=mesh(new THREE.TorusGeometry(0.5,0.07,8,22),mat(0x7a4a21,0.85),0,0.96,0);
   belt.rotation.x=Math.PI/2;belt.scale.set(1,0.86,1);body.add(belt);
-  // 腕
+   
   function arm(side){
     const sh=new THREE.Group();sh.position.set(0.56*side,1.66,0);
     const a=mesh(new THREE.CapsuleGeometry(0.16,0.5,4,10),cloth,0.06*side,-0.34,0);
@@ -572,16 +572,16 @@ function buildPerson(o){
     sh.add(a,hand,cuff);sh.rotation.z=0.16*side;body.add(sh);return sh;
   }
   const armL=arm(-1),armR=arm(1);
-  // 頭
+   
   const headG=new THREE.Group();headG.position.y=2.32;body.add(headG);
   const head=mesh(new THREE.SphereGeometry(0.66,28,22),skin,0,0,0);
   head.scale.set(1,0.94,0.96);headG.add(head);
-  // 耳
+   
   [-1,1].forEach(s=>{
     const ear=mesh(new THREE.SphereGeometry(0.15,10,8),skin,0.64*s,-0.04,0);
     ear.scale.set(0.55,1,0.8);headG.add(ear);
   });
-  // ほっぺ・鼻・口
+   
   [-1,1].forEach(s=>{
     const ch=new THREE.Mesh(new THREE.SphereGeometry(0.13,10,8),
       new THREE.MeshStandardMaterial({color:0xf48ca0,roughness:1,transparent:true,opacity:0.75}));
@@ -591,12 +591,12 @@ function buildPerson(o){
   headG.add(nose);
   const mouth=new THREE.Mesh(new THREE.TorusGeometry(0.13,0.028,6,14,Math.PI),dark);
   mouth.position.set(0,-0.24,0.6);mouth.rotation.z=Math.PI;mouth.rotation.x=-0.15;headG.add(mouth);
-  // 眉
+   
   [-1,1].forEach(s=>{
     const brow=mesh(new THREE.CapsuleGeometry(0.028,0.13,3,6),hairM,0.25*s,0.24,0.6,false);
     brow.rotation.z=Math.PI/2-0.18*s;brow.rotation.y=0.25*s;headG.add(brow);
   });
-  // 目
+   
   [-1,1].forEach(s=>{
     const ex=0.25*s,ey=0.02,ez=0.6;
     if(o.eyes===0){
@@ -615,12 +615,12 @@ function buildPerson(o){
       e.position.set(ex,ey,ez);headG.add(e);
     }
   });
-  // 髪
+   
   const hairG=new THREE.Group();headG.add(hairG);
   function hairCap(){
     const cap=mesh(new THREE.SphereGeometry(0.7,30,22),hairM,0,0.2,-0.12);
     cap.scale.set(1.02,0.92,1.02);hairG.add(cap);
-    // 前髪のふくらみ
+     
     [-0.38,0,0.38].forEach((x,i)=>{
       const f=mesh(new THREE.SphereGeometry(0.29,14,10),hairM,x,0.47-i%2*0.04,0.46);
       f.scale.set(1.15,0.72,0.72);hairG.add(f);
@@ -666,22 +666,22 @@ function buildPerson(o){
 }
 function animatePerson(p,phase,moving,now,speed){
   const sp=moving?(speed||0):0;
-  const k=Math.min(1,sp/6.4); // 歩きまでの効き
-  const run=Math.max(0,Math.min(1,(sp-6.4)/2.9)); // 走りに入ってからの効き
+  const k=Math.min(1,sp/6.4);  
+  const run=Math.max(0,Math.min(1,(sp-6.4)/2.9));  
   const sw=moving?Math.sin(phase):0;
-  const settle=Math.min(1,sp/1.6); // 止まり際・歩き出しは振りを小さくして滑らかに
+  const settle=Math.min(1,sp/1.6);  
   p.legL.rotation.x=sw*(0.42+0.38*k+0.18*run)*settle;
   p.legR.rotation.x=-sw*(0.42+0.38*k+0.18*run)*settle;
   p.armL.rotation.x=-sw*(0.36+0.34*k+0.28*run)*settle;
   p.armR.rotation.x=sw*(0.36+0.34*k+0.28*run)*settle;
   p.body.position.y=moving?Math.abs(Math.cos(phase))*(0.05+0.04*k+0.05*run)*settle
     :Math.sin(now/620)*0.025;
-  p.body.rotation.x=moving?0.03*k+0.13*run:0; // 走ると少し前へ倒れる
+  p.body.rotation.x=moving?0.03*k+0.13*run:0;  
   p.body.rotation.z=moving?Math.sin(phase)*0.045:0;
   p.head.rotation.z=moving?Math.sin(phase)*0.05:Math.sin(now/900)*0.03;
 }
 
-/* ---------- 建物 ---------- */
+                              
 let clockHands=null;
 const smokePuffs=[];
 function windowUnit(w,h,glow){
@@ -753,7 +753,7 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
     new THREE.MeshStandardMaterial({map:stoneTex(),roughness:0.95}));
   base.material.map.repeat.set(3,1);
   base.position.y=0.34;base.castShadow=true;base.receiveShadow=true;base.userData.noFade=true;g.add(base);
-  // 土台のまわりの石畳
+   
   const apron=new THREE.Mesh(new THREE.BoxGeometry(w+2.6,0.14,d+3.4),
     new THREE.MeshStandardMaterial({map:stoneTex(),roughness:1}));
   apron.material.map.repeat.set(4,2);
@@ -761,22 +761,22 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
   const walls=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
     new THREE.MeshStandardMaterial({map:wallTex(wall,'#b89a6a'),roughness:0.9}));
   walls.position.y=0.5+h/2;walls.castShadow=true;walls.receiveShadow=true;g.add(walls);
-  // 屋根（瓦テクスチャ付き三角柱を横向きに）
+   
   const roofMat=new THREE.MeshStandardMaterial({map:roofTex(roofBase,roofDark),roughness:0.85});
   roofMat.map.wrapS=roofMat.map.wrapT=THREE.RepeatWrapping;roofMat.map.repeat.set(5,3);
   const roof=new THREE.Mesh(prismGeo(d+1.7,h*0.62,w+1.7),roofMat);
   roof.rotation.y=Math.PI/2;roof.position.y=0.5+h;roof.castShadow=true;roof.receiveShadow=true;g.add(roof);
-  // 軒の影
+   
   const eave=mesh(new THREE.BoxGeometry(w+1.2,0.22,d+1.2),mat(0x8a6a42,0.9),0,0.5+h+0.02,0);
   g.add(eave);
-  // 角の柱と横木
+   
   const beamMat=mat(0x8a5a2b,0.9);
   [-1,1].forEach(sx=>[-1,1].forEach(sz=>{
     g.add(mesh(new THREE.BoxGeometry(0.34,h,0.34),beamMat,sx*(w/2-0.05),0.5+h/2,sz*(d/2-0.05)));
   }));
   g.add(mesh(new THREE.BoxGeometry(w+0.24,0.34,0.24),beamMat,0,0.5+h-0.35,d/2+0.02));
   g.add(mesh(new THREE.BoxGeometry(w+0.24,0.3,0.24),beamMat,0,0.95,d/2+0.02));
-  // ドーマー窓
+   
   const dormer=new THREE.Group();
   dormer.position.set(w*0.26,0.5+h+h*0.3,d*0.3);
   dormer.add(mesh(new THREE.BoxGeometry(1.5,1.5,1.3),
@@ -785,7 +785,7 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
   droof.rotation.y=Math.PI/2;droof.position.y=0.72;droof.castShadow=true;dormer.add(droof);
   const dwin=windowUnit(0.85,0.95,true);dwin.position.set(0,0,0.68);dormer.add(dwin);
   g.add(dormer);
-  // 妻側の三角壁と破風板
+   
   [-1,1].forEach(sd=>{
     const tri=new THREE.Shape();
     tri.moveTo(-d/2,0);tri.lineTo(d/2,0);tri.lineTo(0,h*0.62);tri.closePath();
@@ -803,12 +803,12 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
       0,0.5+h+h*0.31,sz*(d/4+0.42));
     barge.rotation.x=sz*slopeAng;g.add(barge);
   });
-  // 側面の窓
+   
   [-1,1].forEach(sd=>{
     const sw=windowUnit(1.45,1.7,true);
     sw.position.set(sd*(w/2+0.06),0.5+h*0.52,0.4);sw.rotation.y=sd*Math.PI/2;g.add(sw);
   });
-  // 玄関まわりの花壇
+   
   [-1,1].forEach(sd=>{
     const bed=mesh(new THREE.BoxGeometry(2.5,0.42,0.95),mat(0x8a5a2b,0.95),sd*(w/2-1.55),0.42,d/2+1.15);
     g.add(bed);
@@ -820,14 +820,14 @@ function houseShell(w,d,h,wall,roofBase,roofDark){
         mat([0xff8fb5,0xffd75e,0xffffff,0xff9a5c][i%4],0.8),fx,1.02,d/2+1.28,false));
     }
   });
-  // 棟
+   
   const ridge=mesh(new THREE.CylinderGeometry(0.22,0.22,w+1.5,10),mat(new THREE.Color(roofDark).getHex(),0.85),0,0.5+h+h*0.62,0);
   ridge.rotation.z=Math.PI/2;g.add(ridge);
   return g;
 }
 function makeHall(){
   const g=houseShell(15,10,5.2,'#fdf6e0','#7a4a8c','#5f3670');
-  // 柱
+   
   for(let i=0;i<5;i++){
     const x=-5.6+i*2.8;
     g.add(mesh(new THREE.CylinderGeometry(0.34,0.4,5.2,12),mat(0xffffff,0.75),x,3.1,5.35));
@@ -839,7 +839,7 @@ function makeHall(){
     const win=windowUnit(2.1,2.4,false);win.position.set(x,3.2,5.06);g.add(win);
     const fb=flowerBox(2.3);fb.position.set(x,1.75,5.35);g.add(fb);
   });
-  // 時計塔
+   
   const tower=new THREE.Group();tower.position.set(0,0,-0.5);
   tower.add(mesh(new THREE.BoxGeometry(3.4,10.5,3.4),
     new THREE.MeshStandardMaterial({map:wallTex('#fdf6e0','#b89a6a'),roughness:0.9}),0,5.25,0));
@@ -863,7 +863,7 @@ function makeHall(){
 }
 function makeShop(){
   const g=houseShell(13.5,9.5,4.8,'#fff8ea','#2e8b7a','#1f6b5c');
-  // ひさし
+   
   const awnTex=canvasTex(512,128,(c)=>{
     for(let i=0;i<10;i++){c.fillStyle=i%2?'#fff8ea':'#e8452c';c.fillRect(i*51.2,0,51.2,128);}
     c.fillStyle='rgba(0,0,0,.08)';c.fillRect(0,100,512,28);
@@ -877,7 +877,7 @@ function makeShop(){
       -6.2+i*1.24,3.82,7.08,false);
     sc.scale.set(1,0.55,0.55);g.add(sc);
   }
-  // ショーウィンドウと商品
+   
   const win=windowUnit(6.4,2.6,false);win.position.set(-2.4,2.35,4.81);g.add(win);
   const goodsCols=[0xe8452c,0xf2b705,0x43a047,0x8e5bb5,0xf27bb5];
   for(let i=0;i<5;i++){
@@ -890,7 +890,7 @@ function makeShop(){
   const door=doorUnit(2,3.4,0x2e8b7a);door.position.set(4.4,0.5,4.78);g.add(door);
   const sign=signMesh(T[lang].shop,4.4);sign.position.set(0,6.15,5.2);g.add(sign);
   g.userData.sign=sign;
-  // 木箱と樽
+   
   [[-6.6,5.6],[6.4,5.4]].forEach(([x,z],i)=>{
     g.add(mesh(new THREE.BoxGeometry(1.3,1.3,1.3),
       new THREE.MeshStandardMaterial({map:woodTex(),roughness:0.9}),x,1.1,z));
@@ -915,7 +915,7 @@ function makeHouse(roofBase,roofDark,wall){
   round.rotation.x=Math.PI/2.6;g.add(round);
   const rim=mesh(new THREE.TorusGeometry(0.85,0.1,8,24),mat(0xffffff,0.7),0,5.6,3.48,false);
   rim.rotation.x=0.38;g.add(rim);
-  // 煙突と煙
+   
   g.add(mesh(new THREE.BoxGeometry(1.1,2.6,1.1),mat(0xb08968,0.95),3.2,7.6,-1.4));
   g.add(mesh(new THREE.BoxGeometry(1.4,0.35,1.4),mat(0x8a6a4a,0.95),3.2,8.95,-1.4));
   for(let i=0;i<4;i++){
@@ -933,14 +933,14 @@ function makeStage(){
   floor.material.map.repeat.set(3,1.4);
   floor.position.y=0.45;floor.castShadow=true;floor.receiveShadow=true;floor.userData.noFade=true;g.add(floor);
   const skirt=mesh(new THREE.BoxGeometry(13.3,0.5,5.9),mat(0x6b4423,0.95),0,0.2,0);skirt.userData.noFade=true;g.add(skirt);
-  // 背景幕
+   
   const back=mesh(new THREE.BoxGeometry(13,6.4,0.5),mat(0x3a2a5e,0.95),0,4,-2.55);g.add(back);
   const starMat=new THREE.MeshStandardMaterial({color:0xffd75e,emissive:0xffb300,emissiveIntensity:0.5,roughness:0.5});
   for(let i=0;i<11;i++){
     const st=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(0.34),{depth:0.08,bevelEnabled:false}),starMat);
     st.position.set(-5.4+i*1.08,5.9-(i%2)*0.85,-2.24);g.add(st);
   }
-  // カーテン
+   
   [-1,1].forEach(s=>{
     for(let i=0;i<4;i++){
       const fold=mesh(new THREE.CylinderGeometry(0.42,0.5,6.2,10),mat(i%2?0xc0392b:0xe8452c,0.95),
@@ -956,7 +956,7 @@ function makeStage(){
       -6.05+i*1.1,6.85,-2.25,false);
     sc.scale.set(1,0.6,0.6);g.add(sc);
   }
-  // スピーカー
+   
   [-1,1].forEach(s=>{
     const sp=new THREE.Group();sp.position.set(s*7.4,0,1.2);
     sp.add(mesh(new THREE.BoxGeometry(1.7,2.7,1.5),mat(0x263238,0.85),0,1.35,0));
@@ -966,7 +966,7 @@ function makeStage(){
     cone2.rotation.x=Math.PI/2;sp.add(cone2);
     g.add(sp);
   });
-  // 照明
+   
   [-4.5,4.5].forEach(x=>{
     const pole=mesh(new THREE.CylinderGeometry(0.09,0.09,4.6,8),mat(0x37474f,0.7),x,2.3,3.6);
     g.add(pole);
@@ -983,7 +983,7 @@ function makeStage(){
   return g;
 }
 
-/* ---------- 自然 ---------- */
+                              
 function makeTree(pink,fruit,s){
   const g=new THREE.Group();
   const trunk=mesh(new THREE.CylinderGeometry(0.34,0.55,2.6,10),mat(0x7a4a21,0.95),0,1.3,0);
@@ -1027,7 +1027,7 @@ function addTreeInstanced(x,z,pink,fruit,s){
     instData.branches.push({p:L(0.62*sd,2.85,0),s:s,rz:-0.75*sd,ry:-rot});
   });
   if(!pink&&rnd()<0.2){
-    // 松の木
+     
     [[3.1,1.9],[4.25,1.5],[5.3,1.05]].forEach(([y,r],i)=>{
       instData.pines.push({p:L(0,y,0),r:r*s,c:[0x2e7d46,0x35965a,0x43a047][i]});
     });
@@ -1053,8 +1053,8 @@ function addTreeInstanced(x,z,pink,fruit,s){
     instData.rocks.push({p:[x-1.2*s,gy+0.22,z+0.9*s],r:(0.4+rnd()*0.35)*s,ry:rnd()*3});
   }
 }
-const fadeInst=[]; // 主人公を隠す木・茂み（薄くして見通す。形は変えない）
-const buildingFades=[]; // 主人公を隠す建物（建物ごと薄くする）
+const fadeInst=[];  
+const buildingFades=[];  
 function registerBuildingFade(group,x,z,hw,hd,h,main){
   const mats=[],seen=new Set();
   group.traverse(o=>{
@@ -1066,11 +1066,11 @@ function registerBuildingFade(group,x,z,hw,hd,h,main){
     });
   });
   buildingFades.push({group:group,x:x,z:z,hw:hw,hd:hd,h:h,mats:mats,seen:seen,f:1,main:!!main});
-  // 名前札・輪の判定は建物だけ（街灯の笠や噴水で誤って出さない。薄くする判定は全て行う）
+   
   if(main)occluders.push(group);
 }
 function adoptBuildingFade(group,root){
-  // 言語切替で差し替えた看板など、後から足した部品も一緒に薄くする
+   
   const entry=buildingFades.find(b=>b.group===group);
   if(!entry)return;
   root.traverse(o=>{
@@ -1085,7 +1085,7 @@ function adoptBuildingFade(group,root){
   });
 }
 function segHitsBox(ax,ay,az,bx,by,bz,box){
-  // 線分a-bが建物の箱（x±hw, 0..h, z±hd）と交わるか。交わる位置t(0..1)を返す
+   
   let t0=0,t1=1;
   const axes=[[ax,bx-ax,box.x-box.hw,box.x+box.hw],[ay,by-ay,0,box.h],[az,bz-az,box.z-box.hd,box.z+box.hd]];
   for(const [o,d,lo,hi] of axes){
@@ -1097,7 +1097,7 @@ function segHitsBox(ax,ay,az,bx,by,bz,box){
   }
   return t0;
 }
-const occluders=[]; // 主人公が隠れているか判定する物
+const occluders=[];  
 function buildInstanced(scene){
   const dummy=new THREE.Object3D();
   function make(geo,material,list,shadow,scaleFn,fade){
@@ -1115,7 +1115,7 @@ function buildInstanced(scene){
     });
     im.castShadow=!!shadow;im.receiveShadow=true;scene.add(im);
     if(fade){
-      // インスタンスごとに透明度を変える（隠す木だけ薄くする）
+       
       const alphaAttr=new THREE.InstancedBufferAttribute(new Float32Array(list.length).fill(1),1);
       geo.setAttribute('aAlpha',alphaAttr);
       material.transparent=true;
@@ -1194,32 +1194,32 @@ function fenceRun(x1,z1,x2,z2){
   return g;
 }
 
-/* ---------- 住民 ---------- */
+                              
 function makeGrandpa(){
   const p=buildPerson({skin:'#ffd9ae',hairColor:'#f5f5f0',clothes:'#4a5d8a',pants:'#4a4238',hair:0,eyes:0,scale:0.96});
   const g=p.group;
-  // ひげ
+   
   const beard=mesh(new THREE.SphereGeometry(0.44,16,12),mat(0xf5f5f0,0.95),0,1.98,0.34);
   beard.scale.set(1.05,1.25,0.72);g.add(beard);
   const moustache=mesh(new THREE.SphereGeometry(0.3,12,8),mat(0xffffff,0.95),0,2.14,0.56,false);
   moustache.scale.set(1.35,0.42,0.55);g.add(moustache);
-  // めがね
+   
   [-1,1].forEach(s=>{
     const lens=mesh(new THREE.TorusGeometry(0.19,0.028,6,18),mat(0x5b3a17,0.5),0.25*s,2.34,0.62,false);
     g.add(lens);
   });
   g.add(mesh(new THREE.BoxGeometry(0.18,0.045,0.04),mat(0x5b3a17,0.5),0,2.38,0.63,false));
-  // 帽子
+   
   const brim=mesh(new THREE.CylinderGeometry(0.72,0.76,0.1,22),mat(0x6b4a8c,0.85),0,2.86,0);
   const top=mesh(new THREE.CylinderGeometry(0.48,0.55,0.52,22),mat(0x7a55a0,0.85),0,3.14,0);
   const band=mesh(new THREE.CylinderGeometry(0.56,0.57,0.16,22),mat(0xffd75e,0.7),0,2.95,0,false);
   g.add(brim,top,band);
-  // 杖
+   
   const cane=new THREE.Group();cane.position.set(0.78,0,0.18);
   cane.add(mesh(new THREE.CylinderGeometry(0.055,0.065,1.75,8),mat(0x8a5a2b,0.85),0,0.88,0));
   const hook=mesh(new THREE.TorusGeometry(0.2,0.055,6,14,Math.PI),mat(0x8a5a2b,0.85),-0.18,1.76,0);
   cane.add(hook);g.add(cane);
-  // ベストとボタン、ポケットチーフ
+   
   const vest=mesh(new THREE.CapsuleGeometry(0.5,0.5,5,16),mat(0x6b4a8c,0.88),0,1.3,0.14);
   vest.scale.set(0.88,1,0.72);g.add(vest);
   [1.58,1.38,1.18].forEach(y=>g.add(mesh(new THREE.SphereGeometry(0.055,10,8),mat(0xffd75e,0.45),0,y,0.52,false)));
@@ -1232,16 +1232,16 @@ function makeGrandpa(){
 function makeUmi(){
   const p=buildPerson({skin:'#ffd9ae',hairColor:'#2e6f8e',clothes:'#f27bb5',pants:'#3a7bd5',hair:1,eyes:1,scale:0.97});
   const g=p.group;
-  // エプロン
+   
   const apron=mesh(new THREE.CapsuleGeometry(0.44,0.5,4,14),mat(0xfff8ea,0.9),0,1.24,0.2);
   apron.scale.set(0.92,1,0.55);g.add(apron);
   const pocket=mesh(new THREE.BoxGeometry(0.42,0.34,0.08),mat(0xffd75e,0.85),0,1.05,0.48,false);
   g.add(pocket);
-  // 星の髪飾り
+   
   const star=new THREE.Mesh(new THREE.ExtrudeGeometry(starShape(0.2),{depth:0.07,bevelEnabled:false}),
     new THREE.MeshStandardMaterial({color:0xffd75e,emissive:0xffb300,emissiveIntensity:0.35,roughness:0.5}));
   star.position.set(0.5,2.82,0.42);star.rotation.z=-0.25;g.add(star);
-  // スカートとリボン、波の髪飾り
+   
   const skirt=mesh(new THREE.CylinderGeometry(0.5,0.86,0.78,22),mat(0x3a7bd5,0.88),0,0.82,0);
   g.add(skirt);
   const skirtHem=mesh(new THREE.TorusGeometry(0.84,0.07,8,26),mat(0xffffff,0.85),0,0.46,0,false);
@@ -1271,14 +1271,14 @@ function makeShiro(){
   });
   const head=mesh(new THREE.SphereGeometry(0.72,26,20),cream,0,2.05,0);
   head.scale.set(1.05,0.95,0.95);body.add(head);
-  // もふもふの輪郭
+   
   for(let i=0;i<10;i++){
     const a=i/10*Math.PI*2;
     const puff=mesh(new THREE.SphereGeometry(0.3,12,9),cream,
       Math.cos(a)*0.66,2.05+Math.sin(a)*0.58,-0.08,false);
     body.add(puff);
   }
-  // サングラス
+   
   [-1,1].forEach(s=>{
     const lens=mesh(new THREE.SphereGeometry(0.27,16,12),mat(0x14100c,0.25),0.3*s,2.16,0.6,false);
     lens.scale.set(1.15,0.82,0.42);body.add(lens);
@@ -1286,7 +1286,7 @@ function makeShiro(){
     hi.position.set(0.3*s-0.09,2.26,0.72);hi.scale.set(1.6,0.55,0.4);hi.rotation.z=-0.5;body.add(hi);
   });
   body.add(mesh(new THREE.BoxGeometry(0.2,0.07,0.06),mat(0x14100c,0.3),0,2.2,0.66,false));
-  // 歌う口とほっぺ
+   
   const mouth=mesh(new THREE.SphereGeometry(0.15,12,10),mat(0x8a4a3a,0.7),0,1.76,0.64,false);
   mouth.scale.set(0.9,1.2,0.45);body.add(mouth);
   [-1,1].forEach(s=>{
@@ -1294,7 +1294,7 @@ function makeShiro(){
       new THREE.MeshStandardMaterial({color:0xf48ca0,transparent:true,opacity:0.7,roughness:1}));
     ch.position.set(0.55*s,1.84,0.52);ch.scale.set(1,0.7,0.4);body.add(ch);
   });
-  // ギター
+   
   const guitar=new THREE.Group();guitar.position.set(0.42,0.95,0.72);guitar.rotation.z=-0.55;guitar.rotation.y=-0.25;
   const gBody=mesh(new THREE.SphereGeometry(0.52,20,14),mat(0xc0392b,0.45),0,0,0);
   gBody.scale.set(1.1,0.92,0.42);guitar.add(gBody);
@@ -1304,7 +1304,7 @@ function makeShiro(){
   hole.rotation.x=Math.PI/2;guitar.add(hole);
   const neck=mesh(new THREE.BoxGeometry(1.35,0.17,0.09),mat(0x5b3a17,0.7),1.05,0.62,0.08);
   neck.rotation.z=0.42;guitar.add(neck);
-  // ギターの弦とストラップ、内耳
+   
   for(let i=0;i<3;i++){
     const str=mesh(new THREE.CylinderGeometry(0.012,0.012,1.7,4),mat(0xf5f0e0,0.4),0.62,0.42+i*0.07,0.28,false);
     str.rotation.z=1.12;guitar.add(str);
@@ -1315,7 +1315,7 @@ function makeShiro(){
     const inner=mesh(new THREE.SphereGeometry(0.14,12,9),mat(0xf7b8d0,0.9),0.55*sd,2.44,0.12,false);
     inner.scale.set(0.5,1.1,0.35);inner.rotation.z=-0.35*sd;body.add(inner);
   });
-  // マイクスタンド
+   
   const micStand=new THREE.Group();micStand.position.set(-0.95,0,0.85);
   micStand.add(mesh(new THREE.CylinderGeometry(0.045,0.055,1.85,8),mat(0x263238,0.65),0,0.92,0));
   micStand.add(mesh(new THREE.CylinderGeometry(0.34,0.4,0.09,16),mat(0x263238,0.65),0,0.05,0));
@@ -1328,7 +1328,7 @@ function makeShiro(){
   return g;
 }
 
-/* ---------- シーン ---------- */
+                               
 let renderer,scene,camera,sunLight,playerObj=null,playerPerson=null;
 let grandpa,umi,shiro,pondRings=[],clouds=[],butterflies=[],signs=[],sparkles=[],petals=[],grassMat=null,targetMark=null;
 const player={x:0,z:22,angle:Math.PI,phase:0,moving:false,target:null,path:null,speed:0,vx:0,vz:-1,stuck:0,stillAt:0,stillX:0,stillZ:22,repaths:0,hurry:1};
@@ -1339,26 +1339,26 @@ function buildScene(){
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
   $('gl').appendChild(renderer.domElement);
-  // 触れた方向へ歩く。主人公の画面位置から指の方向が進む向きで、離すと止まる。
+   
   let touchPid=null;
   const touchDir=(clientX,clientY)=>{
     const rect=renderer.domElement.getBoundingClientRect();
-    camera.updateMatrixWorld(); // 開始直後の最初のタップでも主人公の画面位置を正しく測る
+    camera.updateMatrixWorld();  
     const v=new THREE.Vector3(player.x,groundH(player.x,player.z)+1.2,player.z).project(camera);
     const px=rect.left+(v.x*0.5+0.5)*rect.width;
     const py=rect.top+(-v.y*0.5+0.5)*rect.height;
     const dx=clientX-px,dy=clientY-py,dist=Math.hypot(dx,dy);
-    // 画面の短い辺に合わせて距離を測る（縦でも横でも、横向きに走れる距離が同じになる）
+     
     const unit=Math.max(320,Math.min(520,Math.min(rect.width,rect.height)));
     const dead=unit*0.062,walkAt=unit*0.23,runAt=unit*0.42;
     const wasZero=joyVec.x===0&&joyVec.y===0;
     if(dist<dead*(wasZero?1.15:0.75)){joyVec.x=0;joyVec.y=0;return;}
-    // 近くはそっと、walkAtで歩きの最高速、runAt以上で走る（歩きの1.45倍）
+     
     const runT=Math.min(1,Math.max(0,(dist-walkAt)/(runAt-walkAt)));
     const mag=dist<=walkAt?0.2+Math.max(0,(dist-dead)/(walkAt-dead))*0.8
       :1+0.45*(runT*runT*(3-2*runT));
-    // 画面で見た斜めの向きに進むよう、奥行き方向の縮みを補う
-    // （補わないと、斜め上を押しても横へ流れて見える）
+     
+     
     const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
     const ky=Math.min(2.05,1/Math.max(0.4,-fwd.y));
     const gx=dx,gz=dy*ky,gl=Math.hypot(gx,gz)||1;
@@ -1395,7 +1395,7 @@ function buildScene(){
   scene.add(sunLight);scene.add(sunLight.target);
   const fill=new THREE.DirectionalLight(0xbfe0ff,0.45);
   fill.position.set(-20,18,24);scene.add(fill);
-  // 空のグラデーション
+   
   const skyTex=canvasTex(64,512,(c)=>{
     const gr=c.createLinearGradient(0,0,0,512);
     gr.addColorStop(0,'#2f8fd0');gr.addColorStop(0.45,'#6fc3ee');
@@ -1413,7 +1413,7 @@ function buildScene(){
       c.fillStyle=gr;c.fillRect(0,0,256,256);
     }),transparent:true,fog:false,depthWrite:false}));
   sunSprite.scale.set(42,42,1);sunSprite.position.set(62,58,-105);scene.add(sunSprite);
-  // 遠くの丘と山
+   
   const hillCols=[0x5da244,0x4e9440,0x6db35c,0x47855a];
   for(let i=0;i<26;i++){
     const a=i/26*Math.PI*2+rnd()*0.14;
@@ -1430,7 +1430,7 @@ function buildScene(){
     }
   }
 
-  // 地面（起伏つき）
+   
   const SEGX=190,SEGZ=136;
   const gGeo=new THREE.PlaneGeometry(WORLD.w,WORLD.h,SEGX,SEGZ);
   gGeo.rotateX(-Math.PI/2);
@@ -1452,7 +1452,7 @@ function buildScene(){
   const outer=new THREE.Mesh(new THREE.CircleGeometry(185,40),mat(0x5da244,1));
   outer.rotation.x=-Math.PI/2;outer.position.y=-0.06;outer.receiveShadow=true;scene.add(outer);
 
-  // 池
+   
   const pond=new THREE.Group();pond.position.set(POND.x,0,POND.z);
   const water=new THREE.Mesh(new THREE.CircleGeometry(1,44),waterMaterial(0.94));
   water.rotation.x=-Math.PI/2;water.scale.set(POND.rx,POND.rz,1);water.position.y=0.045;
@@ -1471,7 +1471,7 @@ function buildScene(){
     pad.scale.z=0.78;pond.add(pad);
     if(i===1)pond.add(mesh(new THREE.SphereGeometry(0.3,12,9),mat(0xff8fb5,0.7),x,0.34,z,false));
   });
-  // 葦と岩
+   
   for(let i=0;i<16;i++){
     const a=i/16*Math.PI*2;
     if(Math.sin(a)>0.72)continue;
@@ -1486,7 +1486,7 @@ function buildScene(){
     const rock=mesh(new THREE.DodecahedronGeometry(s,0),mat(0x9aa3a8,0.95),x,s*0.42,z);
     rock.scale.y=0.68;rock.rotation.set(rnd(),rnd()*3,rnd());pond.add(rock);
   });
-  // 桟橋
+   
   const pier=new THREE.Group();pier.position.set(7.6,0,1.8);pier.rotation.y=0.5;
   for(let i=0;i<6;i++){
     pier.add(mesh(new THREE.BoxGeometry(1.9,0.16,0.92),
@@ -1496,7 +1496,7 @@ function buildScene(){
     pier.add(mesh(new THREE.CylinderGeometry(0.13,0.15,1.15,8),mat(0x7a4a21,0.95),x,0.1,z));
   });
   pond.add(pier);
-  // 水面のきらめき
+   
   for(let i=0;i<16;i++){
     const sp=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.16),
       new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.5,depthWrite:false}));
@@ -1505,7 +1505,7 @@ function buildScene(){
     sp.rotation.x=-Math.PI/2;sp.rotation.z=rnd()*3;
     sp.userData.phase=rnd()*9;pond.add(sp);sparkles.push(sp);
   }
-  // 岸の小石
+   
   for(let i=0;i<34;i++){
     const a=i/34*Math.PI*2+rnd()*0.15;
     const x=Math.cos(a)*(POND.rx+0.75),z=Math.sin(a)*(POND.rz+0.75);
@@ -1514,7 +1514,7 @@ function buildScene(){
   }
   scene.add(pond);
 
-  // 小川と橋
+   
   const streamPts=[];
   for(let x=-8.5;x<=8.51;x+=0.5)streamPts.push(new THREE.Vector3(x,0,streamZ(x)));
   const streamCurve=new THREE.CatmullRomCurve3(streamPts);
@@ -1550,7 +1550,7 @@ function buildScene(){
   });
   scene.add(bridge);
 
-  // 崖の段丘と滝（北側）
+   
   const cliffMat=new THREE.MeshStandardMaterial({map:cliffTex(),roughness:1});
   cliffMat.map.repeat.set(5,1.6);
   const cliffGrass=mat(0x5cab45,1);
@@ -1575,7 +1575,7 @@ function buildScene(){
   solidBox(-58,-52,12.8,3.6);solidBox(58,-52,12.8,3.6);
   solidBox(-72,-40,4.8,5.3);solidBox(72,-40,4.8,5.3);
   solidBox(0,-56,10.3,2.9);
-  // 滝（中央の崖から小川の源へ）
+   
   const fallTex=canvasTex(256,512,(c)=>{
     c.fillStyle='rgba(190,235,255,.88)';c.fillRect(0,0,256,512);
     for(let i=0;i<90;i++){
@@ -1602,7 +1602,7 @@ function buildScene(){
     foam.position.set(-73.7+i*0.58,0.24,-33.55+(rnd()-0.5)*0.6);
     foam.scale.y=0.45;scene.add(foam);
   }
-  // 南の海と波打ち際
+   
   const sea=new THREE.Mesh(new THREE.PlaneGeometry(270,52,1,1),waterMaterial(0.97));
   sea.rotation.x=-Math.PI/2;sea.position.set(0,-0.08,81);scene.add(sea);
   for(let i=0;i<3;i++){
@@ -1611,7 +1611,7 @@ function buildScene(){
     foamLine.rotation.x=-Math.PI/2;foamLine.position.set(0,0.03+i*0.012,52.4+i*1.5);
     foamLine.userData.foamIndex=i;foamLine.userData.phase=i*1.7;scene.add(foamLine);sparkles.push(foamLine);
   }
-  // 海辺の岩と貝
+   
   [[-57,50.2,1.2],[56,50.4,1.45],[34,51,0.8],[-34,51.1,0.75]].forEach(([x,z,s])=>{
     const rock=mesh(new THREE.DodecahedronGeometry(s,0),mat(0x8d9aa2,0.95),x,s*0.38,z);
     rock.scale.y=0.66;rock.rotation.y=rnd()*3;scene.add(rock);
@@ -1622,7 +1622,7 @@ function buildScene(){
     shell.scale.set(1.25,0.42,0.85);shell.rotation.y=rnd()*3;scene.add(shell);
   }
 
-  // 建物
+   
   const hall=makeHall();hall.position.set(-39,0,-35);scene.add(hall);signs.push(hall);registerBuildingFade(hall,-39,-35,8.1,5.9,9,true);
   solidBox(-39,-35,8.1,5.9);
   const shop=makeShop();shop.position.set(39,0,-35);scene.add(shop);signs.push(shop);registerBuildingFade(shop,39,-35,7.4,5.5,8.4,true);
@@ -1636,7 +1636,7 @@ function buildScene(){
   const stage=makeStage();stage.position.set(0,0,-16);scene.add(stage);signs.push(stage);registerBuildingFade(stage,0,-16,6.9,3.1,8.8,true);
   solidBox(0,-16,7.6,3.4);
 
-  // 広場の噴水とベンチ
+   
   {
     const fount=new THREE.Group();fount.position.set(PLAZA.x,0,PLAZA.z);
     const basin=mesh(new THREE.CylinderGeometry(2.35,2.55,0.85,26),
@@ -1663,7 +1663,7 @@ function buildScene(){
     const jet=new THREE.Mesh(new THREE.ConeGeometry(0.34,1.25,14,1,true),fallMat);
     jet.position.y=3.75;fount.add(jet);
     scene.add(fount);solidCircle(PLAZA.x,PLAZA.z,2.6);registerBuildingFade(fount,PLAZA.x,PLAZA.z,2.6,2.6,3.8);
-    // ベンチと植木鉢
+     
     for(let i=0;i<4;i++){
       const a=i/4*Math.PI*2+Math.PI/4;
       const bx=PLAZA.x+Math.cos(a)*5.6,bz=PLAZA.z+Math.sin(a)*5.6;
@@ -1684,14 +1684,14 @@ function buildScene(){
     }
   }
 
-  // 住民
+   
   grandpa=makeGrandpa();grandpa.position.set(-37.4,0,-24.5);scene.add(grandpa);
   solidCircle(-37.4,-24.5,0.85);
   umi=makeUmi();umi.position.set(37.2,0,-24.5);scene.add(umi);
   solidCircle(37.2,-24.5,0.85);
   shiro=makeShiro();shiro.position.set(0,0.92,-15.7);scene.add(shiro);
 
-  // 木
+   
   const keepOut=(x,z)=>{
     if(Math.hypot(x-PLAZA.x,z-PLAZA.z)<13)return true;
     if(z>13&&Math.abs(x)<25)return true;
@@ -1717,16 +1717,16 @@ function buildScene(){
     addTreeInstanced(x,z,rnd()<0.16,rnd()<0.36,0.85+rnd()*0.45);
     solidCircle(x,z,0.72);
   }
-  // 茂み
+   
   [[-24,-26],[24,-26],[-15,-30],[15,-30],[-26,20],[26,20],[-20,-3],[20,-3],
    [-60,-15],[60,-15],[-60,42],[60,42],[-14,44],[15,45]].forEach(([x,z],i)=>{
     scene.add(makeBush(x,z,0.9+rnd()*0.5,[0xff8fb5,0xffd75e,0xc39bff][i%3]));
   });
-  // 街灯
+   
   [[-13,-1],[13,-1],[-13,20],[13,20],[-24,9],[24,9],[-39,-21.5],[39,-21.5]]
     .forEach(([x,z])=>{const lamp=makeLamp(x,z);scene.add(lamp);
       registerBuildingFade(lamp,x,z,0.55,0.55,4.9);});
-  // 柵
+   
   scene.add(fenceRun(-61,20,-37,20));
   scene.add(fenceRun(37,20,61,20));
   scene.add(fenceRun(-61,40,-37,40));
@@ -1734,7 +1734,7 @@ function buildScene(){
   solidBox(-49,20,12.2,0.35);solidBox(49,20,12.2,0.35);
   solidBox(-49,40,12.2,0.35);solidBox(49,40,12.2,0.35);
   buildInstanced(scene);
-  // 村の外周の生け垣
+   
   const hedgeMat=new THREE.MeshStandardMaterial({color:0x4e9a3d,map:(sharedLeafTex||(sharedLeafTex=leafTex())),roughness:1});
   const hedgeGeo=new THREE.SphereGeometry(1.7,10,7);
   const hedgeCount=185;
@@ -1749,7 +1749,7 @@ function buildScene(){
   }
   hedge.castShadow=true;hedge.receiveShadow=true;scene.add(hedge);
 
-  // 草の束（インスタンス）
+   
   const grassTex=canvasTex(128,128,(c)=>{
     c.clearRect(0,0,128,128);
     for(let i=0;i<17;i++){
@@ -1784,7 +1784,7 @@ function buildScene(){
     gi++;
   }
   grass.count=gi;scene.add(grass);
-  // 花（茎と花をインスタンス）
+   
   const flowerN=980;
   const stems=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.03,0.04,0.5,5),mat(0x3e8e35,1),flowerN);
   const heads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.15,8,6),
@@ -1821,7 +1821,7 @@ function buildScene(){
   }
   petalsInst.count=pi;scene.add(petalsInst);
 
-  // 雲
+   
   for(let i=0;i<9;i++){
     const cloud=new THREE.Group();
     const cm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:1,transparent:true,opacity:0.94});
@@ -1833,7 +1833,7 @@ function buildScene(){
     cloud.userData.speed=0.25+rnd()*0.4;
     scene.add(cloud);clouds.push(cloud);
   }
-  // 蝶
+   
   for(let i=0;i<7;i++){
     const bf=new THREE.Group();
     const wm=new THREE.MeshStandardMaterial({color:[0xff8fb5,0xffd75e,0x8ecbff,0xc39bff][i%4],
@@ -1844,7 +1844,7 @@ function buildScene(){
     bf.userData={wl,wr,cx:-49+rnd()*98,cz:-26+rnd()*64,phase:rnd()*9,r:2.5+rnd()*3.5};
     scene.add(bf);butterflies.push(bf);
   }
-  // 舞う花びら・葉
+   
   for(let i=0;i<26;i++){
     const petal=new THREE.Mesh(new THREE.CircleGeometry(0.13,7),
       new THREE.MeshBasicMaterial({color:[0xffc7dc,0xffffff,0xbfe89a][i%3],
@@ -1852,7 +1852,7 @@ function buildScene(){
     petal.userData={cx:-64+rnd()*128,cz:-43+rnd()*86,phase:rnd()*9,h:1+rnd()*4};
     scene.add(petal);petals.push(petal);
   }
-  // タップ先の目印
+   
   targetMark=new THREE.Group();
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.72,0.09,8,28),
     new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.95,depthWrite:false}));
@@ -1929,7 +1929,7 @@ function blocked(x,z,pad){
   return false;
 }
 
-/* ---------- 経路探索（タップ先まで迷わず歩く） ---------- */
+                                             
 const NAV={x0:-81,z0:-56,step:0.5,w:325,h:225,walk:null};
 function navWalkable(){
   if(NAV.walk)return NAV.walk;
@@ -2001,13 +2001,13 @@ function findPath(sx,sz,tx,tz){
   while(cur>=0){cells.push(cur);if(cur===start)break;cur=came[cur];}
   cells.reverse();
   const pts=cells.map(i=>({x:NAV.x0+(i%W)*NAV.step,z:NAV.z0+Math.floor(i/W)*NAV.step}));
-  // 最後の直線が障害物をかすめるなら、目標マスで止める（無言で引っかからない）
+   
   const lastPt=pts[pts.length-1];
   if(lastPt&&losClear(lastPt.x,lastPt.z,tx,tz))pts.push({x:tx,z:tz});
-  // 見通しのよい区間をまとめて滑らかに
+   
   const smooth=[];let ax=sx,az=sz,i=0;
   while(i<pts.length){
-    // 近くの点までだけ直結する（遠くを直結すると大きく回り込む）
+     
     let j=Math.min(pts.length-1,i+17);
     while(j>i&&(Math.hypot(pts[j].x-ax,pts[j].z-az)>6.5||!losClear(ax,az,pts[j].x,pts[j].z)))j--;
     smooth.push(pts[j]);ax=pts[j].x;az=pts[j].z;i=j+1;
@@ -2015,7 +2015,7 @@ function findPath(sx,sz,tx,tz){
   return smooth;
 }
 
-/* ---------- キャラ作成プレビュー（3D） ---------- */
+                                          
 let pvRenderer,pvScene,pvCamera,pvPerson=null;
 function buildPreview(){
   const box=$('preview');
@@ -2038,7 +2038,7 @@ function buildPreview(){
   disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;pvScene.add(disc);
   const path=new THREE.Mesh(new THREE.CircleGeometry(1.55,30),mat(0xecd9a4,1));
   path.rotation.x=-Math.PI/2;path.position.y=0.012;path.receiveShadow=true;pvScene.add(path);
-  // 小さな木と花
+   
   const tr=makeTree(false,true,0.62);tr.position.set(-3.1,0,-2.4);pvScene.add(tr);
   const tr2=makeTree(true,false,0.5);tr2.position.set(3.2,0,-2.6);pvScene.add(tr2);
   for(let i=0;i<12;i++){
@@ -2066,7 +2066,7 @@ function sizePreview(){
   pvCamera.aspect=w/h;pvCamera.updateProjectionMatrix();
 }
 
-/* ---------- 作成画面UI ---------- */
+                                  
 const optsEl=$('opts');
 function refreshChar(){rebuildPreview();rebuildPlayer();}
 function buildOpts(){
@@ -2116,7 +2116,7 @@ function addSwatches(label,colors,key){
 }
 
 
-/* ---------- 住民と話す ---------- */
+                                 
 const TALK={
  ja:{mayor:[[ "おお、{name}か。みゅーずのもりへ ようこそ。","わしが 村長じゃ。やくばは ここ、広場の噴水が 村の まんなかじゃよ。"],
    ["北の崖には 滝があってのう。西の池では 蓮の花が 咲いとる。","南へ行けば 海じゃ。砂浜で 貝がらを 拾えるかもしれん。"],
@@ -2221,7 +2221,7 @@ function refreshTalkPrompt(){
 $('talkPrompt').addEventListener('click',()=>openTalk());
 $('talkBox').addEventListener('click',()=>advanceTalk());
 
-/* ---------- 入力 ---------- */
+                              
 const keys={};
 addEventListener('keydown',e=>{
   if(leaveOpen()){
@@ -2321,7 +2321,7 @@ function setTapTarget(clientX,clientY){
   const ny=-((clientY-rect.top)/rect.height)*2+1;
   const ray=new THREE.Raycaster();
   ray.setFromCamera(new THREE.Vector2(nx,ny),camera);
-  // 地面の高さに合わせて2回解く
+   
   let hitY=groundH(player.x,player.z),point=null;
   for(let i=0;i<3;i++){
     const t=(hitY-ray.ray.origin.y)/ray.ray.direction.y;
@@ -2329,13 +2329,13 @@ function setTapTarget(clientX,clientY){
     point=ray.ray.origin.clone().add(ray.ray.direction.clone().multiplyScalar(t));
     hitY=groundH(point.x,point.z);
   }
-  // 建物などをタップしたら、その手前で止まる行き先にする
+   
   let destPoint=point;
   {
     const largeSolidAt=(x,z)=>solids.some(s=>s.r==null&&s.hw>3&&s.hd>1.5&&
       Math.abs(x-s.x)<s.hw+0.55&&Math.abs(z-s.z)<s.hd+0.55);
     if(largeSolidAt(point.x,point.z)){
-      // 建物・ステージそのものをタップしたら、その手前まで歩く
+       
       const dx=point.x-player.x,dz=point.z-player.z;
       const dist=Math.hypot(dx,dz),steps=Math.max(1,Math.ceil(dist/0.4));
       for(let i=1;i<=steps;i++){
@@ -2347,7 +2347,7 @@ function setTapTarget(clientX,clientY){
         }
       }
     }
-    // 向こう側の地面をタップしたら、障害物を回り込んでそこまで歩く
+     
   }
   const dest=nearestWalkable(destPoint.x,destPoint.z);
   if(!dest){showCant(destPoint.x,destPoint.z);return;}
@@ -2371,7 +2371,7 @@ function inputVec(){
   const pads=navigator.getGamepads?navigator.getGamepads():[];
   for(const p of pads){if(!p)continue;
     const ax=p.axes[0]||0,ay=p.axes[1]||0;
-    // スティックは円形の遊びで判定する（軸ごとだと斜めで向きが跳ねる）
+     
     const aLen=Math.hypot(ax,ay);
     if(aLen>0.22){const k=Math.min(1,(aLen-0.22)/0.78)/aLen;x+=ax*k;y+=ay*k;}
     if(p.buttons[14]&&p.buttons[14].pressed)x-=1;
@@ -2383,8 +2383,8 @@ function inputVec(){
     break;}
   const len=Math.hypot(x,y);
   if(len>1){x/=len;y/=len;}
-  // キー・パッドの斜めも、指と同じく画面で見た斜めの向きに進むよう奥行きの縮みを補う
-  // （速さの大きさは変えない。joyVecは押した時点で補正済み）
+   
+   
   if(camera&&(x!==0||y!==0)){
     const fwd=new THREE.Vector3();camera.getWorldDirection(fwd);
     const ky=Math.min(2.05,1/Math.max(0.4,-fwd.y));
@@ -2399,7 +2399,7 @@ function inputVec(){
   return{x,y};
 }
 
-/* ---------- コントローラーで選択（スティック/十字キー、A決定、B戻る） ---------- */
+                                                          
 let padFocusEl=null;
 const padPrev={};
 function padFocusables(){
@@ -2473,7 +2473,7 @@ function pollGamepadNav(){
       else if(document.activeElement&&document.activeElement.id==='nameInput')document.activeElement.blur();
     });
   }else{
-    // 歩行中はAではなす/進める、Bで戻る確認（会話中はBで閉じる）
+     
     padPress('a',btn(0),()=>{if(state==='play'&&(talkState.npc||nearestNpc()))advanceTalk();});
     padPress('b',btn(1),()=>{
       if(talkState.npc){closeTalk();return;}
@@ -2489,7 +2489,7 @@ addEventListener('gamepadconnected',()=>{
     const els=padFocusables();if(els.length)setPadFocus(padDefaultFocus(els));
   }
 });
-/* ---------- 音（足音と鳥。操作の手触りのためだけに、ごく小さく） ---------- */
+                                                      
 let audioCtx=null,audioMaster=null,nextBirdAt=0,waterGain=null;
 function ensureAudio(){
   if(audioCtx){if(audioCtx.state==='suspended')audioCtx.resume();return;}
@@ -2497,7 +2497,7 @@ function ensureAudio(){
     audioCtx=new (window.AudioContext||window.webkitAudioContext)();
     audioMaster=audioCtx.createGain();audioMaster.gain.value=0.9;
     audioMaster.connect(audioCtx.destination);
-    // 水の音の土台（音量は場所で変える。最初は無音）
+     
     const wbuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
     const wch=wbuf.getChannelData(0);let lp=0;
     for(let i=0;i<wch.length;i++){lp=lp*0.94+(Math.random()*2-1)*0.06;wch[i]=lp*3.2;}
@@ -2523,7 +2523,7 @@ function footstep(run,hard){
   g.gain.setValueAtTime(run?0.11:0.07,t);
   g.gain.exponentialRampToValueAtTime(0.001,t+dur);
   src.connect(flt);flt.connect(g);g.connect(audioMaster);src.start(t);
-  if(hard){ // 石・木の橋の軽いコツン
+  if(hard){  
     const o=audioCtx.createOscillator(),og=audioCtx.createGain();
     o.type='sine';
     o.frequency.setValueAtTime(210+Math.random()*40,t);
@@ -2549,7 +2549,7 @@ function birdChirp(){
   }
 }
 
-/* ---------- メインループ ---------- */
+                                  
 function resize(){
   if(!renderer)return;
   const wrap=$('wrap');
@@ -2575,7 +2575,7 @@ function loop(now){
       pvPerson.armR.rotation.z=-0.16-Math.sin(now/700+1)*0.07;
     }
     if(pvRenderer)pvRenderer.render(pvScene,pvCamera);
-    // 背景の村もゆっくり見せる
+     
     if(renderer&&now-(loop._bg||0)>50){
       loop._bg=now;
       const a=now/26000;
@@ -2612,18 +2612,18 @@ function loop(now){
           dx=wp.x-player.x;dz=wp.z-player.z;dist=Math.hypot(dx,dz)||0.001;
         }
         v={x:dx/(dist||1),y:dz/(dist||1)};
-        // 近づいたらゆっくり止まる。遠い行き先は少し急ぐ
+         
         const ease=Math.max(0.3,Math.min(1,finalDist/2.6));
         v.x*=ease;v.y*=ease;
         player.hurry=finalDist>17?1.32:(finalDist>9?1.16:1);
-        // 進めていないときは、経路の引き直し→横へ回り込み→それでも無理なら表示して止まる
+         
         if(now-player.stillAt>650){
           const moved=Math.hypot(player.x-player.stillX,player.z-player.stillZ);
           if(moved<0.12&&player.repaths<3){
             player.repaths++;
             const repath=findPath(player.x,player.z,player.target.x,player.target.z);
             if(player.repaths===2){
-              // 横へ一歩回り込んでから目的地へ向かう
+               
               const side=[[-player.vz,player.vx],[player.vz,-player.vx]]
                 .map(([sx,sz])=>({x:player.x+sx*1.9,z:player.z+sz*1.9}))
                 .find(pt=>!blocked(pt.x,pt.z));
@@ -2647,7 +2647,7 @@ function loop(now){
     const mag=Math.min(1.45,Math.hypot(v.x,v.y));
     let turnSlow=1;
     if(hasInput){
-      // 向きは一瞬で切り替えず、体の向きと進む向きをそろえて弧を描いて回る
+       
       const cur=Math.atan2(player.vx,player.vz);
       const want=Math.atan2(v.x,v.y);
       let diff=want-cur;
@@ -2658,14 +2658,14 @@ function loop(now){
       const na=cur+step;
       player.vx=Math.sin(na);player.vz=Math.cos(na);
       player.angle=na;
-      // 大きく向きを変えるときは少し減速する（真後ろへは滑らず回ってから）
+       
       turnSlow=0.35+0.65*Math.max(0,Math.cos(diff));
       if(player.speed<0.8&&Math.abs(diff)>2.2)turnSlow*=0.15;
     }
     const wantSpeed=(!hasInput?0:manual
       ?Math.min(9.3,6.4*mag*(dashHeld?1.35:1))
       :6.4*(player.hurry||1)*Math.min(1,mag))*turnSlow;
-    // 加速はきびきび、止まるときは短く滑って止まる
+     
     const rate=wantSpeed>player.speed?9:(hasInput?6.8:8.6);
     player.speed+=(wantSpeed-player.speed)*Math.min(1,dt*rate);
     if(!hasInput&&player.speed<0.35)player.speed=0;
@@ -2677,14 +2677,14 @@ function loop(now){
       for(let i=0;i<steps;i++){
         const sp=player.speed*sdt;
         if(blocked(player.x,player.z)){
-          // 万一障害物に重なっていたら、まず外へ抜け出す
+           
           player.x+=player.vx*sp;player.z+=player.vz*sp;continue;
         }
         const ox=player.x,oz=player.z;
         if(!blocked(player.x+player.vx*sp,player.z))player.x+=player.vx*sp;
         if(!blocked(player.x,player.z+player.vz*sp))player.z+=player.vz*sp;
         if(player.x===ox&&player.z===oz){
-          // 角に当たって両方向とも進めないときは、横へ滑って回り込む
+           
           for(const[sx,sz]of[[-player.vz,player.vx],[player.vz,-player.vx]]){
             if(!blocked(player.x+sx*sp,player.z+sz*sp)){
               player.x+=sx*sp;player.z+=sz*sp;break;
@@ -2692,7 +2692,7 @@ function loop(now){
           }
         }
       }
-      // 壁・噴水などに当たって進めていないときは、脚だけ走らないよう速さを落とす
+       
       if(hasInput&&player.speed*mdt>0.02&&
          Math.hypot(player.x-startX,player.z-startZ)<player.speed*mdt*0.3)
         player.speed=Math.min(player.speed,1.5);
@@ -2721,12 +2721,12 @@ function loop(now){
       const dFount=Math.hypot(player.x-PLAZA.x,player.z-PLAZA.z);
       const dPond=Math.max(0,Math.hypot((player.x-POND.x)/1.9,player.z-POND.z)-5.5);
       const dStream=Math.abs(player.x)<11?Math.abs(player.z-streamZ(player.x)):99;
-      const dSea=Math.max(0,50-player.z); // 海辺の波
+      const dSea=Math.max(0,50-player.z);  
       const dWater=Math.min(dFount,dPond,dStream+1.5,dSea);
       const wantW=Math.max(0,Math.min(0.05,(13-dWater)/13*0.05));
       waterGain.gain.setTargetAtTime(wantW,audioCtx.currentTime,0.4);
     }
-    // カメラ追従（主人公を大きく、行き先側を少し先読み）
+     
     const portrait=camera.aspect<1;
     const offY=portrait?12.1:10.3,offZ=portrait?16.1:14.1;
     const desired=new THREE.Vector3(player.x,offY+py*0.5,player.z+offZ);
@@ -2739,7 +2739,7 @@ function loop(now){
     camera.lookAt(camLook);
     updateOcclusion(now);
     renderer.render(scene,camera);
-    // 重い端末では解像度を段階的に下げて滑らかさを守る
+     
     loop._frames=(loop._frames||0)+1;
     if(!loop._fpsAt)loop._fpsAt=now;
     if(now-loop._fpsAt>2200){
@@ -2749,7 +2749,7 @@ function loop(now){
       if(fps<42&&pr>1.01)renderer.setPixelRatio(Math.max(1,pr-0.25));
     }
   }
-  // 住民アニメ
+   
   function facePlayer(obj,base){
     const dx=player.x-obj.position.x,dz=player.z-obj.position.z;
     const talking=talkState.npc&&talkState.npc.obj===obj;
@@ -2763,7 +2763,7 @@ function loop(now){
     animatePerson(grandpa.userData.person,0,false,now);
     facePlayer(grandpa,Math.sin(now/2400)*0.22);
     grandpa.userData.person.armR.rotation.x=Math.sin(now/900)*0.16;
-    // 杖に体重を預けて、ゆっくり左右へ揺れる
+     
     grandpa.userData.person.body.rotation.z=Math.sin(now/1500)*0.035;
     grandpa.userData.person.head.rotation.x=0.06+Math.sin(now/2600)*0.05;
   }
@@ -2774,7 +2774,7 @@ function loop(now){
     const waveTarget=near?2.45+Math.sin(now/160)*0.4:0.16;
     const armR=umi.userData.person.armR;
     armR.rotation.z+=(waveTarget-armR.rotation.z)*Math.min(1,dt*(near?10:6));
-    // 近づくと小さく弾んで手を振る。離れているときは鼻歌のように揺れる
+     
     umi.userData.person.body.rotation.z=Math.sin(now/(near?300:1100))*0.04;
     if(near)umi.userData.person.body.position.y+=Math.abs(Math.sin(now/300))*0.07;
   }
@@ -2784,13 +2784,13 @@ function loop(now){
     b.rotation.z=Math.sin(now/235)*0.07;
     b.rotation.y=Math.sin(now/700)*0.16;
   }
-  // 時計
+   
   if(clockHands){
     const d=new Date();
     clockHands.hour.rotation.z=-((d.getHours()%12)+d.getMinutes()/60)*Math.PI/6;
     clockHands.min.rotation.z=-(d.getMinutes()+d.getSeconds()/60)*Math.PI/30;
   }
-  // 煙
+   
   smokePuffs.forEach(p=>{
     const t=((now/2600)+p.userData.phase)%1;
     p.position.y=9.35+t*2.6;
@@ -2798,7 +2798,7 @@ function loop(now){
     const s=0.7+t*1.5;p.scale.set(s,s,s);
     p.material.opacity=0.5*(1-t);
   });
-  // 池の波紋
+   
   pondRings.forEach(r=>{
     const t=((now/2400)+r.userData.phase)%1;
     const s=0.5+t*2.1;r.scale.set(s,s*0.62,1);
@@ -2825,12 +2825,12 @@ function loop(now){
       u.h+Math.sin(t*1.3)*0.8,u.cz+Math.cos(t*0.28)*2.6);
     pt.rotation.set(t*1.7,t*2.3,t*1.1);
   });
-  // 雲
+   
   clouds.forEach(cl=>{
     cl.position.x+=cl.userData.speed*dt;
     if(cl.position.x>72)cl.position.x=-72;
   });
-  // 蝶
+   
   butterflies.forEach(bf=>{
     const u=bf.userData,t=now/1000+u.phase;
     bf.position.set(u.cx+Math.cos(t*0.45)*u.r,1.5+Math.sin(t*1.7)*0.45,u.cz+Math.sin(t*0.6)*u.r);
@@ -2838,7 +2838,7 @@ function loop(now){
     const flap=Math.sin(now/55+u.phase)*0.95;
     u.wl.rotation.y=flap;u.wr.rotation.y=Math.PI-flap;
   });
-  // 影の範囲を主人公に追従
+   
   if(sunLight){
     const sx=Math.round(player.x/1.5)*1.5,sz=Math.round(player.z/1.5)*1.5;
     sunLight.position.set(sx+24,34,sz+15);
@@ -2847,7 +2847,7 @@ function loop(now){
   requestAnimationFrame(loop);
 }
 
-/* ---------- 手前の木で主人公・住民を見失わない ---------- */
+                                             
 const occRay=typeof THREE!=='undefined'?new THREE.Raycaster():null;
 const occDummy=typeof THREE!=='undefined'?new THREE.Object3D():null;
 let occAt=0;
@@ -2864,7 +2864,7 @@ function updateOcclusion(now){
   occAt=now;
   const py=groundH(player.x,player.z);
   const cam=camera.position;
-  // カメラと主人公の間に入って隠す木・茂みだけ、形はそのままで薄くする
+   
   const targets=[{x:player.x,y:py+1.5,z:player.z}];
   [grandpa,umi].forEach(o=>{
     if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17)
@@ -2880,8 +2880,8 @@ function updateOcclusion(now){
         if(sd.t>0.04&&sd.t<0.97&&sd.d<r*0.95+0.4){want=entry.mode==='thin'?0.45:0.28;break;}
       }
       if(want===1){
-        // カメラのすぐ手前で画面端に大きく写る木・茂みも、近さに応じて薄くする
-        // （冠の半径ぶん差し引く。中心が遠くても冠の端が画面を塞ぐため）
+         
+         
         const cd=Math.hypot(b.p[0]-cam.x,b.p[1]-cam.y,b.p[2]-cam.z)
           -Math.max(b.s[0],b.s[2]);
         if(cd<11.5)want=Math.max(entry.mode==='thin'?0.45:0.25,
@@ -2895,7 +2895,7 @@ function updateOcclusion(now){
     });
     if(changed)entry.alphaAttr.needsUpdate=true;
   }
-  // カメラと主人公の間に入って隠す建物も、形はそのままで薄くする
+   
   let behindBuilding=false;
   for(const b of buildingFades){
     let want=1;
@@ -2910,8 +2910,8 @@ function updateOcclusion(now){
       for(const e of b.mats){e.m.opacity=e.base*b.f;e.m.depthWrite=b.f>0.98;}
     }
   }
-  // それでも隠れているときは、名前札と足元の輪で位置を示す
-  // 体の左右も含めて判定する（街灯の柱など細い物一本では出さない）
+   
+   
   let blockedPts=0;
   if(!behindBuilding){
     const dx=player.x-cam.x,dz=player.z-cam.z;
@@ -2937,7 +2937,7 @@ function updateOcclusion(now){
   }
 }
 
-/* ---------- 開始・言語・戻る ---------- */
+                                    
 function startPlay(){
   if(loadFailed){showLoadError();return;}
   const inp=$('nameInput');
@@ -2965,7 +2965,7 @@ function startPlay(){
 }
 $('startBtn').addEventListener('click',startPlay);
 function refreshSigns(){
-  // 看板と名札を言語に合わせて差し替え
+   
   const defs=[
     {obj:signs[0],text:T[lang].hall,w:4.6},
     {obj:signs[1],text:T[lang].shop,w:4.4},

@@ -1,39 +1,39 @@
-/* MON-GAMES login backend (remote-loaded by the GAS loader).
-   Edit + re-sign with sign-server.mjs, then push. Do not edit the .sig by hand. */
-/**
- * MON-GAMES セーブ受け付け (Google Apps Script)
- *
- * ID+パスワードのアカウントと、暗号化されたセーブを
- * 所有者のGoogleドライブへ保存します。
- *
- * 安全設計:
- * - 生パスワードは受け取りません。クライアントがPBKDF2で導出した
- *   照合値だけを受け取り、秘密値(MON_SECRET)と組み合わせて
- *   さらにハッシュ化して保存します(保存値をそのまま送っても通りません)。
- * - セーブはクライアント側でAES-GCM暗号化済みの暗号文だけを保存します。
- * - 取得・保存・ログアウトはセッショントークン必須です。
- * - IDごとの失敗回数を数え、5回失敗後は60秒に1回だけ照合します
- *   (当てずっぽうは1分に1回まで。本人は最大60秒待てば入れます)。
- * - アカウント作成は1日50件までです(荒らしで枠を埋められないため)。
- * - アカウント一覧を返す口はありません。ファイル名にIDは使いません。
- * - Drive権限は drive.file のみです。Advanced Drive Serviceで、
- *   このスクリプト自身が作成した mon-games-saves フォルダと、
- *   その中へ作成したアカウントファイルだけを扱います。
- *   既存の同名フォルダや、他のフォルダは名前検索で拾いません。
- * - ファイル内容の取得だけは、Drive APIの固定URLへUrlFetchAppで
- *   alt=media を付けます(Advanced Drive Serviceでは本文を取得できないため)。
- *
- * 秘密値は初回アクセス時に自動生成してスクリプトプロパティへ保存します。
- * 利用者が値を入力する必要はありません。
- */
+                                                             
+                                                                                   
+   
+                                         
+  
+                             
+                        
+  
+        
+                                      
+                                      
+                                        
+                                          
+                               
+                                     
+                                      
+                                       
+                                      
+                                                      
+                                          
+                              
+                                  
+                                              
+                                                          
+  
+                                      
+                      
+   
 
 var FOLDER_NAME = 'mon-games-saves';
-var TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30日(使うたびに延長)
-var MAX_CREATES_PER_DAY = 50; // 荒らし対策: アカウント作成は1日50件まで
-var LOCK_RETRY_MS = 60 * 1000; // 失敗5回後は60秒に1回だけ照合する
+var TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;  
+var MAX_CREATES_PER_DAY = 50;  
+var LOCK_RETRY_MS = 60 * 1000;  
 var MAX_FAILS = 5;
-var FAIL_WINDOW_SEC = 900; // 15分
-var MAX_CIPHERTEXT_LEN = 65536; // base64文字数
+var FAIL_WINDOW_SEC = 900;  
+var MAX_CIPHERTEXT_LEN = 65536;  
 var ID_RE = /^[a-z0-9_-]{3,20}$/;
 var B64_RE = /^[A-Za-z0-9+/]+={0,2}$/;
 
@@ -90,8 +90,8 @@ function sha256Hex(message) {
     Utilities.DigestAlgorithm.SHA_256, message, Utilities.Charset.UTF_8));
 }
 
-/* 保存する照合値: 秘密値とソルトを混ぜてハッシュ化する。
-   ドライブの中身が漏れても、この値を送るだけではログインできません。 */
+                               
+                                       
 function verifierHash(saltB64, verifierB64) {
   return sha256Hex(secret() + '|' + saltB64 + '|' + verifierB64);
 }
@@ -147,8 +147,8 @@ function isNotFoundError(err) {
   return /not found|404/i.test(message);
 }
 
-/* 保存済みIDが、このスクリプトから見えるフォルダを指すか確認する。
-   drive.file では、スクリプトが作成していない既存フォルダは見えません。 */
+                                    
+                                              
 function validStoredFolderId(folderId) {
   if (!folderId || !/^[A-Za-z0-9_-]+$/.test(folderId)) return false;
   try {
@@ -163,8 +163,8 @@ function validStoredFolderId(folderId) {
   }
 }
 
-/* フォルダは必ずこのスクリプトが作成し、そのIDだけを保持します。
-   同名フォルダが既にあっても検索・再利用しません。 */
+                                   
+                              
 function getFolderId() {
   if (cachedFolderId) return cachedFolderId;
   var props = PropertiesService.getScriptProperties();
@@ -174,7 +174,7 @@ function getFolderId() {
     return cachedFolderId;
   }
   return withLock(function () {
-    /* 待っている間に別実行が作成した場合は、そのIDを使う */
+                                    
     folderId = props.getProperty('MON_FOLDER_ID');
     if (validStoredFolderId(folderId)) {
       cachedFolderId = folderId;
@@ -191,7 +191,7 @@ function getFolderId() {
   });
 }
 
-/* ファイル名はIDから秘密値で作るため、名前からIDは分かりません */
+                                      
 function fileNameFor(id) {
   return hmacHex('file|' + id) + '.json';
 }
@@ -200,7 +200,7 @@ function escapeDriveQueryValue(value) {
   return String(value).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 }
 
-/* 検索は必ず作成済みフォルダの直下だけに限定します。 */
+                               
 function findAccountFile(id) {
   var folderId = getFolderId();
   var name = fileNameFor(id);
@@ -242,7 +242,7 @@ function downloadAccountText(fileId) {
 function readAccount(id) {
   var file = findAccountFile(id);
   if (!file) return null;
-  /* 壊れたファイルや取得失敗を「アカウントなし」と誤判定しない */
+                                     
   return JSON.parse(downloadAccountText(file.id));
 }
 
@@ -266,11 +266,11 @@ function writeAccount(id, account) {
   }
 }
 
-/* ---- 失敗回数制限 ----
-   5回失敗したら、照合は60秒に1回だけ受け付けます。
-   早すぎる試行は照合せずに断り、待ち時間は延ばしません
-   (連打しても本人の待ちは最大60秒のままです)。
-   正しいパスワードなら、60秒たった試行でそのまま入れます。 */
+                   
+                             
+                             
+                           
+                                   
 function failKey(id) { return 'fail_' + hmacHex('fail|' + id).slice(0, 40); }
 
 function getFailState(id) {
@@ -281,7 +281,7 @@ function getFailState(id) {
     if (parsed && typeof parsed.n === 'number') {
       return { n: parsed.n, last: Number(parsed.last) || 0 };
     }
-  } catch (e) { /* 旧形式(数字だけ)は下で読む */ }
+  } catch (e) {                      }
   return { n: Number(v) || 0, last: 0 };
 }
 
@@ -297,7 +297,7 @@ function clearFails(id) {
   CacheService.getScriptCache().remove(failKey(id));
 }
 
-/* ---- アカウント作成の1日上限 ---- */
+                            
 function createCountKey() {
   return 'creates_' +
     Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyyMMdd');
@@ -314,16 +314,16 @@ function recordCreate() {
   var key = createCountKey();
   var count = Number(props.getProperty(key) || 0) + 1;
   props.setProperty(key, String(count));
-  /* 昨日の分は消しておく(たまらないように) */
+                            
   var yesterday = 'creates_' + Utilities.formatDate(
     new Date(Date.now() - 24 * 60 * 60 * 1000), 'Asia/Tokyo', 'yyyyMMdd');
   if (yesterday !== key) props.deleteProperty(yesterday);
 }
 
-/* ---- ソルトのキャッシュ ----
-   ソルトは変わらないので覚えておき、連打でDrive読み取りと
-   実行枠を削られないようにします。存在しないIDの偽ソルトも
-   短時間だけ覚えます(作成されたら本物で上書きされます)。 */
+                      
+                                 
+                                
+                                  
 function saltCacheKey(id) {
   return 'salt_' + hmacHex('saltcache|' + id).slice(0, 40);
 }
@@ -331,26 +331,26 @@ function saltCacheKey(id) {
 function cacheSalt(id, salt, seconds) {
   try {
     CacheService.getScriptCache().put(saltCacheKey(id), salt, seconds);
-  } catch (e) { /* キャッシュ失敗は無視してよい */ }
+  } catch (e) {                      }
 }
 
-/* ---- 各アクション ---- */
+                      
 
-/* ソルトを返す。存在しないIDには、秘密値から作った偽ソルトを返すため、
-   応答からIDの有無は分かりません。 */
+                                      
+                       
 function handleSalt(req) {
   if (!validId(req.id)) return { ok: false, error: 'invalid-id' };
   var cached = CacheService.getScriptCache().get(saltCacheKey(req.id));
   if (cached) return { ok: true, salt: cached };
   var account = readAccount(req.id);
   if (account && account.salt) {
-    cacheSalt(req.id, account.salt, 21600); // 6時間
+    cacheSalt(req.id, account.salt, 21600);  
     return { ok: true, salt: account.salt };
   }
   var fake = Utilities.base64Encode(
     Utilities.computeHmacSha256Signature('salt|' + req.id, secret())
       .slice(0, 16));
-  cacheSalt(req.id, fake, 300); // 5分だけ
+  cacheSalt(req.id, fake, 300);  
   return { ok: true, salt: fake };
 }
 
@@ -394,8 +394,8 @@ function handleLogin(req) {
     return { ok: false, error: 'invalid-credentials' };
   }
   return withLock(function () {
-    /* 5回失敗後は60秒に1回だけ照合する。早すぎる試行は照合せず
-       断り、最後の照合時刻も更新しない(連打で待ちは延びない)。 */
+                                     
+                                       
     var state = getFailState(req.id);
     if (state.n >= MAX_FAILS && Date.now() - state.last < LOCK_RETRY_MS) {
       return { ok: false, error: 'too-many' };
@@ -432,8 +432,8 @@ function checkToken(req) {
   return account;
 }
 
-/* ログイン状態は使うたびに30日へ延ばす(旧90日の分も30日に寄せる)。
-   書き換えが要る場合だけ true を返す。 */
+                                       
+                           
 function touchToken(account) {
   var target = Date.now() + TOKEN_TTL_MS;
   if (account.tokenExp > target ||
@@ -467,7 +467,7 @@ function handleSave(req) {
   return withLock(function () {
     var account = checkToken(req);
     if (!account) return { ok: false, error: 'invalid-session' };
-    /* 古いセーブでの上書き(巻き戻し)を防ぐ */
+                             
     if (account.save && typeof account.save.ts === 'number' &&
         save.ts < account.save.ts) {
       return { ok: true, save: account.save };

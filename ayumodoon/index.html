@@ -13,12 +13,12 @@
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { margin:0; padding:0; height:100%; overflow:hidden; background:#1b2440;
     overscroll-behavior:none; -webkit-text-size-adjust:100%; text-size-adjust:100%; }
-  /* The whole game lives in #stage, which JS sizes/positions to the
-     *visual* viewport. In landscape on phones the layout viewport and the
-     visible area can disagree (browser chrome, notch, rotation zoom):
-     fixed elements then render in one place but take taps in another.
-     Anchoring every control inside a stage that exactly matches what is
-     on screen keeps the tap target on top of the drawn button. */
+                                                                    
+                                                                          
+                                                                      
+                                                                      
+                                                                        
+                                                                  
   #stage { position:fixed; left:0; top:0; width:100%; height:100%; overflow:hidden; }
   body {
     font-family:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans",system-ui,sans-serif;
@@ -30,7 +30,7 @@
     background:#7f1d1d; color:#fff; border-radius:12px; padding:10px 14px; font-size:13px; font-weight:700;
   }
 
-  /* ---------- top HUD ---------- */
+                                     
   #hud {
     position:absolute; top:0; left:0; right:0; z-index:5; pointer-events:none;
     padding:calc(8px + env(safe-area-inset-top,0px)) calc(12px + env(safe-area-inset-right,0px)) 0 calc(12px + env(safe-area-inset-left,0px));
@@ -81,7 +81,7 @@
   #gyroBtn { min-height:42px; white-space:nowrap; }
   #gyroBtn.stickOnly { border-color:#4ade80; color:#bbf7d0; }
 
-  /* ---------- crosshair ---------- */
+                                       
   #crosshair { position:absolute; z-index:6; left:50%; top:50%; width:34px; height:34px;
     transform:translate(-50%,-50%); pointer-events:none; display:none; }
   body.playing #crosshair { display:block; }
@@ -93,17 +93,17 @@
     clip-path:polygon(0 0,32% 0,32% 100%,0 100%,68% 0,100% 0,100% 100%,68% 100%); }
   #crosshair .dot { position:absolute; left:50%; top:50%; width:5px; height:5px; border-radius:50%;
     background:#4dd8ff; transform:translate(-50%,-50%); box-shadow:0 0 5px rgba(0,0,0,.9); }
-  /* hit marker: the crosshair flashes and kicks when your ink connects */
+                                                                          
   #crosshair.hit { transform:translate(-50%,-50%) scale(1.35) rotate(45deg); }
   #crosshair.hit::before,#crosshair.hit::after { background:#fde047; }
   #crosshair { transition:transform .07s ease; }
-  /* orange edge glow while standing in enemy ink / low HP, so the danger
-     reads without watching the HP number */
+                                                                         
+                                            
   #hurtVignette { position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0;
     box-shadow:inset 0 0 90px 34px rgba(249,115,22,.55); transition:opacity .18s ease; }
-  /* hurt-direction arc: a wedge on a ring around the crosshair pointing
-     toward whoever just hit you (up = ahead, down = behind), so a shot
-     from behind reads at once instead of only shaking the screen */
+                                                                        
+                                                                       
+                                                                    
   #hurtDir { position:absolute; z-index:6; left:50%; top:50%;
     width:min(40vmin,184px); height:min(40vmin,184px); min-width:132px; min-height:132px;
     transform:translate(-50%,-50%); pointer-events:none; opacity:0;
@@ -116,11 +116,11 @@
     -webkit-mask:radial-gradient(closest-side, transparent 64%, #000 67%, #000 95%, transparent 97%);
     mask:radial-gradient(closest-side, transparent 64%, #000 67%, #000 95%, transparent 97%);
     filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
-  /* who is ahead reads from the bar's glow, not only the small numbers */
+                                                                          
   #paintBar.leadBlue { box-shadow:0 0 14px 3px rgba(77,216,255,.75), inset 0 2px 5px rgba(0,0,0,.5); }
   #paintBar.leadOrange { box-shadow:0 0 14px 3px rgba(255,176,58,.75), inset 0 2px 5px rgba(0,0,0,.5); }
 
-  /* ---------- touch controls ---------- */
+                                            
   #controls { position:absolute; inset:0; z-index:7; pointer-events:none; display:none; }
   body.playing #controls { display:block; }
   #stickBase { position:absolute; width:124px; height:124px; border-radius:50%; display:none;
@@ -136,7 +136,7 @@
     text-shadow:0 1px 3px rgba(0,0,0,.85); box-shadow:0 4px 14px rgba(0,0,0,.45); padding:4px;
     backdrop-filter:blur(3px); touch-action:none; }
   .ctlBtn:active,.ctlBtn.held { transform:scale(.92); background:rgba(2,132,199,.75); }
-  /* a few px of extra tap area around each round button (visual unchanged) */
+                                                                              
   .ctlBtn::before { content:""; position:absolute; inset:-6px; border-radius:50%; }
   #fireBtn { width:92px; height:92px; font-size:17px; right:calc(22px + env(safe-area-inset-right,0px));
     bottom:calc(34px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
@@ -207,7 +207,7 @@
   body.intro #hud, body.intro #minimapWrap, body.intro #inkWrap, body.intro #feed {
     opacity:0; transition:opacity .35s ease; }
   #hud, #minimapWrap, #inkWrap, #feed, #cornerBtns { transition:opacity .35s ease; }
-  /* first screen / result screen: keep the top clear so nothing is clipped or overlapped */
+                                                                                            
   body:not(.playing):not(.intro) #hud,
   body:not(.playing):not(.intro) #minimapWrap,
   body:not(.playing):not(.intro) #inkWrap,
@@ -221,7 +221,7 @@
   #bigMsg.pop { animation:pop .45s ease; }
   @keyframes pop { 0%{transform:scale(1.7);opacity:0} 60%{transform:scale(.95);opacity:1} 100%{transform:scale(1)} }
 
-  /* ---------- overlays ---------- */
+                                      
   .overlay { position:absolute; inset:0; z-index:10; display:flex; align-items:flex-end; justify-content:center;
     height:100%;
     padding:calc(10px + env(safe-area-inset-top,0px))
@@ -350,7 +350,7 @@
     .bigBtn { margin-top:9px; min-height:46px; font-size:20px; }
     #resultTitle { font-size:42px; }
     .resultBar { margin:10px 0 6px; height:28px; }
-    /* keep both result buttons on one short landscape screen */
+                                                                
     #resultOverlay .panel { padding:10px 18px; }
     #resultOverlay #resultTitle { font-size:36px; }
     #resultOverlay .resultMode { font-size:15px; margin-top:2px; }
@@ -360,15 +360,15 @@
     #resultOverlay .bigBtn { margin-top:7px; min-height:42px; font-size:19px; }
     #resultOverlay .ghostBtn { margin-top:7px; min-height:38px; }
     #resultMargin { font-size:13.5px; }
-    /* same for the super-jump list: cancel must not fall off the bottom */
+                                                                           
     .superPanel { padding:12px 16px; }
     .superPanel h3 { font-size:19px; margin:0 0 8px; }
     .superAlly { min-height:42px; margin:6px 0; font-size:15.5px; }
     #superCancel { margin-top:8px; min-height:38px; }
     #minimapWrap { display:none; }
     #feed { top:calc(76px + env(safe-area-inset-top,0px)); }
-    /* landscape phones (e.g. 844x390): menu in two compact columns,
-       everything on one screen — no scrolling, start button fully visible */
+                                                                    
+                                                                             
     @media (min-width:640px) {
       .overlay { padding-top:6px;
         padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
@@ -414,8 +414,8 @@
   }
   @media (max-height:680px) and (max-width:639px) {
     .howto { display:none; }
-    /* short portrait phones: everything incl. the start button on one
-       screen, no panel scrolling to reach it */
+                                                                      
+                                                
     .panel { padding:8px 14px; }
     h1.logo { font-size:30px; }
     .tagline { font-size:12.5px; margin-top:0; }
@@ -429,7 +429,7 @@
     #modeDesc { margin-top:2px; }
   }
 
-  /* sensitivity settings */
+                            
   #sensOverlay { z-index:30; align-items:center; justify-content:center;
     background:rgba(6,8,24,.72); }
   #sensOverlay .panel { width:min(430px,100%); padding:18px 20px 16px; overflow:hidden; }
@@ -624,9 +624,9 @@ window.addEventListener("error", function(e){
   b.textContent = ((typeof LANG!=="undefined"&&LANG==="en")?"Error: ":"エラー: ") + (e.message || e.type);
 });
 
-/* ================= i18n ================= */
-/* same source as the page header: ?lang= wins, then the saved
-   mon-lang choice, then Japanese */
+                                              
+                                                              
+                                    
 var LANG = (function(){
   try{
     var q=new URLSearchParams(location.search).get("lang");
@@ -805,15 +805,15 @@ function applyLang(){
     b.classList.toggle("on",b.getAttribute("data-lang")===LANG);
   });
   document.getElementById("restartBtn").title = T("restart");
-  /* keep the page header in the same language (it is parsed after
-     this script, so it may not exist on the first call) */
+                                                                  
+                                                           
   var back=document.getElementById("mon-back"), title=document.getElementById("mon-title");
   if(back) back.textContent = LANG==="en" ? "‹ MON-GAMES" : "‹ もんげーむず";
   if(title) title.textContent = LANG==="en" ? "Ayumodoon" : "アユモドゥーン";
   updateSoundBtn(); updateGyroBtn(); if(typeof updatePadGyroUI==="function") updatePadGyroUI(); lastChargeShown = -1; updateSpecialBtn();
 }
 
-/* ================= audio ================= */
+                                               
 var AC=null, masterGain=null, musicGain=null, sfxGain=null, soundOn=true;
 function initAudio(){
   if (AC){ if (AC.state==="suspended") AC.resume(); return; }
@@ -858,7 +858,7 @@ function sfxShot(dist){
 function sfxSplatGround(dist){ noiseS(0.11,Math.max(0.006,0.07-dist/380),650,"lowpass"); }
 function sfxHit(){ tone(880,0.08,"triangle",0.14,1320); noiseS(0.05,0.07,2600,"bandpass"); }
 function sfxHurt(pan){
-  /* pan the hurt blip toward the side the shot came from */
+                                                            
   var dest=null;
   if(AC&&AC.createStereoPanner&&pan){
     dest=AC.createStereoPanner();
@@ -912,14 +912,14 @@ function startMusic(){
 }
 function stopMusic(){ if(musicTimer){ clearInterval(musicTimer); musicTimer=null; } }
 
-/* ================= constants / state ================= */
+                                                           
 var TEAM=[
   { main:0x0ea5e9, light:0x4dd8ff, dark:0x075985, css:"#0ea5e9", speck:"#0369a1", paint:"rgba(14,165,233,0.95)" },
   { main:0xf97316, light:0xffb03a, dark:0x9a3412, css:"#f97316", speck:"#c2410c", paint:"rgba(249,115,22,0.95)" }
 ];
-var ARENA_W=84, ARENA_D=58;           // x: -42..42, z: -29..29
-var state="menu";                     // menu | intro | playing | ended
-var gameMode="turf";                  // turf = 3:00 coverage | area = 5:00 central zone
+var ARENA_W=84, ARENA_D=58;            
+var state="menu";                      
+var gameMode="turf";                   
 var matchSec=180, timeLeft=180;
 var zoneOwner=-1, zoneCount=[100,100], zoneShare=[0,0], zoneCheckT=0, zoneTotal=1;
 var introT=0, introFlyT=2.7, introGoT=4.4, readyShown=false;
@@ -931,7 +931,7 @@ var leadTeam=-1, leadMsgAt=-99, hurtDirDeg=0, hurtDirTimer=null, resultCountToke
 var fighters=[], projectiles=[], rainDrops=[];
 var player=null;
 var playerStats={splats:0,deaths:0,paintedCells:0};
-var camYaw=Math.PI/2, camPitch=-0.14; // facing +x (toward center from blue spawn)
+var camYaw=Math.PI/2, camPitch=-0.14;  
 var playerWeapon="shooter";
 var playerGear={hat:0xfacc15,clothes:0x232946,shoes:0xf8fafc};
 var GEAR_COLORS=[0xfacc15,0xec4899,0x22c55e,0x8b5cf6,0xf8fafc,0x232946,0xef4444,0x14b8a6];
@@ -950,16 +950,16 @@ function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
 function lerp(a,b,t){ return a+(b-a)*t; }
 function dist2d(ax,az,bx,bz){ var dx=ax-bx,dz=az-bz; return Math.sqrt(dx*dx+dz*dz); }
 
-/* ================= stages =================
-   Two selectable stages. Both are mirrored left-right so neither team
-   has a distance advantage; they differ in height, walls and where the
-   area-mode zone sits.
-   - plaza (アユモひろば): central deck, zone in the middle.
-   - pier  (夕焼け埠頭): zone on the north deck, a tall south tower,
-     container walls splitting the middle into north/centre/south routes.
-   Obstacles: x,z center, w,d footprint, h height. Platforms and spawn
-   pads are standable; walls/crates block movement (tops can be climbed
-   when painted). Ramps: sign +1 rises toward +x, -1 rises toward -x. */
+                                             
+                                                                      
+                                                                       
+                       
+                                                      
+                                                               
+                                                                         
+                                                                      
+                                                                       
+                                                                        
 function mirrorObs(half,center,platforms){
   var out=[];
   half.forEach(function(o){
@@ -1088,7 +1088,7 @@ function spawnPoint(team,idx){
   return { x: team===0?-34.5:34.5, z: lanes[idx%4] };
 }
 
-/* ================= paint grid ================= */
+                                                    
 var CELL=1, gridW=ARENA_W, gridH=ARENA_D;
 var grid=new Uint8Array(gridW*gridH), paintable=new Uint8Array(gridW*gridH);
 var paintableTotal=1, counts=[0,0];
@@ -1114,8 +1114,8 @@ function groundTeam(x,z){
   if(gx<0||gz<0||gx>=gridW||gz>=gridH) return -1;
   return grid[gz*gridW+gx]-1;
 }
-/* swimming checks a small disc around the feet, not one grid cell, so a
-   one-cell gap between two splats does not pop you out of the ink */
+                                                                        
+                                                                     
 function ownInkNear(f){
   if(groundTeam(f.x,f.z)===f.team) return true;
   var r=0.55;
@@ -1135,7 +1135,7 @@ function computeZoneShare(){
   return zoneShare;
 }
 
-/* ================= three.js setup ================= */
+                                                        
 var canvas=document.getElementById("game");
 var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
@@ -1163,7 +1163,7 @@ scene.add(sun);
 var fill=new THREE.DirectionalLight(0xbcd8ff,0.45);
 fill.position.set(-30,26,-34); scene.add(fill);
 
-/* sky dome gradient (repainted per stage) */
+                                             
 var skyCanvas=document.createElement("canvas"); skyCanvas.width=4; skyCanvas.height=256;
 var skyTex=new THREE.CanvasTexture(skyCanvas);
 function drawSky(pal){
@@ -1178,7 +1178,7 @@ function drawSky(pal){
   scene.add(dome);
 })();
 
-/* distant city silhouettes + clouds */
+                                       
 var cityMats=[], cloudMat=null, outerMat=null;
 (function(){
   var cityMat=new THREE.MeshStandardMaterial({color:0x7d94b8,roughness:0.9});
@@ -1205,14 +1205,14 @@ var cityMats=[], cloudMat=null, outerMat=null;
     cloud.position.set(Math.cos(ca)*cr,rand(38,64),Math.sin(ca)*cr);
     scene.add(cloud);
   }
-  /* outer plaza ground */
+                          
   outerMat=new THREE.MeshStandardMaterial({color:0x9aa5b5,roughness:1});
   var plaza=new THREE.Mesh(new THREE.CircleGeometry(240,40),outerMat);
   plaza.rotation.x=-Math.PI/2; plaza.position.y=-0.08; plaza.receiveShadow=true;
   scene.add(plaza);
 })();
 
-/* ================= arena floor (paintable canvas) ================= */
+                                                                        
 var floorCanvas=document.createElement("canvas");
 floorCanvas.width=1024; floorCanvas.height=704;
 var floorCtx=floorCanvas.getContext("2d");
@@ -1231,14 +1231,14 @@ function drawFloorBase(){
   c.strokeStyle=pal.line; c.lineWidth=2;
   for(var gx=0;gx<=W;gx+=tile){ c.beginPath(); c.moveTo(gx,0); c.lineTo(gx,H); c.stroke(); }
   for(var gy=0;gy<=H;gy+=tile){ c.beginPath(); c.moveTo(0,gy); c.lineTo(W,gy); c.stroke(); }
-  /* centre line + circle around the zone (its position differs per stage) */
+                                                                             
   c.strokeStyle=pal.center; c.lineWidth=6; c.setLineDash([18,13]);
   c.beginPath(); c.moveTo(W/2,0); c.lineTo(W/2,H); c.stroke(); c.setLineDash([]);
   c.beginPath();
   c.arc((ZONE.x+ARENA_W/2)/ARENA_W*W,(ZONE.z+ARENA_D/2)/ARENA_D*H,
         Math.min(ZONE.w,ZONE.d)*0.44/ARENA_W*W,0,Math.PI*2);
   c.stroke();
-  /* spawn pads */
+                  
   for(var t=0;t<2;t++) for(var i=0;i<4;i++){
     var p=spawnPoint(t,i), px=(p.x+ARENA_W/2)/ARENA_W*W, py=(p.z+ARENA_D/2)/ARENA_D*H;
     c.fillStyle=TEAM[t].css; c.globalAlpha=0.28;
@@ -1260,9 +1260,9 @@ function paintGround(x,z,radius,team,owner){
   var cx=(x+ARENA_W/2)/ARENA_W*W, cy=(z+ARENA_D/2)/ARENA_D*H;
   var pr=radius/ARENA_W*W;
   var c=floorCtx;
-  /* solid core first: what you see is what the grid counts, so a painted
-     lane reads as one coat you can swim, not separate puddles with holes.
-     Smaller blobs around the rim keep the edge organic. */
+                                                                         
+                                                                          
+                                                           
   c.fillStyle=TEAM[team].paint;
   c.beginPath(); c.arc(cx,cy,pr*0.96,0,Math.PI*2); c.fill();
   for(var i=0;i<8;i++){
@@ -1275,7 +1275,7 @@ function paintGround(x,z,radius,team,owner){
     c.beginPath(); c.arc(cx+Math.cos(sa)*sd,cy+Math.sin(sa)*sd,rand(2,4.5),0,Math.PI*2); c.fill();
   }
   floorDirty=true;
-  /* grid + counts */
+                     
   var minGx=Math.max(0,Math.floor(x-radius+ARENA_W/2)), maxGx=Math.min(gridW-1,Math.floor(x+radius+ARENA_W/2));
   var minGz=Math.max(0,Math.floor(z-radius+ARENA_D/2)), maxGz=Math.min(gridH-1,Math.floor(z+radius+ARENA_D/2));
   var newly=0;
@@ -1297,7 +1297,7 @@ function paintGround(x,z,radius,team,owner){
   return newly;
 }
 
-/* ================= arena build (per stage) ================= */
+                                                                 
 function boxTexture(base,stripe){
   var c=document.createElement("canvas"); c.width=256; c.height=256;
   var g=c.getContext("2d");
@@ -1343,7 +1343,7 @@ function setZoneVisual(){
 }
 function buildArena(){
   var pal=STAGES[stageIdx].palette;
-  /* sky / light / surroundings follow the stage palette */
+                                                           
   scene.background.setHex(pal.bg);
   scene.fog.color.setHex(pal.fog);
   sun.color.setHex(pal.sun);
@@ -1368,7 +1368,7 @@ function buildArena(){
     cap.castShadow=true;
     arenaGroup.add(cap);
   });
-  /* ramp slabs */
+                  
   RAMPS.forEach(function(r){
     var len=Math.sqrt(r.w*r.w+r.h*r.h);
     var slab=new THREE.Mesh(new THREE.BoxGeometry(len,0.22,r.d),
@@ -1385,9 +1385,9 @@ function buildArena(){
       arenaGroup.add(trim);
     });
   });
-  /* perimeter walls. Each side gets its own material so the side the
-     camera has backed beyond can fade instead of banding across the
-     view (at spawn the camera sits outside the wall and gate). */
+                                                                     
+                                                                    
+                                                                  
   perimeterWalls=[];
   function wall(x,z,w,d,axis,sign,edge){
     var wm=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.8,transparent:true});
@@ -1402,8 +1402,8 @@ function buildArena(){
   wall(0, ARENA_D/2+0.6,ARENA_W+2.4,1.2,"z", 1, ARENA_D/2+0.6);
   wall(-ARENA_W/2-0.6,0,1.2,ARENA_D+2.4,"x",-1,-ARENA_W/2-0.6);
   wall( ARENA_W/2+0.6,0,1.2,ARENA_D+2.4,"x", 1, ARENA_W/2+0.6);
-  /* area-mode zone: fill, border, corner posts/beams.
-     The fill is also laid over any deck inside the zone so it reads on top. */
+                                                      
+                                                                               
   clearGroup(zoneGroup,false);
   var fill=new THREE.Mesh(new THREE.PlaneGeometry(ZONE.w,ZONE.d),zoneFillMat);
   fill.rotation.x=-Math.PI/2; fill.position.set(ZONE.x,0.06,ZONE.z); fill.renderOrder=1;
@@ -1448,7 +1448,7 @@ function loadStage(idx){
   });
 }
 var perimeterWalls=[], gateMats=[];
-/* team spawn gates + festival banners (same on both stages) */
+                                                               
 (function(){
   for(var t=0;t<2;t++){
     var gx=t===0?-ARENA_W/2+0.15:ARENA_W/2-0.15;
@@ -1475,7 +1475,7 @@ var perimeterWalls=[], gateMats=[];
 })();
 buildArena();
 
-/* ================= wall ink decals ================= */
+                                                         
 var splatTex=(function(){
   var c=document.createElement("canvas"); c.width=128; c.height=128;
   var g=c.getContext("2d");
@@ -1514,7 +1514,7 @@ function addDecal(x,y,z,nx,ny,nz,size,team){
 }
 function clearDecals(){ decalPool.forEach(function(m){ m.visible=false; }); decalIdx=0; }
 
-/* ================= particles ================= */
+                                                   
 var P_MAX=900;
 var pGeo=new THREE.BufferGeometry();
 var pPos=new Float32Array(P_MAX*3), pCol=new Float32Array(P_MAX*3);
@@ -1560,7 +1560,7 @@ function updateParticles(dt){
   pGeo.attributes.color.needsUpdate=true;
 }
 
-/* ================= characters ================= */
+                                                    
 var SKIN=[0xffd9b3,0xf2b98a,0xc98a5e,0x8a5a3b,0xffe3c4,0xe8a87c,0xd99e73,0x6e452a];
 function buildCharacter(team,idx,weapon,gear){
   weapon=weapon||"shooter";
@@ -1579,7 +1579,7 @@ function buildCharacter(team,idx,weapon,gear){
   var matClothes=new THREE.MeshStandardMaterial({color:gear.clothes,roughness:0.65});
   var matShoes=new THREE.MeshStandardMaterial({color:gear.shoes,roughness:0.5});
 
-  /* stubby tentacle legs + round shoes */
+                                          
   var legs=[];
   [-0.22,0.22].forEach(function(lx){
     var leg=new THREE.Group(); leg.position.set(lx,0.8,0);
@@ -1595,7 +1595,7 @@ function buildCharacter(team,idx,weapon,gear){
     sole.position.set(0,-0.78,0.12); sole.scale.set(1.02,0.3,1.5); leg.add(sole);
     body.add(leg); legs.push(leg);
   });
-  /* round octopus body in team colour, cream belly */
+                                                      
   var torso=new THREE.Mesh(new THREE.SphereGeometry(0.52,20,16),matClothes);
   torso.position.y=1.22; torso.scale.set(1,1.08,0.88); torso.castShadow=true; body.add(torso);
   var belly=new THREE.Mesh(new THREE.SphereGeometry(0.4,18,14),matCream);
@@ -1603,7 +1603,7 @@ function buildCharacter(team,idx,weapon,gear){
   var collar=new THREE.Mesh(new THREE.TorusGeometry(0.42,0.1,8,22),matMain);
   collar.position.y=1.62; collar.rotation.x=Math.PI/2; collar.scale.set(1,0.88,1); body.add(collar);
 
-  /* big round head */
+                      
   var head=new THREE.Group(); head.position.y=2.12; body.add(head);
   var skull=new THREE.Mesh(new THREE.SphereGeometry(0.6,24,18),matMain);
   skull.scale.set(1,0.94,0.96); skull.castShadow=true; head.add(skull);
@@ -1623,7 +1623,7 @@ function buildCharacter(team,idx,weapon,gear){
   var mouth=new THREE.Mesh(new THREE.TorusGeometry(0.075,0.03,8,16),matEye);
   mouth.position.set(0,-0.24,0.56); head.add(mouth);
 
-  /* octopus tentacle hair with suction cups */
+                                               
   var tufts=[];
   var tentacleAngles=[-0.55,0.55,-1.25,1.25,-1.95,1.95,-2.65,2.65,Math.PI];
   tentacleAngles.forEach(function(a,i){
@@ -1646,7 +1646,7 @@ function buildCharacter(team,idx,weapon,gear){
     }
     head.add(tg); tufts.push(tg);
   });
-  /* gear: cap hat (colour chosen in menu) */
+                                             
   var hat=new THREE.Group(); hat.position.set(0,0.34,0.02); hat.rotation.x=-0.14; head.add(hat);
   var capTop=new THREE.Mesh(new THREE.SphereGeometry(0.52,20,12,0,Math.PI*2,0,Math.PI*0.52),matHat);
   capTop.scale.set(1,0.82,1); capTop.castShadow=true; hat.add(capTop);
@@ -1663,7 +1663,7 @@ function buildCharacter(team,idx,weapon,gear){
   curlTip.position.set(0,0.46,0.1); topCurl.add(curlTip);
   head.add(topCurl); tufts.push(topCurl);
 
-  /* tentacle arms */
+                     
   var arms=[];
   [-1,1].forEach(function(side){
     var arm=new THREE.Group(); arm.position.set(side*0.54,1.5,0);
@@ -1678,7 +1678,7 @@ function buildCharacter(team,idx,weapon,gear){
     arm.rotation.z=side*0.22;
     body.add(arm); arms.push(arm);
   });
-  /* ink tank on the back */
+                            
   var tank=new THREE.Group(); tank.position.set(0,1.34,-0.56); body.add(tank);
   var tankGlass=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.3,0.92,16),
     new THREE.MeshStandardMaterial({color:0xdbeafe,roughness:0.15,metalness:0.1,transparent:true,opacity:0.45}));
@@ -1690,7 +1690,7 @@ function buildCharacter(team,idx,weapon,gear){
   tankCap.position.y=0.55; tank.add(tankCap);
   var tankBase=new THREE.Mesh(new THREE.CylinderGeometry(0.32,0.32,0.14,16),matDark);
   tankBase.position.y=-0.5; tank.add(tankBase);
-  /* weapon (original designs, one per type) */
+                                               
   var gun=new THREE.Group(); body.add(gun);
   var muzzle=new THREE.Object3D();
   var rollerSpin=null;
@@ -1767,7 +1767,7 @@ function buildCharacter(team,idx,weapon,gear){
            rollerSpin:rollerSpin };
 }
 
-/* ================= fighters ================= */
+                                                  
 function makeFighter(team,idx,isPlayer,weapon,gear){
   var p=spawnPoint(team,idx);
   var vis=buildCharacter(team,idx,weapon,gear);
@@ -1838,7 +1838,7 @@ function resetMatch(){
   drawMinimap();
 }
 
-/* ================= projectiles / rain pools ================= */
+                                                                  
 var projPool=[];
 (function(){
   var geo=new THREE.SphereGeometry(0.21,10,8);
@@ -1929,7 +1929,7 @@ function fire(f,power){
     dir=aimDir(f).clone();
   }
   if(f.weapon==="roller"){
-    /* flick: fan of ink droplets */
+                                    
     for(var i=0;i<7;i++){
       var off=(i-3)*0.11;
       var d2=dir.clone();
@@ -1995,8 +1995,8 @@ function updateBombs(dt){
       b.z=clamp(b.z,-ARENA_D/2+0.5,ARENA_D/2-0.5);
       var ob=pointInObstacle(b.x,b.z,0);
       if(ob&&py<ob.h&&b.y<ob.h){
-        /* entered through the side (or from underneath): bounce off
-           instead of snapping up onto the top face */
+                                                                    
+                                                      
         b.x=px; b.z=pz;
         b.vx*=-0.35; b.vz*=-0.35;
         ob=null;
@@ -2029,7 +2029,7 @@ function updateBombs(dt){
 }
 function startSuperJump(f,tx,tz){
   if(!f||!f.alive||f.superJump||state!=="playing") return;
-  f.prevFireHeld=true; /* a held fire button must not flick on landing */
+  f.prevFireHeld=true;                                                   
   var d=dist2d(f.x,f.z,tx,tz);
   f.superJump={ t:0, dur:clamp(d/24,0.85,1.9), fx:f.x, fz:f.z, fy:f.y, tx:tx, tz:tz };
   f.swimming=false; f.climbing=false; f.rolling=false; f.charging=false; f.chargeShot=0;
@@ -2049,9 +2049,9 @@ function damage(target,amount,attacker,srcX,srcZ){
   burst(target.x,target.y+1.4,target.z,attacker.team,8,5);
   if(attacker.isPlayer){ sfxHit(); flashHitmarker(); }
   if(target.isPlayer){
-    /* point the arc at the source relative to where the camera faces:
-       up = ahead, right = your right, down = behind you. Bombs and the
-       special rain pass their blast centre; shots use the shooter. */
+                                                                      
+                                                                       
+                                                                      
     var sx=(srcX===undefined?attacker.x:srcX), sz=(srcZ===undefined?attacker.z:srcZ);
     var dx=sx-target.x, dz=sz-target.z, dd=Math.hypot(dx,dz);
     var pan=0;
@@ -2079,8 +2079,8 @@ function damage(target,amount,attacker,srcX,srcZ){
 }
 function fighterName(f){ return T("fighterNames")[f.team][f.idx]; }
 function splatFighter(target,attacker){
-  /* attacker may be null (enemy-ink damage over time): nobody gets
-     the charge or the splat credit, but the fighter still goes down */
+                                                                   
+                                                                       
   target.alive=false; target.hp=0; target.respawnT=2.4; target.swimming=false;
   target.charging=false; target.chargeShot=0; target.prevFireHeld=true;
   target.vis.group.visible=false;
@@ -2091,8 +2091,8 @@ function splatFighter(target,attacker){
   if(attacker&&attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat")(fighterName(target)),"#4dd8ff"); }
   else if(target.isPlayer){
     playerStats.deaths++; showBig(T("splatted"),"#ffb03a",950);
-    /* who got you, kept in the feed through the respawn countdown
-       (the big message is overwritten by that countdown) */
+                                                                  
+                                                            
     addFeed(attacker?T("splattedBy")(fighterName(attacker)):T("splattedInk"),"#ffb03a");
   }
   else if(target.team===0) addFeed(T("allyDown")(fighterName(target)),"#93c5fd");
@@ -2105,7 +2105,7 @@ function useSpecial(f){
   if(f.isPlayer){ sfxSpecial(); if(!reducedMotion) shake=Math.max(shake,0.2); lastChargeShown=-1; updateSpecialBtn(); }
   var cx=f.x, cz=f.z;
   if(!f.isPlayer){
-    /* AI aims the rain at the nearest foe cluster */
+                                                     
     var foe=null,fd=1e9;
     fighters.forEach(function(o){
       if(o.team===f.team||!o.alive) return;
@@ -2182,7 +2182,7 @@ function moveFighter(f,mx,mz,dt){
   return mag;
 }
 
-/* ================= AI ================= */
+                                            
 function aiPickTarget(f){
   var laneZ=[-18,-6,6,18][f.ai.lane%4];
   var best=null,bestScore=-1e9;
@@ -2257,7 +2257,7 @@ function updateAI(f,dt){
     var dx=ai.tx-f.x, dz=ai.tz-f.z, d=Math.hypot(dx,dz);
     if(d<2.6){ aiPickTarget(f); dx=ai.tx-f.x; dz=ai.tz-f.z; d=Math.hypot(dx,dz)||1; }
     mx=dx/d; mz=dz/d;
-    /* paint the ground ahead, sweeping side to side */
+                                                       
     var sweep=Math.sin(elapsed*2.6+f.idx*1.7+(f.team?2:0))*0.42;
     var pa=Math.atan2(dx,dz)+sweep;
     aimAtPoint(f,f.x+Math.sin(pa)*11,0,f.z+Math.cos(pa)*11);
@@ -2275,11 +2275,11 @@ function updateAI(f,dt){
     }
     if(own){ var oa=Math.atan2(own.x-f.x,own.z-f.z); mx=Math.sin(oa); mz=Math.cos(oa); }
   }
-  /* obstacle avoidance: try headings fanned out from the desired one and
-     take the clearest that still heads toward the target, so AI slides
-     around wall ends instead of queueing in a corner. Obstacles no
-     taller than the fighter's current footing (decks below, ramps) do
-     not count as blocking. */
+                                                                         
+                                                                       
+                                                                   
+                                                                      
+                              
   if(mx||mz){
     var mag0=Math.hypot(mx,mz), baseAng=Math.atan2(mx/mag0,mz/mag0);
     var txp=seesFoe?foe.x:ai.tx, tzp=seesFoe?foe.z:ai.tz;
@@ -2314,11 +2314,11 @@ function updateAI(f,dt){
     f.heading=f.aimYaw;
   }
   if(seesFoe&&f.ink>74&&foeD>8&&foeD<17&&Math.random()<dt*0.22) throwBomb(f);
-  /* weapon behaviour */
+                        
   f.rolling=false;
   if(f.weapon==="roller"){
     var foeClose=seesFoe&&foeD<6.5;
-    if(seesFoe&&foeD>=4.5&&foeD<10.5&&!lowInk) fire(f);       /* flick */
+    if(seesFoe&&foeD>=4.5&&foeD<10.5&&!lowInk) fire(f);                  
     else if((foeClose||(!seesFoe&&wantFire))&&f.ink>6&&!f.swimming){
       f.rolling=true;
       f.ink=clamp(f.ink-dt*8.5,0,100); f.inkDelay=0.4;
@@ -2349,14 +2349,14 @@ function updateAI(f,dt){
 }
 
 
-/* ================= gyro aim ================= */
-/* Sensitivity is 1:1 — tilt/turn the device 30deg and the view moves 30deg.
-   Pitch stops at +-60deg so the camera never points straight up/down.
-   The camera only ever follows the *change* from a zero point taken at
-   match start / gyro ON / respawn, never the device's absolute heading. */
-/* sensitivity settings (saved on this device): -5..5 in 0.5 steps,
-   like the reference game. 0 is the old x1.0; -5 is x0.2 and +5 is x2.0,
-   so settings saved by the old x0.2..x2.0 sliders migrate by feel. */
+                                                  
+                                                                            
+                                                                      
+                                                                       
+                                                                           
+                                                                   
+                                                                         
+                                                                      
 function sensMult(v){ return v<0 ? 1+v*0.16 : 1+v*0.2; }
 function sensFromMult(m){
   var v=m<1 ? (m-1)/0.16 : (m-1)/0.2;
@@ -2379,7 +2379,7 @@ function saveSens(){
     localStorage.setItem("ayumodoon-stick-sens-v2",String(stickSens));
     localStorage.setItem("ayumodoon-gyro-sens-v2",String(gyroSens));
     localStorage.setItem("ayumodoon-padgyro-sens-v2",String(padGyroSens));
-    /* keep the old multiplier keys in step so nothing is lost either way */
+                                                                            
     localStorage.setItem("ayumodoon-stick-sens",String(sensMult(stickSens)));
     localStorage.setItem("ayumodoon-gyro-sens",String(sensMult(gyroSens)));
   }catch(e){}
@@ -2404,18 +2404,18 @@ function setSens(which,v){
   saveSens(); renderSens();
   if(which==="gyro") recomputeGyroTarget();
 }
-var GYRO_PITCH_LIMIT=Math.PI/3;   /* 60deg */
+var GYRO_PITCH_LIMIT=Math.PI/3;              
 var gyroOn=true, gyroPermitted=false, gyroCalibrated=false, gyroRecalibrate=false;
 var gyroBaseDevYaw=0, gyroBaseDevPitch=0, gyroBaseCamYaw=0, gyroBaseCamPitch=0;
 var gyroTargetYaw=0, gyroTargetPitch=0, lastDevYaw=0, lastDevPitch=0, gyroHasDev=false;
 var gyroNeedsPermit=(typeof DeviceOrientationEvent!=="undefined" &&
   typeof DeviceOrientationEvent.requestPermission==="function");
 if(!gyroNeedsPermit) gyroPermitted=true;
-/* Phone + controller: controller gyro cannot reach a phone browser, so
-   aim is the right stick alone (all directions). The phone's own gyro
-   must not pull the camera in that mode. Without a controller the phone
-   gyro / drag controls stay as they were; on a computer with controller
-   gyro connected, the reference-style gyro aim stays as it was. */
+                                                                       
+                                                                      
+                                                                        
+                                                                        
+                                                                   
 var phoneDevice=(function(){
   var ua=navigator.userAgent||"";
   var uaMobile=!!((navigator.userAgentData&&navigator.userAgentData.mobile)||
@@ -2442,8 +2442,8 @@ function syncAimMode(){
   var now=phonePadStickOnly();
   if(now===lastPhonePadStickOnly) return now;
   lastPhonePadStickOnly=now;
-  /* Entering stick-only drops any phone-gyro zero point; leaving it
-     takes a fresh one, so a stale target can never pull the view. */
+                                                                    
+                                                                     
   requestGyroRecalibrate();
   if(typeof updatePadGyroUI==="function") updatePadGyroUI();
   else updateGyroBtn();
@@ -2451,7 +2451,7 @@ function syncAimMode(){
 }
 window.addEventListener("gamepadconnected",function(){ syncAimMode(); });
 window.addEventListener("gamepaddisconnected",function(){
-  /* getGamepads() can lag the event by a frame in some browsers */
+                                                                   
   setTimeout(syncAimMode,0);
 });
 function wrapAngle(a){
@@ -2460,9 +2460,9 @@ function wrapAngle(a){
   return a;
 }
 function requestGyroRecalibrate(){
-  /* Drop any previous calibration first: until the next sensor reading
-     becomes the new zero point, applyGyro does nothing, so a stale
-     absolute target can never pull the camera somewhere strange. */
+                                                                       
+                                                                   
+                                                                    
   gyroCalibrated=false;
   gyroRecalibrate=true;
 }
@@ -2484,9 +2484,9 @@ function applyCamDelta(dYaw,dPitch){
     recomputeGyroTarget();
   }
 }
-/* NOTE: Quaternion's constructor takes (x,y,z,w), not (axis,angle) —
-   passing a Vector3 there made every sensor reading NaN, which turned
-   camYaw/camPitch NaN and left only the blue background on screen. */
+                                                                     
+                                                                      
+                                                                      
 var _gEuler=new THREE.Euler(), _gQuat=new THREE.Quaternion(),
     _gQ0=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(-1,0,0),Math.PI/2),
     _gQ1=new THREE.Quaternion(), _gFwd=new THREE.Vector3(), _gZee=new THREE.Vector3(0,0,1);
@@ -2507,9 +2507,9 @@ window.addEventListener("deviceorientation",function(e){
   lastDevYaw=devYaw;
   lastDevPitch=devPitch;
   gyroHasDev=true;
-  if(phonePadStickOnly()) return; /* right stick only: phone gyro never aims */
+  if(phonePadStickOnly()) return;                                              
   if(gyroRecalibrate&&gyroOn&&state==="playing"){
-    /* zero point: the device's current pose = the camera's current direction */
+                                                                                
     gyroBaseDevYaw=lastDevYaw; gyroBaseDevPitch=lastDevPitch;
     gyroBaseCamYaw=camYaw; gyroBaseCamPitch=camPitch;
     gyroCalibrated=true; gyroRecalibrate=false;
@@ -2518,8 +2518,8 @@ window.addEventListener("deviceorientation",function(e){
     recomputeGyroTarget();
   }
 });
-/* rotating the phone portrait<->landscape changes the sensor frame;
-   take a fresh zero point instead of letting the view jump */
+                                                                    
+                                                              
 window.addEventListener("orientationchange",function(){
   if(gyroOn&&!phonePadStickOnly()) requestGyroRecalibrate();
 });
@@ -2542,9 +2542,9 @@ function applyGyro(dt){
   camPitch=clamp(lerp(camPitch,gyroTargetPitch,k),-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
 function gyroAimActive(){
-  /* True only when a gyro is really aiming, so the right stick's
-     vertical axis is handed to that gyro. On a phone with a controller
-     this is false: the right stick keeps up/down as well as left/right. */
+                                                                 
+                                                                       
+                                                                           
   if(phonePadStickOnly()) return false;
   var padFresh=(typeof padGyroActive!=="undefined"&&padGyroActive&&
     typeof padGyroLastReportAt!=="undefined"&&
@@ -2563,8 +2563,8 @@ function updateGyroBtn(){
   var howAim=document.getElementById("howAim");
   var stickOnly=phonePadStickOnly();
   var needsPermit=gyroNeedsPermit&&!gyroPermitted;
-  /* the permit button lives on the first screen only; never during a battle.
-     With a controller on a phone it is not needed: aim is stick-only. */
+                                                                             
+                                                                         
   if(menuBtn){
     menuBtn.textContent=T("gyroPermit");
     menuBtn.hidden=!needsPermit||stickOnly;
@@ -2597,13 +2597,13 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   if(phonePadStickOnly()){ updateGyroBtn(); return; }
   if(gyroNeedsPermit&&!gyroPermitted) return;
   gyroOn=!gyroOn;
-  /* fresh zero point at the current pose whenever gyro is switched on */
+                                                                         
   requestGyroRecalibrate();
   updateGyroBtn();
   if(typeof updatePadGyroUI==="function") updatePadGyroUI();
 });
 
-/* sensitivity settings UI */
+                             
 (function(){
   var overlay=document.getElementById("sensOverlay");
   var openBtn=document.getElementById("sensBtn");
@@ -2639,17 +2639,17 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   renderSens();
 })();
 
-/* ================= controller gyro (WebHID) =================
-   The Gamepad API only carries buttons and sticks, never motion sensors.
-   A controller's own gyro can only be read from its raw HID reports via
-   WebHID, which exists in desktop Chrome / Edge / Opera and nowhere else
-   (no Firefox, no Safari, no mobile browser). Where it is missing the
-   button says so and right-stick aim keeps working as before.
-   Supported pads: DualSense / DualSense Edge, DualShock 4,
-   Switch Pro Controller, Joy-Con (L/R). On a computer, aim adds up with
-   the right stick (left/right) and the controller gyro. On a phone with
-   a controller, aim is the right stick alone in all directions and the
-   phone gyro is not used (see phonePadStickOnly). */
+                                                               
+                                                                         
+                                                                        
+                                                                         
+                                                                      
+                                                              
+                                                           
+                                                                        
+                                                                        
+                                                                       
+                                                     
 var padGyroSupported=!!(navigator.hid&&typeof navigator.hid.requestDevice==="function");
 var padGyroActive=false, padGyroName="", padGyroYawRate=0, padGyroPitchRate=0;
 var padGyroState=padGyroSupported?"waiting":"unsupported";
@@ -2658,14 +2658,14 @@ var padGyroBias={yaw:0,pitch:0};
 var padGyroLastReportAt=0, padGyroReportCount=0, padGyroHz=0, padGyroHzWindowStart=0;
 var padGyroPrevRate=null, padGyroLiveTimer=0;
 var PAD_GYRO_FILTERS=[
-  {vendorId:0x054c,productId:0x0ce6},  /* DualSense */
-  {vendorId:0x054c,productId:0x0df2},  /* DualSense Edge */
-  {vendorId:0x054c,productId:0x05c4},  /* DualShock 4 v1 */
-  {vendorId:0x054c,productId:0x09cc},  /* DualShock 4 v2 */
-  {vendorId:0x054c,productId:0x0ba0},  /* DualShock 4 wireless adapter */
-  {vendorId:0x057e,productId:0x2006},  /* Joy-Con (L) */
-  {vendorId:0x057e,productId:0x2007},  /* Joy-Con (R) */
-  {vendorId:0x057e,productId:0x2009}   /* Switch Pro Controller */
+  {vendorId:0x054c,productId:0x0ce6},                 
+  {vendorId:0x054c,productId:0x0df2},                      
+  {vendorId:0x054c,productId:0x05c4},                      
+  {vendorId:0x054c,productId:0x09cc},                      
+  {vendorId:0x054c,productId:0x0ba0},                                    
+  {vendorId:0x057e,productId:0x2006},                   
+  {vendorId:0x057e,productId:0x2007},                   
+  {vendorId:0x057e,productId:0x2009}                              
 ];
 function padGyroKind(device){
   if(!device) return "";
@@ -2704,8 +2704,8 @@ function setPadGyroState(next){
   updatePadGyroUI();
   renderPadGyroLive();
 }
-/* Live readout in the sensitivity screen, so a real controller can be
-   checked in the menu: move the pad and yaw/pitch should move with it. */
+                                                                      
+                                                                          
 function renderPadGyroLive(){
   var el=document.getElementById("padGyroLive");
   if(!el) return;
@@ -2718,18 +2718,18 @@ function renderPadGyroLive(){
     fmt(padGyroYawRate-padGyroBias.yaw),fmt(padGyroPitchRate-padGyroBias.pitch),
     Math.round(padGyroHz));
 }
-/* Raw gyro counts -> degrees/second. Sony pads: ~16.384 counts per deg/s.
-   Nintendo pads: three IMU samples per 0x30 report, ~14.2842 counts per
-   deg/s (SDL's scale); axes shuffled to the PlayStation frame SDL uses
-   (pitch = -rawY, yaw = rawZ). Values are nominal, not factory-calibrated. */
+                                                                          
+                                                                        
+                                                                       
+                                                                              
 function parseSonyGyro(reportId,data,kind){
   var base=-1;
   if(kind==="dualsense"){
-    if(reportId===0x01&&data.byteLength>=27) base=15;       /* USB */
-    else if(reportId===0x31&&data.byteLength>=28) base=16;  /* Bluetooth */
-  }else{ /* ds4 */
-    if(reportId===0x01&&data.byteLength>=25) base=12;       /* USB */
-    else if(reportId===0x11&&data.byteLength>=27) base=14;  /* Bluetooth */
+    if(reportId===0x01&&data.byteLength>=27) base=15;                
+    else if(reportId===0x31&&data.byteLength>=28) base=16;                 
+  }else{          
+    if(reportId===0x01&&data.byteLength>=25) base=12;                
+    else if(reportId===0x11&&data.byteLength>=27) base=14;                 
   }
   if(base<0) return null;
   return { pitch:data.getInt16(base,true)/16.384,
@@ -2739,7 +2739,7 @@ function parseNintendoGyro(reportId,data){
   if(reportId!==0x30||data.byteLength<48) return null;
   var pitch=0,yaw=0;
   for(var i=0;i<3;i++){
-    var o=12+i*12; /* IMU sample: accel xyz then gyro xyz, int16 LE */
+    var o=12+i*12;                                                    
     pitch+=-data.getInt16(o+8,true);
     yaw+=data.getInt16(o+10,true);
   }
@@ -2748,12 +2748,12 @@ function parseNintendoGyro(reportId,data){
 function feedPadGyro(yawDps,pitchDps,dt){
   padGyroYawRate=yawDps; padGyroPitchRate=pitchDps;
   if(!isFinite(yawDps)||!isFinite(pitchDps)) return;
-  /* Learn the resting bias while the pad is effectively still: rates are
-     small AND steady between reports. The steadiness test lets a pad
-     whose resting offset starts several deg/s from zero still converge,
-     instead of drifting forever outside the old +-1.5 deg/s window.
-     Bias is clamped so a slow constant turn can never be learned away
-     into a large false offset. */
+                                                                         
+                                                                     
+                                                                        
+                                                                    
+                                                                      
+                                  
   var prev=padGyroPrevRate;
   padGyroPrevRate={yaw:yawDps,pitch:pitchDps};
   if(prev&&Math.abs(yawDps)<8&&Math.abs(pitchDps)<8&&
@@ -2763,8 +2763,8 @@ function feedPadGyro(yawDps,pitchDps,dt){
   }
   if(!(dt>0)||state!=="playing"||!gyroOn) return;
   var yaw=yawDps-padGyroBias.yaw, pitch=pitchDps-padGyroBias.pitch;
-  /* smooth deadzone: subtract it instead of cutting, so aim does not
-     jump by the deadzone size when a slow turn starts */
+                                                                     
+                                                         
   yaw=Math.sign(yaw)*Math.max(0,Math.abs(yaw)-1.0);
   pitch=Math.sign(pitch)*Math.max(0,Math.abs(pitch)-1.0);
   if(!yaw&&!pitch) return;
@@ -2797,7 +2797,7 @@ function padGyroSend(device,reportId,bytes,fallbackLen){
 function nintendoSubcommand(device,sub,arg){
   var body=new Uint8Array(11);
   body[0]=(padGyroCounter++)&0x0f;
-  body.set([0x00,0x01,0x40,0x40,0x00,0x01,0x40,0x40],1); /* neutral rumble */
+  body.set([0x00,0x01,0x40,0x40,0x00,0x01,0x40,0x40],1);                     
   body[9]=sub; body[10]=arg;
   return padGyroSend(device,0x01,body,47);
 }
@@ -2806,29 +2806,29 @@ async function initPadGyroDevice(device){
   var kind=padGyroKind(device);
   if(kind==="nintendo"){
     if(device.productId===0x2009){
-      /* USB Pro Controller handshake; harmless failures over Bluetooth */
+                                                                          
       var steps=[0x01,0x02,0x03,0x02,0x04];
       for(var i=0;i<steps.length;i++){
         try{ await padGyroSend(device,0x80,new Uint8Array([steps[i]]),63); }catch(e){}
         await delayMs(40);
       }
     }
-    try{ await nintendoSubcommand(device,0x03,0x30); }catch(e){} /* full report */
+    try{ await nintendoSubcommand(device,0x03,0x30); }catch(e){}                  
     await delayMs(60);
-    try{ await nintendoSubcommand(device,0x40,0x01); }catch(e){} /* IMU on */
+    try{ await nintendoSubcommand(device,0x40,0x01); }catch(e){}             
   }else if(kind==="ds4"){
-    /* Reading the calibration feature report switches a Bluetooth
-       DualShock 4 from the short report to the full 0x11 report that
-       carries the gyro. The calibration report id differs by transport
-       (USB 0x02, Bluetooth 0x05 in SDL's PS4 driver), and WebHID does
-       not say which transport this is, so read both; the wrong one
-       simply fails and is ignored. Reading only 0x02 left Bluetooth
-       pads stuck on the short report with no gyro at all. */
+                                                                  
+                                                                     
+                                                                       
+                                                                      
+                                                                   
+                                                                    
+                                                             
     try{ await device.receiveFeatureReport(0x05); }catch(e){}
     try{ await device.receiveFeatureReport(0x02); }catch(e){}
   }else{
-    /* DualSense: calibration feature report 0x05 switches Bluetooth
-       pads from the short report to the full 0x31 gyro report. */
+                                                                    
+                                                                  
     try{ await device.receiveFeatureReport(0x05); }catch(e){}
   }
 }
@@ -2845,8 +2845,8 @@ async function attachPadGyro(device){
   try{
     if(!device.opened) await device.open();
   }catch(e){
-    /* do not leave a half-attached device behind: the next click must
-       be a fresh connect attempt, not a silent detach */
+                                                                      
+                                                         
     if(padGyroDevice===device){ padGyroDevice=null; padGyroName=""; }
     setPadGyroState("error");
     throw e;
@@ -2861,8 +2861,8 @@ async function attachPadGyro(device){
     if(!g) return;
     var now=performance.now();
     var rawDt=padGyroLastT?(now-padGyroLastT)/1000:0;
-    /* after a stall (tab switch, pad sleep) the first report must not
-       integrate the whole gap into one camera jump */
+                                                                      
+                                                      
     var dt=(rawDt>0&&rawDt<=0.25)?rawDt:0;
     padGyroLastT=now;
     padGyroLastReportAt=now;
@@ -2904,15 +2904,15 @@ async function detachPadGyro(){
       return;
     }
     if(padGyroDevice&&padGyroState==="ready"){
-      /* the button reads gyro ON/OFF once connected, so it toggles */
+                                                                      
       gyroOn=!gyroOn;
       requestGyroRecalibrate();
       updatePadGyroUI();
       return;
     }
     if(padGyroDevice){
-      /* attached but no signal: re-run the device init (for example the
-         Sony calibration read) instead of forcing a disconnect */
+                                                                        
+                                                                  
       setPadGyroState("connecting");
       try{ await initPadGyroDevice(padGyroDevice); }catch(e){}
       setTimeout(function(){
@@ -2928,8 +2928,8 @@ async function detachPadGyro(){
       setPadGyroState("error");
     }
   });
-  /* watchdog: a pad that stops sending (sleep, Bluetooth drop without a
-     disconnect event) must not keep the right stick's vertical axis */
+                                                                        
+                                                                       
   setInterval(function(){
     if(padGyroState==="ready"&&padGyroLastReportAt&&
        performance.now()-padGyroLastReportAt>2500){
@@ -2940,7 +2940,7 @@ async function detachPadGyro(){
     navigator.hid.addEventListener("disconnect",function(event){
       if(padGyroDevice&&event.device===padGyroDevice) detachPadGyro();
     });
-    /* reconnect a pad the user already granted on an earlier visit */
+                                                                      
     navigator.hid.getDevices().then(function(devices){
       var found=(devices||[]).filter(function(d){
         return PAD_GYRO_FILTERS.some(function(f){
@@ -2952,7 +2952,7 @@ async function detachPadGyro(){
   }
   updatePadGyroUI();
 })();
-/* staged-check hooks: synthetic reports through the real parse/aim path */
+                                                                           
 window.__padGyroTest={
   parseSonyGyro:parseSonyGyro,
   parseNintendoGyro:parseNintendoGyro,
@@ -2967,9 +2967,9 @@ window.__padGyroTest={
   }
 };
 
-/* ================= input ================= */
+                                               
 var keys={};
-var pointers={};   // id -> {kind:'stick'|'cam', x,y, ox,oy, fire}
+var pointers={};    
 var stickVec={x:0,y:0,mag:0};
 var btnFire=false, btnSwim=false;
 var stageEl=document.getElementById("stage");
@@ -2977,13 +2977,13 @@ var stageW=window.innerWidth, stageH=window.innerHeight;
 var stickBase=document.getElementById("stickBase");
 var stickKnob=document.getElementById("stickKnob");
 window.addEventListener("keydown",function(e){
-  /* while the sensitivity dialog is open, keys belong to the dialog:
-     arrows must move the focused slider and Enter must not start a
-     match underneath it */
+                                                                     
+                                                                   
+                           
   var sens=document.getElementById("sensOverlay");
   if(sens&&!sens.hidden) return;
-  /* super-jump list open: Esc cancels, Tab/Enter/arrows work the
-     list, and game keys do not act behind it */
+                                                                 
+                                                
   var sup=document.getElementById("superOverlay");
   if(sup&&!sup.hidden){
     if(e.key==="Escape"){ sup.hidden=true; e.preventDefault(); }
@@ -3003,18 +3003,18 @@ window.addEventListener("keydown",function(e){
   }
   if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(e.key)>=0) e.preventDefault();
   keys[e.key.toLowerCase()]=true;
-  /* both Shifts swim; releasing one must not cancel the other */
+                                                                 
   if(e.code==="ShiftLeft"||e.code==="ShiftRight") shiftCodes[e.code]=true;
   if(e.key===" ") tryJump(player);
-  if(e.repeat) return; /* holding a key is one press, not a stream */
+  if(e.repeat) return;                                               
   if((e.key==="e"||e.key==="E"||e.key==="q"||e.key==="Q")&&state==="playing") useSpecial(player);
   if((e.key==="f"||e.key==="F")&&state==="playing") throwBomb(player);
   if((e.key==="t"||e.key==="T")&&state==="playing") openSuperJump();
   if((e.key==="c"||e.key==="C"||e.key==="y"||e.key==="Y")&&state==="playing") resetView();
   if(e.key==="Enter"&&(state==="menu"||state==="ended")){
-    /* Enter on a focused button activates that button natively;
-       starting here as well would run startMatch twice (or start
-       when the player only meant to pick a weapon) */
+                                                                
+                                                                 
+                                                      
     var t=e.target;
     if(t&&(t.tagName==="BUTTON"||t.tagName==="INPUT"||
            t.tagName==="SELECT"||t.tagName==="TEXTAREA")) return;
@@ -3029,13 +3029,13 @@ window.addEventListener("keyup",function(e){
     keys["shift"]=!!(shiftCodes.ShiftLeft||shiftCodes.ShiftRight);
   }
 });
-/* losing focus mid-press (alt-tab, notification, tab switch) drops the
-   matching keyup/pointerup, which used to leave movement, fire and
-   swim stuck on when the player came back */
+                                                                       
+                                                                   
+                                             
 function releaseAllInput(){
   keys={}; shiftCodes={};
-  /* a cancelled hold is not a release: drop any charger charge so
-     it does not fire on the next frame */
+                                                                  
+                                          
   if(typeof player!=="undefined"&&player){
     player.charging=false; player.chargeShot=0;
     player.prevFireHeld=false;
@@ -3055,19 +3055,19 @@ document.addEventListener("visibilitychange",function(){
 canvas.addEventListener("contextmenu",function(e){ e.preventDefault(); });
 canvas.addEventListener("pointerdown",function(e){
   initAudio();
-  if(state==="intro"&&introT<introFlyT) introT=introFlyT; /* tap skips */
-  /* register the pointer during the intro too, so holding through
-     GO fires/drags like a held key or pad button does */
+  if(state==="intro"&&introT<introFlyT) introT=introFlyT;                
+                                                                  
+                                                         
   if(state!=="playing"&&state!=="intro") return;
   if(pointers[e.pointerId]&&pointers[e.pointerId].kind==="cam"){
-    /* second mouse button on the same pointer: keep the entry and
-       refresh which buttons are held instead of overwriting fire */
+                                                                  
+                                                                    
     pointers[e.pointerId].fire=(e.buttons&1)!==0;
     return;
   }
   try{ canvas.setPointerCapture(e.pointerId); }catch(err){}
-  /* convert to stage coordinates: the stick base is drawn inside #stage,
-     so it must be placed where the finger actually is on screen */
+                                                                         
+                                                                   
   var rect=stageEl.getBoundingClientRect();
   var px=e.clientX-rect.left, py=e.clientY-rect.top;
   if(e.pointerType!=="mouse"&&px<stageW*0.45&&py>stageH*0.32&&!pointers.stick){
@@ -3102,7 +3102,7 @@ canvas.addEventListener("pointermove",function(e){
 function endPointer(e){
   var p=pointers[e.pointerId];
   if(p&&p.kind==="cam"&&e.type==="pointerup"&&e.buttons){
-    /* one mouse button released, another still held: stay registered */
+                                                                        
     p.fire=(e.buttons&1)!==0;
     return;
   }
@@ -3121,9 +3121,9 @@ function mouseFiring(){
 }
 function bindHold(id,on,off){
   var elx=document.getElementById(id);
-  /* track each finger separately: lifting one of two fingers on the
-     fire button must not stop firing, and each finger drags the
-     camera from its own last position */
+                                                                    
+                                                                
+                                         
   var held={};
   elx.addEventListener("contextmenu",function(e){ e.preventDefault(); });
   elx.addEventListener("pointerdown",function(e){
@@ -3162,8 +3162,8 @@ bindHold("superBtn",function(){ if(state==="playing") openSuperJump(); },null);
 function tryJump(f){
   if(!f||!f.alive||state!=="playing"||f.superJump) return;
   if(f.swimming&&f.y<=f.groundY+0.06){
-    /* dolphin hop out of your own ink: keeps swim speed, clears low walls
-       and enemy puddles, and reads as an exit instead of a pop-out */
+                                                                          
+                                                                      
     f.swimming=false; f.swimGrace=0; f.vy=9.6;
     burst(f.x,f.y+0.3,f.z,f.team,12,4);
     if(f.isPlayer) sfxJump();
@@ -3183,7 +3183,7 @@ function climbTarget(f){
   return best;
 }
 function updatePlayer(f,dt){
-  /* arrow keys turn the camera */
+                                  
   if(keys["arrowleft"]) applyCamDelta(dt*2.4,0);
   if(keys["arrowright"]) applyCamDelta(-dt*2.4,0);
   if(keys["arrowup"]) applyCamDelta(0,dt*1.6);
@@ -3201,7 +3201,7 @@ function updatePlayer(f,dt){
 
   if(f.superJump){ f.aimYaw=camYaw; f.aimPitch=camPitch; return; }
   var wantSwim=btnSwim||keys["shift"];
-  /* wall climb: hold swim against a wall painted in your ink */
+                                                                
   var ct=wantSwim?climbTarget(f):null;
   if(ct&&f.y<ct.ob.h-0.05){
     if(!f.climbing) sfxSwim();
@@ -3225,8 +3225,8 @@ function updatePlayer(f,dt){
   var wasSwimming=f.swimming;
   if(wantSwim&&ownInkNear(f)&&f.y<=f.groundY+0.06) f.swimGrace=0.22;
   else f.swimGrace=Math.max(0,(f.swimGrace||0)-dt);
-  /* brief grace while moving keeps a dive continuous across a thin gap;
-     standing still in enemy ink still pops you out at once */
+                                                                        
+                                                              
   f.swimming=!!(wantSwim&&f.y<=f.groundY+0.06&&
     (ownInkNear(f)||(wasSwimming&&f.swimGrace>0&&Math.hypot(mx,mz)>0.15&&
                      groundTeam(f.x,f.z)!==1-f.team)));
@@ -3250,7 +3250,7 @@ function updatePlayer(f,dt){
       f.charging=false; f.chargeShot=0;
     }
   }else if(f.weapon==="roller"){
-    if(fireHeld&&!f.prevFireHeld&&!f.swimming) fire(f);   /* flick */
+    if(fireHeld&&!f.prevFireHeld&&!f.swimming) fire(f);              
     if(fireHeld&&!f.swimming&&f.ink>3){
       f.rolling=true;
       f.ink=clamp(f.ink-dt*8.5,0,100); f.inkDelay=0.4;
@@ -3276,14 +3276,14 @@ function updatePlayer(f,dt){
   moveFighter(f,mx,mz,dt);
 }
 
-/* ================= update ================= */
+                                                
 function updateFighterCommon(f,dt){
   f.fireCd-=dt; f.flashT-=dt; f.invulnT-=dt; f.inkDelay-=dt; f.hurtT-=dt; f.bombCd-=dt;
   f.recoil=Math.max(0,f.recoil-dt*7);
   if(!f.alive){
     f.respawnT-=dt;
     if(f.isPlayer&&state==="playing"&&f.respawnT>0){
-      /* keep the wait readable instead of a frozen splat message */
+                                                                    
       el.bigMsg.textContent=T("respawnIn")(Math.ceil(f.respawnT));
       el.bigMsg.style.color="#ffb03a";
       el.bigMsg.style.fontSize="clamp(30px,8vw,56px)";
@@ -3293,7 +3293,7 @@ function updateFighterCommon(f,dt){
       f.x=p.x; f.z=p.z; f.y=groundHeightAt(p.x,p.z,5); f.vy=0;
       f.hp=100; f.ink=100; f.alive=true; f.invulnT=1.4;
       f.chargeShot=0; f.charging=false; f.rolling=false; f.climbing=false;
-      f.prevFireHeld=true; /* held fire must not flick on respawn */
+      f.prevFireHeld=true;                                          
       f.heading=f.team===0?Math.PI/2:-Math.PI/2;
       f.aimYaw=f.heading;
       if(f.isPlayer){ camYaw=Math.PI/2; camPitch=-0.14; requestGyroRecalibrate();
@@ -3311,7 +3311,7 @@ function updateFighterCommon(f,dt){
     }
     return;
   }
-  /* super jump flight */
+                         
   if(f.superJump){
     var sj=f.superJump;
     sj.t+=dt;
@@ -3334,7 +3334,7 @@ function updateFighterCommon(f,dt){
     f.groundY=groundHeightAt(f.x,f.z,f.y);
     return;
   }
-  /* gravity against stage height (platforms / ramps / obstacle tops) */
+                                                                        
   f.groundY=groundHeightAt(f.x,f.z,f.y);
   if(!f.climbing&&(f.y>f.groundY+0.01||f.vy>0)){
     f.vy-=24*dt; f.y+=f.vy*dt;
@@ -3348,10 +3348,10 @@ function updateFighterCommon(f,dt){
   }
   if(f.inkDelay<=0&&!f.swimming){
     var g=groundTeam(f.x,f.z);
-    f.ink=clamp(f.ink+dt*(g===f.team?30:9),0,100); /* standing refill is slow: diving is how you refill fast */
+    f.ink=clamp(f.ink+dt*(g===f.team?30:9),0,100);                                                             
   }
   if(f.hurtT<=0&&f.hp<100) f.hp=clamp(f.hp+dt*24,0,100);
-  /* enemy ink hurts a little, like standing in the wrong puddle */
+                                                                   
   if(state==="playing"&&f.y<=f.groundY+0.06&&!f.swimming&&!f.climbing&&groundTeam(f.x,f.z)===1-f.team&&f.invulnT<=0){
     f.hp-=dt*7; f.hurtT=Math.max(f.hurtT,0.4);
     if(f.hp<=0) splatFighter(f,null);
@@ -3369,7 +3369,7 @@ function updateProjectiles(dt){
         p.trailT-=sdt;
         if(p.trailT<=0){ p.trailT=0.035; paintGround(p.x,p.z,1.35,p.team,p.owner); }
       }
-      /* hit a rival */
+                       
       for(var j=0;j<fighters.length;j++){
         var o=fighters[j];
         if(o.team===p.team||!o.alive) continue;
@@ -3389,7 +3389,7 @@ function updateProjectiles(dt){
         }
       }
       if(dead) break;
-      /* hit an obstacle -> paint its wall */
+                                             
       var ob=pointInObstacle(p.x,p.z,0);
       if(ob&&p.y<ob.h+0.25&&p.y>0){
         if(p.vy<0&&p.y>ob.h-0.55){
@@ -3398,9 +3398,9 @@ function updateProjectiles(dt){
         }else{
           var wx=clamp(p.x,ob.x-ob.w/2,ob.x+ob.w/2),
               wz=clamp(p.z,ob.z-ob.d/2,ob.z+ob.d/2);
-          /* repainting a wall removes the other team's climb entry
-             there, so a wall that now shows enemy ink cannot be
-             climbed as if it were still yours */
+                                                                   
+                                                                
+                                                 
           wallPaint=wallPaint.filter(function(w){
             return w.team===p.team||w.ob!==ob||
               Math.hypot(w.x-wx,w.z-wz)>2.6;
@@ -3420,7 +3420,7 @@ function updateProjectiles(dt){
         burst(p.x,p.y,p.z,p.team,8,4);
         dead=true; break;
       }
-      /* perimeter walls */
+                           
       if(Math.abs(p.x)>=ARENA_W/2&&p.y<3.6){
         addDecal(Math.sign(p.x)*ARENA_W/2,p.y,p.z,-Math.sign(p.x),0,0,rand(3.4,4.8),p.team);
         paintGround(clamp(p.x,-ARENA_W/2+1.6,ARENA_W/2-1.6),p.z,1.9,p.team,p.owner);
@@ -3431,7 +3431,7 @@ function updateProjectiles(dt){
         paintGround(p.x,clamp(p.z,-ARENA_D/2+1.6,ARENA_D/2-1.6),1.9,p.team,p.owner);
         burst(p.x,p.y,p.z,p.team,8,4); dead=true; break;
       }
-      /* ground */
+                  
       if(p.y<=groundHeightAt(p.x,p.z,p.y+0.4)+0.1){
         paintGround(clamp(p.x,-ARENA_W/2+1,ARENA_W/2-1),
                     clamp(p.z,-ARENA_D/2+1,ARENA_D/2-1),rand(p.paintMin,p.paintMax),p.team,p.owner);
@@ -3448,7 +3448,7 @@ function updateProjectiles(dt){
     if(dead){ p.mesh.visible=false; projectiles.splice(i,1); }
     else p.mesh.position.set(p.x,p.y,p.z);
   }
-  /* special rain */
+                    
   for(var r=rainDrops.length-1;r>=0;r--){
     var d=rainDrops[r];
     if(d.delay>0){
@@ -3485,7 +3485,7 @@ function separateFighters(){
   }
 }
 function update(dt){
-  /* the leave-confirm dialog pauses the match while it is up */
+                                                                
   if(window.__monPaused) return;
   elapsed+=dt;
   shake=Math.max(0,shake-dt*0.9);
@@ -3507,7 +3507,7 @@ function update(dt){
       document.body.classList.remove("intro");
       document.body.classList.add("playing");
       camYaw=Math.PI/2; camPitch=-0.14;
-      /* zero point = however the device is held right now, facing front */
+                                                                           
       requestGyroRecalibrate();
       blendFromPos.copy(lastIntroPos); blendFromLook.copy(lastIntroLook);
       camBlending=true; camBlendK=0;
@@ -3527,8 +3527,8 @@ function update(dt){
   var sec=Math.ceil(timeLeft);
   if(timeLeft<=5.05&&sec!==lastBeepSec&&sec>=1){ lastBeepSec=sec; sfxBeep(false); }
   if(gameMode==="turf"){
-    /* track who leads (with a small deadband); a flip in the last minute
-       is the match turning, so say it instead of leaving it to the % */
+                                                                         
+                                                                        
     var diff=pct(0)-pct(1);
     var leader=diff>0.4?0:(diff<-0.4?1:-1);
     if(leader!==-1&&leadTeam!==-1&&leader!==leadTeam&&
@@ -3555,7 +3555,7 @@ function update(dt){
   updateInkHud();
 }
 
-/* ================= visuals sync + camera ================= */
+                                                               
 function angLerp(a,b,t){
   var d=b-a;
   while(d>Math.PI)d-=Math.PI*2;
@@ -3590,7 +3590,7 @@ function syncVisuals(dt){
     var swing=Math.sin(f.walkPhase)*0.78*f.moveMag*(1-sb);
     v.legs[0].rotation.x=swing;
     v.legs[1].rotation.x=-swing;
-    /* right arm holds the blaster up, left arm supports / swings */
+                                                                    
     var armR=f.weapon==="roller"?-0.85:-1.32;
     var armL=f.weapon==="roller"?-0.85:(f.weapon==="dualies"?-1.32:-0.95+swing*0.35);
     v.arms[1].rotation.x=lerp(lerp(armR,-0.4,sb)+f.recoil*0.22,-2.75,pose);
@@ -3604,11 +3604,11 @@ function syncVisuals(dt){
     v.tufts.forEach(function(tuft,i){
       tuft.rotation.x=(tuft.userData.baseX||0)+Math.sin(elapsed*3+f.walkPhase+i)*0.09+f.moveMag*0.18;
     });
-    /* ink tank level */
+                        
     var lvl=clamp(f.ink/100,0.03,1);
     v.tankInk.scale.y=lvl;
     v.tankInk.position.y=-0.02-(1-lvl)*0.42;
-    /* rings */
+               
     var rp=1+Math.sin(elapsed*4+f.idx)*0.05;
     v.ring.scale.set(rp,rp,1);
     v.ring.material.opacity=f.isPlayer?0.95:0.6;
@@ -3619,7 +3619,7 @@ function syncVisuals(dt){
       v.ripple.material.opacity=(1-phase)*0.75*sb;
       if(f.moveMag>0.3&&Math.random()<dt*14) burst(f.x,0.25,f.z,f.team,2,2.4);
     }else v.ripple.material.opacity=0;
-    /* hp bar */
+                
     var showHp=!f.isPlayer&&f.hp<99.5;
     v.hpBg.visible=showHp; v.hpFg.visible=showHp;
     if(showHp){
@@ -3631,9 +3631,9 @@ function syncVisuals(dt){
   });
 }
 function updateOccluderFade(){
-  /* when the camera backs outside the arena (spawn, respawn, pinned to a
-     wall), the perimeter wall and spawn gate on that side sit between
-     camera and player as a solid band. Fade just that side. */
+                                                                         
+                                                                      
+                                                               
   var cx=camera.position.x, cz=camera.position.z;
   perimeterWalls.forEach(function(w){
     var beyond=w.axis==="x"?(w.sign<0?cx<w.edge:cx>w.edge)
@@ -3651,14 +3651,14 @@ function updateCamera(dt){
   if(state==="intro"){
     var pos=new THREE.Vector3(), look=new THREE.Vector3();
     if(introT<introFlyT){
-      /* flyover: sweep in an arc over the whole stage */
+                                                         
       var p=clamp(introT/introFlyT,0,1);
       var e=p*p*(3-2*p);
       var ang=lerp(2.42,0.72,e), rad=portrait?74:62;
       pos.set(Math.cos(ang)*rad,lerp(40,29,e)+(portrait?7:0),Math.sin(ang)*rad*0.8);
       look.set(lerp(-13,13,e),0,0);
     }else{
-      /* lineup: face the four teammates at the spawn gate, slow dolly-in */
+                                                                            
       var q=clamp((introT-introFlyT)/Math.max(0.01,introGoT-introFlyT),0,1);
       var dist=lerp(portrait?24:15.5,portrait?21.5:13,q);
       pos.set(-34.5+dist,lerp(7.6,5.4,q),Math.sin(q*Math.PI)*1.6);
@@ -3683,8 +3683,8 @@ function updateCamera(dt){
     if(player.superJump) dist*=1.7;
     el=clamp(0.30-camPitch*0.5,0.03,0.72);
     lookPitch=camPitch;
-    /* portrait FOV is narrow: the same offset would push the character
-       into the left-edge buttons, so shift less there */
+                                                                       
+                                                         
     rightOff=portrait?0.8:1.25;
   }
   var fx=Math.sin(camYaw), fz=Math.cos(camYaw);
@@ -3693,15 +3693,15 @@ function updateCamera(dt){
   var cx=player.x-fx*dist*Math.cos(el)+rx*rightOff;
   var cz=player.z-fz*dist*Math.cos(el)+rz*rightOff;
   var cy=headY+dist*Math.sin(el);
-  /* pull the camera in so it never leaves the arena or clips a wall */
+                                                                       
   for(var t=1;t>0.2;t-=0.07){
     var sx=player.x+(cx-player.x)*t, sz=player.z+(cz-player.z)*t,
         sy=headY+(cy-headY)*t;
     var ob=pointInObstacle(sx,sz,0.3);
     var inside=Math.abs(sx)<ARENA_W/2-0.4&&Math.abs(sz)<ARENA_D/2-0.4;
-    /* near the perimeter, keeping the full distance from outside the wall
-       (camera above it) beats pulling in until the character fills the
-       screen; only fall back to pulling in when the camera is low. */
+                                                                          
+                                                                       
+                                                                      
     var outsideOk=sy>3.9&&Math.abs(sx)<ARENA_W/2+8&&Math.abs(sz)<ARENA_D/2+8;
     if((!ob||sy>ob.h+0.6)&&(inside||outsideOk)){
       cx=sx; cz=sz; cy=sy; break;
@@ -3715,7 +3715,7 @@ function updateCamera(dt){
       ly=cy+Math.sin(lookPitch)*30,
       lz=cz+fz*Math.cos(lookPitch)*30;
   if(camBlending){
-    /* swing from the lineup shot to behind the player */
+                                                         
     camBlendK=Math.min(1,camBlendK+dt/0.65);
     var be=camBlendK*camBlendK*(3-2*camBlendK);
     camera.position.set(lerp(blendFromPos.x,cx+shx,be),
@@ -3733,7 +3733,7 @@ function updateCamera(dt){
   updateOccluderFade();
 }
 
-/* ================= HUD / minimap / flow ================= */
+                                                              
 var el={};
 ["pctBlue","pctOrange","barBlue","barOrange","timer","modeStatus","inkFill","inkBar","specialBtn","specialLabel",
  "bigMsg","menuOverlay","resultOverlay","resultTitle","resultMode","resBlue","resOrange","resBlueNum","resOrangeNum",
@@ -3758,7 +3758,7 @@ function updateHud(force){
   if(!force&&key===lastHud) return;
   lastHud=key;
   if(gameMode==="area"){
-    /* numbers are the remaining counts; the bar shows who has painted the zone */
+                                                                                  
     el.pctBlue.textContent=Math.ceil(zoneCount[0]);
     el.pctOrange.textContent=Math.ceil(zoneCount[1]);
     el.barBlue.style.width=(zoneShare[0]*100)+"%";
@@ -3911,7 +3911,7 @@ function updateZone(dt){
     }
   }
   if(zoneOwner>=0&&state==="playing"){
-    zoneCount[zoneOwner]=Math.max(0,zoneCount[zoneOwner]-dt); /* 1 count per second held */
+    zoneCount[zoneOwner]=Math.max(0,zoneCount[zoneOwner]-dt);                              
     if(zoneCount[zoneOwner]<=0) endMatch(zoneOwner);
   }
 }
@@ -3919,14 +3919,14 @@ function startMatch(){
   initAudio();
   el.menuOverlay.hidden=true;
   el.resultOverlay.hidden=true;
-  /* a dialog left open over the previous screen must not ride along */
+                                                                       
   var sens=document.getElementById("sensOverlay");
   if(sens) sens.hidden=true;
   var sup=document.getElementById("superOverlay");
   if(sup) sup.hidden=true;
   clearTimeout(resultTimer);
-  /* drop button focus so a later Enter/Space cannot re-trigger the
-     button that started the match */
+                                                                   
+                                     
   if(document.activeElement&&document.activeElement.blur)
     document.activeElement.blur();
   resetMatch();
@@ -3957,8 +3957,8 @@ function endMatch(koTeam){
     computeZoneShare();
     var cb=Math.ceil(zoneCount[0]), co=Math.ceil(zoneCount[1]);
     if(isKO){ win=koTeam===0; draw=false; }
-    /* judge on the real counts, not the rounded-up display numbers:
-       50.2 vs 50.9 both show 51 but are not a tie */
+                                                                    
+                                                     
     else if(Math.abs(zoneCount[0]-zoneCount[1])>0.001){
       win=zoneCount[0]<zoneCount[1]; draw=false;
     }
@@ -3972,9 +3972,9 @@ function endMatch(koTeam){
     blueBar=pb; orangeBar=po;
   }
   updateHud(true);
-  /* kept so a quick restart (Enter / restart button inside the
-     1.15s window) can cancel it instead of the old result screen
-     landing on top of the new match */
+                                                               
+                                                                 
+                                       
   clearTimeout(resultTimer);
   resultTimer=setTimeout(function(){
     if(state!=="ended") return;
@@ -3989,12 +3989,12 @@ function endMatch(koTeam){
     el.resultMargin.textContent=T("margin")(marginVal,gameMode==="area")+(close?"　"+T("closeGame"):"");
     el.resultTitle.style.animation="none"; void el.resultTitle.offsetWidth;
     el.resultTitle.style.animation="";
-    /* paintedCells is cumulative (repainting counts again), so the
-       share can pass 100%; cap the displayed percentage */
+                                                                   
+                                                           
     var myPct=Math.min(100,playerStats.paintedCells/paintableTotal*100).toFixed(1);
     el.resultStats.innerHTML=T("stats")(playerStats.splats,playerStats.deaths,myPct);
     el.resultOverlay.hidden=false;
-    /* numbers count up with the bars instead of appearing finished */
+                                                                      
     var token=++resultCountToken;
     var blueFinal=gameMode==="area"?Math.ceil(zoneCount[0]):pb;
     var orangeFinal=gameMode==="area"?Math.ceil(zoneCount[1]):po;
@@ -4012,7 +4012,7 @@ function endMatch(koTeam){
         if(k<1) requestAnimationFrame(countUp);
         else{ el.resBlueNum.textContent=blueNum; el.resOrangeNum.textContent=orangeNum; }
       })(t0);
-      /* if rAF stalls (background tab), still land on the final numbers */
+                                                                           
       setTimeout(function(){
         if(token!==resultCountToken||el.resultOverlay.hidden) return;
         el.resBlueNum.textContent=blueNum; el.resOrangeNum.textContent=orangeNum;
@@ -4032,7 +4032,7 @@ function endMatch(koTeam){
 }
 function openSuperJump(){
   if(state!=="playing"||!player||!player.alive||player.superJump) return;
-  keys={}; /* held movement/fire keys stop while choosing */
+  keys={};                                                  
   var list=document.getElementById("superList");
   list.innerHTML="";
   fighters.filter(function(f){ return f.team===0&&!f.isPlayer; }).forEach(function(a){
@@ -4043,7 +4043,7 @@ function openSuperJump(){
       (a.alive?"　"+d+"m":"　"+T("down"));
     b.disabled=!a.alive;
     b.addEventListener("click",function(){
-      /* the list is a snapshot: re-check both ends before flying */
+                                                                    
       if(!player.alive){
         document.getElementById("superOverlay").hidden=true; return;
       }
@@ -4063,9 +4063,9 @@ function openSuperJump(){
   });
   list.appendChild(base);
   document.getElementById("superOverlay").hidden=false;
-  /* keyboard / controller users land on the first reachable ally;
-     the gamepad script cycles this focus and confirms with the
-     bottom face button */
+                                                                  
+                                                               
+                          
   var first=list.querySelector("button:not([disabled])");
   if(first) first.focus();
 }
@@ -4158,7 +4158,7 @@ document.getElementById("stageSeg").addEventListener("click",function(e){
   var b=e.target.closest("button");
   if(b) selectStage(parseInt(b.getAttribute("data-stage"),10));
 });
-/* top-down layout previews on the stage buttons, drawn from the real data */
+                                                                             
 function drawStagePreviews(){
   document.querySelectorAll("#stageSeg .stageBtn").forEach(function(b){
     var st=STAGES[parseInt(b.getAttribute("data-stage"),10)];
@@ -4182,13 +4182,13 @@ function drawStagePreviews(){
 }
 drawStagePreviews();
 
-/* ================= stage sizing + resize + main loop ================= */
-/* #stage is matched to the visual viewport (what is actually on screen),
-   not the layout viewport. After rotating to landscape, phone browsers
-   can leave the two disagreeing (chrome showing/hiding, notch, stale
-   size at orientationchange), which is exactly when drawn buttons and
-   their tap targets drift apart. Everything interactive is positioned
-   inside #stage, so aligning the stage aligns every button. */
+                                                                           
+                                                                         
+                                                                       
+                                                                     
+                                                                      
+                                                                      
+                                                               
 function syncStage(){
   var vv=window.visualViewport;
   var w=vv?vv.width:window.innerWidth;
@@ -4212,8 +4212,8 @@ function resize(){
 }
 window.addEventListener("resize",syncStage);
 window.addEventListener("orientationchange",function(){
-  /* iOS reports the pre-rotation size at orientationchange; re-sync
-     once the new size settles as well as immediately */
+                                                                    
+                                                        
   syncStage();
   setTimeout(syncStage,60);
   setTimeout(syncStage,350);
@@ -4237,8 +4237,8 @@ function animate(now){
     syncAimMode();
     update(dt);
     syncVisuals(dt);
-    /* camera blend runs on real time: on a slow device the clamped
-       physics dt would leave it swinging in slow motion for seconds */
+                                                                   
+                                                                       
     updateCamera(Math.min(0.12,rawDt));
     if(floorDirty){ floorTex.needsUpdate=true; floorDirty=false; }
     mmTimer-=dt;
@@ -4257,7 +4257,7 @@ window.AyumodoonDebug={
   start:startMatch,
   selectStage:selectStage,
   selectMode:selectMode,
-  /* advance the simulation without waiting in real time (verification) */
+                                                                          
   step:function(sec){
     var steps=Math.min(3600,Math.round(sec*30));
     for(var i=0;i<steps&&state!=="ended"&&state!=="menu";i++) update(1/30);
@@ -4301,8 +4301,8 @@ window.AyumodoonDebug={
       player:player?{x:player.x,y:player.y,z:player.z,heading:player.heading,aimYaw:player.aimYaw,aimPitch:player.aimPitch}:null,
       camera:{x:camera.position.x,y:camera.position.y,z:camera.position.z} };
   },
-  /* for each control: its on-screen centre and what a tap exactly there
-     would hit. hit===id (or a child of it) means tap target = drawing. */
+                                                                        
+                                                                          
   hitTest:function(ids){
     var out={};
     (ids||["fireBtn","jumpBtn","swimBtn","specialBtn","bombBtn","superBtn",
@@ -4326,19 +4326,19 @@ requestAnimationFrame(animate);
 </script>
 
 <script>
-/* MON-GAMES gamepad: left stick moves, right stick aims.
-   When a gyro is really aiming (computer controller gyro, or phone gyro
-   with no controller), right-stick up/down is handed to that gyro and
-   left/right makes the large turns. On a phone with a controller,
-   gyroAimActive() is false, so the right stick aims in all directions
-   and the phone gyro never pulls the view.
-   Buttons map onto Ayumodoon's own keys (the old generic map sent
-   'v'/'x'/'z', which nothing in this game reads, so a controller
-   could move and aim but never fire): ZR fires, ZL swims, R (or the
-   right face button) throws a bomb, L opens super jump, the left
-   face button or right-stick click uses the special, the bottom
-   face button jumps and the top face button resets the view
-   (in the menu it opens sensitivity instead). */
+                                                         
+                                                                        
+                                                                      
+                                                                  
+                                                                      
+                                           
+                                                                  
+                                                                 
+                                                                    
+                                                                 
+                                                                
+                                                            
+                                                 
 (function(){
 var MAP={0:['Space',' '],1:['KeyF','f'],2:['KeyE','e'],3:['KeyC','c'],
 4:['KeyT','t'],5:['KeyF','f'],6:['ShiftLeft','Shift'],7:['KeyJ','j'],
@@ -4349,16 +4349,16 @@ var prev={}, started=false, lastT=0, padStickOwned=false, padIndex=-1;
 var sensPrev={}, sensRepeatAt=0, sensOpenPrev=false;
 var superPrev={};
 var sensWasHidden=true, superWasHidden=true;
-/* buttons that closed a dialog stay suppressed until released, so the
-   press that confirmed a super-jump target (or cancelled it) does not
-   leak into the game as a jump / bomb on the next frame */
+                                                                      
+                                                                      
+                                                           
 var suppressed={};
 function suppressHeld(gp){
   gp.buttons.forEach(function(b,i){ if(b.pressed) suppressed[i]=true; });
 }
 function send(code,key,down){
-  /* dispatch once, on document: it bubbles to the window handlers.
-     Dispatching on both ran every gamepad key handler twice. */
+                                                                   
+                                                                
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
   document.dispatchEvent(e);
 }
@@ -4385,7 +4385,7 @@ function sensNav(gp,t){
   releaseButtons(); clearPadStick();
   function pressed0(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
   if(sensWasHidden){
-    /* a button already held when the dialog opened is not a press */
+                                                                     
     sensWasHidden=false;
     sensPrev={up:pressed0(12)||(gp.axes[1]||0)<-0.5,
       down:pressed0(13)||(gp.axes[1]||0)>0.5,
@@ -4439,12 +4439,12 @@ function sensNav(gp,t){
 function superNav(gp){
   var overlay=document.getElementById("superOverlay");
   if(!overlay||overlay.hidden){ superPrev={}; superWasHidden=true; return false; }
-  /* while choosing a super-jump target, pad buttons belong to the
-     list: the confirm button must not also jump, and so on */
+                                                                  
+                                                              
   releaseButtons(); clearPadStick();
   function pressed0(i){ return !!(gp.buttons[i]&&gp.buttons[i].pressed); }
   if(superWasHidden){
-    /* jump/bomb held while opening must not confirm/cancel at once */
+                                                                      
     superWasHidden=false;
     superPrev={up:pressed0(12)||(gp.axes[1]||0)<-0.5,
       down:pressed0(13)||(gp.axes[1]||0)>0.5,
@@ -4496,7 +4496,7 @@ function poll(t){
   prev=state;
 
   var playing=(typeof state!=="undefined" && window.state==="playing");
-  /* left stick: analog movement (touch stick wins while it is held) */
+                                                                       
   var touchStick=false;
   if(typeof pointers!=="undefined"){
     for(var id in pointers){ if(pointers[id]&&pointers[id].kind==="stick"){ touchStick=true; break; } }
@@ -4505,8 +4505,8 @@ function poll(t){
     var lx=gp.axes[0]||0, ly=gp.axes[1]||0;
     var mag=Math.hypot(lx,ly);
     if(mag>0.18){
-      /* x/y carry the same deadzone-normalised magnitude as mag,
-         so speed grows from 0 instead of jumping to ~18% */
+                                                                 
+                                                            
       stickVec.mag=Math.min(1,(mag-0.18)/0.82);
       stickVec.x=lx/mag*stickVec.mag; stickVec.y=ly/mag*stickVec.mag;
       padStickOwned=true;
@@ -4514,13 +4514,13 @@ function poll(t){
       clearPadStick();
     }
   }else if(padStickOwned){
-    /* touch stick took over: hand ownership over without zeroing
-       the value the finger is holding still */
+                                                                 
+                                               
     if(touchStick) padStickOwned=false;
     else clearPadStick();
   }
 
-  /* right stick: camera / aim, same direction sense as arrow keys */
+                                                                     
   if(playing && dt>0 && typeof applyCamDelta==="function"){
     var rx=shaped(gp.axes[2]||0,0.18);
     var ry=shaped(gp.axes[3]||0,0.18);
@@ -4533,14 +4533,14 @@ function poll(t){
 function start(){ if(started) return; started=true; requestAnimationFrame(poll); }
 window.addEventListener('gamepadconnected',start);
 window.addEventListener('gamepaddisconnected',function(e){
-  /* only the pad actually in use: another pad leaving must not
-     release (and then re-fire) buttons held on this one */
+                                                               
+                                                           
   if(e.gamepad&&padIndex>=0&&e.gamepad.index!==padIndex) return;
   releaseButtons(); clearPadStick();
 });
-/* the main script clears held keys on blur; forget the pad state too,
-   so a button still held on return is sent again instead of being
-   treated as already down forever */
+                                                                      
+                                                                  
+                                     
 window.addEventListener('blur',function(){
   releaseButtons(); clearPadStick(); sensPrev={}; superPrev={};
 });
@@ -4556,7 +4556,7 @@ if(navigator.getGamepads)start();
 <script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Ayumodoon';}})();</script>
 
-<!-- mon-leave-confirm -->
+ 
 <script>
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');

@@ -18,7 +18,7 @@
   #band .gname .en{font-size:11px;opacity:.75;letter-spacing:.18em;margin-left:6px}
   .bandBtn{white-space:nowrap;background:#26507e;color:#fff;border:1px solid #4a7db0;border-radius:8px;padding:4px 9px;font-weight:800;font-size:13px;min-height:30px}
   #app{padding-top:44px;height:100dvh;display:flex;flex-direction:column}
-  /* HUD */
+           
   #hud{display:flex;align-items:stretch;gap:6px;padding:6px 8px 4px;background:linear-gradient(180deg,#a8dcf5,#8fd0f0)}
   #dateBox{flex:0 0 auto;background:#173a5e;color:#fff;border-radius:12px;padding:4px 10px;text-align:center;line-height:1.15;display:flex;flex-direction:column;justify-content:center}
   #dateBox .y{font-size:10px;font-weight:800;opacity:.85;letter-spacing:.06em}
@@ -40,7 +40,7 @@
   .rank .rc{font-size:10px;font-weight:700;color:#607d8b;line-height:1.3;overflow-wrap:anywhere}
   .rank .god{position:absolute;top:-9px;right:2px;font-size:15px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
   .neg{color:#c62828!important}
-  /* map */
+           
   #mapWrap{flex:1 1 auto;position:relative;min-height:0;background:#7ec8e8}
   #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .mapBtn{position:absolute;z-index:5;background:rgba(255,255,255,.94);border:2px solid #90a4ae;border-radius:999px;font-weight:900;font-size:13px;padding:7px 13px;box-shadow:0 2px 6px rgba(0,50,90,.3);color:#173a5e}
@@ -49,7 +49,7 @@
   #banner{position:absolute;left:50%;top:16%;transform:translate(-50%,-50%) scale(.8);z-index:8;background:rgba(23,58,94,.93);color:#fff;font-weight:900;font-size:clamp(18px,5.4vw,30px);padding:12px 22px;border-radius:18px;border:3px solid #ffd83d;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:92%;line-height:1.35;box-shadow:0 10px 30px rgba(0,40,80,.45)}
   #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #banner .sub{display:block;font-size:.62em;color:#ffd83d;margin-top:2px}
-  /* bottom panel */
+                    
   #panel{flex:0 0 auto;background:#fffdf4;border-top:3px solid #f2b705;padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
   #msg{font-size:15px;font-weight:800;line-height:1.45;min-height:44px;max-height:68px;overflow:auto;display:flex;align-items:center}
   #msg .who{flex:0 0 auto;width:13px;height:13px;border-radius:50%;margin-right:7px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
@@ -72,7 +72,7 @@
   .cardBtn{border:2px solid #7e57c2;background:linear-gradient(180deg,#ede7f6,#d1c4e9);color:#4527a0;border-radius:12px;font-weight:900;font-size:13px;padding:7px 11px;box-shadow:0 3px 0 #7e57c2}
   .cardBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7e57c2}
   .cardBtn:disabled{opacity:.45;box-shadow:none}
-  /* modal */
+             
   .overlay{position:fixed;inset:0;background:rgba(10,35,60,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
   .overlay.open{display:flex}
   .sheet{background:#fffdf4;border-radius:22px;border:3px solid #f2b705;width:min(94vw,430px);max-height:88dvh;overflow:auto;padding:18px;box-shadow:0 18px 44px rgba(0,30,60,.5)}
@@ -94,7 +94,7 @@
   table.settle{width:100%;border-collapse:collapse;font-weight:800;font-size:14px}
   table.settle td,table.settle th{padding:7px 6px;border-bottom:1px solid #eee3bd;text-align:right;white-space:nowrap}
   table.settle td:first-child,table.settle th:first-child{text-align:left;white-space:normal;word-break:break-word;line-height:1.45}
-  /* title */
+             
   #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
   #title[hidden]{display:none}
   #title>*{flex:none}
@@ -107,7 +107,7 @@
   .yearBtn small{display:block;font-size:10px;color:#90a4ae;font-weight:800}
   .yearBtn.sel{border-color:#e64a19;background:#fff3e0;color:#bf360c}
   .howto{text-align:left;font-size:13px;font-weight:700;color:#546e7a;line-height:1.6;margin:12px 2px 0}
-  /* landscape */
+                 
   @media (orientation:landscape) and (max-height:560px){
     #app{display:grid;grid-template-rows:auto auto 1fr;grid-template-columns:1fr 300px;grid-template-areas:"hud hud" "ranks ranks" "map panel"}
     #hud{grid-area:hud;padding:4px 8px 2px}
@@ -204,8 +204,8 @@
 
 <script>
 'use strict';
-/* ================= data ================= */
-// x,y: map coords (0..760, 0..1120). type: prop/card/plus/minus. tier: price scale.
+                                              
+ 
 const STATIONS=[
  ['asahikawa','旭川','Asahikawa',648,86,'prop',2],['sapporo','札幌','Sapporo',588,148,'prop',5],
  ['hakodate','函館','Hakodate',556,238,'prop',3],['aomori','青森','Aomori',536,318,'prop',3],
@@ -242,7 +242,7 @@ const EDGES=[['asahikawa','sapporo'],['sapporo','hakodate'],['hakodate','aomori'
  ['fukuoka','oita'],['saga','nagasaki'],['saga','kumamoto'],['kumamoto','kagoshima'],['kumamoto','oita'],
  ['oita','miyazaki'],['miyazaki','kagoshima'],['kagoshima','naha'],
  ['akita','morioka'],['kobe','takamatsu'],['sendai','mito']];
-// specialty property names [ja,en] per station (2 each)
+ 
 const SPECIALTY={
  asahikawa:[['しょうゆラーメン屋','Soy Ramen Shop'],['動物園','Zoo']],
  sapporo:[['味噌ラーメン屋','Miso Ramen Shop'],['雪まつり会場','Snow Festival Site'],['スープカレー屋','Soup Curry Shop']],
@@ -292,7 +292,7 @@ const PLAYERS_DEF=[
 ];
 const MONTHS_JA=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
 const MONTHS_EN=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
-/* ================= i18n ================= */
+                                              
 let lang=(new URLSearchParams(location.search).get('lang')==='en')?'en':'ja';
 const T={
  year:y=>lang==='ja'?y+'年目':'Year '+y,
@@ -321,12 +321,12 @@ const T={
 function stName(s){return lang==='ja'?s.ja:s.en;}
 function plName(p){return lang==='ja'?p.ja:p.en;}
 
-/* ================= graph ================= */
+                                               
 const ST={},ORDER=[];
 for(const [id,ja,en,x,y,type,tier] of STATIONS){
   const props=(SPECIALTY[id]||[]).map((nm,i)=>{
     const price=Math.round((tier*750+((id.charCodeAt(0)+i*7)%5)*200)/100)*100;
-    const rate=10+((id.charCodeAt(1)+i*11)%25); // 10..34 %
+    const rate=10+((id.charCodeAt(1)+i*11)%25);  
     return {name:nm,price,rate,owner:-1};
   });
   ST[id]={id,ja,en,x,y,type,tier,props,adj:[]};ORDER.push(id);
@@ -336,7 +336,7 @@ function distMap(from){const d={[from]:0},q=[from];
   while(q.length){const c=q.shift();for(const n of ST[c].adj)if(d[n]===undefined){d[n]=d[c]+1;q.push(n);}}return d;}
 function dist(a,b){return distMap(a)[b];}
 
-/* ================= state ================= */
+                                               
 let G=null;
 function newGame(years){
   G={years,monthIdx:0,turn:0,dest:null,destBonus:0,god:-1,over:false,
@@ -354,7 +354,7 @@ function pickDest(fromId,first){
   G.destBonus=Math.round(Math.min(12000,(2000+d[G.dest]*280)*infl())/10)*10;
 }
 
-/* ================= audio ================= */
+                                               
 let AC=null,soundOn=true;
 function beep(f,t=0.12,type='square',vol=0.06,when=0){
   if(!soundOn)return;
@@ -375,7 +375,7 @@ const SFX={
   god(){[196,185,175].forEach((f,i)=>beep(f,0.25,'sawtooth',0.06,i*0.16));},
 };
 
-/* BGM: light pentatonic loop */
+                                
 let bgmStep=0;
 setInterval(()=>{
   if(!soundOn||!G||G.over||!$('title').hidden)return;
@@ -385,7 +385,7 @@ setInterval(()=>{
   if(bgmStep%4===0)beep(bass[(bgmStep/4|0)%4],0.8,'sine',0.03);
   bgmStep++;
 },430);
-/* ================= dom ================= */
+                                             
 const $=id=>document.getElementById(id);
 const canvas=$('map'),ctx=canvas.getContext('2d');
 let fast=false,overview=false,speedMul=1;
@@ -427,22 +427,22 @@ const PIPS={1:[[50,50,'red']],2:[[28,28],[72,72]],3:[[26,26],[50,50],[74,74]],
 function drawDie(el,v){el.innerHTML=PIPS[v].map(p=>`<i class="${p[2]||''}" style="left:${p[0]}%;top:${p[1]}%"></i>`).join('');}
 drawDie($('die1'),6);drawDie($('die2'),1);
 
-/* ================= map render ================= */
-// stylized island blobs [x,y] polygons in map coords
+                                                    
+ 
 const LAND=[
- // Hokkaido
+  
  [[535,195],[545,130],[600,70],[665,48],[720,80],[728,140],[685,190],[620,212],[562,218]],
- // Honshu
+  
  [[505,300],[560,318],[578,385],[562,455],[578,535],[602,592],[575,642],[528,660],[492,652],[462,672],[408,678],[360,660],[318,676],[262,700],[228,668],[196,690],[150,688],[104,668],[96,632],[150,612],[196,596],[252,582],[300,552],[338,505],[392,448],[438,382],[472,330]],
- // Shikoku
+  
  [[158,706],[238,700],[262,732],[238,782],[190,798],[152,772],[142,730]],
- // Kyushu
+  
  [[52,722],[122,728],[142,782],[128,862],[92,912],[42,900],[16,828],[22,758]],
- // Okinawa inset
+  
  [[20,985],[95,975],[105,1035],[70,1075],[25,1060]],
 ];
 const cam={x:520,y:602,zoom:1,tx:520,ty:602,tzoom:1};
-let choices=[]; // station ids the human may move to
+let choices=[];  
 let particles=[];
 function burst(x,y,color,n=26){for(let i=0;i<n;i++){const a=Math.random()*6.28,s=1+Math.random()*3.4;
   particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-1.6,life:1,color,r:2.5+Math.random()*3.5});}}
@@ -487,14 +487,14 @@ function draw(now){
   ctx.strokeStyle='rgba(255,255,255,.35)';ctx.lineWidth=2;
   for(let i=0;i<7;i++){const yy=((i*173+t*14)%(h+60))-30;
     ctx.beginPath();for(let x=0;x<=w;x+=26)ctx.lineTo(x,yy+Math.sin(x/46+i)*4);ctx.stroke();}
-  // land
+   
   for(const poly of LAND){
     ctx.beginPath();poly.forEach((p,i)=>{const [sx,sy]=toScreen(p[0],p[1]);i?ctx.lineTo(sx,sy):ctx.moveTo(sx,sy);});
     ctx.closePath();ctx.fillStyle='#a8d97c';ctx.fill();
     ctx.strokeStyle='#6faf4e';ctx.lineWidth=3;ctx.stroke();
     ctx.strokeStyle='rgba(255,244,190,.8)';ctx.lineWidth=7;ctx.stroke();
   }
-  // decoration: mountains, trees, clouds (deterministic)
+   
   ctx.fillStyle='rgba(255,255,255,.42)';
   for(let i=0;i<5;i++){const cx=((i*271+t*9)%(w+220))-110,cy=36+i*64%Math.max(80,h-60);
     ctx.beginPath();ctx.ellipse(cx,cy,34,13,0,0,6.29);ctx.ellipse(cx+24,cy+4,26,10,0,0,6.29);ctx.fill();}
@@ -520,7 +520,7 @@ function draw(now){
     for(const [nm,x,y] of regions){const [sx,sy]=toScreen(x,y);ctx.fillText(nm,sx,sy);}
   }
   if(!G)return;
-  // routes
+   
   ctx.lineCap='round';
   for(const [a,b] of EDGES){
     const [ax,ay]=toScreen(ST[a].x,ST[a].y),[bx,by]=toScreen(ST[b].x,ST[b].y);
@@ -531,7 +531,7 @@ function draw(now){
     ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke();ctx.setLineDash([]);
   }
   const destD=distMap(G.dest);
-  // stations
+   
   for(const id of ORDER){
     const s=ST[id],[sx,sy]=toScreen(s.x,s.y);
     if(sx<-60||sx>w+60||sy<-60||sy>h+60)continue;
@@ -540,7 +540,7 @@ function draw(now){
     ctx.beginPath();ctx.arc(sx,sy,r,0,6.29);
     ctx.fillStyle=s.type==='card'?'#b39ddb':s.type==='plus'?'#81c784':s.type==='minus'?'#90a4ae':'#fff';
     ctx.fill();ctx.strokeStyle='#37474f';ctx.lineWidth=2;ctx.stroke();
-    if(owned.length){ // owner pips
+    if(owned.length){  
       owned.forEach((p,i)=>{ctx.beginPath();
         ctx.arc(sx-r+4+i*8,sy+r+3,3.6,0,6.29);
         ctx.fillStyle=G.players[p.owner].color;ctx.fill();
@@ -550,13 +550,13 @@ function draw(now){
     if(icon){ctx.font=`900 ${Math.max(10,r*1.15)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
       ctx.fillStyle=s.type==='card'?'#4527a0':'#fff';ctx.fillText(icon,sx,sy+1);}
   }
-  // destination flag
+   
   {const s=ST[G.dest],[sx,sy]=toScreen(s.x,s.y),bob=Math.sin(t*4)*4;
    ctx.beginPath();ctx.arc(sx,sy,Math.max(14,20*cam.zoom)+Math.sin(t*4)*2.5,0,6.29);
    ctx.strokeStyle='#e53935';ctx.lineWidth=3.4;ctx.stroke();
    ctx.font=`${Math.max(24,32*cam.zoom)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
    ctx.fillText('🚩',sx,sy-8+bob);}
-  // players (offset when sharing a station)
+   
   const byPos={};G.players.forEach((p,i)=>{(byPos[p.pos]=byPos[p.pos]||[]).push(i);});
   G.players.forEach((p,i)=>{
     if(p.rx===undefined){p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;}
@@ -571,21 +571,21 @@ function draw(now){
     if(G.turn===i&&!G.over){ctx.font='900 15px sans-serif';ctx.textAlign='center';
       ctx.fillStyle='#e64a19';ctx.fillText('▼',sx+off[0],sy+off[1]-34+Math.sin(t*5)*3);}
   });
-  // choices
+   
   for(const id of choices){
     const s=ST[id],[sx,sy]=toScreen(s.x,s.y),r=Math.max(15,21*cam.zoom)+Math.sin(t*6)*2;
     ctx.beginPath();ctx.arc(sx,sy,r,0,6.29);
     ctx.fillStyle='rgba(255,216,61,.45)';ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.stroke();
     ctx.strokeStyle='#f57f17';ctx.lineWidth=3.6;ctx.stroke();
-    // distance badge
+     
     const d=destD[id],bx=sx+r*0.75,by=sy-r*0.85;
     ctx.beginPath();ctx.arc(bx,by,12,0,6.29);ctx.fillStyle=d===0?'#e53935':'#173a5e';ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
     ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';
     ctx.fillText(d===0?'🚩':String(d),bx,by+0.5);
   }
-  // station labels last, so trains and choice rings never hide a name
+   
   for(const id of ORDER){
     const s=ST[id],[sx,sy]=toScreen(s.x,s.y);
     if(sx<-60||sx>w+60||sy<-60||sy>h+60)continue;
@@ -597,13 +597,13 @@ function draw(now){
     const label=stName(s);
     ctx.strokeText(label,sx,sy-r-3);ctx.fillStyle='#173a5e';ctx.fillText(label,sx,sy-r-3);
   }
-  // particles
+   
   particles=particles.filter(p=>p.life>0);
   for(const p of particles){p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=0.09*dt*60;p.life-=dt*1.5;
     const [sx,sy]=toScreen(p.x,p.y);
     ctx.globalAlpha=Math.max(0,p.life);ctx.fillStyle=p.color;
     ctx.beginPath();ctx.arc(sx,sy,p.r,0,6.29);ctx.fill();ctx.globalAlpha=1;}
-  // destination direction arrow when off-screen
+   
   {const s=ST[G.dest],[sx,sy]=toScreen(s.x,s.y);
    if(sx<0||sx>w||sy<0||sy>h){
      const cx=Math.max(34,Math.min(w-34,sx)),cy=Math.max(34,Math.min(h-34,sy));
@@ -614,9 +614,9 @@ function draw(now){
      ctx.font='18px sans-serif';ctx.textAlign='center';ctx.fillText('🚩',cx,cy-16);
    }}
 }
-/* ================= flow ================= */
+                                              
 let busy=false,moveResolve=null,cardMode=null,propsOpen=false,sheetRender=null;
-async function waitPropsClosed(){while(propsOpen)await sleep(200);} // cardMode: 'express' pending for this roll
+async function waitPropsClosed(){while(propsOpen)await sleep(200);}  
 function setRoll(enabled){$('rollBtn').disabled=!enabled;}
 function renderCards(){
   const p=G.players[0],box=$('cards');box.innerHTML='';
@@ -680,7 +680,7 @@ async function stepTo(p,id){
   p.prev=p.pos;p.pos=id;SFX.step();
   if(!overview){cam.tx=ST[id].x;cam.ty=ST[id].y;}
   renderHUD();
-  // god transfer on passing through another player
+   
   const pi=G.players.indexOf(p);
   if(G.god===pi){
     const other=G.players.findIndex((q,j)=>j!==pi&&q.pos===id);
@@ -702,7 +702,7 @@ function cpuChoose(p,stepsLeft){
       if(good)score-=stepsLeft===1?14:5;
     }
     if(p.kind==='property'&&stepsLeft>1){
-      // peek: can I land on a good property station with the remaining steps?
+       
       const seen=new Set([p.pos,id]);let frontier=[id];
       for(let k=1;k<stepsLeft;k++){
         const next=[];
@@ -755,7 +755,7 @@ async function arrive(p){
     msg(lang==='ja'?`${plName(p)}が${stName(s)}に到着！ボーナス${T.man(bonus)}`
                    :`${plName(p)} reached ${stName(s)}! Bonus ${T.man(bonus)}`,p.color);
     renderHUD();await sleep(2000);
-    // trickster haunts whoever is farthest from the goal just reached
+     
     const dm=distMap(G.dest);
     let far=-1,fd=-1;
     G.players.forEach((q,j)=>{if(j!==pi&&dm[q.pos]>fd){fd=dm[q.pos];far=j;}});
@@ -789,7 +789,7 @@ async function arrive(p){
     else msg(lang==='ja'?`${plName(p)}のカードはもういっぱい。`:`${plName(p)}'s hand is full.`,p.color);
     renderHUD();await sleep(1300);return;
   }
-  // property station
+   
   const unowned=s.props.filter(pr=>pr.owner<0);
   if(!unowned.length){
     const mine=s.props.every(pr=>pr.owner===pi);
@@ -1004,7 +1004,7 @@ async function gameLoop(){
     startI=0;
     const mi=G.monthIdx%12;
     G.monthIdx++;
-    if(mi===11){ // March done
+    if(mi===11){  
       const final=G.monthIdx>=G.years*12;
       await settlement(final);
       if(final){await finishGame();return;}
@@ -1069,7 +1069,7 @@ async function finishGame(){await waitPropsClosed();
     sheetRender=render;render();$('modal').classList.add('open');
   });
 }
-/* save / load (at human turn start) */
+                                       
 function saveGame(nextTurn){if(!G||G.over)return;
   try{localStorage.setItem('montetsu-save',JSON.stringify({
     v:2,years:G.years,monthIdx:G.monthIdx,nextTurn:(nextTurn===undefined?0:nextTurn),dest:G.dest,destBonus:G.destBonus,god:G.god,
@@ -1085,8 +1085,8 @@ function loadGame(){
     if(ST[s.dest]){G.dest=s.dest;
       G.destBonus=Number.isFinite(s.destBonus)?s.destBonus:G.destBonus;}
     G.god=(s.god>=-1&&s.god<4)?s.god|0:-1;
-    G.resumeTurn=(s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn|0:0; // old saves: month start
-    G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1; // old saves: default
+    G.resumeTurn=(s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn|0:0;  
+    G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1;  
     G.streak=Number.isFinite(s.streak)?Math.max(0,s.streak|0):0;
     if(Array.isArray(s.players))s.players.forEach((sp,i)=>{
       if(!sp||i>=G.players.length)return;
@@ -1096,7 +1096,7 @@ function loadGame(){
       if(Number.isFinite(sp.cash))p.cash=sp.cash;
       p.cards=Array.isArray(sp.cards)?sp.cards.filter(c=>CARDS[c]).slice(0,5):[];
       p.arrivals=Number.isFinite(sp.arrivals)?Math.max(0,sp.arrivals|0):0;
-      p.incomeTotal=Number.isFinite(sp.incomeTotal)?Math.max(0,sp.incomeTotal|0):0; // old saves: default
+      p.incomeTotal=Number.isFinite(sp.incomeTotal)?Math.max(0,sp.incomeTotal|0):0;  
       p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;});
     if(Array.isArray(s.owners))ORDER.forEach((id,k)=>{
       const row=Array.isArray(s.owners[k])?s.owners[k]:[];
@@ -1104,7 +1104,7 @@ function loadGame(){
     return true;}catch(e){return false;}
 }
 function refreshContinue(){$('continueBtn').hidden=!localStorage.getItem('montetsu-save');}
-/* ================= input ================= */
+                                               
 let drag=null;
 canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
@@ -1161,7 +1161,7 @@ addEventListener('keydown',e=>{
     if(rollResolve)$('rollBtn').click();
   }
 });
-/* gamepad: A = confirm/roll, d-pad = direction */
+                                                  
 let padPrev=[];
 setInterval(()=>{
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
@@ -1173,7 +1173,7 @@ setInterval(()=>{
   if(!modalOpen&&hit(15))pickByDirection(1,0);
   if(!modalOpen&&hit(12))pickByDirection(0,-1);
   if(!modalOpen&&hit(13))pickByDirection(0,1);
-  if(hit(0)){ // A
+  if(hit(0)){  
     if(!$('title').hidden)$('startBtn').click();
     else if($('modal').classList.contains('open')){
       const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay');if(btn)btn.click();}
@@ -1182,7 +1182,7 @@ setInterval(()=>{
   padPrev=b;
 },90);
 
-/* ================= ui wiring ================= */
+                                                   
 let selYears=2;
 $('years').querySelectorAll('.yearBtn').forEach(b=>b.onclick=()=>{
   selYears=+b.dataset.years;
@@ -1211,7 +1211,7 @@ $('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
 $('backLink').addEventListener('click',e=>{
   if($('title').hidden&&G&&!G.over){
     e.preventDefault();
-    if($('modal').classList.contains('open'))return; // don't clobber buy/settlement sheet
+    if($('modal').classList.contains('open'))return;  
     const sheet=$('sheet');
     const render=()=>{sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
       <p class="lead">${lang==='ja'
@@ -1252,8 +1252,8 @@ function applyLang(){
   renderHUD();renderCards();
   if($('modal').classList.contains('open')&&sheetRender)sheetRender();
 }
-/* ================= boot ================= */
-newGame(2); // backdrop state for the title map
+                                              
+newGame(2);  
 resize();applyLang();refreshContinue();
 overview=true;cam.x=cam.tx=380;cam.y=cam.ty=560;cam.zoom=cam.tzoom=fitZoom();
 $('overviewBtn').textContent=T.follow();

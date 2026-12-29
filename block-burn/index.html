@@ -23,7 +23,7 @@
         -webkit-user-select: none;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
-      /* twinkling stars */
+                           
       body::before {
         content: "";
         position: fixed; inset: 0;
@@ -38,7 +38,7 @@
         animation: twinkle 3.6s ease-in-out infinite alternate;
       }
       @keyframes twinkle { from { opacity: .28; } to { opacity: .6; } }
-      /* slow aurora wash */
+                            
       body::after {
         content: "";
         position: fixed; inset: -25%;
@@ -54,7 +54,7 @@
         from { transform: translate(-2%, -1%) scale(1) rotate(0deg); }
         to { transform: translate(2%, 2%) scale(1.08) rotate(2deg); }
       }
-      /* floating background blocks (spawned by JS) */
+                                                      
       #bg-blocks {
         position: fixed; inset: 0;
         overflow: hidden;
@@ -93,7 +93,7 @@
         justify-content: space-evenly;
       }
 
-      /* ---------- header ---------- */
+                                        
       .top {
         width: 100%;
         display: flex;
@@ -181,7 +181,7 @@
         letter-spacing: .04em;
       }
 
-      /* ---------- board ---------- */
+                                       
       .board-frame {
         position: relative;
         width: min(94vw, 480px, calc(100dvh - 392px));
@@ -334,7 +334,7 @@
         white-space: nowrap;
       }
 
-      /* combo badge */
+                       
       #combo-badge {
         position: absolute;
         top: -16px; right: 8px;
@@ -370,7 +370,7 @@
         to { transform: scale(1.09) rotate(-1deg); }
       }
 
-      /* ---------- tray ---------- */
+                                      
       #tray {
         width: min(94vw, 480px);
         display: grid;
@@ -434,7 +434,7 @@
       }
       .slot.empty .piece { visibility: hidden; }
 
-      /* ---------- stats + hint ---------- */
+                                              
       .stats {
         display: flex;
         gap: 8px;
@@ -465,7 +465,7 @@
         text-shadow: 0 1px 6px rgba(0,0,0,.5);
       }
 
-      /* ---------- drag ghost ---------- */
+                                            
       #drag {
         position: fixed;
         z-index: 50;
@@ -491,7 +491,7 @@
       }
       #drag .pcell.blank { visibility: hidden; }
 
-      /* ---------- confetti ---------- */
+                                          
       #confetti {
         position: fixed; inset: 0;
         overflow: hidden;
@@ -500,7 +500,7 @@
       }
       .confetti-piece { position: absolute; top: -20px; pointer-events: none; }
 
-      /* ---------- game over ---------- */
+                                           
       #overlay {
         position: fixed; inset: 0;
         background: rgba(8, 12, 32, .74);
@@ -581,7 +581,7 @@
       }
       #again:active { transform: translateY(4px); box-shadow: 0 1px 0 #c77400; }
 
-      /* ---------- mode nav + goal bar ---------- */
+                                                     
       .mode-nav {
         width: min(94vw, 480px);
         display: grid;
@@ -666,7 +666,7 @@
       .goal-moves .gm-value { font-size: 19px; font-weight: 800; font-variant-numeric: tabular-nums; }
       .goal-moves.low .gm-value { color: #ff8fa8; }
 
-      /* ---------- sheet (stage / daily / skin) ---------- */
+                                                              
       #sheet {
         position: fixed; inset: 0;
         background: rgba(8,12,32,.74);
@@ -820,7 +820,7 @@
       #again-sub:active { transform: scale(.95); }
       #again-sub[hidden] { display: none; }
 
-      /* ---------- block skins ---------- */
+                                             
       body.skin-candy .cell.filled, body.skin-candy .piece .pcell, body.skin-candy #drag .pcell { border-radius: 34%; }
       body.skin-candy .cell.filled::after, body.skin-candy .piece .pcell::after, body.skin-candy #drag .pcell::after {
         left: 0; right: 0; top: 0; height: 100%; border-radius: 34%;
@@ -853,7 +853,7 @@
         background: radial-gradient(closest-side, rgba(255,255,255,.85), rgba(255,255,255,.08));
       }
 
-      /* ---------- landscape phones ---------- */
+                                                  
       @media (orientation: landscape) and (max-height: 520px) {
         .app {
           max-width: none;
@@ -1007,7 +1007,7 @@
       "use strict";
       var SIZE = 8;
 
-      // ---------- block skins ----------
+       
       var SKINS = [
         {
           id: "classic", ja: "クラシック", en: "Classic", grad: "classic",
@@ -1085,7 +1085,7 @@
       var skinIdx = 0;
       var COLORS = SKINS[0].colors;
 
-      // shape definitions as row strings; rotations are generated
+       
       var SHAPE_DEFS = [
         { rows: ["X"], w: 3 },
         { rows: ["XX"], w: 6 },
@@ -1136,8 +1136,8 @@
         }
       });
       var TOTAL_W = SHAPES.reduce(function (s, x) { return s + x.w; }, 0);
-      // Piece dealing uses `rng`: Math.random for classic, a seeded generator
-      // for stages / the daily challenge so retries deal the same pieces.
+       
+       
       var rng = Math.random;
       function mulberry32(seed) {
         var a = seed >>> 0;
@@ -1162,19 +1162,19 @@
         return { h: h, w: w };
       }
 
-      // ---------- state ----------
+       
       var grid, pieces, score, best = 0, combo, busy, gameOver;
       var linesTotal = 0, maxCombo = 0, prevBest = 0, nextMilestone = 500;
-      // modes: "classic" | "stage" | "daily"
+       
       var mode = "classic";
-      var stageNum = 1;                 // current stage (1-based)
-      var goal = null;                  // {type, target, moves, targetColor} for stage/daily
+      var stageNum = 1;                  
+      var goal = null;                   
       var movesUsed = 0, targetCleared = 0;
-      var unlockedStage = 1;            // highest stage open (this session)
-      var stageStars = {};              // stageNum -> 1..3 (this session)
+      var unlockedStage = 1;             
+      var stageStars = {};               
       var dailyBest = 0, dailyCleared = false, dailyAttempts = 0;
-      var lastResult = null;            // for re-rendering the result card on language switch
-      var sheetKind = null;             // "stage" | "daily" | "skin" while the sheet is open
+      var lastResult = null;             
+      var sheetKind = null;              
       var boardEl = document.getElementById("board");
       var boardWrap = document.getElementById("board-wrap");
       var trayEl = document.getElementById("tray");
@@ -1183,7 +1183,7 @@
       var cellEls = [];
       var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-      // ---------- persistence (external hosted copy only) ----------
+       
       function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
       function lsSet(k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
       function saveBest() { lsSet("blockblast-best", String(best)); }
@@ -1230,7 +1230,7 @@
         }
       }
 
-      // ---------- language ----------
+       
       var STR = {
         ja: {
           title: "ブロックバーン",
@@ -1371,7 +1371,7 @@
       var lang = "ja";
       function t() { return STR[lang]; }
 
-      // ---------- stage & daily definitions ----------
+       
       var STAGE_COUNT = 30;
       function stageDef(n) {
         var type = ["lines", "score", "color"][(n - 1) % 3];
@@ -1463,7 +1463,7 @@
         for (var i = 1; i <= 3; i++) s += i <= n ? "★" : '<span class="off">★</span>';
         return s;
       }
-      // lastResult: {kind, stars, failReason} — kind: classic|stageClear|stageFail|dailyClear|dailyFail
+       
       function renderResult() {
         if (!lastResult) return;
         var s = t();
@@ -1556,7 +1556,7 @@
         cellEls.push(d);
       }
 
-      // floating background blocks
+       
       (function spawnBgBlocks() {
         if (reducedMotion) return;
         var host = document.getElementById("bg-blocks");
@@ -1673,18 +1673,18 @@
       }
 
       function deal() {
-        // Re-roll a few times so a fresh set always has at least one playable
-        // piece when the board still has room for anything.
+         
+         
         var candidate = null;
         for (var attempt = 0; attempt < 60; attempt++) {
           candidate = [0, 1, 2].map(function () {
             var color = Math.floor(rng() * COLORS.length);
-            // Colour-goal stages/daily: deal the target colour more often so
-            // the goal stays reachable.
+             
+             
             if (goal && goal.type === "color" && rng() < 0.38) color = goal.targetColor;
             var cells = randomShape();
-            // On a crowded stage/daily board, favour smaller pieces so the
-            // run ends by the goal or the move limit, not instant suffocation.
+             
+             
             if (goal) {
               var filled = 0;
               for (var r = 0; r < SIZE; r++)
@@ -1711,9 +1711,9 @@
         badge.classList.toggle("hot", combo >= 4);
       }
 
-      // Scatter pre-filled blocks for a stage/daily board. A pattern bias
-      // (corners / centre / stripes / scattered) varies by seed; no row or
-      // column starts full or nearly full.
+       
+       
+       
       function genPrefill(def) {
         var r = mulberry32(def.seed ^ 0x9e3779b9);
         var pattern = def.seed % 4;
@@ -1722,9 +1722,9 @@
           for (var col = 0; col < SIZE; col++) {
             var w = r();
             var dc = Math.abs(row - 3.5) + Math.abs(col - 3.5);
-            if (pattern === 0) w += dc * 0.08;            // corners / edges
-            else if (pattern === 1) w += (7 - dc) * 0.08; // centre cluster
-            else if (pattern === 2) w += (col % 2 === 0 ? 0.3 : 0); // stripes
+            if (pattern === 0) w += dc * 0.08;             
+            else if (pattern === 1) w += (7 - dc) * 0.08;  
+            else if (pattern === 2) w += (col % 2 === 0 ? 0.3 : 0);  
             spots.push({ row: row, col: col, w: w });
           }
         }
@@ -1780,7 +1780,7 @@
         rng = mulberry32(goal.seed);
         setupGame(genPrefill(goal));
       }
-      // Restart whatever mode is currently being played.
+       
       function newGame() {
         if (mode === "stage") startStage(stageNum);
         else if (mode === "daily") startDaily();
@@ -1805,7 +1805,7 @@
         scoreRaf = requestAnimationFrame(step);
       }
 
-      // ---------- sound ----------
+       
       var audioCtx = null, muted = false;
       function ensureAudio() {
         if (!audioCtx) {
@@ -1909,7 +1909,7 @@
         else startClassic();
       });
 
-      // ---------- effects ----------
+       
       function fullLines() {
         var rows = [], cols = [];
         for (var r = 0; r < SIZE; r++) {
@@ -2050,7 +2050,7 @@
         return !!crossed;
       }
 
-      // ---------- placement ----------
+       
       function finishGame(result) {
         gameOver = true;
         lastResult = result;
@@ -2096,7 +2096,7 @@
 
       function afterTurn() {
         updateGoalBar();
-        // Stage / daily endings take priority over dealing new pieces.
+         
         if (goal && goalMet()) {
           finishGame({ kind: mode === "stage" ? "stageClear" : "dailyClear" });
           return;
@@ -2180,7 +2180,7 @@
           });
         }
 
-        // perfect clear: every filled cell is about to disappear
+         
         var perfect = true;
         for (var r2 = 0; r2 < SIZE && perfect; r2++)
           for (var c2 = 0; c2 < SIZE; c2++)
@@ -2237,7 +2237,7 @@
         }, 300);
       }
 
-      // ---------- drag ----------
+       
       var drag = null;
 
       function boardMetrics() {
@@ -2266,7 +2266,7 @@
           }
         });
         if (ok) {
-          // highlight lines this placement would complete
+           
           piece.cells.forEach(function (p) { grid[row + p[0]][col + p[1]] = piece.color; });
           var lines = fullLines();
           piece.cells.forEach(function (p) { grid[row + p[0]][col + p[1]] = null; });
@@ -2316,7 +2316,7 @@
       function moveDrag(e) {
         if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 14) drag.moved = true;
         var m = boardMetrics();
-        // piece floats above the finger so it stays visible while aiming
+         
         var lift = e.pointerType === "mouse" ? drag.h / 2 : drag.h + 56;
         var x = e.clientX - drag.w / 2;
         var y = e.clientY - lift;
@@ -2348,13 +2348,13 @@
         if (e.type === "pointerup" && d.moved && d.ok && canPlace(d.piece.cells, d.row, d.col)) {
           placePiece(d.piece, d.row, d.col);
         } else if (e.type === "pointerup") {
-          // only buzz if they actually dragged and aimed at the board
+           
           if (d.moved && d.row > -2 && d.row < SIZE + 1 && d.col > -2 && d.col < SIZE + 1) sndBad();
           renderTray(false);
         }
       }
 
-      // ---------- sheets: stage select / daily / skins ----------
+       
       function applySkin(idx) {
         skinIdx = idx;
         saveSkin();
@@ -2363,7 +2363,7 @@
           .replace(/\bskin-\w+/g, "").trim();
         if (SKINS[idx].id !== "classic") document.body.classList.add("skin-" + SKINS[idx].id);
         if (goal) document.body.classList.add("has-goal");
-        // recolour the floating background blocks
+         
         var blocks = document.querySelectorAll(".bg-block");
         blocks.forEach(function (b) {
           var col = COLORS[Math.floor(Math.random() * COLORS.length)];
@@ -2474,7 +2474,7 @@
             var card = document.createElement("button");
             card.className = "skin-card" + (idx === skinIdx ? " selected" : "");
             var preview = '<span class="skin-preview">';
-            // 8 preview blocks in a mini checker of the palette
+             
             for (var i = 0; i < 8; i++) {
               var c = skin.colors[(i * 3 + Math.floor(i / 4)) % skin.colors.length];
               preview += '<i style="background:linear-gradient(180deg,' + c.light + "," + c.base + " 50%," + c.dark + ')"></i>';
@@ -2516,7 +2516,7 @@
     </script>
   
 <script>
-/* MON-GAMES gamepad: Switch Pro / Joy-Con etc. -> keyboard events */
+                                                                     
 (function(){
 var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
@@ -2556,7 +2556,7 @@ if(navigator.getGamepads)poll();
 <script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Block Burn';}})();</script>
 
-<!-- mon-leave-confirm -->
+ 
 <script>
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');

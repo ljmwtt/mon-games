@@ -42,11 +42,11 @@
     margin:10px 0 34px;
     color:#93a2ba;font-size:14px;font-weight:700;letter-spacing:.22em;
   }
-  /* 日本語表示のときは見出しの下に何もなし */
+                           
   html[lang="ja"] .sub{display:none}
   html[lang="ja"] h1{margin-bottom:34px}
 
-  /* コントローラー接続状態（メニュー画面だけ） */
+                             
   .controller-status-wrap{
     display:flex;flex-direction:column;align-items:center;
     margin:-18px 0 18px;
@@ -77,7 +77,7 @@
   }
   #controllerHelp[hidden]{display:none}
 
-  /* タブ（さくっと／じっくり／がっつり） */
+                          
   .tabs{
     display:flex;gap:8px;margin:0 0 22px;padding:5px;
     background:#111c30;border:1px solid #2b3b56;border-radius:999px;
@@ -128,7 +128,7 @@
   .game:hover .arrow,.game:focus-visible .arrow{color:#ffd83d}
   .name{line-height:1.25;white-space:nowrap}
 
-  /* スーパーモンワールド — 青空と緑の丘とコイン */
+                               
   .g-mon{
     background:linear-gradient(180deg,#1668b4 0%,#2f9be0 52%,#63c3e8 78%,#8fd07a 100%);
     border-color:#6fc3ea;
@@ -139,7 +139,7 @@
     font-size:22px;letter-spacing:.03em;color:#ffffff;
     text-shadow:2px 2px 0 #14532d,0 2px 9px rgba(0,40,80,.65);
   }
-  /* アユモドゥーン — ピンクのインクがにじんだ筆文字風 */
+                                  
   .g-ayu{
     overflow:visible;
     background:
@@ -165,7 +165,7 @@
       1px 2px 3px rgba(214,0,96,.45),
       -1px 1px 5px rgba(255,120,185,.35);
   }
-  /* もんてつ — 青空と線路とサイコロ */
+                         
   .g-montetsu{
     background:linear-gradient(180deg,#7ec8e8 0%,#a8dcf5 55%,#8fd07a 100%);
     border-color:#4aa3d8;
@@ -176,7 +176,7 @@
     font-size:28px;font-weight:900;letter-spacing:.08em;color:#ffffff;
     text-shadow:0 3px 0 #e64a19,0 5px 12px rgba(0,60,110,.55);
   }
-  /* ブロックバーン — 炎 */
+                   
   .g-burn{
     background:
       radial-gradient(120% 170% at 50% 125%,rgba(255,110,20,.55),rgba(255,110,20,0) 58%),
@@ -193,7 +193,7 @@
     -webkit-text-fill-color:transparent;color:#ff9a2e;
     filter:drop-shadow(0 1px 3px rgba(0,0,0,.9)) drop-shadow(0 0 7px rgba(255,110,20,.55)) drop-shadow(0 2px 0 rgba(120,20,0,.8));
   }
-  /* カオスレース — チェッカーフラッグとスピード感 */
+                                
   .g-race{
     background:
       radial-gradient(90% 160% at 100% 0%,rgba(0,229,255,.30),rgba(0,229,255,0) 55%),
@@ -208,7 +208,7 @@
     transform:skewX(-9deg);
     text-shadow:3px 0 0 #1e88e5,-1px 2px 0 rgba(30,136,229,.55),0 2px 9px rgba(0,10,50,.7);
   }
-  /* ドリアンゲーム — トゲトゲのドリアン */
+                           
   .g-durian{
     background:
       radial-gradient(100% 170% at 92% -10%,rgba(255,228,94,.38),rgba(255,228,94,0) 52%),
@@ -223,7 +223,7 @@
     text-shadow:2px 2px 0 #3c5f16,0 2px 9px rgba(10,40,0,.7);
   }
 
-  /* ねこならべ — パステルの盤面と猫 */
+                         
   .g-neko{
     background:
       radial-gradient(90% 160% at 92% -10%,rgba(255,183,213,.5),rgba(255,183,213,0) 52%),
@@ -238,7 +238,7 @@
     text-shadow:2px 2px 0 #ffffff,0 2px 9px rgba(200,120,60,.35);
   }
   .g-neko .arrow{color:#c2541a}
-  /* カラーマッチ — 4色カード */
+                      
   .g-color{
     background:
       radial-gradient(90% 160% at 92% -10%,rgba(255,215,94,.35),rgba(255,215,94,0) 52%),
@@ -251,7 +251,7 @@
     font-size:24px;letter-spacing:.04em;color:#ffffff;
     text-shadow:2px 2px 0 #e5382b,-2px -1px 0 #1e88e5,0 3px 9px rgba(0,0,0,.5);
   }
-  /* あゆもんくえすと — 夜の城と剣と星 */
+                          
   .g-quest{
     background:
       radial-gradient(90% 160% at 92% -10%,rgba(255,215,94,.34),rgba(255,215,94,0) 52%),
@@ -265,7 +265,7 @@
     font-size:25px;letter-spacing:.04em;color:#ffd75e;
     text-shadow:2px 2px 0 #7a4a00,0 2px 9px rgba(0,0,40,.7);
   }
-  /* みゅーずのもり — 青空と木と家 */
+                        
   .g-mori{
     background:linear-gradient(180deg,#8fd3e8 0%,#bfe8ff 45%,#9ed973 78%,#6fbf4a 100%);
     border-color:#7ec850;
@@ -314,7 +314,7 @@
     .game:hover,.game:active{transform:none}
   }
 </style>
-<!-- MON-GAMES ログイン＋セーブ -->
+ 
 <script>
 (function(){
   var MON_DRIVE_ENDPOINT = "https://script.google.com/macros/s/AKfycbwfNhgXnVkSKk5vTP9Lm3te_sYZrLT_deRkJiuhElFZmKXYeyRZhf_l7SQ0geLagoNu9A/exec";
@@ -331,7 +331,7 @@
   function isSaveKey(k){ return SAVE_KEYS.indexOf(k)>=0 ||
     (typeof k==='string' && k.slice(-3)===':ts' && SAVE_KEYS.indexOf(k.slice(0,-3))>=0); }
 
-  /* ---- セッション(ログイン状態) ---- */
+                               
   function loadSession(){
     try{
       var s=JSON.parse(rawGet(SESSION_KEY));
@@ -369,7 +369,7 @@
   };
   function queuePush(k){ pending[k]=1; clearTimeout(pushTimer); pushTimer=setTimeout(flush,2000); }
   window.addEventListener('online',function(){ flush(); });
-  /* 他タブでのログアウト検知 */
+                    
   window.addEventListener('storage',function(e){
     if(e.key===SESSION_KEY && e.newValue===null && session){
       session=null; gateOpen=false;
@@ -388,7 +388,7 @@
     return rawGet('mon-lang')==='en';
   }
 
-  /* スーパーモンワールドのクリア後セーブボタン: 未ログインで嘘をつかない */
+                                           
   document.addEventListener('click',function(e){
     var t=e.target;
     if(!t || t.id!=='saveBtn' || gateOpen) return;
@@ -402,7 +402,7 @@
     },2600);
   },true);
 
-  /* ---- 暗号まわり ---- */
+                       
   function b64enc(buf){
     var bytes=new Uint8Array(buf), s='';
     for(var i=0;i<bytes.length;i+=8192)
@@ -419,8 +419,8 @@
     var out=new Uint8Array(a.length+b.length);
     out.set(a); out.set(b,a.length); return out;
   }
-  /* パスワード+ソルトから、照合値と暗号鍵を別々に導出する。
-     照合値を知っても暗号鍵は分からない。 */
+                                 
+                          
   function deriveKeys(password,saltBytes){
     var enc=new TextEncoder();
     return crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits'])
@@ -466,7 +466,7 @@
     });
   }
 
-  /* ---- Apps Scriptとの通信(CORS回避のためtext/plainで送る) ---- */
+                                                         
   function api(action,payload){
     if(!MON_DRIVE_ENDPOINT){
       var e=new Error('not-configured'); e.code='not-configured';
@@ -495,7 +495,7 @@
     });
   }
 
-  /* サーバーが延ばした期限を受け取って保存し直す */
+                              
   function adoptExp(exp){
     if(!session||!exp||typeof exp!=='number') return;
     if(session.exp!==exp){
@@ -516,7 +516,7 @@
       if(err&&err.code==='invalid-session') handleSessionInvalid();
     });
   }
-  /* ドライブ側のセーブとローカルを比べ、新しい方を採用する */
+                                   
   function applyCloudSave(bundle){
     var needReload=false, localNewer=false;
     SAVE_KEYS.forEach(function(k){
@@ -543,7 +543,7 @@
     api('fetch',{id:session.id,token:session.token}).then(function(data){
       adoptExp(data.exp);
       if(!data.save){
-        /* ドライブ側にまだ無い: 温存セーブがあれば引き継いで預ける */
+                                           
         if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
           SAVE_KEYS.forEach(function(k){ pending[k]=1; });
           flush();
@@ -557,7 +557,7 @@
     });
   }
   function handleSessionInvalid(){
-    /* トークン期限切れ等: ローカルセーブは消さず、ゲートだけ閉じる */
+                                         
     session=null; gateOpen=false;
     try{ origRemove.call(localStorage,SESSION_KEY); }catch(e){}
     if(renderBtn)renderBtn();
@@ -577,7 +577,7 @@
     return false;
   }
 
-  /* 新規作成だけ: よくあるパスワードは断る(既存アカウントはそのまま) */
+                                          
   var COMMON_PW=['12345678','123456789','1234567890','password','password1',
     'qwerty123','qwertyuiop','11111111','00000000','abcdefgh','abc12345',
     'iloveyou','letmein1','admin123','football','baseball','sunshine',
@@ -587,7 +587,7 @@
   function isCommonPw(pw){
     var low=pw.toLowerCase();
     if(COMMON_PW.indexOf(low)>=0) return true;
-    if(/^(.)\1+$/.test(pw)) return true; /* 同じ文字の繰り返し */
+    if(/^(.)\1+$/.test(pw)) return true;                
     return false;
   }
   function loginErrorText(code,en){
@@ -799,9 +799,9 @@
         if(data.save){
           decryptBundle(session.encKey,id,data.save)
             .then(applyCloudSave)
-            .catch(function(){ /* 復号できない場合はローカルを優先 */ });
+            .catch(function(){                        });
         }else if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
-          /* 温存セーブを引き継いで預ける */
+                              
           SAVE_KEYS.forEach(function(k){ pending[k]=1; });
           flush();
         }
@@ -910,12 +910,12 @@
     <section class="group" id="panel-quick" role="tabpanel" aria-labelledby="tab-quick">
     <a class="game g-burn" data-url="https://ljmwtt.github.io/mon-games/block-burn/" href="https://ljmwtt.github.io/mon-games/block-burn/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <!-- 煙 -->
+         
         <g fill="#000000" opacity=".35">
           <circle cx="52" cy="10" r="15"/><circle cx="84" cy="4" r="12"/>
           <circle cx="330" cy="8" r="16"/><circle cx="366" cy="2" r="12"/>
         </g>
-        <!-- 燃えるブロック -->
+         
         <g>
           <g transform="rotate(10 356 26)">
             <rect x="342" y="12" width="28" height="28" fill="#3a241c" stroke="#ff7b1c" stroke-width="2"/>
@@ -930,14 +930,14 @@
             <path d="M285 12l6 5-3 5 7 4" fill="none" stroke="#ffc93c" stroke-width="1.5"/>
           </g>
         </g>
-        <!-- 炎（奥・赤） -->
+         
         <path fill="#c81e1e" opacity=".85" d="M-6 80 L-6 58 Q8 66 14 44 Q24 62 34 38 Q44 60 56 42 Q66 64 80 40 Q90 62 104 44 Q114 64 128 42 Q138 62 152 40 Q162 64 176 44 Q186 62 200 40 Q210 64 224 42 Q234 62 248 38 Q258 62 272 44 Q282 64 296 40 Q306 60 320 34 Q332 58 344 30 Q356 56 368 26 Q380 54 392 22 Q404 50 414 34 Q422 52 426 44 L426 80 Z"/>
-        <!-- 炎（中・オレンジ） -->
+         
         <path fill="#ff7b1c" opacity=".92" d="M-6 80 L-6 66 Q10 72 20 52 Q32 70 44 50 Q56 72 70 52 Q82 72 96 54 Q108 74 122 52 Q134 72 148 54 Q160 74 174 52 Q186 72 200 54 Q212 74 226 50 Q238 72 252 54 Q264 74 278 52 Q290 72 304 48 Q316 70 330 44 Q342 68 356 40 Q368 66 382 36 Q394 62 406 44 Q418 64 426 54 L426 80 Z"/>
-        <!-- 炎（手前・黄） -->
+         
         <path fill="#ffc93c" d="M-6 80 L-6 74 Q14 78 26 62 Q40 78 54 64 Q68 80 84 64 Q98 80 112 66 Q126 82 142 64 Q156 80 170 66 Q184 82 200 64 Q214 80 228 66 Q242 82 258 62 Q272 80 286 64 Q300 82 316 60 Q330 78 344 58 Q358 78 372 54 Q386 76 400 58 Q412 76 426 66 L426 80 Z"/>
         <path fill="#fff3a6" opacity=".9" d="M120 80 Q132 70 146 78 Q160 68 174 78 Q190 66 204 78 Q220 68 234 78 L234 80 Z M300 80 Q314 66 328 76 Q342 64 356 76 Q370 62 384 76 L384 80 Z"/>
-        <!-- 火の粉 -->
+         
         <g fill="#ffc93c">
           <circle cx="40" cy="26" r="2.6"/><circle cx="96" cy="16" r="2"/><circle cx="150" cy="30" r="2.8"/>
           <circle cx="206" cy="14" r="2.1"/><circle cx="252" cy="28" r="2.6"/><circle cx="316" cy="16" r="2"/>
@@ -953,13 +953,13 @@
     </a>
     <a class="game g-durian" data-url="https://ljmwtt.github.io/mon-games/durian-game/" href="https://ljmwtt.github.io/mon-games/durian-game/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <!-- 南国の光 -->
+         
         <g fill="#ffe45e" opacity=".13">
           <polygon points="420,-10 300,80 340,80"/>
           <polygon points="420,-10 210,80 240,80"/>
           <polygon points="420,-10 380,80 420,80"/>
         </g>
-        <!-- 葉っぱ -->
+         
         <g>
           <ellipse cx="36" cy="6" rx="34" ry="10" fill="#3f7d22" transform="rotate(18 36 6)"/>
           <ellipse cx="110" cy="-2" rx="30" ry="9" fill="#57a639" transform="rotate(-10 110 -2)"/>
@@ -968,19 +968,19 @@
           <ellipse cx="196" cy="82" rx="34" ry="10" fill="#3f7d22" transform="rotate(10 196 82)"/>
           <ellipse cx="292" cy="76" rx="30" ry="9" fill="#57a639" transform="rotate(-16 292 76)"/>
         </g>
-        <!-- 小さいドリアン（左下） -->
+         
         <g opacity=".9">
           <polygon fill="#6d942c" stroke="#425f14" stroke-width="1.6" points="30,62 24,66 28,71 21,73 26,78 19,80 26,84 24,90 32,87 35,93 40,87 47,90 45,83 53,81 46,77 51,71 43,70 45,63 38,66 35,59"/>
           <ellipse cx="36" cy="76" rx="11" ry="9" fill="#86b53a"/>
         </g>
-        <!-- 黄色い実の粒 -->
+         
         <g fill="#ffe45e">
           <circle cx="128" cy="18" r="3"/><circle cx="176" cy="12" r="2.4" opacity=".85"/>
           <circle cx="238" cy="20" r="3.2"/><circle cx="96" cy="58" r="2.6" opacity=".9"/>
           <circle cx="158" cy="64" r="3"/><circle cx="268" cy="58" r="2.5" opacity=".85"/>
           <circle cx="306" cy="16" r="2.6"/>
         </g>
-        <!-- 大きなトゲトゲドリアン（右） -->
+         
         <g>
           <rect x="363" y="-4" width="9" height="18" rx="3" fill="#6f451d" transform="rotate(14 367 4)"/>
           <polygon fill="#7a9a2e" stroke="#425f14" stroke-width="2" stroke-linejoin="round" points="408,40 397,47 403,59 391,61 393,73 381,68 377,80 368,70 359,80 355,68 343,73 345,61 333,59 339,47 328,40 339,33 333,21 345,19 343,7 355,12 359,0 368,10 377,0 381,12 393,7 391,19 403,21 397,33"/>
@@ -1040,14 +1040,14 @@
     <section class="group" id="panel-jikkuri" role="tabpanel" aria-labelledby="tab-jikkuri" hidden>
     <a class="game g-ayu" data-url="https://ljmwtt.github.io/mon-games/ayumodoon/" href="https://ljmwtt.github.io/mon-games/ayumodoon/?lang=ja">
       <svg class="ink-splat" viewBox="0 0 440 106" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <!-- 大きめのしぶき（縁まわり） -->
+         
         <path fill="#ff2d82" opacity=".9" d="M34 8c7-5 16 1 15 8-1 8-11 12-17 7C26 18 27 12 34 8Z"/>
         <path fill="#ff4d94" opacity=".85" d="M398 12c9-3 17 5 14 13-3 9-16 11-21 4-5-7-1-15 7-17Z"/>
         <path fill="#ff2d82" opacity=".8" d="M58 90c8-4 17 2 16 10-1 8-12 11-18 6-6-5-5-13 2-16Z"/>
         <path fill="#ff6fae" opacity=".85" d="M372 88c8-5 18 0 18 8 0 9-11 14-18 9-7-4-7-13 0-17Z"/>
         <path fill="#ff2d82" opacity=".75" d="M8 44c6-4 14 0 14 7 0 8-9 12-15 8C1 55 2 48 8 44Z"/>
         <path fill="#ff4d94" opacity=".8" d="M424 52c7-3 14 3 12 10-2 8-13 10-18 4-4-5-1-12 6-14Z"/>
-        <!-- 飛んだしずく（大小） -->
+         
         <g fill="#ff2d82">
           <circle cx="18" cy="16" r="3.2"/><circle cx="72" cy="6" r="2.4" opacity=".8"/>
           <circle cx="118" cy="12" r="4" opacity=".7"/><circle cx="168" cy="5" r="2"/>
@@ -1065,7 +1065,7 @@
           <circle cx="240" cy="90" r="1.5" opacity=".8"/><circle cx="348" cy="92" r="1.9" opacity=".7"/>
           <circle cx="404" cy="40" r="1.7" opacity=".85"/><circle cx="86" cy="16" r="1.4" opacity=".7"/>
         </g>
-        <!-- 勢いのある細長い飛沫 -->
+         
         <g fill="#ff4d94" opacity=".8">
           <ellipse cx="92" cy="10" rx="7" ry="2" transform="rotate(-18 92 10)"/>
           <ellipse cx="308" cy="12" rx="8" ry="2.2" transform="rotate(14 308 12)"/>
@@ -1074,7 +1074,7 @@
           <ellipse cx="14" cy="34" rx="5" ry="1.7" transform="rotate(38 14 34)"/>
           <ellipse cx="428" cy="38" rx="5" ry="1.7" transform="rotate(-34 428 38)"/>
         </g>
-        <!-- 強化：大きな飛沫と垂れるインク -->
+         
         <path fill="#ff2d82" opacity=".55" d="M356 22c14-12 38-8 46 6 9 15 2 36-13 44-16 9-38 4-46-11-8-14 0-30 13-39Z"/>
         <path fill="#ff4d94" opacity=".5" d="M52 66c12-9 32-5 38 8 6 13-2 28-15 33-14 6-31 0-36-12-5-12 2-23 13-29Z"/>
         <path fill="#ff2d82" opacity=".45" d="M196 84c11-7 27-3 32 8 5 11-2 23-13 27-12 4-26-1-30-11-4-10 2-19 11-24Z"/>
@@ -1133,7 +1133,7 @@
     <section class="group" id="panel-quest" role="tabpanel" aria-labelledby="tab-quest" hidden>
     <a class="game g-quest" data-url="https://ljmwtt.github.io/mon-games/mon-quest/" href="https://ljmwtt.github.io/mon-games/mon-quest/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <!-- 星 -->
+         
         <g fill="#ffffff">
           <circle cx="30" cy="12" r="1.8"/><circle cx="86" cy="8" r="1.4" opacity=".8"/>
           <circle cx="140" cy="16" r="2"/><circle cx="198" cy="9" r="1.5" opacity=".85"/>
@@ -1144,9 +1144,9 @@
           <path d="M112 22l1.8 4.2 4.2 1.8-4.2 1.8L112 34l-1.8-4.2L106 28l4.2-1.8Z"/>
           <path d="M228 24l1.5 3.5 3.5 1.5-3.5 1.5L228 34l-1.5-3.5L223 29l3.5-1.5Z"/>
         </g>
-        <!-- 月 -->
+         
         <path d="M386 8a13 13 0 1 0 8 22 16 16 0 0 1-8-22Z" fill="#ffe9a8"/>
-        <!-- 城 -->
+         
         <g fill="#0a1028">
           <rect x="318" y="38" width="74" height="42"/>
           <rect x="310" y="26" width="20" height="54"/>
@@ -1163,7 +1163,7 @@
           <rect x="352" y="28" width="6" height="9"/><rect x="352" y="46" width="6" height="9"/>
         </g>
         <path d="M348 80v-14a7 7 0 0 1 14 0v14Z" fill="#ffd75e" opacity=".9"/>
-        <!-- 草原 -->
+         
         <path d="M-10 80 Q80 52 180 68 Q280 84 430 62 L430 80 Z" fill="#2e7d3b" opacity=".85"/>
         <g fill="#ffd75e"><circle cx="52" cy="70" r="2.2"/><circle cx="132" cy="74" r="2"/><circle cx="226" cy="70" r="2.2"/></g>
         <g fill="#ff9ecb"><circle cx="92" cy="74" r="2"/><circle cx="186" cy="76" r="2"/><circle cx="272" cy="72" r="2"/></g>
@@ -1173,19 +1173,19 @@
     </a>
     <a class="game g-mon" data-url="https://ljmwtt.github.io/mon-games/super-mon-world/" href="https://ljmwtt.github.io/mon-games/super-mon-world/?lang=ja">
       <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-        <!-- 太陽 -->
+         
         <g stroke="#ffd83d" stroke-width="3" stroke-linecap="round" opacity=".9">
           <path d="M392 2v6M372 8l4 4M412 8l-4 4M366 22h6M412 22h-6"/>
         </g>
         <circle cx="392" cy="22" r="11" fill="#ffe45e"/>
         <circle cx="392" cy="22" r="11" fill="none" stroke="#f5a623" stroke-width="2"/>
-        <!-- ドット雲 -->
+         
         <g fill="#ffffff">
           <g opacity=".95"><rect x="18" y="10" width="34" height="9"/><rect x="26" y="4" width="18" height="8"/><rect x="12" y="14" width="44" height="6"/></g>
           <g opacity=".85"><rect x="150" y="7" width="28" height="8"/><rect x="157" y="2" width="15" height="7"/><rect x="145" y="11" width="38" height="5"/></g>
           <g opacity=".9"><rect x="262" y="12" width="30" height="8"/><rect x="270" y="6" width="16" height="7"/><rect x="257" y="16" width="40" height="5"/></g>
         </g>
-        <!-- コイン -->
+         
         <g>
           <circle cx="212" cy="26" r="8" fill="#ffd83d" stroke="#d9930d" stroke-width="2"/>
           <ellipse cx="212" cy="26" rx="3" ry="5" fill="none" stroke="#d9930d" stroke-width="1.6"/>
@@ -1194,7 +1194,7 @@
           <circle cx="350" cy="18" r="8" fill="#ffd83d" stroke="#d9930d" stroke-width="2"/>
           <ellipse cx="350" cy="18" rx="3" ry="5" fill="none" stroke="#d9930d" stroke-width="1.6"/>
         </g>
-        <!-- ？ブロックとレンガ -->
+         
         <g>
           <rect x="284" y="24" width="24" height="24" fill="#f59e0b" stroke="#92400e" stroke-width="2"/>
           <g fill="#92400e"><circle cx="289" cy="29" r="1.6"/><circle cx="303" cy="29" r="1.6"/><circle cx="289" cy="43" r="1.6"/><circle cx="303" cy="43" r="1.6"/></g>
@@ -1202,20 +1202,20 @@
           <rect x="310" y="24" width="24" height="24" fill="#c2410c" stroke="#7c2d12" stroke-width="2"/>
           <path d="M310 32h24M310 40h24M318 24v8M326 32v8M318 40v8" stroke="#7c2d12" stroke-width="1.6"/>
         </g>
-        <!-- 緑の丘 -->
+         
         <path d="M-10 80 Q60 34 140 62 Q210 84 280 58 Q360 30 430 66 L430 80 Z" fill="#3f9e4d" opacity=".9"/>
         <path d="M-10 80 Q90 48 190 70 Q300 92 430 58 L430 80 Z" fill="#2f7d3a"/>
         <g fill="#57b368">
           <rect x="36" y="62" width="7" height="7"/><rect x="120" y="66" width="7" height="7"/>
           <rect x="238" y="64" width="7" height="7"/><rect x="330" y="60" width="7" height="7"/>
         </g>
-        <!-- 土管 -->
+         
         <g>
           <rect x="366" y="52" width="30" height="28" fill="#2f9e44" stroke="#14532d" stroke-width="2"/>
           <rect x="361" y="44" width="40" height="11" fill="#37b24d" stroke="#14532d" stroke-width="2"/>
           <rect x="372" y="57" width="6" height="20" fill="#57cc6a" opacity=".8"/>
         </g>
-        <!-- 地面 -->
+         
         <rect x="0" y="74" width="420" height="6" fill="#8a5a2b"/>
         <g fill="#6f451d">
           <rect x="14" y="75" width="10" height="3"/><rect x="86" y="75" width="10" height="3"/>
@@ -1235,7 +1235,7 @@
             <rect x="9" y="9" width="9" height="9" fill="#0b1220"/>
           </pattern>
         </defs>
-        <!-- スピードライン -->
+         
         <g stroke-linecap="round">
           <path d="M-10 14 H210" stroke="#00e5ff" stroke-width="3" opacity=".55"/>
           <path d="M40 24 H300" stroke="#ffffff" stroke-width="2.4" opacity=".4"/>
@@ -1245,16 +1245,16 @@
           <path d="M180 8 H400" stroke="#ffffff" stroke-width="2" opacity=".35"/>
           <path d="M230 60 H420" stroke="#ff2db4" stroke-width="2.6" opacity=".4"/>
         </g>
-        <!-- 流れる光の帯 -->
+         
         <polygon points="250,80 330,0 356,0 276,80" fill="#00e5ff" opacity=".14"/>
         <polygon points="300,80 380,0 396,0 316,80" fill="#ff2db4" opacity=".14"/>
-        <!-- チェッカーフラッグ（右上、なびく） -->
+         
         <g opacity=".95">
           <path d="M318 4 Q356 -4 392 6 L392 34 Q356 24 318 32 Z" fill="url(#chkRace)"/>
           <path d="M318 4 Q356 -4 392 6 L392 34 Q356 24 318 32 Z" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.4"/>
           <rect x="314" y="2" width="4" height="40" rx="2" fill="#cbd5e1"/>
         </g>
-        <!-- タイヤ -->
+         
         <g>
           <circle cx="388" cy="56" r="21" fill="#0b1220" stroke="#334155" stroke-width="7" stroke-dasharray="7 5"/>
           <circle cx="388" cy="56" r="9" fill="#1e293b" stroke="#94a3b8" stroke-width="2.4"/>
@@ -1262,7 +1262,7 @@
             <path d="M388 48v16M380 56h16M382 50l12 12M394 50l-12 12"/>
           </g>
         </g>
-        <!-- 下のチェッカー帯 -->
+         
         <g transform="skewX(-14)">
           <rect x="-20" y="66" width="470" height="15" fill="url(#chkRace)" opacity=".92"/>
         </g>
@@ -1416,7 +1416,7 @@ controllerStatus.addEventListener('click', function () {
 });
 window.addEventListener('gamepadconnected', updateControllerStatus);
 window.addEventListener('gamepaddisconnected', function () {
-  /* 切断直後は一覧に残ることがあるため、次の描画でもう一度確かめる。 */
+                                        
   requestAnimationFrame(updateControllerStatus);
 });
 
@@ -1447,7 +1447,7 @@ langBtn.addEventListener('click', function () {
 });
 applyLang(lang);
 
-/* Arrow keys move between the games. */
+                                        
 document.addEventListener('keydown', function (e) {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     var order = ['quick', 'jikkuri', 'quest'];
@@ -1466,7 +1466,7 @@ document.addEventListener('keydown', function (e) {
   vis[next].focus();
 });
 
-/* Gamepad: D-pad / left stick to choose, A button to play. */
+                                                              
 var padPrev = {};
 function padPoll() {
   updateControllerStatus();

@@ -164,7 +164,7 @@ function drawHud(){
 function newGame(){
   N=sizeForLevel(level);
   const p=genPuzzle(N);solution=p.sol;regions=p.reg;
-  state=Array.from({length:N},()=>Array(N).fill(0)); // 0 empty 1 x 2 cat
+  state=Array.from({length:N},()=>Array(N).fill(0));  
   hearts=3;finished=false;cursor={x:0,y:0};
   $('msg').textContent='';$('clear').style.display='none';
   startAt=Date.now();clearInterval(timerId);
@@ -190,7 +190,7 @@ function tap(r,c){
   if(mode==='x'){state[r][c]=state[r][c]===1?0:1;beep(500,.05,'sine',.05);render();return;}
   if(solution[r]===c){
     state[r][c]=2;beep(880,.12,'sine',.14);setTimeout(()=>beep(1320,.12,'sine',.1),70);
-    // auto-mark row/col/region/neighbors
+     
     for(let i=0;i<N;i++)for(let j=0;j<N;j++)
       if(state[i][j]===0&&(i===r||j===c||regions[i][j]===regions[r][c]||(Math.abs(i-r)<=1&&Math.abs(j-c)<=1)))state[i][j]=1;
     render();
@@ -254,7 +254,7 @@ setInterval(()=>{
 applyLang();newGame();
 </script>
 
-<!-- mon-leave-confirm -->
+ 
 <script>
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');

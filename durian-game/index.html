@@ -57,7 +57,7 @@
   }
   #game{
     display:block;width:auto;height:auto;max-width:100%;max-height:100%;
-    /* 箱は置き場所の幅と高さの両方に収まる大きさにする */
+                                  
     width:min(100cqw,71.186cqh);
     aspect-ratio:420/590;border-radius:22px;
     box-shadow:var(--shadow);touch-action:none;cursor:pointer;background:#fdf3d8;
@@ -94,14 +94,14 @@
     h1{font-size:21px}
     button{min-height:34px}
   }
-  /* 横向き（背の低い画面）：スコアと進化の順番を左側にまとめ、箱は右側に高さ基準で置く */
+                                                 
   @media (orientation:landscape) and (max-height:620px){
     .wrap{
       max-width:none;min-height:0;overflow:hidden;
       padding:6px max(env(safe-area-inset-right,0px),10px) 6px max(env(safe-area-inset-left,0px),10px);
       display:grid;gap:6px 14px;
       grid-template-columns:minmax(0,min(460px,55vw)) minmax(0,1fr);
-      /* 進化の順番の行だけが縮むので、画面が低くても下端まで収まる */
+                                         
       grid-template-rows:auto auto minmax(0,1fr) auto;
       grid-template-areas:
         "header stage"
@@ -180,7 +180,7 @@
 
 <script>
 "use strict";
-/* ===== 果物の定義（進化順・大きさ・スコア） ===== */
+                                    
 var FRUITS = [
   {name:"さくらんぼ",   r:17,  score:1},
   {name:"いちご",       r:24,  score:3},
@@ -195,19 +195,19 @@ var FRUITS = [
   {name:"スイカ",       r:119, score:66},
   {name:"ドリアン",     r:135, score:78}
 ];
-var W = 420, H = 590;            /* 論理サイズ */
-var WALL = 14;                   /* 箱の壁の厚み */
-var FLOOR = H - 16;              /* 箱の底 */
-var LINE_Y = 118;                /* あふれ判定ライン */
-var DROP_Y = 62;                 /* 落とす高さ */
+var W = 420, H = 590;                       
+var WALL = 14;                               
+var FLOOR = H - 16;                       
+var LINE_Y = 118;                              
+var DROP_Y = 62;                            
 var GRAV = 1900;
 
 var canvas = document.getElementById("game");
 var ctx = canvas.getContext("2d");
-var SCALE = 2;                   /* canvas は 840x1180 */
+var SCALE = 2;                                          
 ctx.scale(SCALE, SCALE);
 
-var fruits = [];        /* {x,y,vx,vy,r,type,angle,va,age,above,dead,pop} */
+var fruits = [];                                                            
 var particles = [];
 var popups = [];
 var score = 0, best = 0;
@@ -217,15 +217,15 @@ var current = randType(), next = randType();
 var dropX = W / 2;
 var cooldown = 0;
 var gameOver = false;
-var danger = 0;         /* ライン越えの警告度 0..1 */
+var danger = 0;                             
 var soundOn = true;
 var audioCtx = null;
 var pointerDown = false;
 var keys = {};
 
-function randType(){ return Math.floor(Math.random() * 5); } /* 落ちるのは小さい5種まで */
+function randType(){ return Math.floor(Math.random() * 5); }                   
 
-/* ===== 音（合成） ===== */
+                       
 function ensureAudio(){
   if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   if(audioCtx.state === "suspended") audioCtx.resume();
@@ -249,12 +249,12 @@ function beep(freq, dur, type, vol, slideTo){
 function mergeSound(type){ beep(320 + type * 70, 0.18, "sine", 0.16, 640 + type * 110); }
 function dropSound(){ beep(220, 0.09, "triangle", 0.05, 150); }
 
-/* ===== BGM（自作のほのぼのした日常系ループ） =====
-   ピアノ（倍音＋自然な減衰）と木琴（短い減衰）の音色を合成し、
-   ゆったりしたテンポで8小節を繰り返す。効果音より小さめ。 */
+                                   
+                                 
+                                  
 var musicGain = null, musicTimer = null, musicStep = 0, nextStepTime = 0;
-var STEP_DUR = 60 / 76 / 2; /* テンポ76、8分音符ひとつ分 */
-/* コード進行 C → Am → F → G → C → Am → Dm → G（bassと和音、MIDI番号） */
+var STEP_DUR = 60 / 76 / 2;                     
+                                                            
 var CHORDS = [
   {bass:48, tones:[60,64,67]},
   {bass:45, tones:[57,60,64]},
@@ -265,7 +265,7 @@ var CHORDS = [
   {bass:50, tones:[57,62,65]},
   {bass:43, tones:[55,59,62]}
 ];
-/* メロディ（8小節×8分音符、0は休符） */
+                         
 var MELODY = [
   76,0,79,0,76,0,74,0,
   72,0,76,0,69,0,0,0,
@@ -373,7 +373,7 @@ function stopMusic(){
   }
 }
 
-/* ===== 果物の絵（自前描画） ===== */
+                            
 function face(c, r, yOff){
   var ey = (yOff || 0) - r * 0.05, ex = r * 0.34;
   c.fillStyle = "#4a2c1a";
@@ -417,10 +417,10 @@ function ball(c, r, c1, c2){
 function drawFruit(c, type, r){
   c.save();
   switch(type){
-    case 0: /* さくらんぼ */
+    case 0:            
       stem(c, r, r * 0.75); leaf(c, r*0.28, -r*1.5, r*0.5, -0.2);
       ball(c, r, "#ff8a94", "#d81f36"); face(c, r, r*0.12); break;
-    case 1: /* いちご */
+    case 1:          
       c.fillStyle = "#3f9e4d";
       for(var i = -2; i <= 2; i++){
         c.save(); c.rotate(i * 0.42);
@@ -444,7 +444,7 @@ function drawFruit(c, type, r){
         }
       })();
       face(c, r, r*0.05); break;
-    case 2: /* ぶどう */
+    case 2:          
       stem(c, r, r * 0.5); leaf(c, r*0.25, -r*1.25, r*0.55, -0.15);
       (function(){
         var pts = [[0,-.62],[-.48,-.42],[.48,-.42],[-.68,0],[0,-.08],[.68,0],[-.48,.42],[.48,.42],[0,.34],[-.24,.72],[.24,.72],[0,.78]];
@@ -454,7 +454,7 @@ function drawFruit(c, type, r){
         }
       })();
       face(c, r, r*0.1); break;
-    case 3: /* デコポン */
+    case 3:           
       leaf(c, r*0.1, -r*1.02, r*0.55, -0.35);
       ball(c, r, "#ffc46b", "#f07d12");
       (function(){
@@ -469,7 +469,7 @@ function drawFruit(c, type, r){
         }
       })();
       face(c, r, r*0.22); break;
-    case 4: /* 柿 */
+    case 4:        
       ball(c, r, "#ffb066", "#ec6a10");
       c.fillStyle = "#5d7a2e";
       for(var k = 0; k < 4; k++){
@@ -479,7 +479,7 @@ function drawFruit(c, type, r){
       c.fillStyle = "#7a4a21";
       c.beginPath(); c.arc(0, -r*0.9, r*0.1, 0, 7); c.fill();
       face(c, r, r*0.18); break;
-    case 5: /* りんご */
+    case 5:          
       stem(c, r, r * 0.42); leaf(c, r*0.24, -r*1.18, r*0.55, -0.25);
       (function(){
         var g = c.createRadialGradient(-r*0.38, -r*0.42, r*0.15, 0, 0, r*1.08);
@@ -495,7 +495,7 @@ function drawFruit(c, type, r){
         c.beginPath(); c.ellipse(-r*0.45, -r*0.38, r*0.17, r*0.3, 0.35, 0, 7); c.fill();
       })();
       face(c, r, r*0.16); break;
-    case 6: /* なし */
+    case 6:         
       stem(c, r, r * 0.4); leaf(c, r*0.22, -r*1.15, r*0.52, -0.25);
       ball(c, r, "#f2dd9e", "#cfa64e");
       c.fillStyle = "rgba(150,105,40,.5)";
@@ -504,14 +504,14 @@ function drawFruit(c, type, r){
         c.beginPath(); c.arc(Math.cos(a2)*rr2, Math.sin(a2)*rr2, Math.max(1, r*0.032), 0, 7); c.fill();
       }
       face(c, r, r*0.1); break;
-    case 7: /* もも */
+    case 7:         
       leaf(c, r*0.05, -r*0.95, r*0.6, -0.5);
       ball(c, r, "#ffd3c2", "#ff8fab");
       c.strokeStyle = "rgba(215,90,120,.55)"; c.lineWidth = Math.max(1.5, r*0.045); c.lineCap = "round";
       c.beginPath(); c.moveTo(0, -r*0.92);
       c.quadraticCurveTo(r*0.3, -r*0.2, r*0.12, r*0.75); c.stroke();
       face(c, r, r*0.14); break;
-    case 8: /* パイナップル */
+    case 8:             
       c.fillStyle = "#3f9e4d";
       for(var pi = -2; pi <= 2; pi++){
         c.save(); c.translate(0, -r*0.78); c.rotate(pi * 0.38);
@@ -533,7 +533,7 @@ function drawFruit(c, type, r){
         c.restore();
       })();
       face(c, r, r*0.22); break;
-    case 9: /* メロン */
+    case 9:          
       c.strokeStyle = "#7a9a3e"; c.lineWidth = Math.max(2.5, r*0.07); c.lineCap = "round";
       c.beginPath(); c.moveTo(0, -r*0.95);
       c.quadraticCurveTo(r*0.05, -r*1.22, r*0.38, -r*1.24); c.stroke();
@@ -548,7 +548,7 @@ function drawFruit(c, type, r){
       }
       c.restore();
       face(c, r, r*0.1); break;
-    case 10: /* スイカ */
+    case 10:          
       c.strokeStyle = "#4a7a2e"; c.lineWidth = Math.max(3, r*0.06); c.lineCap = "round";
       c.beginPath(); c.moveTo(0, -r*0.97);
       c.quadraticCurveTo(r*0.1, -r*1.18, r*0.34, -r*1.16); c.stroke();
@@ -566,13 +566,13 @@ function drawFruit(c, type, r){
       c.beginPath(); c.ellipse(-r*0.45, -r*0.52, r*0.2, r*0.11, -0.6, 0, 7); c.fill();
       c.restore();
       face(c, r, r*0.08); break;
-    case 11: /* ドリアン */
+    case 11:           
       c.strokeStyle = "#7a5a2e"; c.lineWidth = Math.max(3, r*0.09); c.lineCap = "round";
       c.beginPath(); c.moveTo(0, -r*0.92);
       c.quadraticCurveTo(r*0.06, -r*1.2, r*0.34, -r*1.26); c.stroke();
       (function(){
         var rx = r*0.86, ry = r*0.98, i, a, px, py, tx2, ty2;
-        /* 周りのとげ */
+                   
         for(i = 0; i < 30; i++){
           a = i / 30 * Math.PI * 2;
           px = Math.cos(a)*rx; py = Math.sin(a)*ry;
@@ -589,7 +589,7 @@ function drawFruit(c, type, r){
         g.addColorStop(0, "#d8d47e"); g.addColorStop(1, "#93973e");
         c.fillStyle = g; c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.fill();
         c.save(); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, 7); c.clip();
-        /* 殻のとげの質感 */
+                     
         c.fillStyle = "rgba(110,115,45,.55)";
         for(i = 0; i < 64; i++){
           var a2 = i * 2.399, rr = r * (0.18 + 0.78 * ((i * 41) % 10) / 10);
@@ -600,7 +600,7 @@ function drawFruit(c, type, r){
           c.lineTo(x2 + r*0.055, y2 + r*0.045);
           c.closePath(); c.fill();
         }
-        /* 縦の筋 */
+                 
         c.strokeStyle = "rgba(105,110,42,.5)"; c.lineWidth = Math.max(1.4, r*0.035);
         [-0.55, 0, 0.55].forEach(function(k){
           c.beginPath(); c.moveTo(k*r, -ry);
@@ -615,7 +615,7 @@ function drawFruit(c, type, r){
   c.restore();
 }
 
-/* ===== ゲーム進行 ===== */
+                       
 function reset(){
   fruits = []; particles = []; popups = [];
   score = 0; gameOver = false; danger = 0; cooldown = 0;
@@ -668,7 +668,7 @@ function merge(a, b){
       r: FRUITS[nt].r, type: nt, angle: 0, va: (a.va + b.va) / 2,
       age: 0.35, above: 0, dead: false, pop: 1, contact: false, contacts: 0, near: 0
     };
-    /* 壁・床からはみ出さない */
+                     
     nf.x = Math.max(WALL + nf.r, Math.min(W - WALL - nf.r, nf.x));
     nf.y = Math.min(FLOOR - nf.r, nf.y);
     fruits.push(nf);
@@ -687,7 +687,7 @@ function merge(a, b){
       setTimeout(function(){ beep(1319, 0.45, "sine", 0.16); }, 300);
     }
   } else {
-    /* ドリアン同士は消えてボーナス */
+                        
     score += FRUITS[FRUITS.length - 1].score;
     popups.push({x:mx, y:my, text:"+" + FRUITS[FRUITS.length - 1].score, t:0, big:true});
     burst(mx, my, 11); burst(mx, my, 10);
@@ -697,10 +697,10 @@ function merge(a, b){
   updateHud();
 }
 
-/* ===== 物理 =====
-   回転は摩擦と連動させる：接触点のすべり速度（並進＋回転の表面速度）を
-   摩擦で減らすので、転がるときは回り、積まれて止まれば回転も止まる。
-   接触中の果物には転がり抵抗（回転の減衰）もかける。 */
+                 
+                                     
+                                    
+                               
 function step(dt){
   var i, j, f;
   for(i = 0; i < fruits.length; i++){
@@ -708,17 +708,17 @@ function step(dt){
     f.age += dt;
     if(f.pop > 0) f.pop = Math.max(0, f.pop - dt * 3.2);
     f.vy += GRAV * dt;
-    f.vx *= Math.pow(0.35, dt); /* 空気抵抗ほんの少し */
-    f.px = f.x; f.py = f.y; /* 実際に動いた量を測るため */
+    f.vx *= Math.pow(0.35, dt);                
+    f.px = f.x; f.py = f.y;                   
     f.x += f.vx * dt;
     f.y += f.vy * dt;
     f.angle += f.va * dt;
-    /* 回転の減衰：接触中は転がり抵抗で強く、空中では弱く */
+                                   
     f.va *= Math.pow(f.contact ? 0.15 : 0.12, dt);
     f.contact = false;
     f.contacts = 0;
-    f.near = 0; /* ほぼ触れている相手の数（静止判定用） */
-    /* 壁と床 */
+    f.near = 0;                         
+             
     if(f.x < WALL + f.r){ f.x = WALL + f.r; if(f.vx < 0) f.vx = -f.vx * 0.25; f.contact = true; f.contacts++; }
     if(f.x > W - WALL - f.r){ f.x = W - WALL - f.r; if(f.vx > 0) f.vx = -f.vx * 0.25; f.contact = true; f.contacts++; }
     if(f.x - (WALL + f.r) < 2.5) f.near++;
@@ -728,13 +728,13 @@ function step(dt){
       f.y = FLOOR - f.r;
       f.contact = true; f.contacts++;
       if(f.vy > 60) f.vy = -f.vy * 0.18; else f.vy = 0;
-      f.vx *= Math.pow(0.02, dt); /* 床の摩擦 */
-      if(Math.abs(f.vx) < 10) f.vx *= Math.pow(0.001, dt); /* ほぼ止まったら静止へ */
-      /* 転がりに合わせて回転を寄せる（その場回転にならないよう一気には合わせない） */
+      f.vx *= Math.pow(0.02, dt);           
+      if(Math.abs(f.vx) < 10) f.vx *= Math.pow(0.001, dt);                 
+                                                 
       f.va += (f.vx / f.r - f.va) * Math.min(1, dt * 24);
     }
   }
-  /* 果物同士 */
+            
   for(i = 0; i < fruits.length; i++){
     for(j = i + 1; j < fruits.length; j++){
       var a = fruits[i], b = fruits[j];
@@ -744,7 +744,7 @@ function step(dt){
       var d2 = dx*dx + dy*dy;
       if(d2 >= (minD + 2.5) * (minD + 2.5) || d2 === 0) continue;
       var d = Math.sqrt(d2);
-      if(d >= minD){ a.near++; b.near++; continue; } /* ほぼ触れているだけ */
+      if(d >= minD){ a.near++; b.near++; continue; }                
       var nx = dx / d, ny = dy / d;
       if(a.type === b.type && a.age > 0.05 && b.age > 0.05){
         merge(a, b);
@@ -753,21 +753,21 @@ function step(dt){
       a.contact = true; b.contact = true;
       a.contacts++; b.contacts++;
       a.near++; b.near++;
-      var overlap = Math.max(0, minD - d - 0.2); /* わずかな食い込みは許して震えを防ぐ */
+      var overlap = Math.max(0, minD - d - 0.2);                        
       var ma = a.r * a.r, mb = b.r * b.r, mt = ma + mb;
       a.x -= nx * overlap * (mb / mt); a.y -= ny * overlap * (mb / mt);
       b.x += nx * overlap * (ma / mt); b.y += ny * overlap * (ma / mt);
       var rvx = b.vx - a.vx, rvy = b.vy - a.vy;
       var vn = rvx * nx + rvy * ny;
       if(vn < 0){
-        var rest = vn < -140 ? 0.12 : 0; /* 弱い接触では跳ねさせない */
+        var rest = vn < -140 ? 0.12 : 0;                   
         var imp = -(1 + rest) * vn / (1/ma + 1/mb);
         a.vx -= imp * nx / ma; a.vy -= imp * ny / ma;
         b.vx += imp * nx / mb; b.vy += imp * ny / mb;
         rvx = b.vx - a.vx; rvy = b.vy - a.vy;
       }
-      /* 接線方向の摩擦：接触点のすべり（並進＋回転の表面速度）を減らす。
-         回転も摩擦で消費されるので、止まった果物が回り続けることはない。 */
+                                         
+                                            
       var tx = -ny, ty = nx;
       var vt = rvx * tx + rvy * ty - a.va * a.r - b.va * b.r;
       var fImp = -vt * 0.18 / (3 * (1/ma + 1/mb));
@@ -778,35 +778,35 @@ function step(dt){
     }
   }
   fruits = fruits.filter(function(f){ return !f.dead; });
-  /* 壁・床の再クランプ（押し出し後）と、静止への収束 */
+                                
   for(i = 0; i < fruits.length; i++){
     f = fruits[i];
     f.x = Math.max(WALL + f.r, Math.min(W - WALL - f.r, f.x));
     if(f.y > FLOOR - f.r) f.y = FLOOR - f.r;
     if(f.va > 14) f.va = 14; else if(f.va < -14) f.va = -14;
-    /* 実際に動いた量（押し戻し込み）の平均。山の中で押し合う果物は
-       速度が残っていても実際には動いていないので、こちらで静止を判定する。 */
+                                     
+                                            
     var moved = Math.hypot(f.x - f.px, f.y - f.py) / dt;
     f.moveAvg = (f.moveAvg || 0) + (moved - (f.moveAvg || 0)) * Math.min(1, dt * 5);
-    /* 位置のゆっくりした平均との差：同じ場所で震えているだけなら小さく、
-       実際に転がって移動していれば大きくなる */
+                                        
+                             
     if(f.sx === undefined){ f.sx = f.x; f.sy = f.y; }
     var sk = Math.min(1, dt * 2.5);
     f.sx += (f.x - f.sx) * sk;
     f.sy += (f.y - f.sy) * sk;
     var drift = Math.hypot(f.x - f.sx, f.y - f.sy);
-    /* 速度ではなく実際の移動で判定する（押し合う山の中では
-       速度が大きく残っていても実際には動いていない果物があるため） */
+                                 
+                                        
     if(f.near >= 2 && drift < 5 && f.moveAvg < 70){
       f.still = Math.min(0.3, (f.still || 0) + dt * 1.5);
     } else {
-      /* 接触が一瞬減っただけで静止判定を捨てない（壁際で回り続けるのを防ぐ）。
-         動き出したらすぐ解けるよう、減衰は速めにする。 */
+                                            
+                                   
       f.still = Math.max(0, (f.still || 0) - dt * 1.5);
     }
     if(f.still > 0.25){
-      /* 積まれて止まった果物：横移動と回転を止める。
-         縦速度は残すので、下が空けばそのまま落ちる。 */
+                               
+                                  
       f.vx = 0;
       f.va = 0;
     } else if(f.contact && f.contacts >= 2 &&
@@ -846,22 +846,22 @@ function checkGameOver(dt){
   }
 }
 
-/* ===== 描画 ===== */
+                    
 function draw(){
   var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   ctx.clearRect(0, 0, W, H);
-  /* 箱の背景 */
+            
   var bg = ctx.createLinearGradient(0, 0, 0, H);
   if(dark){ bg.addColorStop(0, "#3a2c1a"); bg.addColorStop(1, "#2a2013"); }
   else { bg.addColorStop(0, "#fffaf0"); bg.addColorStop(1, "#fdf0d2"); }
   ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-  /* 水玉 */
+          
   ctx.fillStyle = dark ? "rgba(255,220,170,.06)" : "rgba(240,190,110,.16)";
   for(var gy = 0; gy < 8; gy++) for(var gx = 0; gx < 6; gx++){
     ctx.beginPath();
     ctx.arc(38 + gx * 70 + (gy % 2) * 34, 44 + gy * 72, 9, 0, 7); ctx.fill();
   }
-  /* 落下ガイド */
+             
   if(!gameOver && cooldown <= 0){
     clampDropX();
     ctx.strokeStyle = dark ? "rgba(255,255,255,.35)" : "rgba(160,110,50,.4)";
@@ -870,7 +870,7 @@ function draw(){
     ctx.lineTo(dropX, FLOOR - 4); ctx.stroke();
     ctx.setLineDash([]);
   }
-  /* 果物 */
+          
   var sorted = fruits.slice().sort(function(a, b){ return b.r - a.r; });
   for(var i = 0; i < sorted.length; i++){
     var f = sorted[i];
@@ -882,7 +882,7 @@ function draw(){
     drawFruit(ctx, f.type, f.r);
     ctx.restore();
   }
-  /* パーティクル */
+              
   for(var p = 0; p < particles.length; p++){
     var pt = particles[p];
     ctx.globalAlpha = Math.max(0, 1 - pt.t / pt.life);
@@ -890,7 +890,7 @@ function draw(){
     ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  /* 箱の壁（ガラス風） */
+                 
   ctx.fillStyle = dark ? "rgba(190,225,255,.13)" : "rgba(170,215,245,.28)";
   ctx.fillRect(0, LINE_Y - 34, WALL, FLOOR - LINE_Y + 34);
   ctx.fillRect(W - WALL, LINE_Y - 34, WALL, FLOOR - LINE_Y + 34);
@@ -904,7 +904,7 @@ function draw(){
   ctx.quadraticCurveTo(W - WALL / 2, H - 8, W - WALL / 2, FLOOR + 6);
   ctx.lineTo(W - WALL / 2, LINE_Y - 34);
   ctx.stroke();
-  /* あふれライン */
+              
   var flash = danger > 0 ? (0.55 + 0.45 * Math.sin(performance.now() / 90)) : 1;
   ctx.strokeStyle = danger > 0
     ? "rgba(235,60,60," + (0.45 + 0.55 * danger * flash) + ")"
@@ -913,7 +913,7 @@ function draw(){
   ctx.setLineDash([10, 8]);
   ctx.beginPath(); ctx.moveTo(WALL, LINE_Y); ctx.lineTo(W - WALL, LINE_Y); ctx.stroke();
   ctx.setLineDash([]);
-  /* 落とす果物 */
+             
   if(!gameOver){
     ctx.save();
     ctx.translate(dropX, DROP_Y);
@@ -922,7 +922,7 @@ function draw(){
     ctx.restore();
     ctx.globalAlpha = 1;
   }
-  /* スコアポップアップ */
+                 
   for(var u = 0; u < popups.length; u++){
     var pu = popups[u];
     ctx.globalAlpha = Math.max(0, 1 - pu.t / 0.95);
@@ -937,14 +937,14 @@ function draw(){
   ctx.globalAlpha = 1;
 }
 
-/* ===== メインループ ===== */
+                        
 var last = performance.now(), acc = 0;
 function loop(now){
   requestAnimationFrame(loop);
   var dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   if(cooldown > 0) cooldown -= dt;
-  /* キーボード移動 */
+               
   if(!gameOver){
     if(keys.left) dropX -= 340 * dt;
     if(keys.right) dropX += 340 * dt;
@@ -969,7 +969,7 @@ function loop(now){
   draw();
 }
 
-/* ===== 入力 ===== */
+                    
 function pointerPos(e){
   var rect = canvas.getBoundingClientRect();
   return (e.clientX - rect.left) / rect.width * W;
@@ -1007,11 +1007,11 @@ document.getElementById("soundBtn").addEventListener("click", function(){
   this.textContent = soundOn ? "🔊" : "🔇";
   if(soundOn) startMusic(); else stopMusic();
 });
-/* 最初のタップ／キー入力でBGMを開始する（ブラウザの自動再生制限のため） */
+                                          
 document.addEventListener("pointerdown", startMusic);
 document.addEventListener("keydown", startMusic);
 
-/* ===== 進化順の図（横向きは左側に置くため2段に折り返す） ===== */
+                                           
 function drawEvo(){
   var cv = document.getElementById("evoCanvas");
   var landscape = window.matchMedia("(orientation: landscape) and (max-height: 620px)").matches;
@@ -1058,7 +1058,7 @@ requestAnimationFrame(loop);
 </script>
 
 <script>
-/* MON-GAMES i18n: JP/EN toggle */
+                                  
 (function(){
 var DICT={"ドリアンゲーム": "Durian Game", "ドリアン": "Durian", "ゲーム": "Game", "音のオン・オフ": "Sound on/off", "↻ 最初から": "↻ Restart", "スコア": "SCORE", "ベスト": "BEST", "つぎ": "NEXT", "ドリアンゲームの箱。左右に動かして離すと果物が落ちます": "Durian game box. Move sideways and release to drop the fruit.", "ゲームオーバー": "Game Over", "もういちど": "Play again", "しんかの じゅんばん": "EVOLUTION ORDER", "左右に動かして、離すと果物が落ちます。": "Move sideways, release to drop the fruit.", "同じ果物がくっつくと、ひとつ大きい果物に進化します。箱からあふれたら終了です。": "Matching fruits merge into a bigger fruit. Game over if the box overflows.", "さくらんぼ": "Cherry", "いちご": "Strawberry", "ぶどう": "Grapes", "デコポン": "Dekopon", "柿": "Persimmon", "りんご": "Apple", "なし": "Pear", "もも": "Peach", "パイナップル": "Pineapple", "メロン": "Melon", "スイカ": "Watermelon", "スイカ完成！": "Watermelon!", "ドリアン完成！": "Durian!", "ベスト更新！": "New best!", "ベスト ": "Best "};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
@@ -1090,7 +1090,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 </script>
 
 <script>
-/* MON-GAMES gamepad: Switch Pro / Joy-Con etc. -> keyboard events */
+                                                                     
 (function(){
 var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 4:['ShiftLeft','Shift'],5:['ShiftRight','Shift'],6:['KeyV','v'],7:['KeyV','v'],
@@ -1130,7 +1130,7 @@ if(navigator.getGamepads)poll();
 <script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Durian Game';}})();</script>
 
-<!-- mon-leave-confirm -->
+ 
 <script>
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');
