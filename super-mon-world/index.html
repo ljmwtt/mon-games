@@ -9620,7 +9620,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:468,y:212},{x:632,y:176}];                          
+var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:468,y:212},{x:516,y:189}];                          
 var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}];
 var ROAD_ANIM_DEFS={
  '0':{scene:null,origin:{x:58,y:132},dest:1,focus:{x:118,y:150}},
@@ -10934,19 +10934,6 @@ function drawTownMap(){
   ctx.fillStyle='#a85a38';
   ctx.beginPath(); ctx.moveTo(642,168); ctx.lineTo(688,194); ctx.lineTo(642,194);
   ctx.closePath(); ctx.fill();
-  for(var stp=0;stp<6;stp++){
-    var stx=586+stp*7, sty=234-stp*7;
-    R(stx,sty,8,238-sty,'#cbb894');
-    R(stx,sty,8,4,'#f6efe2');
-    ctx.strokeStyle='rgba(140,120,90,0.8)'; ctx.lineWidth=1.6;
-    ctx.strokeRect(stx,sty,8,238-sty);
-  }
-  ctx.strokeStyle='#f6efe2'; ctx.lineWidth=4; ctx.lineCap='round';
-  ctx.beginPath(); ctx.moveTo(586,224); ctx.lineTo(630,186); ctx.stroke();
-  for(var srp=0;srp<=6;srp++){
-    var srx=586+srp*7, sry=234-srp*7;
-    R(srx,sry-12,3.4,12,'#e6d9bc');
-  }
   ctx.strokeStyle='#f3e2c2'; ctx.lineWidth=11; ctx.lineCap='round'; ctx.setLineDash([2,15]);
   ctx.beginPath(); ctx.moveTo(-30,234);
   ctx.bezierCurveTo(50,240,96,226,MAP_NODES_3[0].x,MAP_NODES_3[0].y+18);
@@ -10961,7 +10948,7 @@ function drawTownMap(){
     }else strokeRoadPartial(townSeg,townFrac);
   }
   if(exitOpen('a',12)){
-    var townSegA=[MAP_NODES_3[1].x,MAP_NODES_3[1].y+18,480,196,560,196,MAP_NODES_3[3].x,MAP_NODES_3[3].y+18];
+    var townSegA=[MAP_NODES_3[1].x,MAP_NODES_3[1].y+18,446,232,480,210,MAP_NODES_3[3].x,MAP_NODES_3[3].y+18];
     var townFracA=roadSegFrac('12a',0,1);
     if(townFracA===null){
       ctx.beginPath(); ctx.moveTo(townSegA[0],townSegA[1]);
@@ -11619,14 +11606,14 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
     return [{a:from,c:{x:424,y:238},c2:{x:448,y:238},b:n}];
   }
   if(fromCourse===12&&toCourse===14)
-    return [{a:from,c:{x:480,y:196},c2:{x:560,y:196},b:n}];
+    return [{a:from,c:{x:446,y:214},c2:{x:480,y:192},b:n}];
   if(fromCourse===14&&toCourse===12)
-    return [{a:from,c:{x:560,y:196},c2:{x:480,y:196},b:n}];
+    return [{a:from,c:{x:480,y:192},c2:{x:446,y:214},b:n}];
   if(fromCourse===11&&toCourse===14)
     return [{a:from,c:{x:240,y:240},c2:{x:330,y:240},b:mapNodePos(12)},
-            {a:mapNodePos(12),c:{x:480,y:196},c2:{x:560,y:196},b:n}];
+            {a:mapNodePos(12),c:{x:446,y:214},c2:{x:480,y:192},b:n}];
   if(fromCourse===14&&toCourse===11)
-    return [{a:from,c:{x:560,y:196},c2:{x:480,y:196},b:mapNodePos(12)},
+    return [{a:from,c:{x:480,y:192},c2:{x:446,y:214},b:mapNodePos(12)},
             {a:mapNodePos(12),c:{x:330,y:240},c2:{x:240,y:240},b:n}];
   if(dest&&fromCourse===10&&dest.x===790&&dest.y===206)
     return [{a:from,c:{x:640,y:210},c2:{x:710,y:210},b:n}];
@@ -13215,7 +13202,7 @@ function courseRoadSegments(){
   }else if(selectedStage===2){
     add('crossPrev',11,-30,224,50,230,96,216,150,202);
     if(save.cleared[11]) add(11,12,150,230,240,240,330,240,392,230);
-    if(exitOpen('a',12)) add(12,14,392,230,480,196,560,196,632,194);
+    if(exitOpen('a',12)) add(12,14,392,230,446,232,480,210,516,207);
     if(alleyOpen()) add(12,'up',392,194,390,152,400,128,410,126);
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
