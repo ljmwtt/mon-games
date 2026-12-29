@@ -1797,7 +1797,7 @@ var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var townPortals=[], portalCoolT=0;
 var gateInside=false;
 var gearGateInside=false;
-function gateHiddenEnemy(e){ return courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside; }
+function gateHiddenEnemy(e){ return (courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside)||(courseIdx===14&&!gearGateInside&&e.x>46*TILE); }
 var townSubMap=false, townMapKind='outer', townOuterState=null, townHouseState=null, townAlleyState=null;
 var alleyWhisperT=0, alleyWhisperCool=0;
 var alleyWindowOff=false;
@@ -5982,6 +5982,7 @@ function update(dt){
   if(player&&entrancePhase!==1){
     camLook+=((player.face||1)-camLook)*Math.min(1,dt*2.2);
     var tx=clamp(player.x+player.w/2-VW*(0.5-camLook*0.08),0,LEVEL_W*TILE-VW);
+    if(courseIdx===14&&!gearGateInside) tx=Math.min(tx,Math.max(0,48*TILE-VW));
     cam.x+=(tx-cam.x)*Math.min(1,dt*9);
     var pcY=player.y+player.h/2;
     if(player.onGround||inLakeWater(player)||state!=='play'||camGroundY===null||Math.abs(camGroundY-pcY)>VH)
@@ -9965,7 +9966,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:468,y:212},{x:516,y:189}];                          
+var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:468,y:212},{x:536,y:189}];                          
 var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}];
 var ROAD_ANIM_DEFS={
  '0':{scene:null,origin:{x:58,y:132},dest:1,focus:{x:118,y:150}},
@@ -12827,7 +12828,7 @@ function draw(){
              
   var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(LEVEL_W-1,tx0+18);
   if(courseIdx===13&&!gateInside) tx1=Math.min(tx1,26);
-  if(courseIdx===14&&!gearGateInside) tx1=Math.min(tx1,46);
+  if(courseIdx===14&&!gearGateInside) tx1=Math.min(tx1,44);
                                                                
                                                                
   var ty0=Math.floor(cam.y/TILE)-1, ty1=Math.min(ROWS-1,ty0+11);
