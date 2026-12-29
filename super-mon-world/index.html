@@ -3683,7 +3683,7 @@ function updatePlayer(dt){
   }
   if(state==='play'&&courseIdx===14&&!gearGateInside&&portalCoolT<=0&&p.onGround&&keys.up&&!gearGatePrevUp){
     var gearGateCx=p.x+p.w/2;
-    if(Math.abs(gearGateCx-43.5*TILE)<1.7*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
+    if(Math.abs(gearGateCx-43.5*TILE)<3.2*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
       gearGateInside=true;
       p.x=45.6*TILE-p.w/2; p.y=19*TILE-p.h; p.face=1;
       p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
@@ -3698,7 +3698,7 @@ function updatePlayer(dt){
   }
   if(state==='play'&&courseIdx===14&&gearGateInside&&portalCoolT<=0&&p.onGround&&keys.up&&!gearGatePrevUp){
     var gearGateOutCx=p.x+p.w/2;
-    if(Math.abs(gearGateOutCx-45.6*TILE)<1.7*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
+    if(Math.abs(gearGateOutCx-45.6*TILE)<3.4*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
       gearGateInside=false;
       p.x=43.5*TILE-p.w/2; p.y=19*TILE-p.h; p.face=-1;
       p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
