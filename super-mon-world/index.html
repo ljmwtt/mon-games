@@ -11569,22 +11569,16 @@ function enterAlleyScreenNow(){
 function enterAlleyScreen(){
   if(selectedStage!==2||!alleyOpen()){ sfx('bump'); return; }
   if(mapAlleyScreen) return;
-  if(selectedCourse!==12||mapShiroPos().walking){ enterAlleyScreenNow(); return; }
    
-  var fp=mapShiroPos();
-  mapRift=false; mapStopPos=null;
-  startMapWalk(fp,{x:410,y:126},null,12);
-  if(mapWalk){ mapWalk.thenAlley=true; mapWalk.dur=1500; }
-  else enterAlleyScreenNow();
+   
+  enterAlleyScreenNow();
 }
 function exitAlleyToTownNow(){
-  mapAlleyScreen=false; mapRift=false; mapStopPos=null;
+  mapAlleyScreen=false; mapRift=false; mapStopPos=null; mapWalk=null;
   selectedStage=2; selectedCourse=12;
   mapCam=null; mapCtlCorner=''; mapPlaceSig='';
   sfx('pipe');
    
-  startMapWalk({x:410,y:126},{x:392,y:212},null,12);
-  if(mapWalk) mapWalk.dur=1300;
   if(state==='title') refreshMapOverlay();
 }
 function alleyWalk(dir){
@@ -13410,7 +13404,7 @@ function courseRoadSegments(){
     add('crossPrev',11,-30,224,50,230,96,216,150,202);
     if(save.cleared[11]) add(11,12,150,230,240,240,330,240,392,230);
     if(exitOpen('a',12)) add(12,14,392,230,446,232,480,210,516,207);
-    if(alleyOpen()) add(12,'up',392,194,390,152,400,128,410,126);
+     
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
       if(save.cleared[6]){
