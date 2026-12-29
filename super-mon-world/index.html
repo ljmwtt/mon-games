@@ -2752,7 +2752,7 @@ function buildCourse13(){
   set(79,9,'chimney'); set(79,8,'chimney');
   townPortals=[
     {map:'outer',key:'down',x0:79,x1:80,feet:8,toMap:'house',toX:2.5,toFeet:7},
-    {map:'house',key:'up',x0:2,x1:3.6,feet:7,toMap:'outer',toX:80.6,toFeet:10},
+    {map:'house',key:'up',x0:2,x1:3.6,feet:7,toMap:'outer',toX:79.5,toFeet:8},
     {map:'house',key:'up',x0:14,x1:16,feet:11,toMap:'alley',toX:1.7,toFeet:11},
     {map:'alley',key:'up',x0:0.5,x1:2.2,feet:11,toMap:'house',toX:14.3,toFeet:11}
   ];
@@ -3201,6 +3201,7 @@ function updatePlayer(dt){
   if(p.iceCool>0) p.iceCool-=dt;
   if(entranceFade>0) entranceFade-=dt;
   if(p.invuln>0) p.invuln-=dt;
+  if(p.noBlinkT>0) p.noBlinkT-=dt;
   if(p.starT>0){ p.starT-=dt;
     if(frame%3===0) particles.push({x:p.x+Math.random()*24,y:p.y+Math.random()*p.h,vx:(Math.random()-0.5)*40,vy:-30-Math.random()*40,t:0,life:0.5,color:['#ffd83d','#ff8a65','#7fd4f7','#ec6ba5'][frame%4],size:3});
   }
@@ -3323,7 +3324,7 @@ function updatePlayer(dt){
         switchTownMap(qp.toMap);
         p.x=qp.toX*TILE-p.w/2; p.y=qp.toFeet*TILE-p.h;
         p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
-        p.invuln=Math.max(p.invuln||0,0.8); p.townSwim=false; p.townZone=null;
+        p.invuln=Math.max(p.invuln||0,0.8); p.noBlinkT=0.8; p.townSwim=false; p.townZone=null;
         cam.x=clamp(p.x-VW*0.4,0,Math.max(0,LEVEL_W*TILE-VW));
         cam.y=ROWS*TILE-VH; camGroundY=null;
         portalCoolT=0.8; entranceFade=0; clearInput(); sfx('pipe');
@@ -7411,13 +7412,14 @@ function drawTile(t,tx,ty,sx,sy){
       R(sx+3,sy+8,4,3,'#7a4a16'); R(sx+24,sy+8,4,3,'#7a4a16');
     }
   }else if(t==='chimney'){
-    R(sx+1,sy,30,32,'#8c4a38'); R(sx+1,sy,8,32,'#a85a42'); R(sx+23,sy,8,32,'#6e3828');
+    R(sx-8,sy,48,32,'#8c4a38'); R(sx-8,sy,12,32,'#a85a42'); R(sx+28,sy,12,32,'#6e3828');
     ctx.fillStyle='#5e2f22';
-    ctx.fillRect(sx+1,sy+10,30,3); ctx.fillRect(sx+1,sy+21,30,3);
-    ctx.fillRect(sx+15,sy,3,10); ctx.fillRect(sx+8,sy+13,3,8); ctx.fillRect(sx+22,sy+13,3,8);
+    ctx.fillRect(sx-8,sy+10,48,3); ctx.fillRect(sx-8,sy+21,48,3);
+    ctx.fillRect(sx+6,sy,3,10); ctx.fillRect(sx+22,sy,3,10);
+    ctx.fillRect(sx-1,sy+13,3,8); ctx.fillRect(sx+14,sy+13,3,8); ctx.fillRect(sx+30,sy+13,3,8);
     if(tiles[key(tx,ty-1)]!=='chimney'){
-      R(sx-2,sy-5,36,7,'#b8a88e'); R(sx-2,sy-5,36,2,'#e6d9bc');
-      R(sx+5,sy-4,22,5,'#241a16');
+      R(sx-11,sy-5,54,7,'#b8a88e'); R(sx-11,sy-5,54,2,'#e6d9bc');
+      R(sx-3,sy-4,38,5,'#241a16');
     }
   }else if(t.indexOf('pipe')===0){
                                                                     
@@ -7832,7 +7834,7 @@ function drawProjectiles(){
 
                                                                     
 function drawShiro(p){
-  if(p.invuln>0&&p.starT<=0&&Math.floor(frame/4)%2===0&&state==='play') return;            
+  if(p.invuln>0&&!(p.noBlinkT>0)&&p.starT<=0&&Math.floor(frame/4)%2===0&&state==='play') return;            
   if(p.starT>0&&state==='play'){
     var gx=p.x-cam.x+p.w/2, gy=p.y-cam.y+p.h/2;
     ctx.save();
