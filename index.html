@@ -495,12 +495,22 @@
     });
   }
 
+  /* サーバーが延ばした期限を受け取って保存し直す */
+  function adoptExp(exp){
+    if(!session||!exp||typeof exp!=='number') return;
+    if(session.exp!==exp){
+      session.exp=exp;
+      try{ origSet.call(localStorage,SESSION_KEY,JSON.stringify(session)); }catch(e){}
+    }
+  }
   function flush(){
     if(!session) return;
     if(!Object.keys(pending).length) return;
     var keys=Object.keys(pending); pending={};
     encryptBundle(session.encKey,session.id).then(function(save){
       return api('save',{id:session.id,token:session.token,save:save});
+    }).then(function(data){
+      if(data) adoptExp(data.exp);
     }).catch(function(err){
       keys.forEach(function(k){ pending[k]=1; });
       if(err&&err.code==='invalid-session') handleSessionInvalid();
@@ -531,6 +541,7 @@
   function syncDown(){
     if(!session) return;
     api('fetch',{id:session.id,token:session.token}).then(function(data){
+      adoptExp(data.exp);
       if(!data.save){
         /* ドライブ側にまだ無い: 温存セーブがあれば引き継いで預ける */
         if(SAVE_KEYS.some(function(k){ return rawGet(k); })){
@@ -566,6 +577,19 @@
     return false;
   }
 
+  /* 新規作成だけ: よくあるパスワードは断る(既存アカウントはそのまま) */
+  var COMMON_PW=['12345678','123456789','1234567890','password','password1',
+    'qwerty123','qwertyuiop','11111111','00000000','abcdefgh','abc12345',
+    'iloveyou','letmein1','admin123','football','baseball','sunshine',
+    'princess','dragon123','monkey123','shadow123','master123','superman',
+    'trustno1','starwars','pokemon1','naruto123','asdfghjk','zxcvbnm1',
+    '1q2w3e4r','qazwsxed','p@ssw0rd','passw0rd'];
+  function isCommonPw(pw){
+    var low=pw.toLowerCase();
+    if(COMMON_PW.indexOf(low)>=0) return true;
+    if(/^(.)\1+$/.test(pw)) return true; /* 同じ文字の繰り返し */
+    return false;
+  }
   function loginErrorText(code,en){
     if(code==='id-taken')
       return en?'This ID is already taken.':'このIDは使われています';
@@ -574,13 +598,19 @@
     if(code==='invalid-name')
       return en?'Name must be 1-10 characters.':'名前は1〜10文字です';
     if(code==='weak-password')
-      return en?'Password must be at least 6 characters.':'パスワードは6文字以上です';
+      return en?'Password must be at least 8 characters.':'パスワードは8文字以上です';
+    if(code==='common-password')
+      return en?'That password is too common. Choose another.'
+               :'そのパスワードはよく使われています。別のものにしてください';
+    if(code==='create-limit')
+      return en?'Account creation is closed for today. Please try again tomorrow.'
+               :'今日はアカウントを作成できません。明日またお試しください';
     if(code==='invalid-id')
       return en?'ID must be 3-20 characters: letters, numbers, _ or -.'
                :'IDは英数字と _ - で3〜20文字です';
     if(code==='too-many')
-      return en?'Too many attempts. Please wait a while and try again.'
-               :'試行が多すぎるため一時停止中。しばらく待ってからもう一度';
+      return en?'Too many attempts. Please wait a minute and try again.'
+               :'試行が多すぎます。1分待ってからもう一度';
     if(code==='not-configured')
       return en?'Login is not available yet.':'ログインはまだ使えません';
     if(code==='network')
@@ -686,7 +716,7 @@
       pwLabel.textContent=en?'Password':'パスワード';
       nameInput.placeholder=en?'1-10 characters':'1〜10文字';
       idInput.placeholder=en?'3-20 chars: letters, numbers, _ -':'英数字と _ - で3〜20文字';
-      pwInput.placeholder=en?'At least 6 characters':'6文字以上';
+      pwInput.placeholder=en?'New account: 8+ characters':'新規作成は8文字以上';
       note.textContent=en?'If you forget your password, your save cannot be recovered.'
                          :'パスワードを忘れるとセーブは戻りません';
       loginBtn.textContent=busyMode==='login'?(en?'Signing in…':'ログイン中…')
@@ -729,8 +759,14 @@
       if(!/^[a-z0-9_-]{3,20}$/.test(id)){
         modalErrorCode='invalid-id'; renderModal(); return;
       }
-      if(pw.length<6){
+      if(mode==='create' && pw.length<8){
         modalErrorCode='weak-password'; renderModal(); return;
+      }
+      if(mode==='create' && isCommonPw(pw)){
+        modalErrorCode='common-password'; renderModal(); return;
+      }
+      if(mode!=='create' && pw.length<6){
+        modalErrorCode='invalid-credentials'; renderModal(); return;
       }
       var displayName=nameInput.value.trim();
       if(mode==='create' && (Array.from(displayName).length<1 ||
