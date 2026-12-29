@@ -5687,7 +5687,7 @@ function update(dt){
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
          newlyRoad==='cloud-a'?'<br>ゴールでクリア！2-6坂への道が開いた！':
          newlyRoad==='cloud-b'?'<br>上のゴールでクリア！くうかんのはざまへの道が開いた！':
-         newlyRoad==='town-a'?'<br>ゴールでクリア！3-4への下の道が開いた！':
+         newlyRoad==='town-a'?'<br>ゴールでクリア！3-4への右の道が開いた！':
          newlyRoad==='town-b'?'<br>秘密の出口を見つけた！3-3への上の道が開いた！':
          (courseIdx===13)?'<br>「ぶきみなうらみち」クリア！':
          (courseIdx===12&&secretFound)?'<br>秘密の出口を見つけた！':
@@ -9353,7 +9353,7 @@ function drawHUD(){
 }
 
 var MAP_NODES=[{x:58,y:132},{x:178,y:96},{x:300,y:122},{x:432,y:104}];
-var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:468,y:116},{x:468,y:116}];                          
+var MAP_NODES_3=[{x:150,y:212},{x:392,y:212},{x:472,y:212},{x:472,y:212}];                          
 var MAP_NODES_2=[{x:150,y:150},{x:318,y:182},{x:400,y:150},{x:468,y:214},{x:400,y:150},{x:495,y:150},{x:560,y:182}];
 var ROAD_ANIM_DEFS={
  '0':{scene:null,origin:{x:58,y:132},dest:1,focus:{x:118,y:150}},
@@ -9370,8 +9370,8 @@ var ROAD_ANIM_DEFS={
  '9':{scene:'outside',origin:{x:470,y:38},dest:10,focus:{x:515,y:120}},
  '10':{scene:'outside',origin:{x:560,y:182},dest:null,focus:{x:675,y:200}},
  '11':{scene:null,origin:{x:150,y:212},dest:12,focus:{x:271,y:225}},
- '12a':{scene:null,origin:{x:392,y:212},dest:14,focus:{x:445,y:190}},
- '12b':{scene:null,origin:{x:392,y:212},dest:null,focus:{x:432,y:150}}
+ '12a':{scene:null,origin:{x:392,y:212},dest:14,focus:{x:432,y:212}},
+ '12b':{scene:null,origin:{x:392,y:212},dest:null,focus:{x:414,y:160}}
 };
 function roadAnimIdFor(idx,secret){
   if(idx===4) return secret?'4a':'4b';
@@ -10648,7 +10648,7 @@ function drawTownMap(){
     }else strokeRoadPartial(townSeg,townFrac);
   }
   if(exitOpen('a',12)){
-    var townSegA=[MAP_NODES_3[1].x,MAP_NODES_3[1].y+18,452,248,500,226,MAP_NODES_3[3].x,MAP_NODES_3[3].y+18];
+    var townSegA=[MAP_NODES_3[1].x,MAP_NODES_3[1].y+18,424,238,448,238,MAP_NODES_3[3].x,MAP_NODES_3[3].y+18];
     var townFracA=roadSegFrac('12a',0,1);
     if(townFracA===null){
       ctx.beginPath(); ctx.moveTo(townSegA[0],townSegA[1]);
@@ -10656,8 +10656,8 @@ function drawTownMap(){
       ctx.stroke();
     }else strokeRoadPartial(townSegA,townFracA);
   }
-  if(exitOpen('b',12)){
-    var townSegB=[MAP_NODES_3[1].x,MAP_NODES_3[1].y-18,408,148,430,128,446,120];
+  if(alleyOpen()){
+    var townSegB=[MAP_NODES_3[1].x,MAP_NODES_3[1].y-18,398,152,420,128,434,126];
     var townFracB=roadSegFrac('12b',0,1);
     if(townFracB===null){
       ctx.beginPath(); ctx.moveTo(townSegB[0],townSegB[1]);
@@ -10666,14 +10666,14 @@ function drawTownMap(){
     }else strokeRoadPartial(townSegB,townFracB);
   }
   ctx.setLineDash([]);
-  if(exitOpen('b',12)){
+  if(alleyOpen()){
     ctx.fillStyle='#232b3d';
-    ctx.beginPath(); ctx.moveTo(434,138); ctx.lineTo(434,112);
-    ctx.quadraticCurveTo(446,100,458,112); ctx.lineTo(458,138); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(422,138); ctx.lineTo(422,112);
+    ctx.quadraticCurveTo(434,100,446,112); ctx.lineTo(446,138); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='#3f7d4c'; ctx.lineWidth=2.4;
-    ctx.beginPath(); ctx.moveTo(436,138); ctx.quadraticCurveTo(444,120,438,104); ctx.stroke();
-    circle(440,112,3.4,'#3f7d4c'); circle(452,120,3,'#2e5d3a');
-    circle(446,124,2.2,'#ffd83d');
+    ctx.beginPath(); ctx.moveTo(424,138); ctx.quadraticCurveTo(432,120,426,104); ctx.stroke();
+    circle(428,112,3.4,'#3f7d4c'); circle(440,120,3,'#2e5d3a');
+    circle(434,124,2.2,'#ffd83d');
   }
   MAP_NODES_3.forEach(function(n,ni){
   var i=11+ni;
@@ -11051,12 +11051,22 @@ var mapRift=false;
 var mapAlleyScreen=false;
 var ALLEY_NODE={x:256,y:196};
 function alleyOpen(){ return exitOpen('a',12)||exitOpen('b',12); }
-function enterAlleyScreen(){
-  if(selectedStage!==2||!alleyOpen()){ sfx('bump'); return; }
+function enterAlleyScreenNow(){
   mapRift=false; mapStopPos=null; mapWalk=null; selectedCourse=13;
   mapAlleyScreen=true; mapCam=null; mapCtlCorner=''; mapPlaceSig='';
   sfx('pipe');
   if(state==='title') refreshMapOverlay();
+}
+function enterAlleyScreen(){
+  if(selectedStage!==2||!alleyOpen()){ sfx('bump'); return; }
+  if(mapAlleyScreen) return;
+  if(selectedCourse!==12||mapShiroPos().walking){ enterAlleyScreenNow(); return; }
+   
+  var fp=mapShiroPos();
+  mapRift=false; mapStopPos=null;
+  startMapWalk(fp,{x:434,y:126},null,12);
+  if(mapWalk) mapWalk.thenAlley=true;
+  else enterAlleyScreenNow();
 }
 function startAlleyCourse(){
   if(!alleyOpen()){ sfx('bump'); return; }
@@ -11236,20 +11246,22 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
                                                                  
                                                                 
                                                               
+  if(dest&&fromCourse===12&&toCourse===12&&dest.x===434&&dest.y===126)
+    return [{a:from,c:{x:398,y:152},c2:{x:420,y:128},b:n}];
   if((fromCourse===12&&toCourse===13)||(fromCourse===13&&toCourse===12)){
     if(exitOpen('b',12))
-      return [{a:from,c:{x:408,y:148},c2:{x:442,y:124},b:n}];
-    return [{a:from,c:{x:452,y:248},c2:{x:500,y:226},b:n}];
+      return [{a:from,c:{x:398,y:152},c2:{x:420,y:128},b:n}];
+    return [{a:from,c:{x:424,y:238},c2:{x:448,y:238},b:n}];
   }
   if(fromCourse===12&&toCourse===14)
-    return [{a:from,c:{x:452,y:248},c2:{x:500,y:226},b:n}];
+    return [{a:from,c:{x:424,y:238},c2:{x:448,y:238},b:n}];
   if(fromCourse===14&&toCourse===12)
-    return [{a:from,c:{x:500,y:226},c2:{x:452,y:248},b:n}];
+    return [{a:from,c:{x:448,y:238},c2:{x:424,y:238},b:n}];
   if(fromCourse===11&&toCourse===14)
     return [{a:from,c:{x:240,y:240},c2:{x:330,y:240},b:mapNodePos(12)},
-            {a:mapNodePos(12),c:{x:452,y:248},c2:{x:500,y:226},b:n}];
+            {a:mapNodePos(12),c:{x:424,y:238},c2:{x:448,y:238},b:n}];
   if(fromCourse===14&&toCourse===11)
-    return [{a:from,c:{x:500,y:226},c2:{x:452,y:248},b:mapNodePos(12)},
+    return [{a:from,c:{x:448,y:238},c2:{x:424,y:238},b:mapNodePos(12)},
             {a:mapNodePos(12),c:{x:330,y:240},c2:{x:240,y:240},b:n}];
   if(dest&&fromCourse===10&&dest.x===790&&dest.y===206)
     return [{a:from,c:{x:640,y:210},c2:{x:710,y:210},b:n}];
@@ -11288,6 +11300,10 @@ function mapShiroPos(){
       startMapWalk(nx.from,nx.dest||null,null,nx.fromCourse);
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
+    }
+    if(mapWalk.thenAlley){
+      mapWalk=null; enterAlleyScreenNow();
+      return {x:ALLEY_NODE.x,y:ALLEY_NODE.y,face:1,walking:false};
     }
     var endPos=mapWalk.dest||n; mapWalk=null;
     return {x:endPos.x,y:endPos.y,face:1,walking:false};
@@ -12824,8 +12840,8 @@ function courseRoadSegments(){
   }else if(selectedStage===2){
     add('crossPrev',11,-30,224,50,230,96,216,150,202);
     if(save.cleared[11]) add(11,12,150,230,240,240,330,240,392,230);
-    if(exitOpen('a',12)) add(12,14,392,230,452,248,492,226,468,134);
-    if(exitOpen('b',12)) add(12,'up',392,194,408,148,430,128,446,120);
+    if(exitOpen('a',12)) add(12,14,392,230,424,238,448,238,472,230);
+    if(alleyOpen()) add(12,'up',392,194,398,152,420,128,434,126);
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
       if(save.cleared[6]){
@@ -13229,7 +13245,7 @@ window.SHIRO_GAME={
 <script>
                                   
 (function(){
-var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "ダッシュ長押しで当たると持てるよ。": "Hold dash and touch a shell to carry it.", "はなすと蹴る、上ではなすと上に投げる！": "Release to kick, release with up to throw it up!", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "氷の花を取ると氷の姿！": "An ice flower gives you ice form!", "B／ダッシュ長押しで氷の玉を持てるよ。": "Hold B / dash to carry an ice ball.", "はなすと氷の玉を投げるよ。": "Release to throw the ice ball.", "凍った敵は踏むと滑っていくよ。": "Stomp a frozen enemy to slide it.", "氷の花!": "Ice Flower!", "ほしのかけら!": "Star Shard!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "ゴンドラのうんが": "Gondola Canal", "ゴンドラに乗って運河を渡ろう。": "Ride the gondola across the canal.", "端で待てば、船が近づいてくるよ。": "Wait at the edge and the boat will come to you.", "船は2そう。タイミングを合わせて": "Two boats here. Time your crossing", "島から乗り換えよう。": "and change boats at the island.", "ひさしの上にも道があるよ。": "There is a path over the awnings too.", "高いところに何かあるかも…": "Something may be waiting up high...", "ゴールでクリア！3-3への下の道が開いた！": "Goal clear! The lower road to 3-3 is open!", "秘密の出口を見つけた！3-3への上の道が開いた！": "You found the secret exit! The upper road to 3-3 is open!", "鍵": "Key", "ぶきみなうらみち": "Eerie Backstreet", "しょうろうのてっぺん": "Top of the Bell Tower", "鐘楼をのぼって、てっぺんの鐘を目指そう！": "Climb the bell tower to the great bell!", "ロープのリフトと歯車の足場に乗って進もう。": "Ride the rope lifts and gear platforms.", "時計の針の音が聞こえるよ。": "You can hear the clock hands ticking.", "落ちても下の梁に戻れるよ。": "If you fall, a beam below catches you.", "ゴールでクリア！3-4への下の道が開いた！": "Goal clear! The lower road to 3-4 is open!", "「ぶきみなうらみち」クリア！": "Cleared Eerie Backstreet!", "へ": ""};
+var DICT={"スーパーモンワールド ワールド1-1": "Super Mon World 1-1", "スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "はじめから": "Restart", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "▶ リトライ": "▶ RETRY", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "▶ もう一度あそぶ": "▶ PLAY AGAIN", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "ダッシュ長押しで当たると持てるよ。": "Hold dash and touch a shell to carry it.", "はなすと蹴る、上ではなすと上に投げる！": "Release to kick, release with up to throw it up!", "甲羅で敵を倒すと高得点！": "Beat enemies with shells for big points!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "氷の花を取ると氷の姿！": "An ice flower gives you ice form!", "B／ダッシュ長押しで氷の玉を持てるよ。": "Hold B / dash to carry an ice ball.", "はなすと氷の玉を投げるよ。": "Release to throw the ice ball.", "凍った敵は踏むと滑っていくよ。": "Stomp a frozen enemy to slide it.", "氷の花!": "Ice Flower!", "ほしのかけら!": "Star Shard!", "ワールド 1-1　はじまりのおか": "World 1-1  Beginning Hill", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 前のコースをクリアしよう": "🔒 Clear the previous course first", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "ボスを倒そう！": "Beat the boss!", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "ワールド2へ →": "To World 2 →", "◀ ワールド地図へもどる": "◀ WORLD MAP", "ステージ選択": "Stage Select", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "コース 1-1 〜 1-4": "Courses 1-1 to 1-4", "「おか」": "\"Hill\"", "▶ ステージ": "▶ Stage ", "ステージ": "Stage ", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "コース 2-1": "Course 2-1", "秘密の出口！": "Secret exit!", "秘密の出口を見つけた！": "You found the secret exit!", "秘密の出口 ★": "Secret exit ★", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "雪玉は氷の壁を壊せるよ。": "A snowball can break an ice wall.", "坂の下に何かあるかも…": "Something may hide below the slope...", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "風とつららに気をつけて。": "Watch the wind and icicles.", "雪玉が速くなる！": "The snowballs get faster!", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "風とつららに気をつけて！": "Watch the wind and icicles!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "ゴンドラのうんが": "Gondola Canal", "ゴンドラに乗って運河を渡ろう。": "Ride the gondola across the canal.", "端で待てば、船が近づいてくるよ。": "Wait at the edge and the boat will come to you.", "船は2そう。タイミングを合わせて": "Two boats here. Time your crossing", "島から乗り換えよう。": "and change boats at the island.", "ひさしの上にも道があるよ。": "There is a path over the awnings too.", "高いところに何かあるかも…": "Something may be waiting up high...", "ゴールでクリア！3-3への下の道が開いた！": "Goal clear! The lower road to 3-3 is open!", "秘密の出口を見つけた！3-3への上の道が開いた！": "You found the secret exit! The upper road to 3-3 is open!", "鍵": "Key", "ぶきみなうらみち": "Eerie Backstreet", "しょうろうのてっぺん": "Top of the Bell Tower", "鐘楼をのぼって、てっぺんの鐘を目指そう！": "Climb the bell tower to the great bell!", "ロープのリフトと歯車の足場に乗って進もう。": "Ride the rope lifts and gear platforms.", "時計の針の音が聞こえるよ。": "You can hear the clock hands ticking.", "落ちても下の梁に戻れるよ。": "If you fall, a beam below catches you.", "ゴールでクリア！3-4への右の道が開いた！": "Goal clear! The right road to 3-4 is open!", "「ぶきみなうらみち」クリア！": "Cleared Eerie Backstreet!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
 var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
