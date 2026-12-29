@@ -280,21 +280,28 @@
   .stats { margin-top:14px; font-weight:800; color:#cbd5e1; font-size:15px; line-height:1.7; }
   @media (min-width:900px) {
     .overlay { justify-content:flex-end; align-items:center; padding-right:4vw; }
-    .panel { width:min(540px,46vw); padding:16px 22px; }
+    .panel { width:min(540px,46vw); padding:14px 22px; }
+    .langRow { gap:5px; margin-bottom:4px; }
+    .langSeg button { min-height:34px; padding:4px 13px; font-size:13.5px; white-space:nowrap; }
+    #menuGyroBtn,#sensBtn,#padGyroBtn { min-height:34px; padding:4px 9px; font-size:12px; }
     h1.logo { font-size:46px; }
     .tagline { font-size:14px; }
-    .howto { margin-top:9px; gap:6px; }
-    .howto div { padding:6px 10px; font-size:12px; line-height:1.45; }
-    .segLabel { margin:9px 0 4px; }
-    .weaponSeg button { min-height:38px; padding:5px 12px; font-size:13.5px; }
-    #weaponDesc { margin-top:4px; font-size:12.5px; min-height:17px; }
-    .gearRow { margin-top:4px; }
-    .swatch { width:29px; height:29px; }
-    .seg button { min-height:36px; padding:5px 16px; }
-    .bigBtn { margin-top:11px; min-height:52px; font-size:21px; }
-    #stageRow { margin-top:9px; }
-    .stageBtn { min-height:52px; }
-    .stagePreview { width:56px; height:39px; }
+    .howto { margin-top:7px; gap:5px; }
+    .howto div { padding:4px 9px; font-size:11.5px; line-height:1.38; }
+    .segLabel { margin:6px 0 2px; }
+    .weaponSeg button { min-height:34px; padding:4px 9px; font-size:12.5px; white-space:nowrap; }
+    #weaponDesc { margin-top:3px; font-size:12px; min-height:16px; }
+    .gearRow { margin-top:3px; }
+    .swatch { width:26px; height:26px; }
+    .seg button { min-height:34px; padding:4px 14px; }
+    .bigBtn { margin-top:8px; min-height:48px; font-size:20px; }
+    #stageRow { margin-top:7px; }
+    .stageBtn { min-height:46px; }
+    .stagePreview { width:50px; height:34px; }
+  }
+  @media (min-width:1150px) {
+    .langRow { flex-wrap:nowrap; }
+    .weaponSeg { flex-wrap:nowrap; }
   }
   @media (max-width:560px) {
     .pct { min-width:64px; }
@@ -365,8 +372,12 @@
     .superPanel h3 { font-size:19px; margin:0 0 8px; }
     .superAlly { min-height:42px; margin:6px 0; font-size:15.5px; }
     #superCancel { margin-top:8px; min-height:38px; }
-    #minimapWrap { display:none; }
-    #feed { top:calc(76px + env(safe-area-inset-top,0px)); }
+    #minimapWrap { top:calc(70px + env(safe-area-inset-top,0px)); }
+    #minimap { width:88px; height:61px; border-radius:10px; }
+    #feed { left:calc(106px + env(safe-area-inset-left,0px));
+      top:calc(70px + env(safe-area-inset-top,0px)); font-size:11.5px; }
+    #superBtn { bottom:calc(118px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
+    #stickHint { display:none; }
                                                                     
                                                                              
     @media (min-width:640px) {
@@ -374,7 +385,7 @@
         padding-bottom:calc(6px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))); }
       #menuOverlay .panel { width:min(880px,100%); display:grid; overflow:hidden;
         padding:8px 16px 10px;
-        grid-template-columns:312px 1fr; column-gap:18px; align-items:start;
+        grid-template-columns:312px minmax(0,1fr); column-gap:18px; align-items:start;
         grid-template-areas:
           "lang weaponLabel"
           "logo weapon"
@@ -411,6 +422,30 @@
       #menuOverlay #startBtn { grid-area:start; margin-top:6px; min-height:46px; font-size:20px; }
       #menuOverlay .modeSeg button { min-height:37px; padding:4px 11px; font-size:13.5px; white-space:nowrap; }
     }
+  }
+  @media (max-height:600px) and (min-width:640px) and (max-width:860px) {
+    .overlay { padding-left:8px; padding-right:8px; }
+    #menuOverlay .panel { padding:6px 12px 8px; column-gap:12px;
+      grid-template-columns:248px minmax(0,1fr); }
+    #menuOverlay h1.logo { font-size:26px; }
+    #menuOverlay .tagline { font-size:12px; }
+    #menuOverlay .langSeg button { padding:2px 4px; font-size:10px; }
+    #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn,#menuOverlay #padGyroBtn {
+      padding:2px 3px; font-size:8.5px; }
+    #menuOverlay .modeSeg button { min-height:32px; padding:3px 8px; font-size:12px; }
+    #menuOverlay #modeDesc { font-size:10.5px; line-height:1.3; }
+    #menuOverlay #weaponSeg { flex-wrap:wrap; justify-self:stretch; max-width:100%; min-width:0; }
+    #menuOverlay .weaponSeg button { min-height:27px; padding:2px 5px; font-size:10.5px; }
+    #menuOverlay #weaponDesc { font-size:11px; min-height:14px; }
+    #menuOverlay .gearRow { gap:4px; }
+    #menuOverlay .gearRow .gearName { width:34px; font-size:11px; }
+    #menuOverlay .swatch { width:20px; height:20px; }
+    #menuOverlay #stageLabel { flex-basis:40px; font-size:10.5px; }
+    #menuOverlay .stageBtn { min-height:36px; padding:2px 6px; gap:5px; }
+    #menuOverlay .stagePreview { width:40px; height:26px; }
+    #menuOverlay .stageName { font-size:12.5px; }
+    #menuOverlay .stageDesc { display:none; }
+    #menuOverlay #startBtn { margin-top:3px; min-height:40px; font-size:18px; }
   }
   @media (max-height:680px) and (max-width:639px) {
     .howto { display:none; }
@@ -1003,7 +1038,7 @@ var STAGES=[
       sun:0xfff2d8, hemiSky:0xcfe8ff, hemiGround:0x8a7a5f, cloud:0xffffff,
       wall:["#e8ecf4","#33406e"], crate:["#f2d492","#b45309"],
       block:["#cfd9ec","#0e7490"], cap:0x46527a, spawnCap:0x7d8fb0,
-      outer:0x8b98ab, city:[0x5f7fa8,0x7e9cc2] }
+      outer:0x8b98ab, city:[0x8fadd2,0xb2c9e2] }
   },
   { id:"pier",
     zone:{x:0,z:-15,w:22,d:14},
@@ -1041,7 +1076,7 @@ var STAGES=[
       sun:0xffd9a8, hemiSky:0xffe3c2, hemiGround:0x8a6248, cloud:0xfff1e0,
       wall:["#b8d4d8","#0f766e"], crate:["#e8b06a","#9a3412"],
       block:["#d8c8b0","#b45309"], cap:0x6b4a2f, spawnCap:0x8a6a4a,
-      outer:0xa88a72, city:[0x8a7a9e,0xb08a7a] }
+      outer:0xa88a72, city:[0xac97b8,0xc6a28c] }
   }
 ];
 var stageIdx=0, OBSTACLES=[], RAMPS=[], ZONE=STAGES[0].zone;
@@ -1179,15 +1214,38 @@ function drawSky(pal){
 })();
 
                                        
-var cityMats=[], cloudMat=null, outerMat=null;
+var cityMats=[], cityRoofMats=[], cloudMat=null, outerMat=null;
+function cityTexture(cols,rows,lit){
+  var c=document.createElement("canvas"); c.width=256; c.height=256;
+  var g=c.getContext("2d");
+  g.fillStyle="#f6f9fc"; g.fillRect(0,0,256,256);
+  g.fillStyle="rgba(255,255,255,0.35)"; g.fillRect(0,0,256,26);
+  g.fillStyle="rgba(30,41,72,0.20)"; g.fillRect(0,236,256,20);
+  var cw=256/cols, ch=256/rows;
+  for(var y=0;y<rows;y++) for(var x=0;x<cols;x++){
+    var on=Math.random()<lit;
+    g.fillStyle=on?"#ffe3a1":"#66799c";
+    g.globalAlpha=on?0.95:0.78;
+    g.fillRect(x*cw+cw*0.22,y*ch+ch*0.24,cw*0.56,ch*0.5);
+    g.globalAlpha=0.35; g.fillStyle="#ffffff";
+    g.fillRect(x*cw+cw*0.22,y*ch+ch*0.24,cw*0.56,3);
+    g.globalAlpha=1;
+  }
+  var tex=new THREE.CanvasTexture(c);
+  if("colorSpace" in tex) tex.colorSpace=THREE.SRGBColorSpace;
+  return tex;
+}
 (function(){
-  var cityMat=new THREE.MeshStandardMaterial({color:0x7d94b8,roughness:0.9});
-  var cityMat2=new THREE.MeshStandardMaterial({color:0x9db4d4,roughness:0.9});
-  cityMats=[cityMat,cityMat2];
+  var cityMat=new THREE.MeshStandardMaterial({color:0x7d94b8,roughness:0.9,map:cityTexture(6,10,0.22)});
+  var cityMat2=new THREE.MeshStandardMaterial({color:0x9db4d4,roughness:0.9,map:cityTexture(8,13,0.14)});
+  var roofMat=new THREE.MeshStandardMaterial({color:0x5b6b84,roughness:1});
+  var roofMat2=new THREE.MeshStandardMaterial({color:0x74839c,roughness:1});
+  cityMats=[cityMat,cityMat2]; cityRoofMats=[roofMat,roofMat2];
   for(var i=0;i<46;i++){
     var a=i/46*Math.PI*2+rand(-0.05,0.05), r=rand(125,175);
     var h=rand(10,32), w=rand(10,22);
-    var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w), i%2?cityMat:cityMat2);
+    var side=i%2?cityMat:cityMat2, roof=i%2?roofMat:roofMat2;
+    var b=new THREE.Mesh(new THREE.BoxGeometry(w,h,w), [side,side,roof,roof,side,side]);
     b.position.set(Math.cos(a)*r,h/2-2,Math.sin(a)*r);
     b.rotation.y=rand(0,Math.PI);
     scene.add(b);
@@ -1206,7 +1264,22 @@ var cityMats=[], cloudMat=null, outerMat=null;
     scene.add(cloud);
   }
                           
-  outerMat=new THREE.MeshStandardMaterial({color:0x9aa5b5,roughness:1});
+  var oc=document.createElement("canvas"); oc.width=256; oc.height=256;
+  var og=oc.getContext("2d");
+  og.fillStyle="#e9ebee"; og.fillRect(0,0,256,256);
+  og.fillStyle="rgba(255,255,255,0.30)"; og.fillRect(0,0,128,128); og.fillRect(128,128,128,128);
+  og.strokeStyle="rgba(52,64,92,0.20)"; og.lineWidth=3;
+  og.strokeRect(0,0,256,256);
+  og.beginPath(); og.moveTo(128,0); og.lineTo(128,256);
+  og.moveTo(0,128); og.lineTo(256,128); og.stroke();
+  for(var sp=0;sp<260;sp++){
+    og.fillStyle=Math.random()<0.5?"rgba(52,64,92,0.16)":"rgba(255,255,255,0.28)";
+    og.fillRect(Math.random()*256,Math.random()*256,3,3);
+  }
+  var outerTex=new THREE.CanvasTexture(oc);
+  outerTex.wrapS=outerTex.wrapT=THREE.RepeatWrapping; outerTex.repeat.set(56,56);
+  if("colorSpace" in outerTex) outerTex.colorSpace=THREE.SRGBColorSpace;
+  outerMat=new THREE.MeshStandardMaterial({color:0x9aa5b5,roughness:1,map:outerTex});
   var plaza=new THREE.Mesh(new THREE.CircleGeometry(240,40),outerMat);
   plaza.rotation.x=-Math.PI/2; plaza.position.y=-0.08; plaza.receiveShadow=true;
   scene.add(plaza);
@@ -1341,6 +1414,26 @@ function setZoneVisual(){
   zoneBorderMat.color.setHex(col); zoneBorderMat.emissive.setHex(col);
   zoneBeamMat.color.setHex(col);
 }
+var deckTex=null, deckTexCache={};
+function deckTexture(){
+  if(deckTex) return deckTex;
+  var c=document.createElement("canvas"); c.width=256; c.height=256;
+  var g=c.getContext("2d");
+  g.fillStyle="#e6e9f0"; g.fillRect(0,0,256,256);
+  g.fillStyle="rgba(255,255,255,0.28)"; g.fillRect(0,0,128,128); g.fillRect(128,128,128,128);
+  g.strokeStyle="rgba(16,22,48,0.42)"; g.lineWidth=5; g.strokeRect(3,3,250,250);
+  g.lineWidth=3;
+  g.beginPath(); g.moveTo(128,0); g.lineTo(128,256);
+  g.moveTo(0,128); g.lineTo(256,128); g.stroke();
+  g.fillStyle="rgba(16,22,48,0.5)";
+  [[18,18],[238,18],[18,238],[238,238],[128,18],[128,238],[18,128],[238,128]].forEach(function(pt){
+    g.beginPath(); g.arc(pt[0],pt[1],5,0,Math.PI*2); g.fill();
+  });
+  deckTex=new THREE.CanvasTexture(c);
+  deckTex.wrapS=deckTex.wrapT=THREE.RepeatWrapping;
+  if("colorSpace" in deckTex) deckTex.colorSpace=THREE.SRGBColorSpace;
+  return deckTex;
+}
 function buildArena(){
   var pal=STAGES[stageIdx].palette;
                                                            
@@ -1349,6 +1442,8 @@ function buildArena(){
   sun.color.setHex(pal.sun);
   hemi.color.setHex(pal.hemiSky); hemi.groundColor.setHex(pal.hemiGround);
   cityMats[0].color.setHex(pal.city[0]); cityMats[1].color.setHex(pal.city[1]);
+  cityRoofMats[0].color.setHex(pal.city[0]).multiplyScalar(0.72);
+  cityRoofMats[1].color.setHex(pal.city[1]).multiplyScalar(0.72);
   cloudMat.color.setHex(pal.cloud);
   outerMat.color.setHex(pal.outer);
   drawSky(pal);
@@ -1362,8 +1457,16 @@ function buildArena(){
     m.position.set(o.x,o.h/2,o.z);
     m.castShadow=true; m.receiveShadow=true;
     arenaGroup.add(m);
+    var capKey=Math.max(1,Math.round(o.w/4))+"x"+Math.max(1,Math.round(o.d/4));
+    if(!deckTexCache[capKey]){
+      var cloned=deckTexture().clone();
+      cloned.needsUpdate=true;
+      cloned.repeat.set(Math.max(1,Math.round(o.w/4)),Math.max(1,Math.round(o.d/4)));
+      deckTexCache[capKey]=cloned;
+    }
+    var capTex=deckTexCache[capKey];
     var cap=new THREE.Mesh(new THREE.BoxGeometry(o.w+0.12,0.16,o.d+0.12),
-      new THREE.MeshStandardMaterial({color:o.kind==="spawn"?pal.spawnCap:pal.cap,roughness:0.6}));
+      new THREE.MeshStandardMaterial({color:o.kind==="spawn"?pal.spawnCap:pal.cap,roughness:0.6,map:capTex}));
     cap.position.set(o.x,o.h+0.08,o.z);
     cap.castShadow=true;
     arenaGroup.add(cap);
