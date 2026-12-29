@@ -3285,6 +3285,8 @@ function tileSolidAt(tx,ty){
   if(courseIdx===13&&!gateInside&&tx===26&&ty<11) return true;
   if(courseIdx===14&&!gearGateInside&&tx===46&&ty<19) return true;
   if(courseIdx===14&&gearGateInside&&tx===42&&ty<19) return true;
+  if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) return false;
+  if(courseIdx===14&&gearGateInside&&tx<42&&ty<19) return false;
   var t=get(tx,ty); if(!t) return false;
    
    
