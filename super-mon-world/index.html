@@ -2753,8 +2753,8 @@ function buildCourse13(){
   townPortals=[
     {map:'outer',key:'down',x0:79,x1:80,feet:8,toMap:'house',toX:2.5,toFeet:7},
     {map:'house',key:'up',x0:2,x1:3.6,feet:7,toMap:'outer',toX:79.5,toFeet:8},
-    {map:'house',key:'up',x0:14,x1:16,feet:11,toMap:'alley',toX:1.7,toFeet:11},
-    {map:'alley',key:'up',x0:0.5,x1:2.2,feet:11,toMap:'house',toX:14.3,toFeet:11}
+    {map:'house',key:'up',x0:14,x1:16,feet:11,toMap:'alley',toX:5.7,toFeet:11},
+    {map:'alley',key:'up',x0:4.5,x1:6.2,feet:11,toMap:'house',toX:14.3,toFeet:11}
   ];
   blocks(98,8,'F'); blocks(102,8,'R'); walker(104); blocks(108,7,'==='); coinRow(108,6,3);
   blocks(114,8,'?'); turtle(121); coinRow(112,9,5);
@@ -6972,7 +6972,7 @@ function drawHouseAlleyBackground(){
       }
     }
      
-    var ddx=wx(248.15);
+    var ddx=wx(252.15);
     ctx.fillStyle='#17130f'; ctx.beginPath();
     ctx.moveTo(ddx,floorY); ctx.lineTo(ddx,floorY-58);
     ctx.quadraticCurveTo(ddx+20,floorY-73,ddx+40,floorY-58);
@@ -7090,7 +7090,14 @@ function drawTile(t,tx,ty,sx,sy){
   var th=(courseIdx===4&&tx>=235)?'icecave':theme;
   var bump=bumpAnims[k]?Math.sin((0.25-bumpAnims[k])/0.25*Math.PI)*-7:0;
   sy+=bump;
-  if(townMapKind==='house'&&tx<=16&&(t==='hard'||t==='ground'||t==='dirt')){
+  if(townMapKind==='alley'&&tx===0&&t==='hard'){
+    R(sx,sy,32,32,'#262836');
+    ctx.strokeStyle='#2c2418'; ctx.lineWidth=3; ctx.lineCap='round';
+    ctx.beginPath(); ctx.moveTo(sx+10,sy+32);
+    ctx.quadraticCurveTo(sx+22,sy+16,sx+12,sy); ctx.stroke();
+    circle(sx+16,sy+8,4.4,'#3d5c33'); circle(sx+9,sy+18,3.8,'#2e4a2a');
+    circle(sx+20,sy+24,3.4,'#4a6e3e'); circle(sx+13,sy+29,3,'#6e5a2e');
+  }else if(townMapKind==='house'&&tx<=16&&(t==='hard'||t==='ground'||t==='dirt')){
     drawInteriorTile(t,tx,ty,sx,sy);
   }else if(t==='iceblock'){
     R(sx,sy,32,32,'#9fd4f2'); R(sx+2,sy+2,28,28,'#c4e9fb');
