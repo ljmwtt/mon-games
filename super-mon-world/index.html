@@ -11119,10 +11119,13 @@ function alleyWalk(dir){
   if(fp.walking){ sfx('bump'); return; }
    
    
-  if(dir<0&&Math.hypot(fp.x-ALLEY_ENTRY.x,fp.y-ALLEY_ENTRY.y)<4){
+  if(dir<0){
     mapStopPos={x:-36,y:218};
     startMapWalk(fp,{x:-36,y:218},null,13);
-    if(mapWalk){ mapWalk.dur=750; mapWalk.thenTown=true; }
+    if(mapWalk){
+      mapWalk.dur=Math.max(750,Math.round(Math.hypot(fp.x+36,fp.y-218)*6.5));
+      mapWalk.thenTown=true;
+    }
     else exitAlleyToTownNow();
     return;
   }
@@ -13096,7 +13099,12 @@ if(window.visualViewport)window.visualViewport.addEventListener('resize',fit);
 
                                                       
 resetGame(true);
-showMap(Math.min(save.unlocked-1,5),'saved');
+refreshStageOpen();
+var startStage=0;
+STAGES.forEach(function(st,i){ if(st.open&&stageCourses(i).length) startStage=i; });
+var startList=stageCourses(startStage), startPick=startList[0];
+startList.forEach(function(ci){ if(ci!==13&&!courseLocked(ci)&&courseVisible(ci)) startPick=ci; });
+showMap(startPick,'saved');
 showStageSelect();
 try{ if(!localStorage.getItem(OPENING_KEY)) startOpening(); }catch(_){}
 fit();
