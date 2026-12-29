@@ -1772,7 +1772,7 @@ var LAKE_WHIRLPOOL={x:75.5,y:79.5,r:3.0};
                                                         
 function townWaterY(){ return GROUND_Y*TILE+66; }
 function townWaterZones(){
-  if(courseIdx===11) return [[0,19],[56,58],[77,95],[113,116],[153,196]];
+  if(courseIdx===11) return [[0,19],[55,59],[77,95],[112,117],[153,196]];
   if(courseIdx===12) return [[0,65],[69,214]];
   return [];
 }
@@ -2637,13 +2637,15 @@ function buildCourse12(){
   SIGNS=SIGNS_12;
   ground(0,18);                                         
   ground(19,36,9);                               
-  ground(37,55,8);                                      
-                    ground(58,76,9);
-  blocks(56,9,'==');                                                
+  ground(37,54,8);
+                    ground(59,76,9);
+  blocks(55,9,'====');
+  blocks(55,11,'==');
   ground(77,94);                                               
-  ground(95,112,9);                                                  
-                      ground(116,134,7);                    
-  blocks(113,8,'===');                                              
+  ground(95,111,9);
+                      ground(117,134,7);
+  blocks(112,8,'=====');
+  blocks(112,11,'==');
   ground(135,152,8);
   ground(153,195);
                                
@@ -7702,7 +7704,7 @@ function drawVeniceCanals(){
   }
                                                                 
                                                                  
-  (courseIdx===12?[[21,32,11],[55,64,11],[69,78,11],[111,140,11]]:[[56,57,9],[113,115,8]]).forEach(function(cn,ci){
+  (courseIdx===12?[[21,32,11],[55,64,11],[69,78,11],[111,140,11]]:[[55,58,9],[112,116,8]]).forEach(function(cn,ci){
     var x0=cn[0]*TILE-cam.x, x1=(cn[1]+1)*TILE-cam.x;
     if(x1<-40||x0>VW+40) return;
     var deckY=cn[2]*TILE-cam.y;
@@ -7734,6 +7736,19 @@ function drawVeniceCanals(){
     R(x0-2,deckY-12,x1-x0+4,4,'#f6efe2');
     drawGondola((x0+x1)/2+Math.sin(frame*0.01+ci*2)*6,waterY+22,ci===1?0.9:0.55,false);
   });
+  if(courseIdx===11){
+    [55,112].forEach(function(sx){
+      var px=sx*TILE-cam.x, py=11*TILE-cam.y;
+      if(px<-80||px>VW+80) return;
+      R(px,py,64,12,'#cbb894');
+      R(px,py,64,5,'#e6d9bc');
+      R(px,py,64,2,'#f6efe2');
+      R(px+6,py+8,5,3,'#9a8a6e'); R(px+50,py+8,5,3,'#9a8a6e');
+      ctx.fillStyle='#a89878';
+      ctx.beginPath(); ctx.moveTo(px+4,py+12); ctx.lineTo(px+60,py+12);
+      ctx.lineTo(px+48,py+26); ctx.lineTo(px+16,py+26); ctx.closePath(); ctx.fill();
+    });
+  }
                                                                  
                                                               
                                                                   
