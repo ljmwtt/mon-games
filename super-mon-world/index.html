@@ -998,7 +998,7 @@ var COURSES=[
   {id:'2-6',name:'こおりのさか',theme:'snow',stage:2,w:196,rows:42,groundY:7,check:98,checkY:20,checkSpawn:[98,20],goal:182,goalY:31,mapScene:'cloud',timer:240},
   {id:'2-7',name:'こごえだるま',theme:'snow',stage:2,w:192,groundY:11,check:56,goal:184,timer:360,bossCourse:true},
   {id:'3-1',name:'まちのいりぐち',theme:'town',stage:3,w:196,check:96,checkY:9,checkSpawn:[96,9],goal:182,timer:240},
-  {id:'3-2',name:'ゴンドラのうんが',theme:'town',stage:3,w:214,check:104,checkY:11,checkSpawn:[104,11],goal:198,secret:188,secretY:5,secretBand:true,timer:300}
+  {id:'3-2',name:'ゴンドラのうんが',theme:'town',stage:3,w:219,check:104,checkY:11,checkSpawn:[104,11],goal:203,secret:193,secretY:5,secretBand:true,timer:300}
 ];
                                                                     
                                                                 
@@ -1773,7 +1773,7 @@ var LAKE_WHIRLPOOL={x:75.5,y:79.5,r:3.0};
 function townWaterY(){ return GROUND_Y*TILE+66; }
 function townWaterZones(){
   if(courseIdx===11) return [[0,19],[55,59],[77,95],[112,117],[153,196]];
-  if(courseIdx===12) return [[0,65],[69,214]];
+  if(courseIdx===12) return [[0,65],[69,127],[131,219]];
   return [];
 }
 function townWaterZoneFor(p){
@@ -2685,27 +2685,28 @@ function buildCourse13(){
   ground(33,54);
   ground(65,68,10);
   ground(79,110);
-  ground(141,213);
+  ground(127,130,10);
+  ground(146,218);
   gondolaPlat(24,11,3.5,7,0);
   gondolaPlat(58,11,2.5,6.4,0.6);
   gondolaPlat(72,11,2.5,6.4,0.6+Math.PI);
   gondolaPlat(117,11,5,8.5,0);
-  gondolaPlat(131,11,5,8.5,Math.PI);
+  gondolaPlat(136.5,11,5,8.5,Math.PI);
   blocks(8,8,'?'); walker(14); coinRow(10,9,4); blocks(16,8,'P');
   blocks(38,8,'B?B'); turtle(45); coinRow(40,6,5); blocks(50,8,'H');
   flyer(66,5); spike(67); coinArc(66,7);
   blocks(84,8,'F'); blocks(88,8,'R'); walker(90); blocks(94,7,'==='); coinRow(94,6,3);
   blocks(100,8,'?'); turtle(107); coinRow(98,9,5);
-  blocks(144,8,'?B?'); walker(150); coinRow(146,6,5);
-  blocks(156,8,'H'); spike(161); flyer(158,4); coinRow(154,9,5);
-  blocks(168,8,'P'); turtle(174); blocks(178,7,'==='); coinRow(178,6,3);
-  walker(184); blocks(190,8,'?'); coinRow(192,9,4);
+  blocks(149,8,'?B?'); walker(155); coinRow(151,6,5);
+  blocks(161,8,'H'); spike(166); flyer(163,4); coinRow(159,9,5);
+  blocks(173,8,'P'); turtle(179); blocks(183,7,'==='); coinRow(183,6,3);
+  walker(189); blocks(195,8,'?'); coinRow(197,9,4);
   bigCoins=[
     {x:27*TILE+16,y:7*TILE+16,taken:false},
     {x:66*TILE+16,y:4*TILE+16,taken:false},
     {x:95*TILE+16,y:4*TILE+16,taken:false},
     {x:125*TILE+16,y:8*TILE+16,taken:false},
-    {x:188*TILE+16,y:8*TILE+16,taken:false}
+    {x:193*TILE+16,y:8*TILE+16,taken:false}
   ];
 }
 
@@ -7695,7 +7696,7 @@ function drawVeniceCanals(){
     ctx.save();
     ctx.beginPath();
     var btx0=Math.floor(cam.x/TILE)-1, btx1=btx0+19;
-    var holeZones=courseIdx===12?[[21,33],[55,65],[69,79],[111,141]]:[[55,59],[112,117]];
+    var holeZones=courseIdx===12?[[21,33],[55,65],[69,79],[111,127],[131,146]]:[[55,59],[112,117]];
     for(var btx=btx0;btx<=btx1;btx++){
       var inZ=holeZones.some(function(z){return btx>=z[0]&&btx<z[1];});
       if(inZ) ctx.rect(btx*TILE-cam.x,backY,TILE,backBot-backY);
@@ -7714,7 +7715,7 @@ function drawVeniceCanals(){
   }
                                                                 
                                                                  
-  (courseIdx===12?[[21,32,11],[55,64,11],[69,78,11],[111,140,11]]:[[55,58,9],[112,116,8]]).forEach(function(cn,ci){
+  (courseIdx===12?[[21,32,11],[55,64,11],[69,78,11],[111,126,11],[131,145,11]]:[[55,58,9],[112,116,8]]).forEach(function(cn,ci){
     var x0=cn[0]*TILE-cam.x, x1=(cn[1]+1)*TILE-cam.x;
     if(x1<-40||x0>VW+40) return;
     var deckY=cn[2]*TILE-cam.y;
