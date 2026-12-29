@@ -3284,7 +3284,7 @@ function entityOverlapsTile(e,tx,ty){
 function tileSolidAt(tx,ty){
   if(courseIdx===13&&!gateInside&&tx===26&&ty<11) return true;
   if(courseIdx===14&&!gearGateInside&&tx===46&&ty<19) return true;
-  if(courseIdx===14&&gearGateInside&&tx===44&&ty<19) return true;
+  if(courseIdx===14&&gearGateInside&&tx===42&&ty<19) return true;
   var t=get(tx,ty); if(!t) return false;
    
    
@@ -6002,7 +6002,7 @@ function update(dt){
     camLook+=((player.face||1)-camLook)*Math.min(1,dt*2.2);
     var tx=clamp(player.x+player.w/2-VW*(0.5-camLook*0.08),0,LEVEL_W*TILE-VW);
     if(courseIdx===14&&!gearGateInside) tx=Math.min(tx,Math.max(0,48*TILE-VW));
-    if(courseIdx===14&&gearGateInside) tx=Math.max(tx,40*TILE);
+    if(courseIdx===14&&gearGateInside) tx=Math.max(tx,38*TILE);
     cam.x+=(tx-cam.x)*Math.min(1,dt*9);
     var pcY=player.y+player.h/2;
     if(player.onGround||inLakeWater(player)||state!=='play'||camGroundY===null||Math.abs(camGroundY-pcY)>VH)
@@ -12869,7 +12869,7 @@ function draw(){
     if(courseIdx===10&&(t==='ground'||t==='dirt')&&tx>=90&&tx<178) continue;
      
     if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
-    if(courseIdx===14&&gearGateInside&&tx<44) continue;
+    if(courseIdx===14&&gearGateInside&&tx<42) continue;
     if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
