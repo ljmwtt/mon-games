@@ -7503,11 +7503,6 @@ function drawBellTowerBackground(){
           R(shx+18,wy(15.6),22,30,'#fdf6e8'); R(shx+64,wy(15.6),22,30,'#fdf6e8');
           R(shx+22,wy(15.9),14,22,'#7fb6c9'); R(shx+68,wy(15.9),14,22,'#7fb6c9');
         }
-        R(facX,wy(19),9*TILE,wy(26)-wy(19),'#cbb894');
-        ctx.fillStyle='rgba(120,98,68,0.55)';
-        for(var ffy=wy(19)+18;ffy<wy(26);ffy+=24) ctx.fillRect(facX,ffy,9*TILE,3);
-        for(var ffx=facX+36;ffx<facX+9*TILE;ffx+=72) ctx.fillRect(ffx,wy(19),3,wy(26)-wy(19));
-        R(facX,wy(19),9*TILE,6,'#e9dcbf');
         R(facX-10,wy(7.55),9*TILE+20,16,'#5d3524');
         R(facX-10,wy(7.55),9*TILE+20,5,'#96604a');
         [wx(39.9),wx(46.1)].forEach(function(ewx){
@@ -12875,7 +12870,6 @@ function draw(){
      
     if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
     if(courseIdx===14&&gearGateInside&&tx<44) continue;
-    if(courseIdx===14&&!gearGateInside&&tx>=39&&tx<48&&ty>=20) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
   drawLava();
