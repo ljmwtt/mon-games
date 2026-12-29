@@ -3314,8 +3314,7 @@ function updatePlayer(dt){
     jumpPressed=false; spinPressed=false; runPressed=false;
     var swimHit=moveCollide(p,dt,true);
     if(courseIdx===11||courseIdx===12){
-      var townFloorY=ROWS*TILE-2;
-      if(p.y+p.h>townFloorY){ p.y=townFloorY-p.h; if(p.vy>0)p.vy=0; }
+      if(p.y>ROWS*TILE+40){ p.dead=true; state='dead'; deadT=0.6; stopMusicNotes(); sfx('die'); return; }
       if(p.townZone){
         var zx0=p.townZone[0]*TILE, zx1=p.townZone[1]*TILE-p.w;
         if(p.x<zx0){ p.x=zx0; if(p.vx<0)p.vx=0; }
