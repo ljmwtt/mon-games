@@ -12875,7 +12875,7 @@ function draw(){
     if(courseIdx===10&&(t==='ground'||t==='dirt')&&tx>=90&&tx<178) continue;
      
     if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
-    if(courseIdx===14&&gearGateInside&&tx<42&&ty<19) continue;
+    if(courseIdx===14&&gearGateInside&&tx<42) continue;
     if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
