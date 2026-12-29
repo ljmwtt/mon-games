@@ -2856,7 +2856,7 @@ function buildUndergroundCourse(){
   SIGNS=SIGNS_UNDER;
   ground(0,26); ground(34,62); ground(63,90); ground(105,132); ground(141,159);
   blocks(40,8,'==='); blocks(70,8,'==='); blocks(112,8,'==='); blocks(146,8,'===');
-  movingPlat(28,10,'x',3,5,0,3);
+  blocks(28,10,'=='); blocks(31,10,'==');
   movingPlat(134,10,'x',3.5,5.5,1,3);
   blocks(8,8,'?'); blocks(12,8,'I'); walker(17); coinRow(9,6,4); turtle(22);
   coinRow(23,9,3);
@@ -5720,7 +5720,7 @@ function updatePickups(){
   var p=player;
   coins.forEach(function(c){
     if(c.taken) return;
-    if(courseIdx===13&&gateInside&&c.x<16*TILE) return;
+    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     if(Math.abs(p.x+12-c.x)<24&&Math.abs(p.y+p.h/2-c.y)<30){
       c.taken=true; coinCount++; addScore(100); sfx('coin');
       burst(c.x,c.y,'#ffd83d',6,80); checkCoinLife();
@@ -9297,8 +9297,8 @@ function drawLava(){
 }
 function drawPlatforms(){
   platforms.forEach(function(pl){
-    if(courseIdx===13&&!gateInside&&pl.x>25*TILE) return;
-    if(courseIdx===13&&gateInside&&pl.x<16*TILE) return;
+    if(courseIdx===13&&!gateInside&&pl.baseX>26*TILE) return;
+    if(courseIdx===13&&gateInside&&pl.baseX<=26*TILE) return;
     if(pl.kind==='fall'&&pl.state==='wait') return;
     var shakeX=(pl.kind==='fall'&&pl.state==='sink')?(Math.random()*2.4-1.2):0;
     var x=pl.x-cam.x+shakeX, y=pl.y-cam.y;
@@ -12703,7 +12703,7 @@ function draw(){
   coins.forEach(function(c){
     if(c.taken) return;
     if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
-    if(courseIdx===13&&gateInside&&c.x<16*TILE) return;
+    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y;
     if(x<-30||x>VW+30) return;
     drawCoinShape(x,y+Math.sin(frame*0.08+c.ph)*2,9,c.ph);
@@ -12711,7 +12711,7 @@ function draw(){
   bigCoins.forEach(function(c){
     if(c.taken) return;
     if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
-    if(courseIdx===13&&gateInside&&c.x<16*TILE) return;
+    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y+Math.sin(frame*0.06)*3;
     if(x<-40||x>VW+40) return;
     ctx.globalAlpha=0.35; circle(x,y,20,'#fff59d'); ctx.globalAlpha=1;
