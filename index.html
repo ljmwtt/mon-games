@@ -612,6 +612,9 @@
     if(code==='too-many')
       return en?'Too many attempts. Please wait a minute and try again.'
                :'試行が多すぎます。1分待ってからもう一度';
+    if(code==='server-key')
+      return en?'Sign-in failed (server-key). Please tell the developer.'
+               :'ログインできませんでした（server-key）。開発者に伝えてください';
     if(code==='server-fetch')
       return en?'Sign-in failed (server-fetch). Please tell the developer.'
                :'ログインできませんでした（server-fetch）。開発者に伝えてください';
