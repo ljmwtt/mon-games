@@ -1770,9 +1770,16 @@ var LAKE_WHIRLPOOL={x:75.5,y:79.5,r:3.0};
                                                            
                                                          
                                                         
+var CANAL_GAPS=[[21,33],[55,65],[69,79],[111,141]];
 function inLakeWater(p){
-  if(courseIdx!==7) return false;
   var tx=(p.x+p.w/2)/TILE, ty=(p.y+p.h/2)/TILE;
+  if(courseIdx===12){
+    if(ty<=11.35) return false;
+    for(var gi=0;gi<CANAL_GAPS.length;gi++)
+      if(tx>=CANAL_GAPS[gi][0]&&tx<CANAL_GAPS[gi][1]) return true;
+    return false;
+  }
+  if(courseIdx!==7) return false;
                                                                    
   if(tx>=113&&tx<122&&ty>32&&ty<86) return true;
                                
@@ -2658,6 +2665,7 @@ function buildCourse13(){
   ground(65,68,10);
   ground(79,110);
   ground(141,213);
+  CANAL_GAPS.forEach(function(g){ for(var x=g[0];x<g[1];x++) set(x,13,'hard'); });
   gondolaPlat(24,11,3.5,7,0);
   gondolaPlat(58,11,2.5,6.4,0.6);
   gondolaPlat(72,11,2.5,6.4,0.6+Math.PI);
@@ -3254,7 +3262,7 @@ function updatePlayer(dt){
                                                                    
                                                                 
                                                                 
-    var atSurface=(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
+    var atSurface=(courseIdx===12?p.y<11.8*TILE:(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE)));
     if(jumpPressed||spinPressed){
       if(keys.up&&atSurface) p.vy=-560;                                     
       else if(keys.down) p.vy=Math.min(p.vy,-150);                                                                    
@@ -3265,13 +3273,13 @@ function updatePlayer(dt){
     else if(!(jumpPressed||spinPressed)) p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;                         
                                                                  
                                             
-    if(p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
-    if(p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
-    if(p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
+    if(courseIdx===7&&p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
+    if(courseIdx===7&&p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
+    if(courseIdx===7&&p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
                                                                   
                                                                    
     var pcxT=(p.x+p.w/2)/TILE, pcyT=(p.y+p.h/2)/TILE;
-    if(Math.abs(pcxT-LAKE_BUBBLE_VENT.x)<1.6&&pcyT>LAKE_BUBBLE_VENT.y-11&&pcyT<LAKE_BUBBLE_VENT.y+0.5){
+    if(courseIdx===7&&Math.abs(pcxT-LAKE_BUBBLE_VENT.x)<1.6&&pcyT>LAKE_BUBBLE_VENT.y-11&&pcyT<LAKE_BUBBLE_VENT.y+0.5){
       p.vy-=1250*dt;
       p.vx+=(LAKE_BUBBLE_VENT.x-pcxT)*90*dt;
       if(!keys.jump&&p.vy<-195) p.vy=-195;
@@ -3283,7 +3291,7 @@ function updatePlayer(dt){
                                                                   
     var wdx=pcxT-LAKE_WHIRLPOOL.x, wdy=pcyT-LAKE_WHIRLPOOL.y;
     var wdist=Math.sqrt(wdx*wdx+wdy*wdy);
-    if(wdist>0.25&&wdist<LAKE_WHIRLPOOL.r){
+    if(courseIdx===7&&wdist>0.25&&wdist<LAKE_WHIRLPOOL.r){
       var wfall=1-wdist/LAKE_WHIRLPOOL.r;
       var wtan=620*wfall+180, wpull=150*wfall;
       p.vx+=(-wdy/wdist*wtan-wdx/wdist*wpull)*dt;
@@ -6165,6 +6173,23 @@ function drawLakeBackground(){
       ctx.globalAlpha=1;
     }
   }
+}
+function drawCanalWater(){
+  var top=11*TILE+18-cam.y;
+  if(top>=VH) return;
+  CANAL_GAPS.forEach(function(g){
+    var x1=g[0]*TILE-cam.x, x2=g[1]*TILE-cam.x;
+    if(x2<=0||x1>=VW) return;
+    ctx.fillStyle='rgba(63,157,184,0.38)';
+    ctx.fillRect(x1,top,x2-x1,VH-top);
+    ctx.strokeStyle='rgba(255,255,255,0.85)'; ctx.lineWidth=2.5; ctx.lineCap='round';
+    ctx.beginPath();
+    for(var wx=g[0]*TILE;wx<=g[1]*TILE;wx+=16){
+      var wy=top+Math.sin(frame*0.12+wx*0.05)*2;
+      if(wx===g[0]*TILE) ctx.moveTo(wx-cam.x,wy); else ctx.lineTo(wx-cam.x,wy);
+    }
+    ctx.stroke();
+  });
 }
 function drawLakeWater(){
   var depth=clamp(cam.y/(84*TILE),0,1);
@@ -10505,6 +10530,7 @@ function draw(){
     ctx.globalAlpha=1;
   });
   if(courseIdx===7) drawLakeWater();
+  if(courseIdx===12) drawCanalWater();
   floats.forEach(function(f){
     ctx.font='bold 13px "Hiragino Maru Gothic ProN",sans-serif'; ctx.textAlign='center';
     var fx=clamp(f.x-cam.x,74,VW-74), fy=Math.max(f.y-cam.y,104);
