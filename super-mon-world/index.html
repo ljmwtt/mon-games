@@ -3250,19 +3250,6 @@ function updatePlayer(dt){
     }
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
-  if(state==='play'&&(courseIdx===11||courseIdx===12)&&p.onGround&&keys.down&&
-     (jumpPressed||spinPressed)&&Math.abs(p.y+p.h-GROUND_Y*TILE)<7){
-    var dz=townWaterZoneFor(p);
-    if(dz){
-      p.townSwim=true; p.townZone=dz;
-      p.y=townWaterY()-p.h/2+10; p.vy=60; p.vx=0; p.sx=0; p.sy=8;
-      p.onGround=false; p.crouch=false; p.flying=0; p.spinning=false;
-      jumpPressed=false; spinPressed=false;
-      for(var di=0;di<10;di++) particles.push({x:p.x+12+(Math.random()*20-10),y:townWaterY()+2,
-        vx:(Math.random()-0.5)*60,vy:-40-Math.random()*50,t:0,life:0.5,
-        color:'rgba(196,233,251,0.9)',size:2.6});
-    }
-  }
   var dir=(keys.right?1:0)-(keys.left?1:0);
   p.crouch=keys.down&&p.onGround;
   if(inLakeWater(p)&&state==='play'){
@@ -3287,7 +3274,7 @@ function updatePlayer(dt){
                                                                 
     var atSurface=(courseIdx===11||courseIdx===12)?(p.y+p.h/2<townWaterY()+20):(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
     if(jumpPressed||spinPressed){
-      if(keys.up&&atSurface) p.vy=(courseIdx===11||courseIdx===12)?-720:-560;                                     
+      if(keys.up&&atSurface) p.vy=-560;                                     
       else if(keys.down) p.vy=Math.min(p.vy,-150);                                                                    
       else if(keys.up) p.vy=Math.min(p.vy,-430);                 
       else p.vy=Math.min(p.vy,-320);                                                                         
@@ -3321,7 +3308,7 @@ function updatePlayer(dt){
       p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
       p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     }
-    p.vy=clamp(p.vy,(courseIdx===11||courseIdx===12)?-720:-560,235);
+    p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
