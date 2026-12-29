@@ -2720,12 +2720,14 @@ function buildTownHouseMap(){
   ceilRow(1,15,3);
   ceilRow(1,8,7);
   set(9,8,'hard'); set(10,9,'hard'); set(11,10,'hard');
+  blocks(13,8,'I');
   coinRow(5,6,3); coinRow(12,10,3);
 }
 function buildTownAlleyMap(){
   ground(1,98);
   pillar(0,3,10); pillar(99,3,10);
   blocks(15,10,'H'); blocks(58,10,'H'); blocks(83,10,'H');
+  blocks(8,8,'I'); blocks(55,8,'I'); blocks(97,8,'I');
   coinRow(6,10,4); coinRow(14,9,3);
   coinRow(28,10,4); coinRow(41,10,4);
   coinRow(51,10,4); coinRow(64,10,4);
@@ -3108,8 +3110,8 @@ function hitBlock(tx,ty){
     set(tx,ty,'used'); bumpAnims[k]=0.25; sfx('sprout');
                                                                      
                                                          
-    var kind=t==='qstar'?'star':(t==='qberry'||player.form==='small')?'berry':
-             t==='qice'?'iceflower':'feather';
+    var kind=t==='qstar'?'star':t==='qice'?'iceflower':
+             (t==='qberry'||player.form==='small')?'berry':'feather';
     items.push({kind:kind,x:tx*TILE+4,y:ty*TILE,w:24,h:24,vx:0,vy:0,state:'rise',t:0,dir:1,onGround:false});
   }else if(t==='brick'){
     if(player.form!=='small'&&!player.spinning){
