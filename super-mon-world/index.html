@@ -10657,7 +10657,7 @@ function drawTownMap(){
     }else strokeRoadPartial(townSegA,townFracA);
   }
   if(alleyOpen()){
-    var townSegB=[MAP_NODES_3[1].x,MAP_NODES_3[1].y-18,398,152,420,128,434,126];
+    var townSegB=[MAP_NODES_3[1].x,MAP_NODES_3[1].y-18,390,152,400,128,410,126];
     var townFracB=roadSegFrac('12b',0,1);
     if(townFracB===null){
       ctx.beginPath(); ctx.moveTo(townSegB[0],townSegB[1]);
@@ -10668,12 +10668,12 @@ function drawTownMap(){
   ctx.setLineDash([]);
   if(alleyOpen()){
     ctx.fillStyle='#232b3d';
-    ctx.beginPath(); ctx.moveTo(422,138); ctx.lineTo(422,112);
-    ctx.quadraticCurveTo(434,100,446,112); ctx.lineTo(446,138); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(398,138); ctx.lineTo(398,112);
+    ctx.quadraticCurveTo(410,100,422,112); ctx.lineTo(422,138); ctx.closePath(); ctx.fill();
     ctx.strokeStyle='#3f7d4c'; ctx.lineWidth=2.4;
-    ctx.beginPath(); ctx.moveTo(424,138); ctx.quadraticCurveTo(432,120,426,104); ctx.stroke();
-    circle(428,112,3.4,'#3f7d4c'); circle(440,120,3,'#2e5d3a');
-    circle(434,124,2.2,'#ffd83d');
+    ctx.beginPath(); ctx.moveTo(400,138); ctx.quadraticCurveTo(408,120,402,104); ctx.stroke();
+    circle(404,112,3.4,'#3f7d4c'); circle(416,120,3,'#2e5d3a');
+    circle(410,124,2.2,'#ffd83d');
   }
   MAP_NODES_3.forEach(function(n,ni){
   var i=11+ni;
@@ -10851,10 +10851,10 @@ function drawAlleyMap(){
   var apulse=24+Math.sin(frame*0.14)*2.5;
   ctx.strokeStyle='#ffd83d'; ctx.lineWidth=4;
   ctx.beginPath(); ctx.arc(ALLEY_NODE.x,ALLEY_NODE.y,apulse,0,6.283); ctx.stroke();
-  circle(ALLEY_NODE.x,ALLEY_NODE.y,19,save.cleared[13]?'#ffd83d':'#2e3a52');
+  circle(ALLEY_NODE.x,ALLEY_NODE.y,19,save.cleared[13]?'#ffd83d':'#ffffff');
   ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
   ctx.beginPath(); ctx.arc(ALLEY_NODE.x,ALLEY_NODE.y,19,0,6.283); ctx.stroke();
-  ctx.fillStyle=save.cleared[13]?'#7a4a16':'#ffffff'; ctx.textAlign='center';
+  ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
   ctx.font='bold 12px sans-serif'; ctx.fillText('3-3',ALLEY_NODE.x,ALLEY_NODE.y+4);
   if(save.cleared[13]){
     circle(ALLEY_NODE.x+16,ALLEY_NODE.y-16,8,'#43c465');
@@ -11064,7 +11064,7 @@ function enterAlleyScreen(){
    
   var fp=mapShiroPos();
   mapRift=false; mapStopPos=null;
-  startMapWalk(fp,{x:434,y:126},null,12);
+  startMapWalk(fp,{x:410,y:126},null,12);
   if(mapWalk) mapWalk.thenAlley=true;
   else enterAlleyScreenNow();
 }
@@ -11246,11 +11246,11 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
                                                                  
                                                                 
                                                               
-  if(dest&&fromCourse===12&&toCourse===12&&dest.x===434&&dest.y===126)
-    return [{a:from,c:{x:398,y:152},c2:{x:420,y:128},b:n}];
+  if(dest&&fromCourse===12&&toCourse===12&&dest.x===410&&dest.y===126)
+    return [{a:from,c:{x:390,y:152},c2:{x:400,y:128},b:n}];
   if((fromCourse===12&&toCourse===13)||(fromCourse===13&&toCourse===12)){
     if(exitOpen('b',12))
-      return [{a:from,c:{x:398,y:152},c2:{x:420,y:128},b:n}];
+      return [{a:from,c:{x:390,y:152},c2:{x:400,y:128},b:n}];
     return [{a:from,c:{x:424,y:238},c2:{x:448,y:238},b:n}];
   }
   if(fromCourse===12&&toCourse===14)
@@ -12841,7 +12841,7 @@ function courseRoadSegments(){
     add('crossPrev',11,-30,224,50,230,96,216,150,202);
     if(save.cleared[11]) add(11,12,150,230,240,240,330,240,392,230);
     if(exitOpen('a',12)) add(12,14,392,230,424,238,448,238,472,230);
-    if(alleyOpen()) add(12,'up',392,194,398,152,420,128,434,126);
+    if(alleyOpen()) add(12,'up',392,194,390,152,400,128,410,126);
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
       if(save.cleared[6]){
