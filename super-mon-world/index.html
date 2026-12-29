@@ -2695,11 +2695,12 @@ function buildTownHouseMap(){
   coinRow(5,6,3); coinRow(12,10,3);
 }
 function buildTownAlleyMap(){
-  ground(1,23);
-  pillar(0,3,10); pillar(24,3,10);
+  ground(1,48);
+  pillar(0,3,10); pillar(49,3,10);
   blocks(15,10,'H');
   coinRow(6,10,4); coinRow(14,9,3);
-  walker(12);
+  coinRow(28,10,4); coinRow(41,10,4);
+  walker(12); walker(38);
 }
 function captureTownMapState(){
   return {tiles:tiles,coins:coins,enemies:enemies,items:items,platforms:platforms,
@@ -2725,7 +2726,7 @@ function switchTownMap(toKind){
     tiles={}; coins=[]; enemies=[]; items=[]; platforms=[]; bigCoins=[];
     particles=[]; floats=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
     if(toKind==='house'){ LEVEL_W=17; buildTownHouseMap(); townHouseState=captureTownMapState(); }
-    else{ LEVEL_W=25; buildTownAlleyMap(); townAlleyState=captureTownMapState(); }
+    else{ LEVEL_W=50; buildTownAlleyMap(); townAlleyState=captureTownMapState(); }
   }
   townMapKind=toKind;
   townSubMap=toKind!=='outer';
@@ -3340,7 +3341,7 @@ function updatePlayer(dt){
     if(apcx>=2&&apcx<=10&&apfeet>10&&apfeet<12&&alleyWhisperCool<=0){
       alleyWhisperT=3.6; alleyWhisperCool=14; sfx('whisper');
     }
-    if(apcx<0||apcx>25) alleyWhisperCool=Math.min(alleyWhisperCool,0.5);
+    if(apcx<0||apcx>50) alleyWhisperCool=Math.min(alleyWhisperCool,0.5);
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
   var dir=(keys.right?1:0)-(keys.left?1:0);
@@ -6865,11 +6866,11 @@ function drawHouseAlleyBackground(){
     ctx.globalAlpha=0.22; circle(dx+22,floorY-34,30,'#ffb26b'); ctx.globalAlpha=1;
   }
    
-  var ax0=wx(248), ax1=wx(273);
+  var ax0=wx(248), ax1=wx(298);
   if(townMapKind==='alley'&&ax1>0&&ax0<VW){
     R(ax0,0,ax1-ax0,floorY,'#262836');
      
-    var sil=[[248,52,'#1d1f2c'],[253.5,86,'#222433'],[259,64,'#1a1c28'],[264.5,96,'#20222f'],[269,58,'#1d1f2c']];
+    var sil=[[248,52,'#1d1f2c'],[253.5,86,'#222433'],[259,64,'#1a1c28'],[264.5,96,'#20222f'],[269,58,'#1d1f2c'],[274,72,'#212331'],[279.5,54,'#1a1c28'],[285,88,'#20222f'],[290.5,62,'#1d1f2c'],[294,76,'#222433']];
     sil.forEach(function(b){
       R(wx(b[0]),floorY-150-b[1],5.5*TILE,150+b[1],b[2]);
       ctx.fillStyle=b[2]; ctx.beginPath();
@@ -6885,7 +6886,7 @@ function drawHouseAlleyBackground(){
       ctx.beginPath(); ctx.moveTo(rx,floorY-196); ctx.lineTo(rx,floorY); ctx.stroke();
     }
      
-    var wins=[[250,4.6,1],[252.2,6.2,0],[255.4,5.2,1],[258,7.4,0],[260.6,4.8,0],[263,6.4,1],[265.6,5.4,0],[268,7.2,1]];
+    var wins=[[250,4.6,1],[252.2,6.2,0],[255.4,5.2,1],[258,7.4,0],[260.6,4.8,0],[263,6.4,1],[265.6,5.4,0],[268,7.2,1],[271,5.6,0],[274.2,6.8,1],[277,5.0,0],[279.8,7.4,1],[282.6,5.4,1],[285.4,6.6,0],[288.2,4.9,0],[291,7.1,1],[293.8,5.7,0],[296.2,6.7,1]];
     wins.forEach(function(w){
       R(wx(w[0]),wy(w[1]),17,24,'#12141e');
       R(wx(w[0])+2,wy(w[1])+2,13,20,w[2]?'#e8a94e':'#1c2738');
@@ -6893,7 +6894,7 @@ function drawHouseAlleyBackground(){
       R(wx(w[0])+7,wy(w[1])+2,2,20,'#12141e');
     });
      
-    var ivy=[[249.6,0],[256.8,1],[262.4,2],[267.8,3],[271.2,4]];
+    var ivy=[[249.6,0],[256.8,1],[262.4,2],[267.8,3],[271.2,4],[276.4,5],[282.8,6],[288.6,7],[294.8,8]];
     ivy.forEach(function(iv){
       var baseX=wx(iv[0]), topY=floorY-206-(iv[1]%3)*16;
       ctx.strokeStyle='#2c2418'; ctx.lineWidth=4; ctx.lineCap='round';
@@ -6920,7 +6921,7 @@ function drawHouseAlleyBackground(){
       }
     });
      
-    [[250.2,5.0,256.4,5.5],[258.6,4.4,265.2,4.9]].forEach(function(ln,li){
+    [[250.2,5.0,256.4,5.5],[258.6,4.4,265.2,4.9],[268.4,5.2,275.2,4.7],[278.6,4.5,285.4,5.1],[288.8,5.3,295.4,4.8]].forEach(function(ln,li){
       var xA=wx(ln[0]),yA=wy(ln[1]),xB=wx(ln[2]),yB=wy(ln[3]);
       ctx.strokeStyle='rgba(200,205,220,0.5)'; ctx.lineWidth=1.6;
       ctx.beginPath(); ctx.moveTo(xA,yA); ctx.quadraticCurveTo((xA+xB)/2,Math.max(yA,yB)+15,xB,yB); ctx.stroke();
@@ -6932,7 +6933,7 @@ function drawHouseAlleyBackground(){
       }
     });
      
-    [253,266].forEach(function(lx2){
+    [253,266,279,292].forEach(function(lx2){
       var lxp=wx(lx2);
       ctx.globalAlpha=0.16; circle(lxp,floorY-104,58,'#ffb26b'); ctx.globalAlpha=1;
       ctx.globalAlpha=0.28; circle(lxp,floorY-104,30,'#ffcf8a'); ctx.globalAlpha=1;
@@ -6990,6 +6991,21 @@ function drawHouseAlleyBackground(){
     ctx.beginPath(); ctx.ellipse(wx(259),floorY-2,40,5,0,0,6.283); ctx.fill();
     ctx.strokeStyle='rgba(255,207,138,0.65)'; ctx.lineWidth=2;
     ctx.beginPath(); ctx.moveTo(wx(259)-18,floorY-3); ctx.lineTo(wx(259)+8,floorY-3); ctx.stroke();
+     
+    R(wx(276.4),floorY-26,26,26,'#4a3a26'); R(wx(276.4),floorY-26,26,5,'#5e4a30');
+    ctx.strokeStyle='#2e2114'; ctx.lineWidth=2; ctx.strokeRect(wx(276.4)+1,floorY-25,24,24);
+    R(wx(276.75),floorY-48,22,22,'#42321f'); R(wx(276.75),floorY-48,22,4,'#544026');
+    ctx.strokeRect(wx(276.75)+1,floorY-47,20,20);
+    R(wx(283.6),floorY-32,22,32,'#3d3a4a'); R(wx(283.6),floorY-32,22,5,'#55506a'); R(wx(283.6),floorY-16,22,4,'#26242f');
+    R(wx(284.35),floorY-30,20,30,'#353240'); R(wx(284.35),floorY-30,20,5,'#4c475e');
+    ctx.fillStyle='rgba(90,130,170,0.5)';
+    ctx.beginPath(); ctx.ellipse(wx(281),floorY-2,44,5,0,0,6.283); ctx.fill();
+    ctx.strokeStyle='rgba(255,207,138,0.6)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(wx(281)-20,floorY-3); ctx.lineTo(wx(281)+10,floorY-3); ctx.stroke();
+    R(wx(290.6),floorY-24,24,24,'#4a3a26'); R(wx(290.6),floorY-24,24,5,'#5e4a30');
+    ctx.strokeStyle='#2e2114'; ctx.strokeRect(wx(290.6)+1,floorY-23,22,22);
+    ctx.fillStyle='rgba(90,130,170,0.45)';
+    ctx.beginPath(); ctx.ellipse(wx(294.6),floorY-2,36,4.6,0,0,6.283); ctx.fill();
   }
 }
 function drawTownHouseExtras(){
@@ -7022,7 +7038,7 @@ function drawTownHouseExtras(){
    
   if(alleyWhisperT>0&&player&&townMapKind==='alley'){
     var wpcx=(player.x+player.w/2)/TILE;
-    if(wpcx>=0&&wpcx<=25){
+    if(wpcx>=0&&wpcx<=50){
       var wFade=Math.min(1,alleyWhisperT/0.8,(3.6-alleyWhisperT)/0.5);
       var wText=openingEn()?'…whisper… whisper…':'……ヒソヒソ……';
       ctx.save();
@@ -7090,7 +7106,7 @@ function drawTile(t,tx,ty,sx,sy){
   var th=(courseIdx===4&&tx>=235)?'icecave':theme;
   var bump=bumpAnims[k]?Math.sin((0.25-bumpAnims[k])/0.25*Math.PI)*-7:0;
   sy+=bump;
-  if(townMapKind==='alley'&&tx===0&&t==='hard'){
+  if(townMapKind==='alley'&&(tx===0||tx===49)&&t==='hard'){
     R(sx,sy,32,32,'#262836');
     ctx.strokeStyle='#2c2418'; ctx.lineWidth=3; ctx.lineCap='round';
     ctx.beginPath(); ctx.moveTo(sx+10,sy+32);
