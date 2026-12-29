@@ -11351,20 +11351,6 @@ function drawAlleyMap(){
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
   }
   var sn=mapShiroPos();
-   
-  if(!save.alleyCoin&&sn.x>ALLEY_RIGHT.x-24){
-    save.alleyCoin=1; persistSave(); sfx('coin');
-  }
-  if(!save.alleyCoin){
-    var coinSquash=Math.abs(Math.sin(frame*0.09));
-    var coinY=ALLEY_RIGHT.y-34+Math.sin(frame*0.07)*3;
-    ctx.globalAlpha=0.25; circle(ALLEY_RIGHT.x,coinY,20,'#ffd83d'); ctx.globalAlpha=1;
-    ctx.fillStyle='#ffd83d';
-    ctx.beginPath(); ctx.ellipse(ALLEY_RIGHT.x,coinY,11*coinSquash+2.5,14,0,0,6.283); ctx.fill();
-    ctx.strokeStyle='#c98a12'; ctx.lineWidth=2.4; ctx.stroke();
-    ctx.fillStyle='#fff3bf';
-    ctx.beginPath(); ctx.ellipse(ALLEY_RIGHT.x,coinY,5.5*coinSquash+1.2,9,0,0,6.283); ctx.fill();
-  }
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
@@ -11568,10 +11554,17 @@ function enterAlleyScreenNow(){
 }
 function enterAlleyScreen(){
   if(selectedStage!==2||!alleyOpen()){ sfx('bump'); return; }
-  if(mapAlleyScreen) return;
+  if(mapAlleyScreen||mapShiroPos().walking) return;
    
    
-  enterAlleyScreenNow();
+   
+  var fp=mapShiroPos();
+  if(Math.hypot(fp.x-392,fp.y-212)>4) fp={x:392,y:212};
+  selectedCourse=12; mapRift=false; mapStopPos=null;
+  startMapWalk(fp,{x:410,y:126},null,12);
+  if(mapWalk){ mapWalk.dur=1300; mapWalk.thenAlley=true; }
+  else enterAlleyScreenNow();
+  if(state==='title') refreshMapOverlay();
 }
 function exitAlleyToTownNow(){
   mapAlleyScreen=false; mapRift=false; mapStopPos=null; mapWalk=null;
@@ -11579,6 +11572,9 @@ function exitAlleyToTownNow(){
   mapCam=null; mapCtlCorner=''; mapPlaceSig='';
   sfx('pipe');
    
+   
+  startMapWalk({x:410,y:126},{x:392,y:212},null,12);
+  if(mapWalk) mapWalk.dur=1300;
   if(state==='title') refreshMapOverlay();
 }
 function alleyWalk(dir){
