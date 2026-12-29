@@ -1020,6 +1020,7 @@ var STAGES=[
 ];
 var selectedStage=0;
 var courseIdx=0, selectedCourse=0, theme='hill';
+function ceilFree25(x,w){return courseIdx===8&&x+w>163*TILE&&x<191*TILE;}
 var platforms=[], platT=0, lavaPits=[];
 var boss=null, projectiles=[], shockwaves=[], bossSnowballs=[], iceBalls=[];
                                                                     
@@ -3620,7 +3621,9 @@ function updatePlayer(dt){
   p.x=clamp(p.x,0,LEVEL_W*TILE-p.w);
                                                                       
                                                                   
-  if(p.y<-400){p.y=-400;if(p.vy<0){p.vy=0;p.sy=0;}
+  if(ceilFree25(p.x,p.w)&&p.y<-400)p.aboveCeil=true;
+  if(p.y>=-400)p.aboveCeil=false;
+  if(p.y<-400&&!ceilFree25(p.x,p.w)&&!p.aboveCeil){p.y=-400;if(p.vy<0){p.vy=0;p.sy=0;}
                                                                          
                                                
     if(p.flying===1&&back){p.sy=0;p.vy=0;p.phase=1;p.budget=Math.min(p.budget,-16);p.ceilingStick=true;}
@@ -5276,13 +5279,14 @@ function update(dt){
     if(state==='play'&&player.onGround&&Math.abs(player.vx)<12&&(keys.up||keys.down)&&!(keys.up&&keys.down))
       camLookT+=dt; else camLookT=0;
     var lookOff=camLookT>0.35?(keys.up?-64:64):0;
-    var ty=clamp(anchorY-VH*0.58+lookOff,-700,ROWS*TILE-VH);
+    var camMinY=(ceilFree25(player.x,player.w)||player.aboveCeil)?-100000:-700;
+    var ty=clamp(anchorY-VH*0.58+lookOff,camMinY,ROWS*TILE-VH);
     if(courseIdx===10&&player.x>135*TILE) ty=Math.min(ty,-150);                                                           
     if(player.onGround||player.flying||inLakeWater(player)||state!=='play')
       cam.y+=(ty-cam.y)*Math.min(1,dt*(player.flying?9:6));
     if(player.y-cam.y<18) cam.y=player.y-18;
     if(player.y+player.h-cam.y>VH-32) cam.y=player.y+player.h-(VH-32);
-    cam.y=clamp(cam.y,-700,ROWS*TILE-VH);
+    cam.y=clamp(cam.y,camMinY,ROWS*TILE-VH);
   }
   if(shake>0) shake-=dt;
 }
