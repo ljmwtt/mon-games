@@ -7309,9 +7309,30 @@ function drawTownHouseExtras(){
           circle(ivlx+((ivl%2)?7:-7),ivly-5,4.6,(ivl%2)?'#4a6e3e':'#2e4a2a');
         }
          
+        ctx.fillStyle='#e8e0c0'; ctx.strokeStyle='#4a3a20'; ctx.lineWidth=1.4;
+        for(var ivs=1;ivs<=7;ivs++){
+          var ivst=ivs/8;
+          var ivsx=(1-ivst)*(1-ivst)*ivx+2*(1-ivst)*ivst*ivyMidX+ivst*ivst*ivyHandSx;
+          var ivsy=(1-ivst)*(1-ivst)*ivyTop+2*(1-ivst)*ivst*ivyMidY+ivst*ivst*ivyHandSy;
+          var ivsDir=(ivs%2)?-1:1;
+          ctx.beginPath();
+          ctx.moveTo(ivsx-4,ivsy+3);
+          ctx.lineTo(ivsx+ivsDir*3,ivsy-13);
+          ctx.lineTo(ivsx+5,ivsy+3);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+         
         var ivyDir=ivyHandSx>=ivx?1:-1;
         var ivyClose=ivy2.mode==='hold'?0.45:1;
         circle(ivyHandSx,ivyHandSy,11,'#35542e');
+        ctx.fillStyle='#e8e0c0'; ctx.strokeStyle='#4a3a20'; ctx.lineWidth=1.4;
+        for(var ivhs=-1;ivhs<=1;ivhs++){
+          ctx.beginPath();
+          ctx.moveTo(ivyHandSx+ivhs*7-4,ivyHandSy-7);
+          ctx.lineTo(ivyHandSx+ivhs*8,ivyHandSy-20);
+          ctx.lineTo(ivyHandSx+ivhs*7+4,ivyHandSy-7);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
         ctx.strokeStyle='#2e4a26'; ctx.lineWidth=5; ctx.lineCap='round';
         for(var ivf=-1;ivf<=1;ivf++){
           ctx.beginPath(); ctx.moveTo(ivyHandSx+ivyDir*6,ivyHandSy+ivf*7);
@@ -7335,6 +7356,23 @@ function drawTownHouseExtras(){
           ivyTop+Math.sin(ivma)*ivmr*0.82+(ivyGone?7:0),
           9-((ivm*7)%4),
           ivyGone?((ivm%3)?'#5c4e2c':'#6e5a2e'):((ivm%3)?'#2e4a2a':'#3d5c33'));
+      }
+       
+       
+      if(!ivyGone){
+        ctx.fillStyle='#e8e0c0'; ctx.strokeStyle='#4a3a20'; ctx.lineWidth=1.6;
+        for(var ivsp=0;ivsp<12;ivsp++){
+          var ivsa=ivsp/12*6.283-1.5708;
+          var ivsLen=(Math.sin(ivsa)<-0.5)?21:15;
+          var ivsbx=ivx+Math.cos(ivsa)*19, ivsby=ivyTop+Math.sin(ivsa)*16;
+          var ivstx=ivx+Math.cos(ivsa)*(19+ivsLen), ivsty=ivyTop+Math.sin(ivsa)*(16+ivsLen);
+          var ivspx=-Math.sin(ivsa)*5, ivspy=Math.cos(ivsa)*5;
+          ctx.beginPath();
+          ctx.moveTo(ivsbx+ivspx,ivsby+ivspy);
+          ctx.lineTo(ivstx,ivsty);
+          ctx.lineTo(ivsbx-ivspx,ivsby-ivspy);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
       }
       circle(ivx+ivyShake,ivyTop+(ivyGone?6:0),17,ivyGone?'#4a3e24':'#243d20');
       if(ivyGone){
