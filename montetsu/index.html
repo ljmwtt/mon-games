@@ -12,7 +12,7 @@
   html,body{height:100%}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Hiragino Sans",sans-serif;background:#7ec8e8;color:#263238;overflow:hidden}
   button{font-family:inherit;cursor:pointer}
-  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#173a5e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:30}
+  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#173a5e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:50}
   #band a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em;font-size:16px;white-space:nowrap}
   #band .gname .en{font-size:11px;opacity:.75;letter-spacing:.18em;margin-left:6px}
@@ -73,9 +73,9 @@
   .cardBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7e57c2}
   .cardBtn:disabled{opacity:.45;box-shadow:none}
              
-  .overlay{position:fixed;inset:0;background:rgba(10,35,60,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay{position:fixed;inset:0;background:rgba(10,35,60,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:56px 16px 12px}
   .overlay.open{display:flex}
-  .sheet{background:#fffdf4;border-radius:22px;border:3px solid #f2b705;width:min(94vw,430px);max-height:88dvh;overflow:auto;padding:18px;box-shadow:0 18px 44px rgba(0,30,60,.5)}
+  .sheet{background:#fffdf4;border-radius:22px;border:3px solid #f2b705;width:min(94vw,430px);max-height:min(88dvh,calc(100dvh - 72px));overflow:auto;padding:18px;box-shadow:0 18px 44px rgba(0,30,60,.5)}
   .sheet h2{margin:0 0 4px;font-size:22px;color:#173a5e}
   .sheet .lead{font-weight:800;color:#546e7a;margin:0 0 12px;line-height:1.55;font-size:14px}
   .prop{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #e0d9c0;border-radius:14px;padding:9px 11px;margin-bottom:8px}
@@ -85,6 +85,7 @@
   .prop .pd b{color:#2e7d32}
   .buyBtn{flex:0 0 auto;border:0;border-radius:12px;background:linear-gradient(180deg,#66bb6a,#2e7d32);color:#fff;font-weight:900;font-size:14px;padding:10px 13px;box-shadow:0 3px 0 #1b5e20;white-space:nowrap}
   .buyBtn:disabled{background:#cfd8dc;box-shadow:none;color:#78909c}
+  .stationGrid{display:block}
   .ownedTag{flex:0 0 auto;font-weight:900;font-size:12px;padding:6px 9px;border-radius:999px;color:#fff;white-space:nowrap}
   .sheet .bigBtn{position:sticky;bottom:0;z-index:2;box-shadow:0 4px 0 #bf360c,0 -8px 18px rgba(255,253,244,.95)}
   .bigBtn{display:block;width:100%;min-height:54px;border:0;border-radius:16px;background:linear-gradient(180deg,#ff7043,#e64a19);color:#fff;font-size:18px;font-weight:900;box-shadow:0 4px 0 #bf360c;margin-top:10px}
@@ -117,14 +118,17 @@
     #panel>*{flex:none}
     #msg{min-height:64px;max-height:88px;font-size:14px}
     #panelHint{display:block}
-    .sheet{padding:12px 16px;width:min(94vw,560px)}
+    .sheet{padding:10px 16px;width:min(94vw,560px)}
     .sheet h2{font-size:19px}
     table.settle{font-size:13px}
-    table.settle td,table.settle th{padding:4px 6px}
-    .sheet .lead{font-size:12px;margin-bottom:8px}
-    .prop{padding:6px 10px;margin-bottom:6px}
+    table.settle td,table.settle th{padding:2px 6px}
+    .sheet h2{margin-bottom:2px}
+    .sheet .lead{font-size:12px;margin-bottom:5px}
+    .prop{padding:5px 10px;margin-bottom:5px}
+    .stationGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+    .stationGrid .prop{margin-bottom:0}
     .buyBtn{padding:8px 11px}
-    .bigBtn{min-height:46px;margin-top:8px}
+    .bigBtn{min-height:42px;margin-top:7px}
     .ghostBtn{min-height:40px;margin-top:6px}
     #controls{flex-wrap:wrap}
     #rollBtn{flex:1 1 100%;order:3}
@@ -135,7 +139,8 @@
     #title .logo{font-size:54px}
     #title .tag{font-size:14px}
     .titleCard{max-height:100%;overflow:auto;padding:12px}
-    .howto{font-size:12px;line-height:1.6}
+    .howto{font-size:11.5px;line-height:1.5;margin-top:8px}
+    .titleCard{padding:10px 12px}
     .yearBtn{min-height:44px}
   }
   @media (max-width:400px){
@@ -196,7 +201,7 @@
     </div>
     <button class="bigBtn" id="startBtn">🚂 スタート</button>
     <button class="ghostBtn" id="continueBtn" hidden>つづきから</button>
-    <p class="howto" id="howtoText">🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。</p>
+    <p class="howto" id="howtoText">🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。</p>
   </div>
 </div>
 
@@ -309,8 +314,8 @@ const T={
    else{s='¥'+(a*10000).toLocaleString();}
    return (v<0?'−':'')+s;},
  manShort:v=>{if(lang!=='ja'){const a=Math.abs(v),m=a/100;
-   const t=m>=100?String(Math.round(m)):String(Math.round(m*10)/10);
-   return (v<0?'−':'')+'¥'+t+'M';}
+   const t=m>=1000?String(Math.round(m/10)/100):m>=100?String(Math.round(m)):String(Math.round(m*10)/10);
+   return (v<0?'−':'')+'¥'+t+(m>=1000?'B':'M');}
    const a=Math.abs(v);let t;
    if(a>=10000){t=(a/10000).toFixed(a%10000?2:0).replace(/0+$/,'').replace(/\.$/,'')+'億';}
    else t=a.toLocaleString()+'万';
@@ -339,6 +344,7 @@ function dist(a,b){return distMap(a)[b];}
                                                
 let G=null;
 function newGame(years){
+  cardMode=null;
   G={years,monthIdx:0,turn:0,dest:null,destBonus:0,god:-1,over:false,
      players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0,resumeTurn:0};
   pickDest('tokyo',true);
@@ -355,9 +361,11 @@ function pickDest(fromId,first){
 }
 
                                                
-let AC=null,soundOn=true;
+let AC=null,soundOn=true,audioReady=false;
+addEventListener('pointerdown',()=>{audioReady=true;if(AC&&AC.state==='suspended')AC.resume();});
+addEventListener('keydown',()=>{audioReady=true;if(AC&&AC.state==='suspended')AC.resume();});
 function beep(f,t=0.12,type='square',vol=0.06,when=0){
-  if(!soundOn)return;
+  if(!soundOn||!audioReady)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
     const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+when;
     o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);
@@ -390,20 +398,36 @@ const $=id=>document.getElementById(id);
 const canvas=$('map'),ctx=canvas.getContext('2d');
 let fast=false,overview=false,speedMul=1;
 const sleep=ms=>new Promise(r=>setTimeout(r,(fast?ms*0.45:ms)*speedMul));
-function msg(text,color){
-  $('msgText').textContent=text;
+let lastMsg=null;
+function msg(make,color){
+  const cur=lang;let ja,en;
+  lang='ja';ja=make('ja');lang='en';en=make('en');lang=cur;
+  lastMsg={ja,en,color};showMsg();
+}
+function showMsg(){
+  if(!lastMsg)return;
+  $('msgText').textContent=lang==='ja'?lastMsg.ja:lastMsg.en;
   let dot=$('msg').querySelector('.who');
-  if(color){if(!dot){dot=document.createElement('span');dot.className='who';$('msg').prepend(dot);}
-    dot.style.background=color;dot.style.display='';}
+  if(lastMsg.color){if(!dot){dot=document.createElement('span');dot.className='who';$('msg').prepend(dot);}
+    dot.style.background=lastMsg.color;dot.style.display='';}
   else if(dot)dot.style.display='none';
 }
-let bannerTimer=null;
-function banner(main,sub,ms=1700){
-  const b=$('banner');b.innerHTML='';
-  b.append(document.createTextNode(main));
-  if(sub){const s=document.createElement('span');s.className='sub';s.textContent=sub;b.append(s);}
-  b.classList.add('show');
+let bannerTimer=null,lastBanner=null;
+function banner(makeMain,makeSub,ms=1700){
+  const cur=lang;let jaMain,enMain,jaSub,enSub;
+  lang='ja';jaMain=makeMain('ja');jaSub=makeSub?makeSub('ja'):null;
+  lang='en';enMain=makeMain('en');enSub=makeSub?makeSub('en'):null;
+  lang=cur;
+  lastBanner={jaMain,enMain,jaSub,enSub};showBanner();
+  const b=$('banner');b.classList.add('show');
   clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),fast?ms*0.6:ms);
+}
+function showBanner(){
+  if(!lastBanner)return;
+  const b=$('banner');b.innerHTML='';
+  b.append(document.createTextNode(lang==='ja'?lastBanner.jaMain:lastBanner.enMain));
+  const sub=lang==='ja'?lastBanner.jaSub:lastBanner.enSub;
+  if(sub){const s=document.createElement('span');s.className='sub';s.textContent=sub;b.append(s);}
 }
 function renderHUD(){
   if(!G)return;
@@ -535,7 +559,7 @@ function draw(now){
   for(const id of ORDER){
     const s=ST[id],[sx,sy]=toScreen(s.x,s.y);
     if(sx<-60||sx>w+60||sy<-60||sy>h+60)continue;
-    const r=Math.max(6,9*cam.zoom);
+    const r=Math.min(15,Math.max(6,9*cam.zoom));
     const owned=s.props.filter(p=>p.owner>=0);
     ctx.beginPath();ctx.arc(sx,sy,r,0,6.29);
     ctx.fillStyle=s.type==='card'?'#b39ddb':s.type==='plus'?'#81c784':s.type==='minus'?'#90a4ae':'#fff';
@@ -552,7 +576,7 @@ function draw(now){
   }
    
   {const s=ST[G.dest],[sx,sy]=toScreen(s.x,s.y),bob=Math.sin(t*4)*4;
-   ctx.beginPath();ctx.arc(sx,sy,Math.max(14,20*cam.zoom)+Math.sin(t*4)*2.5,0,6.29);
+   ctx.beginPath();ctx.arc(sx,sy,Math.min(30,Math.max(14,20*cam.zoom))+Math.sin(t*4)*2.5,0,6.29);
    ctx.strokeStyle='#e53935';ctx.lineWidth=3.4;ctx.stroke();
    ctx.font=`${Math.max(24,32*cam.zoom)}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='bottom';
    ctx.fillText('🚩',sx,sy-8+bob);}
@@ -573,7 +597,7 @@ function draw(now){
   });
    
   for(const id of choices){
-    const s=ST[id],[sx,sy]=toScreen(s.x,s.y),r=Math.max(15,21*cam.zoom)+Math.sin(t*6)*2;
+    const s=ST[id],[sx,sy]=toScreen(s.x,s.y),r=Math.min(32,Math.max(15,21*cam.zoom))+Math.sin(t*6)*2;
     ctx.beginPath();ctx.arc(sx,sy,r,0,6.29);
     ctx.fillStyle='rgba(255,216,61,.45)';ctx.fill();
     ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.stroke();
@@ -590,7 +614,7 @@ function draw(now){
     const s=ST[id],[sx,sy]=toScreen(s.x,s.y);
     if(sx<-60||sx>w+60||sy<-60||sy>h+60)continue;
     if(!(cam.zoom>fitZoom()*1.25||s.tier>=5))continue;
-    const r=Math.max(6,9*cam.zoom);
+    const r=Math.min(15,Math.max(6,9*cam.zoom));
     ctx.font=`900 ${Math.max(11,13*Math.min(1.6,cam.zoom))}px "Hiragino Maru Gothic ProN",sans-serif`;
     ctx.textAlign='center';ctx.textBaseline='bottom';
     ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.92)';
@@ -615,8 +639,8 @@ function draw(now){
    }}
 }
                                               
-let busy=false,moveResolve=null,cardMode=null,propsOpen=false,sheetRender=null;
-async function waitPropsClosed(){while(propsOpen)await sleep(200);}  
+let busy=false,moveResolve=null,cardMode=null,userSheetOpen=false,sheetRender=null;
+async function waitUserSheetClosed(){while(userSheetOpen)await sleep(200);}  
 function setRoll(enabled){$('rollBtn').disabled=!enabled;}
 function renderCards(){
   const p=G.players[0],box=$('cards');box.innerHTML='';
@@ -638,7 +662,7 @@ function renderCards(){
 }
 function showMyProps(){
   if($('modal').classList.contains('open'))return;
-  propsOpen=true;sheetRender=()=>{propsOpen=false;$('modal').classList.remove('open');showMyProps();};
+  userSheetOpen=true;sheetRender=()=>{userSheetOpen=false;$('modal').classList.remove('open');showMyProps();};
   const sheet=$('sheet');let totalPrice=0,totalIncome=0;const rows=[];
   for(const id of ORDER){const st=ST[id],mine=st.props.filter(pr=>pr.owner===0);
     if(!mine.length)continue;
@@ -647,17 +671,60 @@ function showMyProps(){
     totalPrice+=mine.reduce((a,pr)=>a+pr.price,0);totalIncome+=inc;
     rows.push(`<div class="prop"><div class="pi"><div class="pn">${stName(st)}${mono?' ★':''}</div>
       <div class="pd">${mine.map(pr=>pr.name[lang==='ja'?0:1]).join(lang==='ja'?'・':', ')}</div></div>
-      <div style="text-align:right;font-weight:900;white-space:nowrap">${T.man(mine.reduce((a,pr)=>a+pr.price,0))}
-      <div style="font-size:11px;color:#2e7d32">${lang==='ja'?'決算見込み':'Income'} +${T.man(inc)}</div></div></div>`);}
+      <div style="text-align:right;font-weight:900;white-space:nowrap">${T.manShort(mine.reduce((a,pr)=>a+pr.price,0))}${lang==='ja'?'円':''}
+      <div style="font-size:11px;color:#2e7d32">${lang==='ja'?'決算見込み':'Income'} +${T.manShort(inc)}${lang==='ja'?'円':''}</div></div></div>`);}
   sheet.innerHTML=`<h2>🏠 ${lang==='ja'?'わたしの物件':'My properties'}</h2>
     <p class="lead">${lang==='ja'
-      ?`物件総額 ${T.man(totalPrice)} / 次の3月決算の見込み +${T.man(totalIncome)}（★は独占で2倍）`
-      :`Total ${T.man(totalPrice)} / next March income +${T.man(totalIncome)} (★ monopoly 2×)`}</p>
+      ?`物件総額 ${T.manShort(totalPrice)}円 / 次の3月決算の見込み +${T.manShort(totalIncome)}円（★は独占で2倍）`
+      :`Total ${T.manShort(totalPrice)} / next March income +${T.manShort(totalIncome)} (★ monopoly 2×)`}</p>
     ${rows.join('')||`<p class="lead">${lang==='ja'?'まだ物件を持っていません。物件駅に止まって買ってみましょう！':'No properties yet. Stop at a property station and buy one!'}</p>`}
     <button class="bigBtn" id="propsClose">${lang==='ja'?'とじる':'Close'}</button>`;
   $('modal').classList.add('open');
-  $('propsClose').onclick=()=>{propsOpen=false;sheetRender=null;$('modal').classList.remove('open');};
+  $('propsClose').onclick=()=>{userSheetOpen=false;sheetRender=null;$('modal').classList.remove('open');};
 }
+function showStationInfo(id){
+  if($('modal').classList.contains('open')||!G)return;
+  userSheetOpen=true;
+  sheetRender=()=>{userSheetOpen=false;$('modal').classList.remove('open');showStationInfo(id);};
+  const st=ST[id],sheet=$('sheet'),ja=lang==='ja';
+  const typeIcon=st.type==='card'?'🃏':st.type==='plus'?'＋':st.type==='minus'?'−':'🏠';
+  const typeName=ja?{prop:'物件駅',card:'カード駅',plus:'いいこと駅',minus:'出費駅'}[st.type]
+                   :{prop:'Property station',card:'Card station',plus:'Lucky station',minus:'Expense station'}[st.type];
+  const here=G.players.map((pl,i)=>pl.pos===id?i:-1).filter(i=>i>=0);
+  const fromYou=dist(G.players[0].pos,id),toGoal=dist(id,G.dest);
+  let body='';
+  if(st.type==='prop'){
+    const owners=st.props.map(pr=>pr.owner);
+    const monoOwner=owners.every(o=>o>=0&&o===owners[0])?owners[0]:-1;
+    const mineN=owners.filter(o=>o===0).length;
+    body='<div class="stationGrid">'+st.props.map(pr=>{
+      const right=pr.owner>=0?`<span class="ownedTag" style="background:${G.players[pr.owner].color}">${plName(G.players[pr.owner])}</span>`
+        :`<span class="ownedTag" style="background:#90a4ae">${ja?'未所有':'Unowned'}</span>`;
+      return `<div class="prop"><div class="pi"><div class="pn">${pr.name[ja?0:1]}</div>
+        <div class="pd">${T.manShort(pr.price)}${ja?'円 ':' / '}${ja?'収益率':'Yield'} <b>${pr.rate}%</b>${ja?'（年 ':' (yr '}${T.manShort(Math.round(pr.price*pr.rate/100))}${ja?'円）':')'}</div></div>${right}</div>`;
+    }).join('')+'</div>'+
+    `<p class="lead">${monoOwner>=0
+      ?(ja?`★ ${plName(G.players[monoOwner])}が独占中！決算の収益は2倍です。`:`★ ${plName(G.players[monoOwner])} monopolizes it! March income is 2×.`)
+      :mineN?(ja?`独占まであと${st.props.length-mineN}件。全部そろえると決算の収益が2倍になります。`:`${st.props.length-mineN} more for a monopoly (2× March income).`)
+      :(ja?'止まると物件を買えます。駅の物件を全部そろえると決算の収益が2倍になります。':'Stop here to buy. Own every property here for 2× March income.')}</p>`;
+  }else if(st.type==='card'){
+    body='<div class="stationGrid">'+Object.values(CARDS).map(c=>`<div class="prop"><div class="pi"><div class="pn">${c.icon} ${ja?c.ja:c.en}</div>
+      <div class="pd">${ja?c.dja:c.den}</div></div></div>`).join('')+'</div>'+
+      `<p class="lead">${ja?'止まると、上のどれかのカードがもらえます（最大5枚）。':'Stop here to draw one of these cards (max 5 in hand).'}</p>`;
+  }else{
+    const lo=Math.round(400*infl()/10)*10,hi=Math.round(1800*infl()/10)*10;
+    body=`<p class="lead">${st.type==='plus'
+      ?(ja?`止まると ${T.manShort(lo)}円〜${T.manShort(hi)}円 もらえます。`:`Stop here to gain ${T.manShort(lo)}–${T.manShort(hi)}.`)
+      :(ja?`止まると ${T.manShort(lo)}円〜${T.manShort(hi)}円 の出費になります。`:`Stop here and pay ${T.manShort(lo)}–${T.manShort(hi)}.`)}${G.monthIdx>=12?(ja?'（年数が進んで金額が増えています）':' (amounts grow in later years)'):''}</p>`;
+  }
+  sheet.innerHTML=`<h2>${typeIcon} ${stName(st)}${G.dest===id?(ja?' 🚩目的地':' 🚩Goal'):''}</h2>
+    <p class="lead">${typeName}${ja?'／':' · '}${ja?`あなたから${fromYou}マス・目的地${stName(ST[G.dest])}まで${toGoal}マス`:`${fromYou} from you · ${toGoal} to goal ${stName(ST[G.dest])}`}${here.length?'<br>'+(ja?'いまここにいる人：':'Here now: ')+here.map(i=>`<span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${G.players[i].color}"></span> ${plName(G.players[i])}`).join(ja?'・':', '):''}</p>
+    ${body}
+    <button class="bigBtn" id="infoClose">${ja?'とじる':'Close'}</button>`;
+  $('modal').classList.add('open');
+  $('infoClose').onclick=()=>{userSheetOpen=false;sheetRender=null;$('modal').classList.remove('open');};
+}
+
 async function rollDice(n){
   SFX.dice();
   $('die2').hidden=n<2;
@@ -685,8 +752,8 @@ async function stepTo(p,id){
   if(G.god===pi){
     const other=G.players.findIndex((q,j)=>j!==pi&&q.pos===id);
     if(other>=0){G.god=other;SFX.god();
-      banner('👹 '+(lang==='ja'?'いたずら神が移った！':'The Trickster moved!'),
-        plName(p)+' → '+plName(G.players[other]));renderHUD();await sleep(950);}
+      banner(l=>'👹 '+(l==='ja'?'いたずら神が移った！':'The Trickster moved!'),
+        l=>plName(p)+' → '+plName(G.players[other]));renderHUD();await sleep(950);}
   }
   await sleep(p.cpu?260:280);
 }
@@ -732,7 +799,7 @@ async function movePhase(p,steps){
     else if(opts.length===1){next=opts[0];}
     else{
       choices=opts;
-      msg(lang==='ja'?`あと${left}マス。進む駅をタップ！（数字は目的地までの距離）`
+      msg(l=>l==='ja'?`あと${left}マス。進む駅をタップ！（数字は目的地までの距離）`
                      :`${left} to go. Tap a station! (number = distance to goal)`,p.color);
       next=await new Promise(r=>moveResolve=r);
       choices=[];
@@ -750,9 +817,9 @@ async function arrive(p){
     const bonus=Math.round(G.destBonus*(1+(G.streak-1)*0.5));
     p.cash+=bonus;p.arrivals++;SFX.goal();
     burst(s.x,s.y,'#ffd83d',40);burst(s.x,s.y,p.color,30);
-    banner('🚩 '+(lang==='ja'?'目的地に到着！':'Goal reached!'),
-      plName(p)+' +'+T.man(bonus)+(G.streak>1?(lang==='ja'?`（${G.streak}連続！）`:` (${G.streak} in a row!)`):''),2100);
-    msg(lang==='ja'?`${plName(p)}が${stName(s)}に到着！ボーナス${T.man(bonus)}`
+    banner(l=>'🚩 '+(l==='ja'?'目的地に到着！':'Goal reached!'),
+      l=>plName(p)+' +'+T.man(bonus)+(G.streak>1?(l==='ja'?`（${G.streak}連続！）`:` (${G.streak} in a row!)`):''),2100);
+    msg(l=>l==='ja'?`${plName(p)}が${stName(s)}に到着！ボーナス${T.man(bonus)}`
                    :`${plName(p)} reached ${stName(s)}! Bonus ${T.man(bonus)}`,p.color);
     renderHUD();await sleep(2000);
      
@@ -760,11 +827,11 @@ async function arrive(p){
     let far=-1,fd=-1;
     G.players.forEach((q,j)=>{if(j!==pi&&dm[q.pos]>fd){fd=dm[q.pos];far=j;}});
     if(far>=0&&G.god!==far){G.god=far;SFX.god();renderHUD();
-      banner('👹 '+(lang==='ja'?'いたずら神がついた！':'The Trickster attaches!'),
-        (lang==='ja'?'目的地から一番遠い ':'Farthest from goal: ')+plName(G.players[far]),1700);
+      banner(l=>'👹 '+(l==='ja'?'いたずら神がついた！':'The Trickster attaches!'),
+        l=>(l==='ja'?'目的地から一番遠い ':'Farthest from goal: ')+plName(G.players[far]),1700);
       await sleep(1600);}
     pickDest(p.pos);
-    banner('🚩 '+(lang==='ja'?'次の目的地':'Next goal'),stName(ST[G.dest])+' / '+T.man(G.destBonus),1600);
+    banner(l=>'🚩 '+(l==='ja'?'次の目的地':'Next goal'),l=>stName(ST[G.dest])+' / '+T.man(G.destBonus),1600);
     renderHUD();await sleep(1400);
     return;
   }
@@ -774,26 +841,26 @@ async function arrive(p){
     const flavorMinus=[['電車が故障して修理代…','Train repairs…'],['お土産を買いすぎた…','Too many souvenirs…'],['大雨でお客さんが来ない…','Rain kept customers away…']];
     const fl=(s.type==='plus'?flavorPlus:flavorMinus)[Math.floor(Math.random()*3)];
     if(s.type==='plus'){p.cash+=amt;SFX.card();burst(s.x,s.y,'#66bb6a',24);
-      msg(lang==='ja'?`${stName(s)}で${fl[0]} ${plName(p)} +${T.man(amt)}`
+      msg(l=>l==='ja'?`${stName(s)}で${fl[0]} ${plName(p)} +${T.man(amt)}`
                      :`${stName(s)}: ${fl[1]} ${plName(p)} +${T.man(amt)}`,p.color);}
     else{p.cash-=amt;SFX.bad();
-      msg(lang==='ja'?`${stName(s)}で${fl[0]} ${plName(p)} −${T.man(amt)}`
+      msg(l=>l==='ja'?`${stName(s)}で${fl[0]} ${plName(p)} −${T.man(amt)}`
                      :`${stName(s)}: ${fl[1]} ${plName(p)} −${T.man(amt)}`,p.color);}
     renderHUD();await sleep(1300);return;
   }
   if(s.type==='card'){
     const keys=Object.keys(CARDS),c=keys[Math.floor(Math.random()*keys.length)];
     if(p.cards.length<5){p.cards.push(c);SFX.card();
-      msg(lang==='ja'?`${plName(p)}は${CARDS[c].icon}${CARDS[c].ja}を手に入れた！`
+      msg(l=>l==='ja'?`${plName(p)}は${CARDS[c].icon}${CARDS[c].ja}を手に入れた！`
                      :`${plName(p)} got ${CARDS[c].icon} ${CARDS[c].en}!`,p.color);}
-    else msg(lang==='ja'?`${plName(p)}のカードはもういっぱい。`:`${plName(p)}'s hand is full.`,p.color);
+    else msg(l=>l==='ja'?`${plName(p)}のカードはもういっぱい。`:`${plName(p)}'s hand is full.`,p.color);
     renderHUD();await sleep(1300);return;
   }
    
   const unowned=s.props.filter(pr=>pr.owner<0);
   if(!unowned.length){
     const mine=s.props.every(pr=>pr.owner===pi);
-    msg(mine?(lang==='ja'?`${stName(s)}は${plName(p)}の独占！決算が楽しみ。`:`${plName(p)} monopolizes ${stName(s)}!`)
+    msg(l=>mine?(l==='ja'?`${stName(s)}は${plName(p)}の独占！決算が楽しみ。`:`${plName(p)} monopolizes ${stName(s)}!`)
             :(lang==='ja'?`${stName(s)}の物件は全部売り切れ。`:`All properties in ${stName(s)} are sold out.`),p.color);
     await sleep(1000);return;
   }
@@ -813,15 +880,15 @@ async function cpuBuy(p,s){
   }
   if(bought.length){SFX.buy();burst(s.x,s.y,p.color,22);
     const mono=s.props.every(q=>q.owner===pi);
-    msg(lang==='ja'?`${plName(p)}は${stName(s)}で「${bought.map(b=>b.name[0]).join('」「')}」を買った！${mono?'独占！':''}`
+    msg(l=>l==='ja'?`${plName(p)}は${stName(s)}で「${bought.map(b=>b.name[0]).join('」「')}」を買った！${mono?'独占！':''}`
                    :`${plName(p)} bought ${bought.map(b=>b.name[1]).join(', ')} in ${stName(s)}!${mono?' Monopoly!':''}`,p.color);
     renderHUD();await sleep(1200);
   }else{
-    msg(lang==='ja'?`${plName(p)}は${stName(s)}で買わずに進んだ。`:`${plName(p)} passed on ${stName(s)}.`,p.color);
+    msg(l=>l==='ja'?`${plName(p)}は${stName(s)}で買わずに進んだ。`:`${plName(p)} passed on ${stName(s)}.`,p.color);
     await sleep(800);
   }
 }
-async function humanBuy(p,s){await waitPropsClosed();
+async function humanBuy(p,s){await waitUserSheetClosed();
   return new Promise(resolve=>{
     const pi=0;
     const sheet=$('sheet');
@@ -865,14 +932,14 @@ async function godPhase(p){
   if(r<0.55){
     const amt=Math.round((3+Math.floor(Math.random()*8))*100*infl()/10)*10;
     p.cash-=amt;SFX.god();
-    banner('👹 '+(lang==='ja'?'いたずら神のいたずら！':'Trickster trouble!'),
-      plName(p)+' −'+T.man(amt),1500);
-    msg(lang==='ja'?`いたずら神が${plName(p)}のお金を${T.man(amt)}取った！`
+    banner(l=>'👹 '+(l==='ja'?'いたずら神のいたずら！':'Trickster trouble!'),
+      l=>plName(p)+' −'+T.man(amt),1500);
+    msg(l=>l==='ja'?`いたずら神が${plName(p)}のお金を${T.man(amt)}取った！`
                    :`The Trickster took ${T.man(amt)} from ${plName(p)}!`,p.color);
     renderHUD();await sleep(1500);
   }else if(r<0.75&&p.cards.length){
     const c=p.cards.splice(Math.floor(Math.random()*p.cards.length),1)[0];SFX.god();
-    msg(lang==='ja'?`いたずら神が${plName(p)}の${CARDS[c].ja}を食べてしまった！`
+    msg(l=>l==='ja'?`いたずら神が${plName(p)}の${CARDS[c].ja}を食べてしまった！`
                    :`The Trickster ate ${plName(p)}'s ${CARDS[c].en}!`,p.color);
     renderHUD();await sleep(1400);
   }
@@ -881,7 +948,7 @@ function cpuCardDecision(p){
   const d=dist(p.pos,G.dest);
   const use=(c)=>{const i=p.cards.indexOf(c);if(i>=0){p.cards.splice(i,1);return true;}return false;};
   if(p.cards.includes('money')){use('money');p.cash+=1000;
-    msg(lang==='ja'?`${plName(p)}はおこづかいカードで+${T.man(1000)}`:`${plName(p)} used Allowance +${T.man(1000)}`,p.color);return null;}
+    msg(l=>l==='ja'?`${plName(p)}はおこづかいカードで+${T.man(1000)}`:`${plName(p)} used Allowance +${T.man(1000)}`,p.color);return null;}
   if(d>=9&&p.cards.includes('shortcut')&&(p.kind!=='steady'||Math.random()<0.6)){
     use('shortcut');warpNearGoal(p);return 'warped';}
   if(d>=11&&p.cards.includes('warp')&&p.kind==='gambler'){
@@ -894,7 +961,7 @@ function warpRandom(p){
   p.prev=null;p.pos=ids[Math.floor(Math.random()*ids.length)];p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;
   SFX.card();burst(ST[p.pos].x,ST[p.pos].y,'#b39ddb',30);
   if(!overview){cam.tx=ST[p.pos].x;cam.ty=ST[p.pos].y;}
-  msg(lang==='ja'?`${plName(p)}は${stName(ST[p.pos])}へぶっとんだ！`:`${plName(p)} warped to ${stName(ST[p.pos])}!`,p.color);
+  msg(l=>l==='ja'?`${plName(p)}は${stName(ST[p.pos])}へぶっとんだ！`:`${plName(p)} warped to ${stName(ST[p.pos])}!`,p.color);
   godTransferOnLand(p);
 }
 function warpNearGoal(p){
@@ -903,7 +970,7 @@ function warpNearGoal(p){
   p.prev=null;p.pos=cand[Math.floor(Math.random()*cand.length)];p.rx=ST[p.pos].x;p.ry=ST[p.pos].y;
   SFX.card();burst(ST[p.pos].x,ST[p.pos].y,'#81d4fa',30);
   if(!overview){cam.tx=ST[p.pos].x;cam.ty=ST[p.pos].y;}
-  msg(lang==='ja'?`${plName(p)}は近道で${stName(ST[p.pos])}へ！目的地まであと${d[p.pos]}マス`
+  msg(l=>l==='ja'?`${plName(p)}は近道で${stName(ST[p.pos])}へ！目的地まであと${d[p.pos]}マス`
                  :`${plName(p)} took a shortcut to ${stName(ST[p.pos])}! ${d[p.pos]} to goal`,p.color);
   godTransferOnLand(p);
 }
@@ -912,18 +979,18 @@ function godTransferOnLand(p){
   if(G.god!==pi)return;
   const other=G.players.findIndex((q,j)=>j!==pi&&q.pos===p.pos);
   if(other>=0){G.god=other;SFX.god();renderHUD();
-    banner('👹 '+(lang==='ja'?'いたずら神が移った！':'The Trickster moved!'),
-      plName(p)+' → '+plName(G.players[other]));}
+    banner(l=>'👹 '+(l==='ja'?'いたずら神が移った！':'The Trickster moved!'),
+      l=>plName(p)+' → '+plName(G.players[other]));}
 }
 async function useCardHuman(i){
   const p=G.players[0],c=p.cards[i];
   if(busy||G.turn!==0)return;
-  if(c==='express'){cardMode='express';p.cards.splice(i,1);SFX.card();
-    msg(lang==='ja'?'急行カード！次のサイコロは2個です。':'Express! Next roll uses 2 dice.',p.color);
+  if(c==='express'){cardMode='express';p.cards.splice(i,1);SFX.card();saveGame(0);
+    msg(l=>l==='ja'?'急行カード！次のサイコロは2個です。':'Express! Next roll uses 2 dice.',p.color);
     renderCards();renderHUD();return;}
   busy=true;setRoll(false);p.cards.splice(i,1);
   if(c==='money'){p.cash+=1000;SFX.card();burst(ST[p.pos].x,ST[p.pos].y,'#ffd83d',26);
-    msg(lang==='ja'?`おこづかい+${T.man(1000)}！`:`Allowance +${T.man(1000)}!`,p.color);}
+    msg(l=>l==='ja'?`おこづかい+${T.man(1000)}！`:`Allowance +${T.man(1000)}!`,p.color);}
   if(c==='warp')warpRandom(p);
   if(c==='shortcut')warpNearGoal(p);
   renderCards();renderHUD();saveGame(0);
@@ -933,8 +1000,8 @@ async function useCardHuman(i){
 async function takeTurn(p){
   G.turn=G.players.indexOf(p);busy=true;renderHUD();renderCards();saveGame(G.turn);
   if(!overview)focusCam(p.pos);
-  msg(lang==='ja'?`${plName(p)}の番。目的地${stName(ST[G.dest])}まであと${dist(p.pos,G.dest)}マス。`
-                 :`${p.cpu?plName(p)+"'s":'Your'} turn. ${dist(p.pos,G.dest)} to ${stName(ST[G.dest])}.`,p.color);
+  msg(l=>l==='ja'?`${plName(p)}の番。目的地${stName(ST[G.dest])}まであと${dist(p.pos,G.dest)}マス。${!p.cpu&&cardMode==='express'?'急行カード使用中！サイコロ2個です。':''}`
+                 :`${p.cpu?plName(p)+"'s":'Your'} turn. ${dist(p.pos,G.dest)} to ${stName(ST[G.dest])}.${!p.cpu&&cardMode==='express'?' Express active: 2 dice!':''}`,p.color);
   await sleep(p.cpu?460:320);
   await godPhase(p);
   let diceN=1;
@@ -950,7 +1017,7 @@ async function takeTurn(p){
     if(cardMode==='express'){diceN=2;cardMode=null;}
   }
   const steps=await rollDice(diceN);
-  msg(lang==='ja'?`${plName(p)}は${steps}が出た！`:`${plName(p)} rolled ${steps}!`,p.color);
+  msg(l=>l==='ja'?`${plName(p)}は${steps}が出た！`:`${plName(p)} rolled ${steps}!`,p.color);
   await sleep(420);
   await movePhase(p,steps);
   await arrive(p);
@@ -958,8 +1025,9 @@ async function takeTurn(p){
 }
 let rollResolve=null;
 $('rollBtn').onclick=()=>{if(rollResolve){const r=rollResolve;rollResolve=null;r();}};
-async function settlement(final){await waitPropsClosed();
+async function settlement(final){await waitUserSheetClosed();
   SFX.settle();
+  msg(l=>l==='ja'?'3月の決算です。物件の収益が入りました。':'March settlement: property income paid.');
   const rows=G.players.map((p,i)=>{
     let income=0,detail=[];
     for(const id of ORDER){
@@ -1011,8 +1079,8 @@ async function gameLoop(){
       saveGame(0);
     }
     if(G.monthIdx===G.years*12-1){
-      banner('🏁 '+(lang==='ja'?'最後の月！':'Final month!'),
-        lang==='ja'?'3月の決算で勝敗が決まります':'March settlement decides it',1700);
+      banner(l=>'🏁 '+(l==='ja'?'最後の月！':'Final month!'),
+        l=>l==='ja'?'3月の決算で勝敗が決まります':'March settlement decides it',1700);
       await sleep(1500);
     }else if(mi!==11&&Math.random()<0.22)await monthlyEvent();
     renderHUD();
@@ -1023,30 +1091,30 @@ async function monthlyEvent(){
   if(r<0.4){
     const amt=Math.round(500*infl());
     G.players.forEach(p=>p.cash+=amt);SFX.card();
-    banner('🎉 '+(lang==='ja'?'観光ブーム！':'Tourism boom!'),
-      (lang==='ja'?'全員 +':'Everyone +')+T.man(amt),1600);
-    msg(lang==='ja'?`日本中が観光ブーム！全員に${T.man(amt)}入った。`
+    banner(l=>'🎉 '+(l==='ja'?'観光ブーム！':'Tourism boom!'),
+      l=>(l==='ja'?'全員 +':'Everyone +')+T.man(amt),1600);
+    msg(l=>l==='ja'?`日本中が観光ブーム！全員に${T.man(amt)}入った。`
                    :`Tourism boom across Japan! Everyone +${T.man(amt)}.`);
   }else if(r<0.7){
     const amt=Math.round(300*infl());
     G.players.forEach(p=>p.cash-=amt);SFX.bad();
-    banner('📈 '+(lang==='ja'?'物価高…':'Prices rising…'),
-      (lang==='ja'?'全員 −':'Everyone −')+T.man(amt),1600);
-    msg(lang==='ja'?`物価が上がって全員${T.man(amt)}の出費。`
+    banner(l=>'📈 '+(l==='ja'?'物価高…':'Prices rising…'),
+      l=>(l==='ja'?'全員 −':'Everyone −')+T.man(amt),1600);
+    msg(l=>l==='ja'?`物価が上がって全員${T.man(amt)}の出費。`
                    :`Rising prices cost everyone ${T.man(amt)}.`);
   }else{
     const last=G.players[ranks()[3].i];
     const keys=Object.keys(CARDS),c=keys[Math.floor(Math.random()*keys.length)];
     if(last.cards.length<5)last.cards.push(c);
     SFX.card();
-    banner('🎁 '+(lang==='ja'?'応援カード！':'Support card!'),
-      plName(last)+' '+CARDS[c].icon+(lang==='ja'?CARDS[c].ja:CARDS[c].en),1600);
-    msg(lang==='ja'?`最下位の${plName(last)}に応援カードが届いた！`
+    banner(l=>'🎁 '+(l==='ja'?'応援カード！':'Support card!'),
+      l=>plName(last)+' '+CARDS[c].icon+(l==='ja'?CARDS[c].ja:CARDS[c].en),1600);
+    msg(l=>l==='ja'?`最下位の${plName(last)}に応援カードが届いた！`
                    :`A support card for last-place ${plName(last)}!`,last.color);
   }
   renderHUD();await sleep(1500);
 }
-async function finishGame(){await waitPropsClosed();
+async function finishGame(){await waitUserSheetClosed();
   G.over=true;localStorage.removeItem('montetsu-save');
   const rk=ranks(),win=G.players[rk[0].i];
   SFX.goal();
@@ -1054,7 +1122,7 @@ async function finishGame(){await waitPropsClosed();
     ['#ffd83d','#ff7043','#4fc3f7','#aed581'][k%4],36),k*260);
   overview=true;cam.tx=380;cam.ty=560;cam.tzoom=fitZoom();
   renderHUD();renderCards();setRoll(false);
-  msg(lang==='ja'?`優勝は${plName(win)}！`:`${plName(win)} wins!`,win.color);
+  msg(l=>l==='ja'?`優勝は${plName(win)}！`:`${plName(win)} wins!`,win.color);
   await new Promise(resolve=>{
     const sheet=$('sheet');
     const render=()=>{sheet.innerHTML=`<h2>🏆 ${lang==='ja'?'最終結果':'Final Results'}</h2>
@@ -1073,7 +1141,7 @@ async function finishGame(){await waitPropsClosed();
 function saveGame(nextTurn){if(!G||G.over)return;
   try{localStorage.setItem('montetsu-save',JSON.stringify({
     v:2,years:G.years,monthIdx:G.monthIdx,nextTurn:(nextTurn===undefined?0:nextTurn),dest:G.dest,destBonus:G.destBonus,god:G.god,
-    lastArriver:G.lastArriver,streak:G.streak,
+    lastArriver:G.lastArriver,streak:G.streak,cardMode:cardMode,
     players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals,incomeTotal:p.incomeTotal||0})),
     owners:ORDER.map(id=>ST[id].props.map(pr=>pr.owner))}));}catch(e){}
 }
@@ -1088,6 +1156,7 @@ function loadGame(){
     G.resumeTurn=(s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn|0:0;  
     G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1;  
     G.streak=Number.isFinite(s.streak)?Math.max(0,s.streak|0):0;
+    cardMode=s.cardMode==='express'?'express':null;
     if(Array.isArray(s.players))s.players.forEach((sp,i)=>{
       if(!sp||i>=G.players.length)return;
       const p=G.players[i];
@@ -1105,15 +1174,67 @@ function loadGame(){
 }
 function refreshContinue(){$('continueBtn').hidden=!localStorage.getItem('montetsu-save');}
                                                
-let drag=null;
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId);});
+let drag=null,pinching=false;
+const pointers=new Map();
+function zoomAt(mx,my,factor){
+  const w=canvas.clientWidth,h=canvas.clientHeight;
+  const wx=cam.x+(mx-w/2)/cam.zoom,wy=cam.y+(my-h/2)/cam.zoom;
+  const nz=Math.max(fitZoom()*0.85,Math.min(fitZoom()*7,cam.zoom*factor));
+  cam.zoom=cam.tzoom=nz;
+  cam.x=cam.tx=wx-(mx-w/2)/nz;cam.y=cam.ty=wy-(my-h/2)/nz;
+  if(overview){overview=false;$('overviewBtn').textContent=T.overview();}
+}
+canvas.addEventListener('wheel',e=>{
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*0.0015));
+},{passive:false});
+canvas.addEventListener('pointerdown',e=>{
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{canvas.setPointerCapture(e.pointerId);}catch(err){}
+  if(pointers.size===2){pinching=true;drag=null;}
+  else if(pointers.size===1)drag={x:e.clientX,y:e.clientY,moved:false};
+});
 canvas.addEventListener('pointermove',e=>{
-  if(!drag)return;
+  const prev=pointers.get(e.pointerId);
+  if(prev&&pinching&&pointers.size>=2){
+    const pts=[...pointers.entries()];
+    const other=pts.find(([id])=>id!==e.pointerId)[1];
+    const r=canvas.getBoundingClientRect();
+    const prevMid={x:(prev.x+other.x)/2-r.left,y:(prev.y+other.y)/2-r.top};
+    const prevD=Math.hypot(prev.x-other.x,prev.y-other.y)||1;
+    pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    const newMid={x:(e.clientX+other.x)/2-r.left,y:(e.clientY+other.y)/2-r.top};
+    const newD=Math.hypot(e.clientX-other.x,e.clientY-other.y)||1;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    const wx=cam.x+(prevMid.x-w/2)/cam.zoom,wy=cam.y+(prevMid.y-h/2)/cam.zoom;
+    const nz=Math.max(fitZoom()*0.85,Math.min(fitZoom()*7,cam.zoom*newD/prevD));
+    cam.zoom=cam.tzoom=nz;
+    cam.x=cam.tx=wx-(newMid.x-w/2)/nz;cam.y=cam.ty=wy-(newMid.y-h/2)/nz;
+    if(overview){overview=false;$('overviewBtn').textContent=T.overview();}
+    return;
+  }
+  if(prev)pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(!drag||pinching)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
   if(drag.moved){cam.tx-=dx/cam.zoom;cam.ty-=dy/cam.zoom;cam.x=cam.tx;cam.y=cam.ty;drag.x=e.clientX;drag.y=e.clientY;}
 });
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pinching){if(pointers.size===0)pinching=false;drag=null;return true;}
+  return false;
+}
+canvas.addEventListener('pointercancel',e=>{endPointer(e);drag=null;});
+let suppressClickUntil=0,suppressClickX=0,suppressClickY=0;
+addEventListener('click',e=>{
+  if(e.detail>0&&Date.now()<suppressClickUntil&&
+     Math.hypot(e.clientX-suppressClickX,e.clientY-suppressClickY)<60){
+    e.preventDefault();e.stopPropagation();}
+},true);
 canvas.addEventListener('pointerup',e=>{
+  suppressClickUntil=Date.now()+350;suppressClickX=e.clientX;suppressClickY=e.clientY;
+  if(endPointer(e))return;
   const wasDrag=drag&&drag.moved;drag=null;
   if(wasDrag)return;
   const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -1122,13 +1243,7 @@ canvas.addEventListener('pointerup',e=>{
     let best=null,bd=1e9;
     for(const id of ORDER){const [sx,sy]=toScreen(ST[id].x,ST[id].y);
       const d=Math.hypot(sx-mx,sy-my);if(d<bd){bd=d;best=id;}}
-    if(best&&bd<44){const st=ST[best];
-      const info=st.type==='prop'
-        ?st.props.map(pr=>pr.name[lang==='ja'?0:1]+(pr.owner>=0?'('+plName(G.players[pr.owner])+')':'')).join('・')
-        :st.type==='card'?(lang==='ja'?'カードがもらえる駅':'Get a card here')
-        :st.type==='plus'?(lang==='ja'?'いいことがある駅':'Lucky station')
-        :(lang==='ja'?'出費がある駅':'Expense station');
-      msg(stName(st)+'：'+info+(G.dest===best?(lang==='ja'?' 🚩目的地！':' 🚩Goal!'):''));}
+    if(best&&bd<44)showStationInfo(best);
     return;
   }
   let best=null,bd=1e9;
@@ -1157,7 +1272,7 @@ addEventListener('keydown',e=>{
   else if(k===' '||k==='Enter'){
     if(!$('title').hidden){$('startBtn').click();return;}
     if($('modal').classList.contains('open')){
-      const b=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay');if(b)b.click();return;}
+      const b=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay,#infoClose');if(b)b.click();return;}
     if(rollResolve)$('rollBtn').click();
   }
 });
@@ -1176,7 +1291,7 @@ setInterval(()=>{
   if(hit(0)){  
     if(!$('title').hidden)$('startBtn').click();
     else if($('modal').classList.contains('open')){
-      const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay');if(btn)btn.click();}
+      const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay,#infoClose');if(btn)btn.click();}
     else if(rollResolve)$('rollBtn').click();
   }
   padPrev=b;
@@ -1194,8 +1309,8 @@ function startPlay(keepOwners){
   if(!keepOwners)for(const id of ORDER)ST[id].props.forEach(pr=>pr.owner=-1);
   renderHUD();setRoll(false);
   focusCam(G.players[0].pos);cam.x=cam.tx;cam.y=cam.ty;
-  banner('🚂 '+(keepOwners?(lang==='ja'?'再開！':'Resumed!'):(lang==='ja'?'出発！':'All aboard!')),
-    (keepOwners?(lang==='ja'?'目的地 ':'Goal '):(lang==='ja'?'最初の目的地 ':'First goal '))+stName(ST[G.dest]),1700);
+  banner(l=>'🚂 '+(keepOwners?(l==='ja'?'再開！':'Resumed!'):(l==='ja'?'出発！':'All aboard!')),
+    l=>(keepOwners?(l==='ja'?'目的地 ':'Goal '):(l==='ja'?'最初の目的地 ':'First goal '))+stName(ST[G.dest]),1700);
   gameLoop();
 }
 $('startBtn').onclick=()=>{newGame(selYears);SFX.goal();startPlay();};
@@ -1211,7 +1326,10 @@ $('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
 $('backLink').addEventListener('click',e=>{
   if($('title').hidden&&G&&!G.over){
     e.preventDefault();
-    if($('modal').classList.contains('open'))return;  
+    if($('modal').classList.contains('open')){
+      if(!userSheetOpen)return;
+      userSheetOpen=false;sheetRender=null;$('modal').classList.remove('open');
+    }
     const sheet=$('sheet');
     const render=()=>{sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
       <p class="lead">${lang==='ja'
@@ -1240,16 +1358,17 @@ function applyLang(){
   $('startBtn').textContent=lang==='ja'?'🚂 スタート':'🚂 Start';
   $('continueBtn').textContent=lang==='ja'?'つづきから':'Continue';
   $('howtoText').innerHTML=lang==='ja'
-    ?'🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。'
-    :'🎲 Move the number you roll. Tap a station to choose your route (arrow keys work too).<br>🚩 Land exactly on the goal for a bonus!<br>🏠 Buy local specialty shops; they pay income every March.<br>👹 When someone reaches the goal, the Trickster haunts whoever is farthest away and steals money. Bump into someone to pass it on.<br>🃏 card station, + lucky, − expense. Tap any station for info.';
+    ?'🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。'
+    :'🎲 Move the number you roll. Tap a station to choose your route (arrow keys work too).<br>🚩 Land exactly on the goal for a bonus!<br>🏠 Buy local specialty shops; they pay income every March.<br>👹 When someone reaches the goal, the Trickster haunts whoever is farthest away and steals money. Bump into someone to pass it on.<br>🃏 card station, + lucky, − expense. Tap any station for info. Drag or pinch the map to zoom.';
   document.querySelectorAll('.yearBtn').forEach(b=>{
     b.firstChild.textContent=b.dataset.years+(lang==='ja'?'年':' yr');});
   $('panelHint').textContent=lang==='ja'
-    ?'操作：駅をタップ／矢印キー／コントローラー（十字キー＋Aボタン）。地図はドラッグで動かせます。'
-    :'Controls: tap a station / arrow keys / gamepad (D-pad + A). Drag the map to pan.';
+    ?'操作：駅をタップ／矢印キー／コントローラー（十字キー＋Aボタン）。地図はドラッグ／ピンチ／ホイールで拡大できます。'
+    :'Controls: tap a station / arrow keys / gamepad (D-pad + A). Drag, pinch or scroll the map to zoom.';
   document.querySelector('#band .gname .en').style.display=lang==='ja'?'':'none';
   document.querySelector('#title .logoEn').style.display=lang==='ja'?'':'none';
-  renderHUD();renderCards();
+  renderHUD();renderCards();showMsg();
+  if($('banner').classList.contains('show'))showBanner();
   if($('modal').classList.contains('open')&&sheetRender)sheetRender();
 }
                                               
@@ -1257,7 +1376,7 @@ newGame(2);
 resize();applyLang();refreshContinue();
 overview=true;cam.x=cam.tx=380;cam.y=cam.ty=560;cam.zoom=cam.tzoom=fitZoom();
 $('overviewBtn').textContent=T.follow();
-msg(lang==='ja'?'年数を選んでスタート！':'Pick a length and start!');
+msg(l=>l==='ja'?'年数を選んでスタート！':'Pick a length and start!');
 requestAnimationFrame(draw);
 window.__montetsuBooted=true;
 </script>
