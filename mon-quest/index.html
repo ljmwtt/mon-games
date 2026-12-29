@@ -931,6 +931,8 @@ const T={
   roadSign:"『ほしくず街道』　北：星見台跡　南：ほしぞら町",
   ruinsSign:"『わすれられた星見台』　星図のかけらを 守る者が 眠る",
   mural:"壁画だ。星々と、北の城へ 続く道が 描かれている。星図の一部らしい。",
+  rock:"大きな岩だ。押しても びくともしない。",
+  pillar:"石の柱だ。星の模様が 刻まれている。",
   guardian:["石像の目が 光った！「星図を 守る者なり。勇者よ、力を 示せ」","ルナ「{name}、来るよ！ 光の魔法が 弱点のはず！」"],
   guardianQuiet:"守護者は 静かに 眠り、北の部屋への道が 開いている。",
   chartGet:["守護者は 砕けて、光の粒に なった…。北の部屋への道が 開いた！","🗺 星図のかけらを 手に入れた！ ルナの故郷の星が 閉じ込められた 北の城への道が 描かれている。","ルナ「やった！ これで 故郷の星を 取り戻しに 行けるね。星読みの翁に 見せに行こう！」"],
@@ -1023,6 +1025,8 @@ const T={
   roadSign:"\"Starfall Road\"  North: Old Observatory  South: Starry Town",
   ruinsSign:"\"Forgotten Observatory\"  A guardian sleeps over the star chart",
   mural:"A mural of the stars and a road leading to the north castle. Part of the star chart.",
+  rock:"A big rock. It does not budge, however hard you push.",
+  pillar:"A stone pillar, carved with a pattern of stars.",
   guardian:["The statue's eyes flare! \"I guard the star chart. Hero, show me your strength.\"","Luna: Here it comes, {name}! Light magic should be its weakness!"],
   guardianQuiet:"The guardian sleeps quietly, and the way to the north chamber stands open.",
   chartGet:["The guardian crumbles into motes of light... The way to the north chamber is open!","🗺 Got the Star Chart Fragment! It shows the road to the north castle, where Luna's home star is locked away.","Luna: We did it! Now we can go take my home star back. Let's show the Stargazer!"],
@@ -1676,6 +1680,8 @@ function interact(){
   }
   else if(t==='*')showMsg([T[lang].crystal]);
   else if(t==='M')showMsg([T[lang].mural]);
+  else if(t==='o')showMsg([T[lang].rock]);
+  else if(t==='J')showMsg([T[lang].pillar]);
   else if(t==='A'){
     if(flags.guardianDown)showMsg([T[lang].guardianQuiet]);
     else showMsg(flags.luna.joined?T[lang].guardian:[T[lang].guardian[0]],
