@@ -2660,23 +2660,25 @@ function buildCourse12(){
 
 function buildCourse13(){
   SIGNS=SIGNS_13;
-  ground(0,20);
-  ground(33,54);
-  ground(65,68,10);
-  ground(79,110);
-  ground(141,213);
+  ground(0,15); ground(16,16,10); ground(17,17,9); ground(18,20,8);
+  ground(33,34,8); ground(35,35,9); ground(36,36,10); ground(37,50);
+  ground(51,51,10); ground(52,52,9); ground(53,54,8);
+  ground(65,68,8);
+  ground(79,80,8); ground(81,81,9); ground(82,82,10); ground(83,106);
+  ground(107,107,10); ground(108,108,9); ground(109,110,8);
+  ground(141,142,8); ground(143,143,9); ground(144,144,10); ground(145,213);
   CANAL_GAPS.forEach(function(g){ for(var x=g[0];x<g[1];x++) set(x,13,'hard'); });
   gondolaPlat(24,11,3.5,7,0);
   gondolaPlat(58,11,2.5,6.4,0.6);
   gondolaPlat(72,11,2.5,6.4,0.6+Math.PI);
   gondolaPlat(117,11,5,8.5,0);
   gondolaPlat(131,11,5,8.5,Math.PI);
-  blocks(8,8,'?'); walker(14); coinRow(10,9,4); blocks(16,8,'P');
+  blocks(8,8,'?'); walker(14); coinRow(10,9,4); blocks(12,8,'P');
   blocks(38,8,'B?B'); turtle(45); coinRow(40,6,5); blocks(50,8,'H');
   flyer(66,5); spike(67); coinArc(66,7);
   blocks(84,8,'F'); blocks(88,8,'R'); walker(90); blocks(94,7,'==='); coinRow(94,6,3);
   blocks(100,8,'?'); turtle(107); coinRow(98,9,5);
-  blocks(144,8,'?B?'); walker(150); coinRow(146,6,5);
+  blocks(145,8,'?B?'); walker(150); coinRow(146,6,5);
   blocks(156,8,'H'); spike(161); flyer(158,4); coinRow(154,9,5);
   blocks(168,8,'P'); turtle(174); blocks(178,7,'==='); coinRow(178,6,3);
   walker(184); blocks(190,8,'?'); coinRow(192,9,4);
