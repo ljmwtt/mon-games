@@ -7764,15 +7764,6 @@ function drawVeniceCanals(){
                                                                   
                                                
   var fy=Math.max(VH-30,GROUND_Y*TILE-cam.y+66);
-  var ftx0=Math.floor(cam.x/TILE)-1, ftx1=ftx0+19;
-  for(var ftx=ftx0;ftx<=ftx1;ftx++){
-    var inZone=townWaterZones().some(function(z){return ftx>=z[0]&&ftx<z[1];});
-    if(inZone) continue;
-    var fsx=ftx*TILE-cam.x;
-    R(fsx,fy,TILE,VH-fy,'#8a5a2b');
-    R(fsx,fy,TILE,7,'#c9a86a');
-    R(fsx+5,fy+13,6,4,'#6d4520'); R(fsx+19,fy+22,7,4,'#6d4520');
-  }
   ctx.save();
   ctx.beginPath();
   townWaterZones().forEach(function(z){
