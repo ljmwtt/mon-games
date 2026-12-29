@@ -7468,6 +7468,21 @@ function drawBellTowerBackground(){
     if(facX<VW){
       var gateCx=wx(41.7), gateBase=wy(19), gateTop=wy(11.4);
       R(facX,wy(8),3.4*TILE,wy(19)-wy(8),'#7a4a34');
+      if(!gearGateInside){
+        R(wx(43.4),wy(8),VW-wx(43.4),wy(19)-wy(8),'#8a563e');
+        ctx.fillStyle='#6e4230';
+        for(var efy=wy(8)+16;efy<wy(19);efy+=26) ctx.fillRect(wx(43.4),efy,VW-wx(43.4),4);
+        R(wx(43.4),wy(8),VW-wx(43.4),8,'#a86a4e');
+        for(var ewx=wx(44.6);ewx<VW-30;ewx+=92){
+          ctx.fillStyle='#fdf6e8';
+          ctx.beginPath(); ctx.moveTo(ewx,wy(14.6)); ctx.lineTo(ewx,wy(12.2));
+          ctx.quadraticCurveTo(ewx+17,wy(11.4),ewx+34,wy(12.2)); ctx.lineTo(ewx+34,wy(14.6));
+          ctx.closePath(); ctx.fill();
+          R(ewx+5,wy(12.1),24,wy(14.6)-wy(12.1),'#7fb6c9');
+          R(ewx-4,wy(14.6),42,6,'#e9dcbf');
+        }
+        R(wx(43.4),wy(18.7),VW-wx(43.4),wy(19)-wy(18.7),'#e9dcbf');
+      }
       ctx.fillStyle='#5d3524';
       for(var fy=wy(8)+16;fy<wy(19);fy+=26) ctx.fillRect(facX,fy,3.4*TILE,4);
       R(facX,wy(8),3.4*TILE,8,'#96604a');
@@ -9424,6 +9439,7 @@ function drawLava(){
 function drawPlatforms(){
   platforms.forEach(function(pl){
     if(courseIdx===13&&!gateInside&&pl.baseX>26*TILE) return;
+    if(courseIdx===14&&!gearGateInside&&pl.baseX>43*TILE) return;
     if(courseIdx===13&&gateInside&&pl.baseX<=26*TILE) return;
     if(pl.kind==='fall'&&pl.state==='wait') return;
     var shakeX=(pl.kind==='fall'&&pl.state==='sink')?(Math.random()*2.4-1.2):0;
@@ -12785,6 +12801,7 @@ function draw(){
              
   var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(LEVEL_W-1,tx0+18);
   if(courseIdx===13&&!gateInside) tx1=Math.min(tx1,26);
+  if(courseIdx===14&&!gearGateInside) tx1=Math.min(tx1,43);
                                                                
                                                                
   var ty0=Math.floor(cam.y/TILE)-1, ty1=Math.min(ROWS-1,ty0+11);
@@ -12829,6 +12846,7 @@ function draw(){
   coins.forEach(function(c){
     if(c.taken) return;
     if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
+    if(courseIdx===14&&!gearGateInside&&c.x>43*TILE) return;
     if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y;
     if(x<-30||x>VW+30) return;
@@ -12837,6 +12855,7 @@ function draw(){
   bigCoins.forEach(function(c){
     if(c.taken) return;
     if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
+    if(courseIdx===14&&!gearGateInside&&c.x>43*TILE) return;
     if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y+Math.sin(frame*0.06)*3;
     if(x<-40||x>VW+40) return;
