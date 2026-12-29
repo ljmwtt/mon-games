@@ -1523,6 +1523,16 @@ var CHORD_TOWN={2:[440,523],6:[523,440],10:[466,587],14:[587,466],
                 18:[466,587],22:[587,466],26:[440,523],30:[523,440],
                 34:[440,523],38:[523,440],42:[466,587],46:[587,466],
                 50:[466,587],54:[587,466],58:[440,523],62:[523,440]};
+var MEL_ALLEY=[587,0,0,554,0,466,0,440, 0,0,349,0,330,0,0,0,
+               440,0,0,466,0,554,0,587, 0,0,466,0,440,0,0,0,
+               349,0,0,330,0,293,0,349, 466,0,440,0,392,0,0,0,
+               554,0,587,0,466,0,440,0, 392,0,349,330,293,0,0,0];
+var BASS_ALLEY=[73,0,0,0,0,0,110,0, 73,0,0,0,87,0,0,0,
+                58,0,0,0,0,0,87,0, 69,0,0,0,110,0,0,0,
+                73,0,0,0,0,0,98,0, 58,0,0,0,87,0,0,0,
+                69,0,0,0,110,0,0,0, 73,0,0,0,73,0,0,0];
+var CHORD_ALLEY={0:[293,349],8:[233,293],16:[220,277],24:[293,349],
+                 32:[196,233],40:[220,261],48:[185,233],56:[220,277]};
                                                                   
                                                               
                                                                 
@@ -1550,7 +1560,7 @@ function desiredMusicMode(){
   if(boss&&boss.mode!=='wait')
     return boss.kind==='snowman'?'boss-snow':'boss';
   if(player&&player.starT>0) return 'star';
-  return 'course';                                                  
+  return courseIdx===13?'course-alley':'course';                                                  
 }
 function musicTick(){
   if(muted||!AC) return;
@@ -1601,10 +1611,11 @@ function musicTick(){
       melType='square'; melVol=0.026; bassVol=0.04;
     }else{
       var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
-      mel=inPipeCave?MEL_CAVE:(theme==='town'?MEL_TOWN:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL)))));
-      bass=inPipeCave?BASS_CAVE:(theme==='town'?BASS_TOWN:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS)))));
+      var alley=mode==='course-alley';
+      mel=alley?MEL_ALLEY:(inPipeCave?MEL_CAVE:(theme==='town'?MEL_TOWN:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))))));
+      bass=alley?BASS_ALLEY:(inPipeCave?BASS_CAVE:(theme==='town'?BASS_TOWN:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))))));
       var soft=theme!=='hill';
-      stepDur=theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit'||theme==='town')?0.19:0.21)));
+      stepDur=alley?0.26:(theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit'||theme==='town')?0.19:0.21))));
       if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78;                     
       melType=soft?'triangle':'square'; melVol=soft?0.045:0.028; bassVol=0.05;
     }
@@ -1645,6 +1656,14 @@ function musicTick(){
       if(i%6===3) musicNoise(d,0.16,0.012,'bandpass',900);
       if(i===0) musicBell(784,d,0.012);
       if(i===24) musicBell(587,d,0.012);
+    }
+    if(mode==='course-alley'){
+      if(CHORD_ALLEY[i]) CHORD_ALLEY[i].forEach(function(f){
+        tone(f,stepDur*2.6,'sine',0.016,null,d,true);
+      });
+      if(i===0) musicBell(293.66,d,0.02);
+      if(i===32) musicBell(220,d,0.018);
+      if(i%16===12) musicNoise(d,stepDur*3,0.008,'bandpass',1400,true);
     }
     if(mode==='course'&&theme==='town'){
                                                                
