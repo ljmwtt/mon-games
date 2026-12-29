@@ -1777,6 +1777,7 @@ function mkEnemy(kind,tx){
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var townPortals=[], portalCoolT=0;
 var gateInside=false;
+function gateHiddenEnemy(e){ return courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside; }
 var townSubMap=false, townMapKind='outer', townOuterState=null, townHouseState=null, townAlleyState=null;
 var alleyWhisperT=0, alleyWhisperCool=0;
 var alleyWindowOff=false;
@@ -2856,7 +2857,7 @@ function buildUndergroundCourse(){
   SIGNS=SIGNS_UNDER;
   ground(0,26); ground(34,62); ground(63,90); ground(105,132); ground(141,159);
   blocks(40,8,'==='); blocks(70,8,'==='); blocks(112,8,'==='); blocks(146,8,'===');
-  blocks(28,10,'=='); blocks(31,10,'==');
+  movingPlat(29,10,'x',2,5,0,3);
   movingPlat(134,10,'x',3.5,5.5,1,3);
   blocks(8,8,'?'); blocks(12,8,'I'); walker(17); coinRow(9,6,4); turtle(22);
   coinRow(23,9,3);
@@ -2874,6 +2875,7 @@ function buildUndergroundCourse(){
     {x:98*TILE+16,y:6*TILE+16,taken:false},
     {x:137*TILE+16,y:6*TILE+16,taken:false}
   ];
+  enemies.forEach(function(e){ e.underSide=e.x>26*TILE; });
 }
 function drawAlleyIntroBackground(){
   var g=ctx.createLinearGradient(0,0,0,VH);
@@ -4147,7 +4149,7 @@ function updatePlayer(dt){
       burst(p.x+12,p.y+p.h,'#d7ccc8',26,220);
       floats.push({x:p.x+12,y:p.y-24,text:'ドスン!',t:0});
       enemies.forEach(function(e){
-        if(!e.dead&&Math.abs(e.x-p.x)<VW*0.6){
+        if(!e.dead&&!gateHiddenEnemy(e)&&Math.abs(e.x-p.x)<VW*0.6){
           e.dead=true; e.squash=0.45; addScore(200,e.x+12,e.y-4);
           burst(e.x+12,e.y+12,'#ffe0b2',10,130);
         }
@@ -4474,7 +4476,7 @@ function updateIceBalls(dt){
     }
     var used=false;
     enemies.forEach(function(e){
-      if(used||e.dead||!e.active) return;
+      if(used||e.dead||!e.active||gateHiddenEnemy(e)) return;
       if(!overlap(b,e)) return;
       used=true;
       if(isSnowmanWalker(e)){
@@ -4524,6 +4526,7 @@ function drawIceBalls(){
 
 function updateEnemies(dt){
   enemies.forEach(function(e){
+    if(gateHiddenEnemy(e)) return;
     if(e.dead){ if(player&&player.holding===e){player.holding=null;e.held=false;} if(e.squash>0) e.squash-=dt; return; }
     if(courseIdx===7&&e.y>12*TILE&&e.y<89*TILE&&e.vy>90) e.vy=90;                             
     if(!e.active){
@@ -4685,7 +4688,7 @@ function updateEnemies(dt){
   var p=player;
   if(p.dead||state!=='play') return;
   enemies.forEach(function(e){
-    if(e.dead) return;
+    if(e.dead||gateHiddenEnemy(e)) return;
     if(e.held||e.heldGrace>0) return;
     if(e.state==='frozen'||e.state==='frozenslide'){
       if(!overlap(p,e)) return;
@@ -12738,7 +12741,7 @@ function draw(){
   }
   drawBoss();
   enemies.forEach(function(e){
-    if(courseIdx===13&&!gateInside&&e.x>26*TILE) return;
+    if(gateHiddenEnemy(e)) return;
     var x=e.x-cam.x;
     if(x>-50&&x<VW+50) drawEnemy(e);
   });
