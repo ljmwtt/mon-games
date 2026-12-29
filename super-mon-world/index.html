@@ -2680,25 +2680,12 @@ function buildCourse13(){
   blocks(156,8,'H'); spike(161); flyer(158,4); coinRow(154,9,5);
   blocks(168,8,'P'); turtle(174); blocks(178,7,'==='); coinRow(178,6,3);
   walker(184); blocks(190,8,'?'); coinRow(192,9,4);
-  blocks(107,8,'====');
-  blocks(111,6,'====');
-  blocks(119,5,'====');
-  blocks(127,6,'====');
-  blocks(135,5,'====');
-  blocks(143,4,'====');
-  blocks(151,5,'====');
-  blocks(159,4,'====');
-  blocks(167,5,'====');
-  blocks(175,4,'====');
-  blocks(182,5,'==============');
-  coinRow(120,4,4); coinRow(144,3,4); coinRow(168,4,4); coinRow(184,4,5);
-  flyer(147,2); flyer(171,2);
   bigCoins=[
     {x:27*TILE+16,y:7*TILE+16,taken:false},
     {x:66*TILE+16,y:4*TILE+16,taken:false},
     {x:95*TILE+16,y:4*TILE+16,taken:false},
     {x:125*TILE+16,y:8*TILE+16,taken:false},
-    {x:188*TILE+16,y:3*TILE+16,taken:false}
+    {x:188*TILE+16,y:8*TILE+16,taken:false}
   ];
 }
 
@@ -7429,8 +7416,7 @@ var SIGNS_12=[
 ];
 var SIGNS_13=[
   {tx:17,lines:['ゴンドラに乗って運河を渡ろう。','端で待てば、船が近づいてくるよ。']},
-  {tx:82,lines:['船は2そう。タイミングを合わせて','島から乗り換えよう。']},
-  {tx:145,lines:['ひさしの上にも道があるよ。','高いところに何かあるかも…']}
+  {tx:82,lines:['船は2そう。タイミングを合わせて','島から乗り換えよう。']}
 ];
 var SIGNS=SIGNS_1;
 function activeSign(){
