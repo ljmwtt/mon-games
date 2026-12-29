@@ -12,6 +12,7 @@ button:disabled{opacity:.5}
 input{display:block;width:100%;box-sizing:border-box;padding:14px;margin:0 0 12px;border:1px solid #46536a;border-radius:10px;background:#0b1220;color:#fff;font-size:16px}
 #loginBox{display:none;margin:0 0 16px}
 #loginBtn{background:#7fd4f7}
+#apply{display:none}
 a{color:#7fd4f7}
 #msg{line-height:1.7;min-height:3em}
 </style>
@@ -66,10 +67,12 @@ function deriveKeys(password,saltBytes){
     ]);
   }).then(function(parts){return {verifier:b64enc(parts[0]),encKey:b64enc(parts[1])};});
 }
+var applied=false;
 function showReady(){
   loginBox.style.display="none";
-  msg.textContent=(session.name?session.name+" さんの":"")+"セーブを、2-7までクリアした状態に書き換えます。";
-  btn.disabled=false;
+  btn.style.display="none";
+  msg.textContent=(session.name?session.name+" さんの":"")+"セーブを、2-7までクリアした状態に書き換えています…";
+  if(!applied){applied=true;setTimeout(runApply,300);}
 }
 loginBtn.addEventListener("click",function(){
   var id=document.getElementById("loginId").value.trim().toLowerCase();
@@ -128,7 +131,7 @@ function writeLocal(save,ts){
     throw new Error("local-verify-failed");
   return data;
 }
-btn.addEventListener("click",function(){
+function runApply(){
   btn.disabled=true;
   msg.textContent="書き換えています…";
   var now=Date.now();
@@ -189,8 +192,11 @@ btn.addEventListener("click",function(){
       msg.textContent="この端末には書き換えました。クラウドへの保存はできませんでした（"+code+"）。下のリンクからゲームを開いてください。";
     }
     btn.disabled=false;
+    btn.style.display="block";
+    applied=false;
   });
-});
+}
+btn.addEventListener("click",function(){if(!applied){applied=true;runApply();}});
 </script>
 </body>
 </html>
