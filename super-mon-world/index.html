@@ -8356,7 +8356,7 @@ function drawTile(t,tx,ty,sx,sy){
   var th=(courseIdx===4&&tx>=235)?'icecave':theme;
   var bump=bumpAnims[k]?Math.sin((0.25-bumpAnims[k])/0.25*Math.PI)*-7:0;
   sy+=bump;
-  if(courseIdx===14&&tx<=39&&(t==='ground'||t==='hard'||t==='dirt')){
+  if(courseIdx===14&&tx<=38&&(t==='ground'||t==='hard'||t==='dirt')){
     R(sx,sy,32,32,'#cbb894');
     R(sx,sy,32,8,'#e6d9bc'); R(sx,sy,32,3,'#f6efe2');
     ctx.strokeStyle='rgba(140,120,90,0.8)'; ctx.lineWidth=2;
@@ -8366,7 +8366,7 @@ function drawTile(t,tx,ty,sx,sy){
     if(t==='ground'&&tx>=3&&tx<=24){
       R(sx,sy+26,32,6,'#b8a888');
     }
-  }else if(courseIdx===14&&tx>=40&&tx<=57&&t==='ground'){
+  }else if(courseIdx===14&&tx>=39&&tx<=57&&t==='ground'){
     R(sx,sy,32,32,'#8c4a32');
     R(sx,sy,32,10,'#b85c3a'); R(sx,sy,32,3,'#d97a4e');
     ctx.strokeStyle='rgba(90,40,24,0.85)'; ctx.lineWidth=2;
@@ -12875,7 +12875,7 @@ function draw(){
     if(courseIdx===10&&(t==='ground'||t==='dirt')&&tx>=90&&tx<178) continue;
      
     if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
-    if(courseIdx===14&&gearGateInside&&tx<42) continue;
+    if(courseIdx===14&&gearGateInside&&tx<42&&ty<19) continue;
     if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
