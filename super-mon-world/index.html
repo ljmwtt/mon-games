@@ -3274,7 +3274,7 @@ function updatePlayer(dt){
                                                                 
     var atSurface=(courseIdx===11||courseIdx===12)?(p.y+p.h/2<townWaterY()+20):(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
     if(jumpPressed||spinPressed){
-      if(keys.up&&atSurface) p.vy=(courseIdx===11||courseIdx===12)?-680:-560;                                     
+      if(keys.up&&atSurface) p.vy=-560;                                     
       else if(keys.down) p.vy=Math.min(p.vy,-150);                                                                    
       else if(keys.up) p.vy=Math.min(p.vy,-430);                 
       else p.vy=Math.min(p.vy,-320);                                                                         
@@ -3308,7 +3308,7 @@ function updatePlayer(dt){
       p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
       p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     }
-    p.vy=clamp(p.vy,(courseIdx===11||courseIdx===12)?-680:-560,235);
+    p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
@@ -7688,6 +7688,18 @@ function drawLakeLever(){
   }
 }
 function drawVeniceCanals(){
+  var backY=GROUND_Y*TILE-cam.y+18, backBot=Math.max(VH-30,GROUND_Y*TILE-cam.y+66);
+  if(backBot>backY){
+    var bg2=ctx.createLinearGradient(0,backY,0,backBot);
+    bg2.addColorStop(0,'#3f9db8'); bg2.addColorStop(1,'#2a7f9e');
+    ctx.fillStyle=bg2; ctx.fillRect(0,backY,VW,backBot-backY);
+    ctx.strokeStyle='rgba(255,255,255,0.5)'; ctx.lineWidth=2; ctx.lineCap='round';
+    for(var bw=0;bw<7;bw++){
+      var bxx=((bw*149+30-cam.x*0.92+frame*0.7)%(VW+100)+VW+100)%(VW+100)-50;
+      var byy=backY+10+(bw%3)*13;
+      if(byy<backBot-4){ ctx.beginPath(); ctx.moveTo(bxx,byy); ctx.lineTo(bxx+22,byy); ctx.stroke(); }
+    }
+  }
                                                                 
                                                                  
   (courseIdx===12?[[21,32,11],[55,64,11],[69,78,11],[111,140,11]]:[[56,57,9],[113,115,8]]).forEach(function(cn,ci){
