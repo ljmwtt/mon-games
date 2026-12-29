@@ -1759,7 +1759,7 @@ function mkEnemy(kind,tx){
                                                                     
 var warpPipes=[], pipeWarp=null, pipeWarpCoolT=0;
 var townPortals=[], portalCoolT=0;
-var townSubMap=false, townOuterState=null, townHouseState=null;
+var townSubMap=false, townMapKind='outer', townOuterState=null, townHouseState=null, townAlleyState=null;
 var alleyWhisperT=0, alleyWhisperCool=0;
 var lakeLeverPulled=false;                                               
                                                                 
@@ -1821,7 +1821,7 @@ function buildLevel(){
   platforms=[]; lavaPits=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
   snowballs=[]; snowSpawners=[]; icicles=[]; secretFound=false;
   warpPipes=[]; pipeWarp=null; pipeWarpCoolT=0; townPortals=[]; portalCoolT=0; lakeLeverPulled=false;
-  townSubMap=false; townOuterState=null; townHouseState=null;
+  townSubMap=false; townMapKind='outer'; townOuterState=null; townHouseState=null; townAlleyState=null;
   alleyWhisperT=0; alleyWhisperCool=0;
   boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[]; iceBalls=[];
   if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else if(courseIdx===12) buildCourse13(); else buildCourse1();
@@ -2687,15 +2687,19 @@ function buildCourse12(){
 }
 
 function buildTownHouseMap(){
-  ground(1,40);
-  pillar(0,3,10); pillar(16,3,10); pillar(41,3,10);
+  ground(1,15);
+  pillar(0,3,10); pillar(16,3,10);
   ceilRow(1,15,3);
   ceilRow(1,8,7);
   set(9,8,'hard'); set(10,9,'hard'); set(11,10,'hard');
-  blocks(32,10,'H');
   coinRow(5,6,3); coinRow(3,10,3);
-  coinRow(23,10,4); coinRow(31,9,3);
-  walker(29);
+}
+function buildTownAlleyMap(){
+  ground(1,23);
+  pillar(0,3,10); pillar(24,3,10);
+  blocks(15,10,'H');
+  coinRow(6,10,4); coinRow(14,9,3);
+  walker(12);
 }
 function captureTownMapState(){
   return {tiles:tiles,coins:coins,enemies:enemies,items:items,platforms:platforms,
@@ -2708,26 +2712,23 @@ function applyTownMapState(st){
   floats=st.floats; LEVEL_W=st.LEVEL_W; spinTimers=st.spinTimers;
   spinAges=st.spinAges; bumpAnims=st.bumpAnims; platT=st.platT;
 }
-function switchTownMap(toHouse){
-  if(toHouse===townSubMap) return;
+function switchTownMap(toKind){
+  if(toKind===townMapKind) return;
   projectiles=[]; iceBalls=[];
   if(player) player.standingPlat=null;
-  if(toHouse){
-    townOuterState=captureTownMapState();
-    if(townHouseState){ applyTownMapState(townHouseState); }
-    else{
-      tiles={}; coins=[]; enemies=[]; items=[]; platforms=[]; bigCoins=[];
-      particles=[]; floats=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
-      LEVEL_W=42;
-      buildTownHouseMap();
-      townHouseState=captureTownMapState();
-    }
-    townSubMap=true;
-  }else{
-    townHouseState=captureTownMapState();
-    if(townOuterState) applyTownMapState(townOuterState);
-    townSubMap=false;
+  if(townMapKind==='outer') townOuterState=captureTownMapState();
+  else if(townMapKind==='house') townHouseState=captureTownMapState();
+  else townAlleyState=captureTownMapState();
+  var st=toKind==='outer'?townOuterState:(toKind==='house'?townHouseState:townAlleyState);
+  if(st){ applyTownMapState(st); }
+  else{
+    tiles={}; coins=[]; enemies=[]; items=[]; platforms=[]; bigCoins=[];
+    particles=[]; floats=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
+    if(toKind==='house'){ LEVEL_W=17; buildTownHouseMap(); townHouseState=captureTownMapState(); }
+    else{ LEVEL_W=25; buildTownAlleyMap(); townAlleyState=captureTownMapState(); }
   }
+  townMapKind=toKind;
+  townSubMap=toKind!=='outer';
 }
 function buildCourse13(){
   SIGNS=SIGNS_13;
@@ -2752,8 +2753,8 @@ function buildCourse13(){
   townPortals=[
     {map:'outer',key:'down',x0:79,x1:80,feet:8,toMap:'house',toX:2.5,toFeet:7},
     {map:'house',key:'up',x0:2,x1:3.6,feet:7,toMap:'outer',toX:80.6,toFeet:10},
-    {map:'house',key:'up',x0:14,x1:16,feet:11,toMap:'house',toX:17.7,toFeet:11},
-    {map:'house',key:'up',x0:17,x1:18.7,feet:11,toMap:'house',toX:14.3,toFeet:11}
+    {map:'house',key:'up',x0:14,x1:16,feet:11,toMap:'alley',toX:1.7,toFeet:11},
+    {map:'alley',key:'up',x0:0.5,x1:2.2,feet:11,toMap:'house',toX:14.3,toFeet:11}
   ];
   blocks(98,8,'F'); blocks(102,8,'R'); walker(104); blocks(108,7,'==='); coinRow(108,6,3);
   blocks(114,8,'?'); turtle(121); coinRow(112,9,5);
@@ -3317,9 +3318,9 @@ function updatePlayer(dt){
     var pcx3=p.x+p.w/2;
     for(var qi=0;qi<townPortals.length;qi++){
       var qp=townPortals[qi];
-      if(qp.map!==(townSubMap?'house':'outer')) continue;
+      if(qp.map!==townMapKind) continue;
       if(keys[qp.key]&&pcx3>=qp.x0*TILE&&pcx3<=qp.x1*TILE&&Math.abs(p.y+p.h-qp.feet*TILE)<7){
-        switchTownMap(qp.toMap==='house');
+        switchTownMap(qp.toMap);
         p.x=qp.toX*TILE-p.w/2; p.y=qp.toFeet*TILE-p.h;
         p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
         p.invuln=Math.max(p.invuln||0,0.8); p.townSwim=false; p.townZone=null;
@@ -3331,14 +3332,14 @@ function updatePlayer(dt){
       }
     }
   }
-  if(courseIdx===12&&townSubMap&&state==='play'){
+  if(courseIdx===12&&townMapKind==='alley'&&state==='play'){
     if(alleyWhisperT>0) alleyWhisperT-=dt;
     if(alleyWhisperCool>0) alleyWhisperCool-=dt;
     var apcx=(p.x+p.w/2)/TILE, apfeet=(p.y+p.h)/TILE;
-    if(apcx>=19&&apcx<=27&&apfeet>10&&apfeet<12&&alleyWhisperCool<=0){
+    if(apcx>=2&&apcx<=10&&apfeet>10&&apfeet<12&&alleyWhisperCool<=0){
       alleyWhisperT=3.6; alleyWhisperCool=14; sfx('whisper');
     }
-    if(apcx<17||apcx>42) alleyWhisperCool=Math.min(alleyWhisperCool,0.5);
+    if(apcx<0||apcx>25) alleyWhisperCool=Math.min(alleyWhisperCool,0.5);
   }
   if(p.standingPlat&&p.onGround){ p.x+=p.standingPlat.dx; p.y+=p.standingPlat.dy; }
   var dir=(keys.right?1:0)-(keys.left?1:0);
@@ -6601,12 +6602,12 @@ function drawHouseAlleyBackground(){
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#10131f'); g.addColorStop(0.6,'#1a1c28'); g.addColorStop(1,'#23202a');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
-  function wx(t){ return (t-231)*TILE-cam.x; }
+  function wx(t){ return (t-(townMapKind==='alley'?248:231))*TILE-cam.x; }
   function wy(r){ return r*TILE-cam.y; }
   var floorY=wy(11);
    
   var ix0=wx(231), ix1=wx(248);
-  if(ix1>0&&ix0<VW){
+  if(townMapKind==='house'&&ix1>0&&ix0<VW){
     var f2=wy(7), ceilY=wy(4);
      
     R(ix0,ceilY,ix1-ix0,f2-ceilY,'#aebfa0');
@@ -6864,7 +6865,7 @@ function drawHouseAlleyBackground(){
   }
    
   var ax0=wx(248), ax1=wx(273);
-  if(ax1>0&&ax0<VW){
+  if(townMapKind==='alley'&&ax1>0&&ax0<VW){
     R(ax0,0,ax1-ax0,floorY,'#262836');
      
     var sil=[[248,52,'#1d1f2c'],[253.5,86,'#222433'],[259,64,'#1a1c28'],[264.5,96,'#20222f'],[269,58,'#1d1f2c']];
@@ -6945,8 +6946,8 @@ function drawHouseAlleyBackground(){
       ctx.beginPath(); ctx.ellipse(lxp,floorY-2,44,6,0,0,6.283); ctx.fill();
     });
      
-    var shPcx=player?(player.x+player.w/2)/TILE:24;
-    var shA=Math.max(0,Math.min(1,(29.2-shPcx)/2.4));
+    var shPcx=player?(player.x+player.w/2)/TILE:7;
+    var shA=Math.max(0,Math.min(1,(12.2-shPcx)/2.4));
     if(shA>0.01){
       var shX=wx(260.8)+Math.sin(frame*0.028)*3.5;
       var shTop=floorY-148+Math.sin(frame*0.021)*2;
@@ -7005,7 +7006,7 @@ function drawTownHouseExtras(){
   if(!player||state!=='play') return;
   var pcx=player.x+player.w/2;
   townPortals.forEach(function(qp){
-    if(qp.map!==(townSubMap?'house':'outer')) return;
+    if(qp.map!==townMapKind) return;
     if(qp.key!=='down'&&player.onGround&&pcx>=qp.x0*TILE&&pcx<=qp.x1*TILE&&Math.abs(player.y+player.h-qp.feet*TILE)<7){
       var px=pcx-cam.x, py=player.y-cam.y-16+Math.sin(frame*0.15)*2.5;
       ctx.fillStyle='rgba(0,0,0,0.72)';
@@ -7018,16 +7019,16 @@ function drawTownHouseExtras(){
     }
   });
    
-  if(alleyWhisperT>0&&player&&townSubMap){
+  if(alleyWhisperT>0&&player&&townMapKind==='alley'){
     var wpcx=(player.x+player.w/2)/TILE;
-    if(wpcx>=17&&wpcx<=42){
+    if(wpcx>=0&&wpcx<=25){
       var wFade=Math.min(1,alleyWhisperT/0.8,(3.6-alleyWhisperT)/0.5);
       var wText=openingEn()?'…whisper… whisper…':'……ヒソヒソ……';
       ctx.save();
       ctx.globalAlpha=Math.max(0,wFade)*(0.72+0.28*Math.sin(frame*0.18));
       ctx.font='italic bold 16px sans-serif';
       ctx.textAlign='center'; ctx.textBaseline='middle';
-      var wX=29.8*TILE-cam.x+Math.sin(frame*0.05)*4;
+      var wX=12.8*TILE-cam.x+Math.sin(frame*0.05)*4;
       var wY=11*TILE-cam.y-122+Math.sin(frame*0.07)*3;
       ctx.fillStyle='rgba(6,8,16,0.65)';
       ctx.fillText(wText,wX+1.5,wY+1.5);
@@ -7088,7 +7089,7 @@ function drawTile(t,tx,ty,sx,sy){
   var th=(courseIdx===4&&tx>=235)?'icecave':theme;
   var bump=bumpAnims[k]?Math.sin((0.25-bumpAnims[k])/0.25*Math.PI)*-7:0;
   sy+=bump;
-  if(townSubMap&&tx<=16&&(t==='hard'||t==='ground'||t==='dirt')){
+  if(townMapKind==='house'&&tx<=16&&(t==='hard'||t==='ground'||t==='dirt')){
     drawInteriorTile(t,tx,ty,sx,sy);
   }else if(t==='iceblock'){
     R(sx,sy,32,32,'#9fd4f2'); R(sx+2,sy+2,28,28,'#c4e9fb');
@@ -12036,6 +12037,7 @@ window.SHIRO_GAME={
   keys:keys,
   get course(){return courseIdx;},
   get townSubMap(){return townSubMap;},
+  get townMapKind(){return townMapKind;},
   get levelW(){return LEVEL_W;},
   get entranceFade(){return entranceFade;},
   get selected(){return selectedCourse;},
