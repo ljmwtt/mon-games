@@ -135,8 +135,10 @@
     .rank .rc{display:none}
     #dateBox .m{font-size:16px}
     #destName{font-size:15px}
-    #title{flex-direction:row;justify-content:safe center;gap:22px;padding:10px 18px}
+    #title{flex-direction:row;justify-content:safe center;gap:16px;padding:10px 14px}
     #title .logo{font-size:54px}
+    html[lang="en"] #title .logo{font-size:40px;letter-spacing:.02em}
+    .titleCard{width:min(54vw,400px)}
     #title .tag{font-size:14px}
     .titleCard{max-height:100%;overflow:auto;padding:12px}
     .howto{font-size:11.5px;line-height:1.5;margin-top:8px}
@@ -897,14 +899,14 @@ async function humanBuy(p,s){await waitUserSheetClosed();
       const mineN=s.props.filter(q=>q.owner===pi).length;
       sheet.innerHTML=`<h2>🏠 ${stName(s)}${mono?(lang==='ja'?'（独占中！）':' (Monopoly!)'):''}</h2>
         <p class="lead">${lang==='ja'
-          ?`現金 ${T.man(p.cash)}。買った物件は3月の決算で収益を生みます。駅の物件を全部そろえると収益2倍！`
-          :`Cash ${T.man(p.cash)}. Properties pay out every March. Own them all for 2× income!`}${mineN&&!mono?(lang==='ja'?`<br>独占まであと${s.props.length-mineN}件！`:`<br>${s.props.length-mineN} more for a monopoly!`):''}</p>`+
+          ?`現金 ${T.manShort(p.cash)}円。買った物件は3月の決算で収益を生みます。駅の物件を全部そろえると収益2倍！`
+          :`Cash ${T.manShort(p.cash)}. Properties pay out every March. Own them all for 2× income!`}${mineN&&!mono?(lang==='ja'?`<br>独占まであと${s.props.length-mineN}件！`:`<br>${s.props.length-mineN} more for a monopoly!`):''}</p>`+
         s.props.map((pr,i)=>{
           const right=pr.owner<0
-            ?`<button class="buyBtn" data-buy="${i}" ${p.cash<pr.price?'disabled':''}>${lang==='ja'?'買う':'Buy'} ${T.man(pr.price)}</button>`
+            ?`<button class="buyBtn" data-buy="${i}" ${p.cash<pr.price?'disabled':''}>${lang==='ja'?'買う':'Buy'} ${T.manShort(pr.price)}${lang==='ja'?'円':''}</button>`
             :`<span class="ownedTag" style="background:${G.players[pr.owner].color}">${plName(G.players[pr.owner])}</span>`;
           return `<div class="prop"><div class="pi"><div class="pn">${pr.name[lang==='ja'?0:1]}</div>
-            <div class="pd">${T.man(pr.price)} / ${lang==='ja'?'収益率':'Yield'} <b>${pr.rate}%</b>${lang==='ja'?'（年 ':' (yr '}${T.man(Math.round(pr.price*pr.rate/100))}${lang==='ja'?'）':')'}</div></div>${right}</div>`;
+            <div class="pd">${T.manShort(pr.price)}${lang==='ja'?'円 ':' / '}${lang==='ja'?'収益率':'Yield'} <b>${pr.rate}%</b>${lang==='ja'?'（年 ':' (yr '}${T.manShort(Math.round(pr.price*pr.rate/100))}${lang==='ja'?'円）':')'}</div></div>${right}</div>`;
         }).join('')+
         (s.props.filter(pr=>pr.owner<0).length>=2?`<button class="ghostBtn" id="buyAll" ${s.props.some(pr=>pr.owner<0&&p.cash>=pr.price)?'':'disabled'}>${lang==='ja'?'まとめ買い（買えるだけ）':'Buy all I can afford'}</button>`:'')+
         `<button class="bigBtn" id="buyDone">${lang==='ja'?'出発する 🚂':'Depart 🚂'}</button>`;
