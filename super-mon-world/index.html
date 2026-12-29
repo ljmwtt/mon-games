@@ -12855,7 +12855,7 @@ function draw(){
              
   var tx0=Math.max(0,Math.floor(cam.x/TILE)-1), tx1=Math.min(LEVEL_W-1,tx0+18);
   if(courseIdx===13&&!gateInside) tx1=Math.min(tx1,26);
-  if(courseIdx===14&&!gearGateInside) tx1=Math.min(tx1,44);
+  if(courseIdx===14&&!gearGateInside) tx1=Math.min(tx1,47);
                                                                
                                                                
   var ty0=Math.floor(cam.y/TILE)-1, ty1=Math.min(ROWS-1,ty0+11);
@@ -12870,6 +12870,7 @@ function draw(){
      
     if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
     if(courseIdx===14&&gearGateInside&&tx<44) continue;
+    if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
   drawLava();
