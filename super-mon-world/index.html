@@ -3499,6 +3499,7 @@ function updatePlayer(dt){
     p.spinning=wantSpin;
     p.onGround=false;p.coyote=0;p.jbuf=0;p.jbufSpin=false;
     sfx(wantSpin?'spin':'jump');
+    if(wantSpin&&p.form==='ice') shootIceSpin();
                                                    
     if(p.pMeter>=112){p.takeoffMeter=80;
       if(p.form==='cape'&&wantSpin){p.flying=3;p.spinFly=80;}                       
@@ -3765,16 +3766,29 @@ function surfaceBelowY(wx,fromY){
 function isSnowmanWalker(e){
   return e.kind==='walker'&&(theme==='snow'||theme==='icecave');
 }
+function spawnIceBall(dir,underwater){
+  var p=player;
+  iceBalls.push({x:p.x+p.w/2+dir*16-8,y:p.y+(underwater?2:4),w:16,h:16,
+    vx:dir*(underwater?260:340),vy:underwater?0:-160,
+    t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false});
+  burst(p.x+p.w/2+dir*18,p.y+18,'#bde8ff',6,80);
+}
 function shootIceBall(underwater){
   var p=player;
   if(!p||p.dead||state!=='play'||entranceT>0) return;
   if((p.iceCool||0)>0||iceBalls.length>=2) return;
   p.iceCool=0.28;
-  iceBalls.push({x:p.x+p.w/2+p.face*16-8,y:p.y+(underwater?2:4),w:16,h:16,
-    vx:p.face*(underwater?260:340),vy:underwater?0:-160,
-    t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false});
+  spawnIceBall(p.face,underwater);
   sfx('iceball');
-  burst(p.x+p.w/2+p.face*18,p.y+18,'#bde8ff',6,80);
+}
+function shootIceSpin(){
+  var p=player;
+  if(!p||p.dead||p.form!=='ice'||state!=='play'||entranceT>0) return;
+  if((p.iceCool||0)>0||iceBalls.length>=2) return;
+  p.iceCool=0.28;
+  if(iceBalls.length===0) spawnIceBall(p.face,false);
+  spawnIceBall(-p.face,false);
+  sfx('iceball');
 }
 function freezeEnemy(e){
   if(e.dead||e.state==='frozen'||e.state==='frozenslide') return;
