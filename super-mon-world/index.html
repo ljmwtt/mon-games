@@ -11272,15 +11272,17 @@ function drawTownMap(){
     var bt2=bp2/8, bx3=452+bt2*128, by3=234-112*bt2*(1-bt2);
     R(bx3,by3-10,4,11,'#e6d9bc');
   }
-  R(604,192,76,46,'#f6e3c2');
-  for(var rwx=614;rwx<664;rwx+=24) R(rwx,206,12,16,'#7fb6c9');
+  R(604,152,76,86,'#f6e3c2');
+  ctx.fillStyle='rgba(180,140,100,0.45)';
+  for(var mby=168;mby<238;mby+=16) ctx.fillRect(604,mby,76,3);
+  for(var rwx=614;rwx<664;rwx+=24){ R(rwx,166,12,16,'#7fb6c9'); R(rwx,196,12,16,'#7fb6c9'); }
   ctx.fillStyle='#9c4a32';
-  ctx.beginPath(); ctx.moveTo(596,194); ctx.lineTo(642,168); ctx.lineTo(688,194);
+  ctx.beginPath(); ctx.moveTo(596,154); ctx.lineTo(642,126); ctx.lineTo(688,154);
   ctx.closePath(); ctx.fill();
   ctx.fillStyle='#a85a38';
-  ctx.beginPath(); ctx.moveTo(642,168); ctx.lineTo(688,194); ctx.lineTo(642,194);
+  ctx.beginPath(); ctx.moveTo(642,126); ctx.lineTo(688,154); ctx.lineTo(642,154);
   ctx.closePath(); ctx.fill();
-  drawGearShape(642,182,9,frame*0.01,'#d9a83c','rgba(70,50,26,0.75)');
+  drawGearShape(642,142,9,frame*0.01,'#d9a83c','rgba(70,50,26,0.75)');
   ctx.fillStyle='#5d3a22';
   ctx.beginPath(); ctx.moveTo(630,238); ctx.lineTo(630,212);
   ctx.quadraticCurveTo(642,202,654,212); ctx.lineTo(654,238);
