@@ -10422,7 +10422,7 @@ function drawTownMap(){
                 
   MAP_NODES_3.forEach(function(n,ni){
   var i=11+ni;
-  if(!courseVisible(i)) return;
+  if(i===13||!courseVisible(i)) return;
   ctx.save(); ctx.globalAlpha*=roadDestAlpha(i);
   var locked=courseLocked(i), cleared=!!save.cleared[i];
   if(i===selectedCourse){
@@ -11959,6 +11959,7 @@ function refreshMapOverlay(){
   overlay.classList.add('map-mode');
                                                         
   if(!courseVisible(selectedCourse)) selectedCourse=4;
+  if(selectedStage===2&&!mapAlleyScreen&&selectedCourse===13) selectedCourse=12;
   var c=COURSES[selectedCourse];
   var locked=courseLocked(selectedCourse);
   if(mapAlleyScreen&&selectedCourse===13){
@@ -12329,7 +12330,7 @@ function selectCourse(i){
   }
   if(selectedStage===2&&mapAlleyScreen){ sfx('bump'); return; }
   if(selectedStage===2&&selectedCourse===11&&i>selectedCourse&&!courseVisible(12)){ sfx('bump'); return; }
-  if(selectedStage===2&&selectedCourse===12&&i>selectedCourse&&!courseVisible(13)){ sfx('bump'); return; }
+  if(selectedStage===2&&i>=13){ sfx('bump'); return; }
   if(selectedStage===2&&selectedCourse===11&&i<selectedCourse){
                                                              
                                                                 
@@ -12373,7 +12374,7 @@ function selectCourse(i){
 }
 function showMap(idx,session){
   mapWalk=null; mapCam=null; mapCtlCorner=''; mapPlaceSig=''; mapRift=false; mapAlleyScreen=false;
-  if(idx!==undefined) selectedCourse=clamp(idx,0,COURSES.length-1);
+  if(idx!==undefined) selectedCourse=clamp(idx===13?12:idx,0,COURSES.length-1);
   courseIdx=selectedCourse;
   selectedStage=COURSES[selectedCourse].stage-1;
                                                                 
@@ -12406,7 +12407,7 @@ function bigAction(){
     if(STAGES[selectedStage].open){
       var list=stageCourses(selectedStage);
       var pick=list[0];
-      list.forEach(function(ci){ if(!courseLocked(ci)&&courseVisible(ci)) pick=ci; });
+      list.forEach(function(ci){ if(ci!==13&&!courseLocked(ci)&&courseVisible(ci)) pick=ci; });
       showMap(pick,'keep');
     }
     else sfx('bump');
@@ -12544,8 +12545,8 @@ function courseRoadSegments(){
   }else if(selectedStage===2){
     add('crossPrev',11,-30,224,50,230,96,216,150,202);
     if(save.cleared[11]) add(11,12,150,230,240,240,330,240,392,230);
-    if(exitOpen('a',12)) add(12,13,392,230,452,248,500,226,486,134);
-    if(exitOpen('b',12)) add(12,13,392,194,408,148,442,124,469,116);
+    if(exitOpen('a',12)) add(12,12,392,230,452,248,500,226,486,134);
+    if(exitOpen('b',12)) add(12,12,392,194,408,148,442,124,469,116);
   }else if(selectedStage===1){
     if(mapCloudBlend>0.5){
       if(save.cleared[6]){
@@ -12592,7 +12593,7 @@ cv.addEventListener('pointerdown',function(e){
     for(var si=0;si<STAGES.length;si++){
       var sr=stageNodePos(si);
       if(Math.abs(mx-sr.x)<44&&Math.abs(my-sr.y)<44){
-        if(si===selectedStage&&STAGES[si].open&&!stageWalk){ var l4=stageCourses(si); var pk=l4[0]; l4.forEach(function(ci){ if(!courseLocked(ci)&&courseVisible(ci)) pk=ci; }); showMap(pk,'keep'); }
+        if(si===selectedStage&&STAGES[si].open&&!stageWalk){ var l4=stageCourses(si); var pk=l4[0]; l4.forEach(function(ci){ if(ci!==13&&!courseLocked(ci)&&courseVisible(ci)) pk=ci; }); showMap(pk,'keep'); }
         else selectStage(si);
                                                                 
                                                                
@@ -12646,7 +12647,7 @@ cv.addEventListener('pointerdown',function(e){
     var nodeOnMap=selectedStage!==1||(mapCloudBlend>0.5?(ci===8||ci===9)
       :mapSceneBlend>0.5?(ci===5||ci===7)
       :(ci===4||ci===5||ci===6||ci===10));
-    if(courseVisible(ci)&&nodeOnMap&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
+    if(ci!==13&&courseVisible(ci)&&nodeOnMap&&Math.abs(mx-n.x)<44&&Math.abs(my-n.y)<44){
       nodeHit=true;
       if(ci===8&&courseLocked(8)){                                   
         if(selectedCourse===6) walkToIceWall(); else sfx('bump');
