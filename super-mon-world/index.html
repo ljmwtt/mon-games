@@ -7692,14 +7692,13 @@ function drawLakeLever(){
 function drawVeniceCanals(){
   var backY=GROUND_Y*TILE-cam.y+18, backBot=Math.max(VH-30,GROUND_Y*TILE-cam.y+66);
   if(backBot>backY){
-    var houseBot=(GROUND_Y+1)*TILE-cam.y;
     ctx.save();
     ctx.beginPath();
     var btx0=Math.floor(cam.x/TILE)-1, btx1=btx0+19;
+    var holeZones=courseIdx===12?[[21,33],[55,65],[69,79],[111,141]]:[[55,59],[112,117]];
     for(var btx=btx0;btx<=btx1;btx++){
-      var inZ=townWaterZones().some(function(z){return btx>=z[0]&&btx<z[1];});
-      var topY=inZ?backY:Math.max(backY,houseBot);
-      if(backBot>topY) ctx.rect(btx*TILE-cam.x,topY,TILE,backBot-topY);
+      var inZ=holeZones.some(function(z){return btx>=z[0]&&btx<z[1];});
+      if(inZ) ctx.rect(btx*TILE-cam.x,backY,TILE,backBot-backY);
     }
     ctx.clip();
     var bg2=ctx.createLinearGradient(0,backY,0,backBot);
