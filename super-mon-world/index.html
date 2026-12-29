@@ -1770,7 +1770,16 @@ var LAKE_WHIRLPOOL={x:75.5,y:79.5,r:3.0};
                                                            
                                                          
                                                         
+function townWaterY(){ return GROUND_Y*TILE+66; }
+function inTownWater(p){
+  if(courseIdx!==11&&courseIdx!==12){ p.townSwim=false; return false; }
+  var cy=p.y+p.h/2;
+  if(cy>=townWaterY()-8) p.townSwim=true;
+  else if(cy<townWaterY()-58||p.onGround) p.townSwim=false;
+  return !!p.townSwim;
+}
 function inLakeWater(p){
+  if(inTownWater(p)) return true;
   var tx=(p.x+p.w/2)/TILE, ty=(p.y+p.h/2)/TILE;
   if(courseIdx!==7) return false;
                                                                    
@@ -2908,12 +2917,17 @@ function moveCollide(e,dt,isPlayer){
     if(!onSlopeBody&&!onStairBody) return false;
     var tt=get(tx3,ty3); return tt==='ground'||tt==='dirt';
   }
+  var townSwim=isPlayer&&inTownWater(e);
+  function townWaterTile(tx3,ty3){
+    if(!townSwim) return false;
+    var tt=get(tx3,ty3); return tt==='ground'||tt==='dirt';
+  }
   if(e.vx>0){
     var tx=Math.floor((e.x+e.w)/TILE);
-    for(var ty=y0;ty<=y1;ty++) if(tileSolidAt(tx,ty)&&!slopeBodyTile(tx,ty)){ e.x=tx*TILE-e.w-0.01; hit.right=true; break; }
+    for(var ty=y0;ty<=y1;ty++) if(tileSolidAt(tx,ty)&&!slopeBodyTile(tx,ty)&&!townWaterTile(tx,ty)){ e.x=tx*TILE-e.w-0.01; hit.right=true; break; }
   }else if(e.vx<0){
     var tx2=Math.floor(e.x/TILE);
-    for(var ty2=y0;ty2<=y1;ty2++) if(tileSolidAt(tx2,ty2)&&!slopeBodyTile(tx2,ty2)){ e.x=(tx2+1)*TILE+0.01; hit.left=true; break; }
+    for(var ty2=y0;ty2<=y1;ty2++) if(tileSolidAt(tx2,ty2)&&!slopeBodyTile(tx2,ty2)&&!townWaterTile(tx2,ty2)){ e.x=(tx2+1)*TILE+0.01; hit.left=true; break; }
   }
               
   var prevBottom=e.y+e.h;
@@ -2924,7 +2938,7 @@ function moveCollide(e,dt,isPlayer){
     var tyb=Math.floor((e.y+e.h)/TILE);
     for(var txx=x0;txx<=x1;txx++){
       var t=get(txx,tyb);
-      var solid=tileSolidAt(txx,tyb);
+      var solid=tileSolidAt(txx,tyb)&&!townWaterTile(txx,tyb);
       var oneWay=(t==='plat'&&prevBottom<=tyb*TILE+10);
       if(solid||oneWay){ e.y=tyb*TILE-e.h; e.vy=0; e.onGround=true; hit.down=true; break; }
     }
@@ -2943,7 +2957,7 @@ function moveCollide(e,dt,isPlayer){
   }else{
     var tyt=Math.floor(e.y/TILE);
     for(var txu=x0;txu<=x1;txu++){
-      if(tileSolidAt(txu,tyt)){
+      if(tileSolidAt(txu,tyt)&&!townWaterTile(txu,tyt)){
         e.y=(tyt+1)*TILE+0.01; hit.up=true;
                                                               
         var cx=e.x+e.w/2;
@@ -3241,7 +3255,7 @@ function updatePlayer(dt){
                                                                    
                                                                 
                                                                 
-    var atSurface=(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
+    var atSurface=(courseIdx===11||courseIdx===12)?(p.y+p.h/2<townWaterY()+8):(p.y<12.5*TILE||(p.x>112*TILE&&p.x<122*TILE&&p.y<32.5*TILE&&p.y>24*TILE));
     if(jumpPressed||spinPressed){
       if(keys.up&&atSurface) p.vy=-560;                                     
       else if(keys.down) p.vy=Math.min(p.vy,-150);                                                                    
@@ -3282,6 +3296,10 @@ function updatePlayer(dt){
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     jumpPressed=false; spinPressed=false; runPressed=false;
     var swimHit=moveCollide(p,dt,true);
+    if(courseIdx===11||courseIdx===12){
+      var townFloorY=ROWS*TILE-2;
+      if(p.y+p.h>townFloorY){ p.y=townFloorY-p.h; if(p.vy>0)p.vy=0; }
+    }
     if(swimHit.up&&swimHit.upTile) hitBlock(swimHit.upTile.x,swimHit.upTile.y);
     p.animT+=dt*(2+Math.abs(p.vx)/40);
     if(frame%9===0) particles.push({x:p.x+12+(Math.random()*16-8),y:p.y+4,
@@ -3663,7 +3681,7 @@ function updatePlayer(dt){
     burst(GOAL_X,COURSES[7].leverY*TILE-40,'#ffffff',22,180);
     floats.push({x:GOAL_X,y:COURSES[7].leverY*TILE-150,text:'仕掛けが解除された！',t:0});
     clearCourse(false,true);                                      
-  }else if(courseIdx!==7&&!cDef.bossCourse&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
+  }else if(courseIdx!==7&&!cDef.bossCourse&&!inTownWater(p)&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
            (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
                                                                
                                                       
@@ -7712,6 +7730,12 @@ function drawVeniceCanals(){
     for(var fps=0;fps<4;fps++) R(fmx,fy-18+fps*9,5,9,fps%2?'#f6efe2':'#c93a4a');
   }
 }
+function drawTownWaterOverlay(){
+  var fy=Math.max(VH-30,townWaterY()-cam.y);
+  ctx.fillStyle='rgba(63,157,184,0.30)'; ctx.fillRect(0,fy,VW,VH-fy);
+  ctx.strokeStyle='rgba(255,255,255,0.75)'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.moveTo(0,fy+1); ctx.lineTo(VW,fy+1); ctx.stroke();
+}
 function drawGate(xWorld,isGoal,active,gyRow,ballColor){
   var x=xWorld-cam.x, gy=(gyRow!==undefined?gyRow:GROUND_Y)*TILE-cam.y;
   if(x<-110||x>VW+110) return;
@@ -10491,6 +10515,7 @@ function draw(){
     ctx.globalAlpha=1;
   });
   if(courseIdx===7) drawLakeWater();
+  if(courseIdx===11||courseIdx===12) drawTownWaterOverlay();
   floats.forEach(function(f){
     ctx.font='bold 13px "Hiragino Maru Gothic ProN",sans-serif'; ctx.textAlign='center';
     var fx=clamp(f.x-cam.x,74,VW-74), fy=Math.max(f.y-cam.y,104);
