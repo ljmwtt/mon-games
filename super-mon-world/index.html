@@ -12013,7 +12013,6 @@ function alleyWalk(dir){
       startMapWalk(fp,{x:rdest.x,y:rdest.y},null,13);
       if(mapWalk) mapWalk.dur=650;
     }
-    if(state==='title') refreshMapOverlay();
     return;
   }
   if(fp.x>ALLEY_NODE.x+4){
@@ -12021,7 +12020,6 @@ function alleyWalk(dir){
     mapStopPos={x:ALLEY_NODE.x,y:ALLEY_NODE.y};
     startMapWalk(fp,{x:290,y:ALLEY_RIGHT.y},null,13);
     if(mapWalk){ mapWalk.dur=650; mapWalk.thenOutside=true; }
-    if(state==='title') refreshMapOverlay();
     return;
   }
    
@@ -12310,6 +12308,7 @@ function mapShiroPos(){
       return mapShiroPos();
     }
     var endPos=mapWalk.dest||n; mapWalk=null;
+    if(mapAlleyScreen&&state==='title') refreshMapOverlay();
     return {x:endPos.x,y:endPos.y,face:1,walking:false};
   }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
