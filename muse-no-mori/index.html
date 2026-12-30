@@ -69,7 +69,7 @@ body{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;backgr
   .swatch{width:26px;height:26px}
   .optBtns{gap:6px}
   #nameInput{padding:7px 12px;font-size:16px}
-  #startBtn{font-size:15px;padding:8px 0;margin:0;position:absolute;left:18px;bottom:14px;width:112px;white-space:nowrap}
+  #startBtn{font-size:15px;padding:8px 14px;margin:0;position:absolute;left:18px;bottom:14px;width:auto;min-width:112px;white-space:nowrap}
   #createCard{position:relative}
 }
 #tapHint{word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance;position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:5;display:none;pointer-events:none;background:rgba(255,251,235,.94);border:3px solid #8a5a2b;border-radius:22px;padding:7px 18px;font-weight:900;font-size:15px;line-height:1.4;text-align:center;color:#5b3a17;box-shadow:0 4px 14px rgba(40,60,20,.35);width:max-content;max-width:min(92vw,640px);transition:opacity .6s}
@@ -399,6 +399,15 @@ function woodTex(){
 
                               
 const POND={x:-32,z:35,rx:11,rz:5.2};
+const PIER={x:-24.4,z:36.8,cos:Math.cos(0.5),sin:Math.sin(0.5)};
+function pierLocal(x,z){
+  const dx=x-PIER.x,dz=z-PIER.z;
+  return{x:dx*PIER.cos-dz*PIER.sin,z:dx*PIER.sin+dz*PIER.cos};
+}
+function onPier(x,z){
+  const l=pierLocal(x,z);
+  return Math.abs(l.x)<=0.62&&l.z<=1.6&&l.z>=-4.95;
+}
 const PLAZA={x:0,z:9,r:9};
 const FLAT_RECTS=[[-39,-35,10,7.5],[39,-35,9.5,7],[0,-44,7.5,6.5],[-49,30,7.5,6.5],[49,30,7.5,6.5],[0,-16,9.5,5]];
 function clamp01(v){return Math.max(0,Math.min(1,v));}
@@ -1938,7 +1947,7 @@ function blocked(x,z,pad){
     }
   }
   const dx=(x-POND.x)/(POND.rx-0.25),dz=(z-POND.z)/(POND.rz-0.25);
-  if(dx*dx+dz*dz<1)return true;
+  if(dx*dx+dz*dz<1&&!onPier(x,z))return true;
   if(x>-8.6&&x<8.6&&Math.abs(x)>2.35&&Math.abs(z-streamZ(x))<1.75)return true;
   if(Math.hypot((x-9.2)/(2.9+(pad||0)),(z-streamZ(8.5))/(1.9+(pad||0)))<1)return true;
   return false;
@@ -2733,7 +2742,7 @@ function loop(now){
       if(stepIdx!==loop._stepIdx){
         loop._stepIdx=stepIdx;
         if(player.moving&&player.speed>1.2){
-          const onBridge=Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4;
+          const onBridge=(Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4)||onPier(player.x,player.z);
           const hard=onBridge||Math.hypot(player.x-PLAZA.x,player.z-PLAZA.z)<PLAZA.r
             ||Math.abs(player.x)<2.7||Math.abs(player.z-9)<2.4;
           footstep(player.speed>7.2,hard);
@@ -2741,6 +2750,11 @@ function loop(now){
       }
     }
     let py=groundH(player.x,player.z);
+    if(onPier(player.x,player.z)){
+      const lz=pierLocal(player.x,player.z).z;
+      const ramp=Math.max(0,Math.min(1,(1.6-lz)/1.15));
+      py=Math.max(py,0.5*(ramp*ramp*(3-2*ramp)));
+    }
     if(Math.abs(player.x)<=2.35&&Math.abs(player.z-streamZ(0))<3.4){
       const bt=(player.z-streamZ(0))/6.4;
       py=Math.max(py,0.42+Math.cos(bt*Math.PI)*0.55);
@@ -2901,10 +2915,13 @@ function updateOcclusion(now){
   const py=groundH(player.x,player.z);
   const cam=camera.position;
    
-  const targets=[{x:player.x,y:py+1.5,z:player.z}];
+  const targets=[{x:player.x,y:py+1.5,z:player.z,main:true},
+    {x:player.x,y:py+0.55,z:player.z,main:true}];
   [grandpa,umi].forEach(o=>{
-    if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17)
+    if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17){
       targets.push({x:o.position.x,y:1.6,z:o.position.z});
+      targets.push({x:o.position.x,y:0.65,z:o.position.z});
+    }
   });
   for(const entry of fadeInst){
     let changed=false;
@@ -2938,7 +2955,7 @@ function updateOcclusion(now){
     for(let ti=0;ti<targets.length;ti++){
       const tg=targets[ti];
       const t=segHitsBox(cam.x,cam.y,cam.z,tg.x,tg.y,tg.z,b);
-      if(t>0.02&&t<0.97){want=0.24;if(ti===0&&b.main)behindBuilding=true;break;}
+      if(t>0.02&&t<0.97){want=0.24;if(tg.main&&b.main)behindBuilding=true;break;}
     }
     if(Math.abs(b.f-want)>0.02){
       b.f+=(want-b.f)*Math.min(1,dtOcc*(want<b.f?9:5));
@@ -2952,7 +2969,7 @@ function updateOcclusion(now){
   if(!behindBuilding){
     const dx=player.x-cam.x,dz=player.z-cam.z;
     const dl=Math.hypot(dx,dz)||1,px=dz/dl*0.5,pz=-dx/dl*0.5;
-    const pts=[[0,1.9,0],[px,1.9,pz],[-px,1.9,-pz],[px,1.0,pz],[-px,1.0,-pz]];
+    const pts=[[0,1.9,0],[px,1.9,pz],[-px,1.9,-pz],[px,1.0,pz],[-px,1.0,-pz],[0,0.55,0],[px,0.55,pz],[-px,0.55,-pz]];
     occRay.camera=camera;
     for(let i=0;i<pts.length;i++){
       if(blockedPts>=3||blockedPts+(pts.length-i)<3)break;
