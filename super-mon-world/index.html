@@ -1014,7 +1014,8 @@ var COURSES=[
   {id:'3-1',name:'まちのいりぐち',theme:'town',stage:3,w:196,check:96,checkY:9,checkSpawn:[96,9],goal:182,timer:240},
   {id:'3-2',name:'ゴンドラのうんが',theme:'town',stage:3,w:228,check:118,checkY:11,checkSpawn:[118,11],goal:212,secret:99.8,secretY:11,secretBand:true,timer:300},
   {id:'3-3',name:'ぶきみなうらみち',theme:'town',stage:3,w:160,check:76,checkY:11,checkSpawn:[76,11],goal:150,spawnX:3,timer:300},
-  {id:'3-4',name:'チクタクはぐるま',theme:'town',stage:3,w:204,rows:26,groundY:22,check:88,checkY:16,checkSpawn:[88,16],goal:192,goalY:9,spawnX:7,timer:300}
+  {id:'3-4',name:'チクタクはぐるま',theme:'town',stage:3,w:204,rows:26,groundY:22,check:88,checkY:16,checkSpawn:[88,16],goal:192,goalY:9,spawnX:7,timer:300},
+  {id:'3-5',name:'ちかすいろ',theme:'town',stage:3,w:180,check:90,checkY:11,checkSpawn:[90,11],goal:164,spawnX:3,timer:300}
 ];
                                                                     
                                                                 
@@ -1098,6 +1099,7 @@ function courseLocked(i){
   if(i===12) return !save.cleared[11];
   if(i===13) return !(exitOpen('a',12)||exitOpen('b',12));
   if(i===14) return !exitOpen('a',12);
+  if(i===15) return !save.cleared[13];
   return !!(COURSES[i]&&COURSES[i].unbuilt)||i>=save.unlocked;
 }
                                                                    
@@ -1112,7 +1114,8 @@ function courseVisible(i){
   if(i===10) return !!save.cleared[9];
   if(i===12) return !!save.cleared[11];
   if(i===13) return exitOpen('a',12)||exitOpen('b',12);
-  if(i===14) return exitOpen('a',12);                                                       
+  if(i===14) return exitOpen('a',12);
+  if(i===15) return !!save.cleared[13];                                                       
   return true;
 }
 if(!save.big||typeof save.big!=='object') save.big={};
@@ -1574,7 +1577,7 @@ function desiredMusicMode(){
   if(boss&&boss.mode!=='wait')
     return boss.kind==='snowman'?'boss-snow':'boss';
   if(player&&player.starT>0) return 'star';
-  return courseIdx===13?'course-alley':'course';                                                  
+  return courseIdx===13?'course-alley':(courseIdx===15?'course-waterway':'course');                                                  
 }
 function musicTick(){
   if(muted||!AC) return;
@@ -1625,9 +1628,9 @@ function musicTick(){
       melType='square'; melVol=0.026; bassVol=0.04;
     }else{
       var inPipeCave=(courseIdx===4&&player&&player.x>233*TILE);
-      var alley=mode==='course-alley';
-      mel=alley?MEL_ALLEY:(inPipeCave?MEL_CAVE:(theme==='town'?MEL_TOWN:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))))));
-      bass=alley?BASS_ALLEY:(inPipeCave?BASS_CAVE:(theme==='town'?BASS_TOWN:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))))));
+      var alley=mode==='course-alley'; var waterway=mode==='course-waterway';
+      mel=alley?MEL_ALLEY:((inPipeCave||waterway)?MEL_CAVE:(theme==='town'?MEL_TOWN:(theme==='snow'?MEL_SNOW:((theme==='cave'||theme==='icecave')?MEL_CAVE:(theme==='sunset'?MEL_SUNSET:((theme==='fort'||theme==='summit')?MEL_FORT:MEL))))));
+      bass=alley?BASS_ALLEY:((inPipeCave||waterway)?BASS_CAVE:(theme==='town'?BASS_TOWN:(theme==='snow'?BASS_SNOW:((theme==='cave'||theme==='icecave')?BASS_CAVE:(theme==='sunset'?BASS_SUNSET:((theme==='fort'||theme==='summit')?BASS_FORT:BASS))))));
       var soft=theme!=='hill';
       stepDur=alley?0.26:(theme==='snow'?0.30:((theme==='cave'||theme==='icecave')?0.27:(theme==='sunset'?0.24:((theme==='fort'||theme==='summit'||theme==='town')?0.19:0.21))));
       if(typeof timeLeft!=='undefined'&&timeLeft<=60) stepDur*=0.78;                     
@@ -1907,7 +1910,7 @@ function buildLevel(){
   townSubMap=false; townMapKind='outer'; townOuterState=null; townHouseState=null; townAlleyState=null; alleyIdentityFrom12=false;
   alleyWhisperT=0; alleyWhisperCool=0; resetAlleyGhost(); resetAlleyIvy(); alleyWindowOff=false;
   boss=null; projectiles=[]; shockwaves=[]; bossSnowballs=[]; iceBalls=[];
-  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else if(courseIdx===12) buildCourse13(); else if(courseIdx===13) buildUndergroundCourse(); else if(courseIdx===14) buildCourse14(); else buildCourse1();
+  if(courseIdx===1) buildCourse2(); else if(courseIdx===2) buildCourse3(); else if(courseIdx===3) buildCourse4(); else if(courseIdx===4) buildCourse5(); else if(courseIdx===5) buildCourse6(); else if(courseIdx===6) buildCourse7(); else if(courseIdx===7) buildCourse8(); else if(courseIdx===8) buildCourse9(); else if(courseIdx===9) buildCourse10(); else if(courseIdx===10) buildCourse11(); else if(courseIdx===11) buildCourse12(); else if(courseIdx===12) buildCourse13(); else if(courseIdx===13) buildUndergroundCourse(); else if(courseIdx===14) buildCourse14(); else if(courseIdx===15) buildCourse15(); else buildCourse1();
                                                                       
                                                                       
                                                 
@@ -3146,6 +3149,28 @@ function switchGearScene(toInside){
   gearGateInside=toInside;
 }
 
+var SIGNS_15=[{tx:5,lines:['ちかすいろだよ。','水の流れに気をつけて！']}];
+function buildCourse15(){
+  SIGNS=SIGNS_15;
+  ground(0,30); ground(38,70); ground(78,110); ground(118,150); ground(158,179);
+  blocks(34,10,'==='); blocks(74,10,'==='); blocks(114,10,'==='); blocks(154,10,'===');
+  blocks(10,8,'?'); blocks(16,8,'I'); walker(22); coinRow(12,6,4); turtle(27);
+  coinRow(34,8,5); fish(36,12);
+  blocks(44,8,'B?B'); spike(52); coinRow(46,6,3); walker(60); blocks(66,8,'P'); flyer(64,5);
+  coinRow(74,8,5); fish(76,12);
+  blocks(84,8,'?'); coinRow(86,6,3); turtle(96); spike(102); blocks(106,8,'F');
+  coinRow(114,8,5); fish(116,12);
+  blocks(124,8,'I'); coinRow(126,6,3); walker(134); spike(140); blocks(146,8,'?'); flyer(144,5);
+  coinRow(154,8,5); fish(156,12);
+  blocks(162,8,'P'); coinRow(164,6,3); turtle(170);
+  bigCoins=[
+    {x:36*TILE+16,y:6*TILE+16,taken:false},
+    {x:58*TILE+16,y:5*TILE+16,taken:false},
+    {x:92*TILE+16,y:5*TILE+16,taken:false},
+    {x:130*TILE+16,y:5*TILE+16,taken:false},
+    {x:166*TILE+16,y:5*TILE+16,taken:false}
+  ];
+}
 function openingEn(){
   try{
     var q=new URLSearchParams(location.search).get('lang');
@@ -6051,7 +6076,7 @@ function update(dt){
           stageStarColor(COURSES[courseIdx].stage-1)+
           ';text-shadow:0 0 2px #b8860b,1px 1px 0 #b8860b,-1px 1px 0 #b8860b,1px -1px 0 #b8860b,-1px -1px 0 #b8860b">★</span>'+
           starCount()+'/10':'')+
-        (courseIdx===13?'<br>「ぶきみなうらみち」クリア！'+(newlyRoad==='town-b'?'<br>3-3への上の道が開いた！':''):
+        (courseIdx===13?'<br>「ぶきみなうらみち」クリア！<br>3-5「ちかすいろ」への道が開いた！':
          newlyRoad==='a'?'<br>壁の中のゴールでクリア！下の道が開いた！':
          newlyRoad==='b'?'<br>奥のゴールでクリア！上の道が開いた！':
          newlyRoad==='cloud-a'?'<br>ゴールでクリア！2-6坂への道が開いた！':
@@ -7071,6 +7096,37 @@ function drawCloudBackground(){
     }
   }
 }
+function drawWaterwayBackground(){
+  var g=ctx.createLinearGradient(0,0,0,VH);
+  g.addColorStop(0,'#0d1b26'); g.addColorStop(0.65,'#14303d'); g.addColorStop(1,'#0a2533');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  ctx.strokeStyle='rgba(90,130,145,0.35)'; ctx.lineWidth=2;
+  for(var by=18;by<VH;by+=36){
+    ctx.beginPath(); ctx.moveTo(0,by); ctx.lineTo(VW,by); ctx.stroke();
+    for(var bx=-((cam.x*0.4)%72);bx<VW;bx+=72){
+      ctx.beginPath(); ctx.moveTo(bx+((by/36)%2)*36,by); ctx.lineTo(bx+((by/36)%2)*36,by+36); ctx.stroke();
+    }
+  }
+  for(var ax=-((cam.x*0.55)%160);ax<VW+160;ax+=160){
+    ctx.strokeStyle='rgba(140,180,195,0.5)'; ctx.lineWidth=10;
+    ctx.beginPath(); ctx.arc(ax+80,118,72,Math.PI,0); ctx.stroke();
+    ctx.fillStyle='rgba(20,60,80,0.55)';
+    ctx.beginPath(); ctx.arc(ax+80,118,62,Math.PI,0); ctx.closePath(); ctx.fill();
+  }
+  for(var px=-((cam.x*0.7)%128);px<VW+128;px+=128){
+    R(px,0,16,64,'#2c4a55'); R(px-4,60,24,10,'#3d6472');
+    ctx.fillStyle='rgba(170,220,235,0.75)';
+    var dy=72+((frame*2+px)%70);
+    ctx.beginPath(); ctx.ellipse(px+8,dy,3,6,0,0,6.283); ctx.fill();
+  }
+  var wy=VH-34;
+  ctx.fillStyle='rgba(18,105,140,0.9)'; ctx.fillRect(0,wy,VW,VH-wy);
+  ctx.strokeStyle='rgba(190,240,250,0.8)'; ctx.lineWidth=3; ctx.lineCap='round';
+  for(var wx=-((cam.x+frame*1.5)%64);wx<VW;wx+=64){
+    ctx.beginPath(); ctx.moveTo(wx,wy+8); ctx.quadraticCurveTo(wx+16,wy+2,wx+32,wy+8); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(wx+20,wy+22); ctx.quadraticCurveTo(wx+34,wy+17,wx+48,wy+22); ctx.stroke();
+  }
+}
 function drawBackground(){
   if(courseIdx===7){ drawLakeBackground(); return; }
   if(courseIdx===8||courseIdx===9){ drawCloudBackground(); return; }
@@ -7084,7 +7140,7 @@ function drawBackground(){
   if(theme==='cave'){ drawCaveBackground(); return; }
   if(theme==='sunset'){ drawSunsetBackground(); return; }
   if(theme==='fort'){ drawFortBackground(); return; }
-  if(theme==='town'){ if(courseIdx===13){ drawAlleyUndergroundBackground(); return; } if(courseIdx===14){ drawBellTowerBackground(); return; } if(alleyCourse()&&townSubMap) drawHouseAlleyBackground(); else drawTownBackground(); return; }
+  if(theme==='town'){ if(courseIdx===13){ drawAlleyUndergroundBackground(); return; } if(courseIdx===14){ drawBellTowerBackground(); return; } if(courseIdx===15){ drawWaterwayBackground(); return; } if(alleyCourse()&&townSubMap) drawHouseAlleyBackground(); else drawTownBackground(); return; }
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#2f9df6'); g.addColorStop(0.7,'#79c7f7'); g.addColorStop(1,'#bde8ff');
   ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
@@ -11284,6 +11340,13 @@ function drawSnowMap(){
                                                                   
                                                               
                         
+  if(save.cleared[13]){
+    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
+    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
+  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11514,6 +11577,13 @@ function drawTownMap(){
   }
   ctx.restore();
   });
+  if(save.cleared[13]){
+    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
+    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
+  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11641,9 +11711,11 @@ function drawAlleyMap(){
   ctx.beginPath(); ctx.moveTo(ALLEY_ENTRY.x,ALLEY_ENTRY.y+16);
   ctx.bezierCurveTo(140,238,205,230,ALLEY_NODE.x-18,ALLEY_NODE.y+16);
   ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(ALLEY_NODE.x+18,ALLEY_NODE.y+16);
-  ctx.bezierCurveTo(320,232,402,228,ALLEY_RIGHT.x,ALLEY_RIGHT.y+16);
-  ctx.stroke();
+  if(save.cleared[13]){
+    ctx.beginPath(); ctx.moveTo(ALLEY_NODE.x+18,ALLEY_NODE.y+16);
+    ctx.bezierCurveTo(320,232,402,228,ALLEY_RIGHT.x,ALLEY_RIGHT.y+16);
+    ctx.stroke();
+  }
   ctx.setLineDash([]);
    
   ctx.fillStyle='#101820';
@@ -11679,6 +11751,13 @@ function drawAlleyMap(){
     circle(ALLEY_NODE.x+16,ALLEY_NODE.y-16,8,'#43c465');
     ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
+  }
+  if(save.cleared[13]){
+    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
+    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
   }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
@@ -11829,6 +11908,13 @@ function drawTitle(){
     ctx.restore();
   });
                                                                 
+  if(save.cleared[13]){
+    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
+    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
+    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
+  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11918,12 +12004,14 @@ function alleyWalk(dir){
     if(fp.x>=ALLEY_NODE.x-4&&!save.cleared[13]){ sfx('bump'); return; }
     var rdest=fp.x<ALLEY_NODE.x-4?ALLEY_NODE:ALLEY_RIGHT;
     if(Math.hypot(fp.x-rdest.x,fp.y-rdest.y)<4){ sfx('bump'); return; }
+    selectedCourse=rdest===ALLEY_RIGHT?15:13;
     mapStopPos={x:rdest.x,y:rdest.y};
     startMapWalk(fp,{x:rdest.x,y:rdest.y},null,13);
     if(mapWalk) mapWalk.dur=1300;
     return;
   }
   if(fp.x>ALLEY_NODE.x+4){
+    selectedCourse=13;
     mapStopPos={x:ALLEY_NODE.x,y:ALLEY_NODE.y};
     startMapWalk(fp,{x:ALLEY_NODE.x,y:ALLEY_NODE.y},null,13);
     if(mapWalk) mapWalk.dur=1300;
@@ -11942,6 +12030,13 @@ function alleyWalk(dir){
 function startAlleyCourse(){
   if(!alleyOpen()||mapShiroPos().walking){ sfx('bump'); return; }
   var ap=mapShiroPos();
+  if(selectedCourse===15){
+    if(Math.hypot(ap.x-ALLEY_RIGHT.x,ap.y-ALLEY_RIGHT.y)>=4){ alleyWalk(1); return; }
+    mapAlleyScreen=false;
+    startCourse(15,true);
+    clearInput();
+    return;
+  }
   if(Math.hypot(ap.x-ALLEY_NODE.x,ap.y-ALLEY_NODE.y)>=4){ alleyWalk(ap.x<ALLEY_NODE.x?1:-1); return; }
   mapAlleyScreen=false;
   startCourse(13,true);
@@ -13169,10 +13264,14 @@ function refreshMapOverlay(){
   overlay.classList.add('map-mode');
                                                         
   if(!courseVisible(selectedCourse)) selectedCourse=4;
-  if(selectedStage===2&&!mapAlleyScreen&&selectedCourse===13) selectedCourse=12;
+  if(selectedStage===2&&!mapAlleyScreen&&(selectedCourse===13||selectedCourse===15)) selectedCourse=12;
   var c=COURSES[selectedCourse];
   var locked=courseLocked(selectedCourse);
-  if(mapAlleyScreen&&selectedCourse===13){
+  if(mapAlleyScreen&&selectedCourse===15){
+    ovTitle.textContent='ちかすいろ';
+    ovTitle.className='theme-town';
+    bigBtn.textContent='▶ 入る';
+  }else if(mapAlleyScreen&&selectedCourse===13){
     ovTitle.textContent='ぶきみなうらみち';
     ovTitle.className='theme-town';
     bigBtn.textContent='▶ 入る';
@@ -13645,7 +13744,7 @@ function bigAction(){
   }else if(state==='title'){
     if(roadAnimActive()){ finishRoadAnim(); return; }
     if(mapShiroPos().walking) return;
-    if(mapAlleyScreen&&selectedCourse===13) startAlleyCourse();
+    if(mapAlleyScreen&&(selectedCourse===13||selectedCourse===15)) startAlleyCourse();
     else if(selectedCourse===13&&!courseLocked(13)) enterAlleyScreen();
     else if(mapRift&&selectedCourse===8) enterRift();
     else if(!courseLocked(selectedCourse)) startCourse(selectedCourse,true);
@@ -13861,7 +13960,12 @@ cv.addEventListener('pointerdown',function(e){
   if(selectedStage===1&&selectedCourse===6&&courseVisible(8)&&mapCloudBlend<0.5&&
      mx>360&&mx<480&&my<132){ selectBranch('up'); return; }
   if(selectedStage===2&&mapAlleyScreen){
-    if(Math.abs(mx-ALLEY_NODE.x)<48&&Math.abs(my-ALLEY_NODE.y)<48){ startAlleyCourse(); return; }
+    if(save.cleared[13]&&Math.abs(mx-ALLEY_RIGHT.x)<48&&Math.abs(my-ALLEY_RIGHT.y)<48){
+      if(selectedCourse!==15){ selectedCourse=15; alleyWalk(1); }
+      else startAlleyCourse();
+      return;
+    }
+    if(Math.abs(mx-ALLEY_NODE.x)<48&&Math.abs(my-ALLEY_NODE.y)<48){ selectedCourse=13; startAlleyCourse(); return; }
     if(mx<ALLEY_NODE.x-48&&my>140&&my<270){ alleyWalk(-1); return; }
     if(mx>ALLEY_NODE.x+48&&my>140&&my<270){ alleyWalk(1); return; }
     return;
