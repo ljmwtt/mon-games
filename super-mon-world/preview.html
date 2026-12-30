@@ -11359,19 +11359,6 @@ function drawSnowMap(){
     ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
     ctx.restore();
   }
-  if(selectedCourse===15){
-    ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
-    ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
-    for(var iy=-80;iy<300;iy+=36){ ctx.beginPath(); ctx.moveTo(-200,iy); ctx.lineTo(760,iy); ctx.stroke(); }
-    for(var ax2=40;ax2<560;ax2+=160){ ctx.strokeStyle='rgba(140,180,195,0.55)'; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(ax2+80,150,72,Math.PI,0); ctx.stroke(); }
-    ctx.fillStyle='#14657f'; ctx.fillRect(-200,232,960,80);
-    ctx.strokeStyle='rgba(190,240,250,0.8)'; ctx.lineWidth=3;
-    for(var wx2=-((frame*1.5)%64);wx2<760;wx2+=64){ ctx.beginPath(); ctx.moveTo(wx2,242); ctx.quadraticCurveTo(wx2+16,236,wx2+32,242); ctx.stroke(); }
-    R(300,212,136,20,'#54626e'); R(300,212,136,5,'#7d95a3');
-    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
-    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
-    ctx.fillStyle='#7a4a16'; ctx.textAlign='center'; ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
-  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11792,6 +11779,19 @@ function drawAlleyMap(){
     ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
     ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
     ctx.restore();
+  }
+  if(selectedCourse===15){
+    ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
+    ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
+    for(var iy=-80;iy<300;iy+=36){ ctx.beginPath(); ctx.moveTo(-200,iy); ctx.lineTo(760,iy); ctx.stroke(); }
+    for(var ax2=40;ax2<560;ax2+=160){ ctx.strokeStyle='rgba(140,180,195,0.55)'; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(ax2+80,150,72,Math.PI,0); ctx.stroke(); }
+    ctx.fillStyle='#14657f'; ctx.fillRect(-200,232,960,80);
+    ctx.strokeStyle='rgba(190,240,250,0.8)'; ctx.lineWidth=3;
+    for(var wx2=-((frame*1.5)%64);wx2<760;wx2+=64){ ctx.beginPath(); ctx.moveTo(wx2,242); ctx.quadraticCurveTo(wx2+16,236,wx2+32,242); ctx.stroke(); }
+    R(300,212,136,20,'#54626e'); R(300,212,136,5,'#7d95a3');
+    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
+    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
+    ctx.fillStyle='#7a4a16'; ctx.textAlign='center'; ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
   }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
