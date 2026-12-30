@@ -11749,7 +11749,7 @@ function drawAlleyMap(){
     ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
   }
-  if((selectedCourse===15&&(!mapWalk||(performance.now()-mapWalk.t0)>=mapWalk.dur*0.5))||(selectedCourse===13&&mapWalk&&mapWalk.from&&mapWalk.from.x>ALLEY_NODE.x+4&&(performance.now()-mapWalk.t0)<mapWalk.dur*0.5)){
+  if((selectedCourse===15&&(!mapWalk||(mapWalk.from&&mapWalk.from.x===208)))||(selectedCourse===13&&mapWalk&&mapWalk.dest&&mapWalk.dest.x===208)){
     ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
     ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
     for(var iy=-80;iy<300;iy+=36){ ctx.beginPath(); ctx.moveTo(-200,iy); ctx.lineTo(760,iy); ctx.stroke(); }
@@ -12006,16 +12006,21 @@ function alleyWalk(dir){
     if(Math.hypot(fp.x-rdest.x,fp.y-rdest.y)<4){ sfx('bump'); return; }
     selectedCourse=rdest===ALLEY_RIGHT?15:13;
     mapStopPos={x:rdest.x,y:rdest.y};
-    startMapWalk(fp,{x:rdest.x,y:rdest.y},null,13);
-    if(mapWalk) mapWalk.dur=1300;
+    if(rdest===ALLEY_RIGHT){
+      startMapWalk(fp,{x:354,y:ALLEY_NODE.y},null,13);
+      if(mapWalk){ mapWalk.dur=650; mapWalk.thenInside=true; }
+    }else{
+      startMapWalk(fp,{x:rdest.x,y:rdest.y},null,13);
+      if(mapWalk) mapWalk.dur=650;
+    }
     if(state==='title') refreshMapOverlay();
     return;
   }
   if(fp.x>ALLEY_NODE.x+4){
     selectedCourse=13;
     mapStopPos={x:ALLEY_NODE.x,y:ALLEY_NODE.y};
-    startMapWalk(fp,{x:ALLEY_NODE.x,y:ALLEY_NODE.y},null,13);
-    if(mapWalk) mapWalk.dur=1300;
+    startMapWalk(fp,{x:208,y:ALLEY_RIGHT.y},null,13);
+    if(mapWalk){ mapWalk.dur=650; mapWalk.thenOutside=true; }
     if(state==='title') refreshMapOverlay();
     return;
   }
@@ -12209,6 +12214,14 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
                                                                  
                                                                 
                                                               
+  if(dest&&fromCourse===13&&from.x===208&&dest.x===ALLEY_RIGHT.x)
+    return [{a:from,c:{x:288,y:ALLEY_RIGHT.y},b:dest}];
+  if(dest&&fromCourse===13&&dest.x===208)
+    return [{a:from,c:{x:288,y:ALLEY_RIGHT.y},b:dest}];
+  if(dest&&fromCourse===13&&dest.x===354)
+    return [{a:from,c:{x:305,y:ALLEY_NODE.y},b:dest}];
+  if(dest&&fromCourse===13&&from.x===354&&dest.x===ALLEY_NODE.x)
+    return [{a:from,c:{x:305,y:ALLEY_NODE.y},b:dest}];
   if(dest&&fromCourse===13&&(toCourse===13||toCourse===15)&&dest.x===ALLEY_RIGHT.x&&dest.y===ALLEY_RIGHT.y)
     return [{a:from,c:{x:320,y:232},c2:{x:402,y:228},b:n}];
   if(dest&&fromCourse===13&&(toCourse===13||toCourse===15)&&dest.x===ALLEY_NODE.x&&dest.y===ALLEY_NODE.y&&from.x>ALLEY_NODE.x)
@@ -12278,6 +12291,16 @@ function mapShiroPos(){
       if(state==='title') refreshMapOverlay();
       return mapShiroPos();
     }
+    if(mapWalk.thenInside){
+      startMapWalk({x:208,y:ALLEY_RIGHT.y},{x:ALLEY_RIGHT.x,y:ALLEY_RIGHT.y},null,13);
+      if(mapWalk) mapWalk.dur=650;
+      return mapShiroPos();
+    }
+    if(mapWalk.thenOutside){
+      startMapWalk({x:354,y:ALLEY_NODE.y},{x:ALLEY_NODE.x,y:ALLEY_NODE.y},null,13);
+      if(mapWalk) mapWalk.dur=650;
+      return mapShiroPos();
+    }
     if(mapWalk.thenAlley){
       mapWalk=null; enterAlleyScreenNow();
       return mapShiroPos();
@@ -12288,14 +12311,6 @@ function mapShiroPos(){
     }
     var endPos=mapWalk.dest||n; mapWalk=null;
     return {x:endPos.x,y:endPos.y,face:1,walking:false};
-  }
-  if(mapWalk.dest&&mapWalk.from&&selectedCourse===15&&mapWalk.dest.x===ALLEY_RIGHT.x){
-    if(t<0.5) return {x:ALLEY_NODE.x+(354-ALLEY_NODE.x)*(t*2),y:ALLEY_NODE.y,face:1,walking:true};
-    return {x:208+(ALLEY_RIGHT.x-208)*((t-0.5)*2),y:ALLEY_RIGHT.y,face:1,walking:true};
-  }
-  if(mapWalk.dest&&mapWalk.from&&selectedCourse===13&&mapWalk.dest.x===ALLEY_NODE.x&&mapWalk.from.x>ALLEY_NODE.x+4){
-    if(t<0.5) return {x:ALLEY_RIGHT.x-(ALLEY_RIGHT.x-208)*(t*2),y:ALLEY_RIGHT.y,face:-1,walking:true};
-    return {x:354-(354-ALLEY_NODE.x)*((t-0.5)*2),y:ALLEY_NODE.y,face:-1,walking:true};
   }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   var legs=mapWalk.legs, seg=0, lt=0;
