@@ -1802,7 +1802,7 @@ var townPortals=[], portalCoolT=0;
 var gateInside=false;
 var gearGateInside=false;
 var gearGatePrevUp=false;
-function gateHiddenEnemy(e){ return (courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside); }
+function gateHiddenEnemy(e){ return false; }
 var townSubMap=false, townMapKind='outer', townOuterState=null, townHouseState=null, townAlleyState=null;
 var alleyWhisperT=0, alleyWhisperCool=0;
 var alleyWindowOff=false;
@@ -2878,14 +2878,20 @@ var SIGNS_UNDER=[
   {tx:5,lines:['門の前で上を押すと中へ入れるよ。','右へ歩いても中には入らないよ。']},
   {tx:74,lines:['格子の先は流れが速いよ。','魚に気をつけて！']}
 ];
-function buildUndergroundCourse(){
-  SIGNS=SIGNS_UNDER;
-  ground(0,26); ground(34,62); ground(63,90); ground(105,132); ground(141,159);
+var underOutsideState=null, underInsideState=null;
+function buildUnderOutside(){
+  SIGNS=[SIGNS_UNDER[0]];
+  ground(0,26);
+  blocks(8,8,'?'); blocks(12,8,'I'); walker(17); coinRow(9,6,4); turtle(22);
+  coinRow(23,9,3);
+  bigCoins=[];
+}
+function buildUnderInside(){
+  SIGNS=[SIGNS_UNDER[1]];
+  ground(16,26); ground(34,62); ground(63,90); ground(105,132); ground(141,159);
   blocks(40,8,'==='); blocks(70,8,'==='); blocks(112,8,'==='); blocks(146,8,'===');
   blocks(28,10,'=='); blocks(31,10,'==');
   movingPlat(134,10,'x',3.5,5.5,1,3);
-  blocks(8,8,'?'); blocks(12,8,'I'); walker(17); coinRow(9,6,4); turtle(22);
-  coinRow(23,9,3);
   coinRow(28,8,5); fish(30,12);
   blocks(38,8,'B?B'); spike(46); coinRow(40,6,3); walker(52); blocks(56,8,'P'); flyer(58,5);
   blocks(68,8,'?'); coinRow(70,6,3); turtle(80); spike(85); blocks(88,8,'F');
@@ -2900,8 +2906,28 @@ function buildUndergroundCourse(){
     {x:98*TILE+16,y:6*TILE+16,taken:false},
     {x:137*TILE+16,y:6*TILE+16,taken:false}
   ];
-  enemies.forEach(function(e){ e.underSide=e.x>26*TILE; });
+  var taken=courseBigTaken(13);
+  bigCoins.forEach(function(bc,i){ bc.taken=taken.indexOf(i)>=0; });
 }
+function buildUndergroundCourse(){
+  underOutsideState=null; underInsideState=null;
+  buildUnderOutside();
+}
+function switchUnderScene(toInside){
+  if(toInside===gateInside) return;
+  if(player) player.standingPlat=null;
+  if(gateInside) underInsideState=captureTownMapState(); else underOutsideState=captureTownMapState();
+  var st=toInside?underInsideState:underOutsideState;
+  if(st){ applyTownMapState(st); }
+  else{
+    tiles={}; coins=[]; enemies=[]; items=[]; platforms=[]; bigCoins=[];
+    particles=[]; floats=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
+    if(toInside){ buildUnderInside(); underInsideState=captureTownMapState(); }
+    else{ buildUnderOutside(); underOutsideState=captureTownMapState(); }
+  }
+  gateInside=toInside;
+}
+
 function drawAlleyIntroBackground(){
   var g=ctx.createLinearGradient(0,0,0,VH);
   g.addColorStop(0,'#141b30'); g.addColorStop(0.55,'#232f4a'); g.addColorStop(1,'#2c3550');
@@ -3219,7 +3245,7 @@ function startCourse(idx,keepSession){
   roadAnim=null; pendingRoadAnim=null;
   if(!keepSession) checkpointKeep[idx]=false;
   checkpointHit=!!checkpointKeep[idx];
-  if(idx===13&&checkpointHit) gateInside=true;
+  if(idx===13&&checkpointHit) switchUnderScene(true);
   if(idx===14&&checkpointHit) switchGearScene(true);
   if(checkpointHit){
     var chkData=checkpointData[idx];
@@ -3317,7 +3343,6 @@ function tileSolidAt(tx,ty){
   var t=get(tx,ty); if(!t) return false;
    
    
-  if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') return false;
   if(t==='spin'&&spinBlockSpinning(tx,ty)) return false;
   return isSolid(t);
 }
@@ -3692,7 +3717,7 @@ function updatePlayer(dt){
   if(state==='play'&&courseIdx===13&&portalCoolT<=0&&p.onGround&&keys.up){
     var gateCx=p.x+p.w/2;
     if(Math.abs(gateCx-16*TILE)<1.6*TILE&&Math.abs(p.y+p.h-11*TILE)<7){
-      var gateEnter=!gateInside; gateInside=gateEnter;
+      var gateEnter=!gateInside; switchUnderScene(gateEnter);
       p.x=(gateEnter?17.4:14.6)*TILE-p.w/2; p.y=11*TILE-p.h;
       p.face=gateEnter?1:-1;
       p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
@@ -5807,7 +5832,6 @@ function updatePickups(){
   var p=player;
   coins.forEach(function(c){
     if(c.taken) return;
-    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     if(Math.abs(p.x+12-c.x)<24&&Math.abs(p.y+p.h/2-c.y)<30){
       c.taken=true; coinCount++; addScore(100); sfx('coin');
       burst(c.x,c.y,'#ffd83d',6,80); checkCoinLife();
@@ -9413,7 +9437,6 @@ function activeSign(){
 }
 function drawSigns(){
   SIGNS.forEach(function(s){
-    if(courseIdx===13&&gateInside&&s.tx<16) return;
     var gy=(s.gy?s.gy*TILE:surfaceYAt(s.tx*TILE+16))-cam.y;
     var x=s.tx*TILE+16-cam.x;
     if(x<-40||x>VW+40) return;
@@ -9504,10 +9527,6 @@ function drawLava(){
 }
 function drawPlatforms(){
   platforms.forEach(function(pl){
-    if(courseIdx===13&&!gateInside&&pl.baseX>26*TILE) return;
-    if(courseIdx===14&&!gearGateInside&&pl.baseX>46*TILE) return;
-    if(courseIdx===14&&gearGateInside&&pl.baseX<44*TILE) return;
-    if(courseIdx===13&&gateInside&&pl.baseX<=26*TILE) return;
     if(pl.kind==='fall'&&pl.state==='wait') return;
     var shakeX=(pl.kind==='fall'&&pl.state==='sink')?(Math.random()*2.4-1.2):0;
     var x=pl.x-cam.x+shakeX, y=pl.y-cam.y;
@@ -12897,9 +12916,6 @@ function draw(){
                                                                  
     if(courseIdx===10&&(t==='ground'||t==='dirt')&&tx>=90&&tx<178) continue;
      
-    if(courseIdx===13&&gateInside&&tx<16&&t!=='ground'&&t!=='dirt') continue;
-    if(courseIdx===14&&gearGateInside&&tx<42&&ty<19) continue;
-    if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) continue;
     if(t) drawTile(t,tx,ty,tx*TILE-cam.x,ty*TILE-cam.y);
   }
   drawLava();
@@ -12930,20 +12946,12 @@ function draw(){
     drawGate(GOAL_X,true,false,COURSES[courseIdx].goalY);
   coins.forEach(function(c){
     if(c.taken) return;
-    if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
-    if(courseIdx===14&&!gearGateInside&&c.x>46*TILE) return;
-    if(courseIdx===14&&gearGateInside&&c.x<44*TILE) return;
-    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y;
     if(x<-30||x>VW+30) return;
     drawCoinShape(x,y+Math.sin(frame*0.08+c.ph)*2,9,c.ph);
   });
   bigCoins.forEach(function(c){
     if(c.taken) return;
-    if(courseIdx===13&&!gateInside&&c.x>26*TILE) return;
-    if(courseIdx===14&&!gearGateInside&&c.x>46*TILE) return;
-    if(courseIdx===14&&gearGateInside&&c.x<44*TILE) return;
-    if(courseIdx===13&&gateInside&&c.x<27*TILE) return;
     var x=c.x-cam.x,y=c.y-cam.y+Math.sin(frame*0.06)*3;
     if(x<-40||x>VW+40) return;
     ctx.globalAlpha=0.35; circle(x,y,20,'#fff59d'); ctx.globalAlpha=1;
