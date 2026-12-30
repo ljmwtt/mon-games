@@ -10293,8 +10293,9 @@ function beginCourseMap(){
       y:baseY
     };
   }
-  var t=camTarget(sn.x,sn.y+34);
-  if(!mapCam) mapCam={x:t.x,y:t.y};
+  var alleyFixed=(typeof mapAlleyScreen!=='undefined'&&mapAlleyScreen);
+  var t=alleyFixed?camTarget(312,230):camTarget(sn.x,sn.y+34);
+  if(!mapCam||alleyFixed) mapCam={x:t.x,y:t.y};
   mapCam.x+=(t.x-mapCam.x)*0.09;
   mapCam.y+=(t.y-mapCam.y)*0.09;
   if(Math.abs(t.x-mapCam.x)<0.5) mapCam.x=t.x;
@@ -11354,7 +11355,7 @@ function drawSnowMap(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?60:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -11579,7 +11580,7 @@ function drawTownMap(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?60:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -11748,7 +11749,7 @@ function drawAlleyMap(){
     ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
   }
-  if((selectedCourse===15&&!mapWalk)||(selectedCourse===13&&mapWalk&&mapWalk.from&&mapWalk.from.x>ALLEY_NODE.x+4&&(performance.now()-mapWalk.t0)<mapWalk.dur*0.5)){
+  if((selectedCourse===15&&(!mapWalk||(performance.now()-mapWalk.t0)>=mapWalk.dur*0.5))||(selectedCourse===13&&mapWalk&&mapWalk.from&&mapWalk.from.x>ALLEY_NODE.x+4&&(performance.now()-mapWalk.t0)<mapWalk.dur*0.5)){
     ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
     ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
     for(var iy=-80;iy<300;iy+=36){ ctx.beginPath(); ctx.moveTo(-200,iy); ctx.lineTo(760,iy); ctx.stroke(); }
@@ -11769,7 +11770,7 @@ function drawAlleyMap(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?60:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -11918,7 +11919,7 @@ function drawTitle(){
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
   var tp=newPlayer(0,0);
-  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?2:0;
+  tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44; tp.x=sn.x-46; tp.y=sn.y+16-tp.h; tp.face=sn.face; tp.vx=sn.walking?60:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
@@ -12288,6 +12289,14 @@ function mapShiroPos(){
     var endPos=mapWalk.dest||n; mapWalk=null;
     return {x:endPos.x,y:endPos.y,face:1,walking:false};
   }
+  if(mapWalk.dest&&mapWalk.from&&selectedCourse===15&&mapWalk.dest.x===ALLEY_RIGHT.x){
+    if(t<0.5) return {x:ALLEY_NODE.x+(354-ALLEY_NODE.x)*(t*2),y:ALLEY_NODE.y,face:1,walking:true};
+    return {x:208+(ALLEY_RIGHT.x-208)*((t-0.5)*2),y:ALLEY_RIGHT.y,face:1,walking:true};
+  }
+  if(mapWalk.dest&&mapWalk.from&&selectedCourse===13&&mapWalk.dest.x===ALLEY_NODE.x&&mapWalk.from.x>ALLEY_NODE.x+4){
+    if(t<0.5) return {x:ALLEY_RIGHT.x-(ALLEY_RIGHT.x-208)*(t*2),y:ALLEY_RIGHT.y,face:-1,walking:true};
+    return {x:354-(354-ALLEY_NODE.x)*((t-0.5)*2),y:ALLEY_NODE.y,face:-1,walking:true};
+  }
   var e=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
   var legs=mapWalk.legs, seg=0, lt=0;
   if(mapWalk.legLens&&mapWalk.legTotal>0){
@@ -12556,7 +12565,7 @@ function drawRift(){
   tp.form=(player&&player.form)||'cape';
   tp.h=tp.form==='small'?28:44; tp.w=24;
   tp.x=riftX-12; tp.y=feetY-tp.h; tp.face=riftFace;
-  tp.vx=(keys.left||keys.right)?2:0; tp.onGround=true;
+  tp.vx=(keys.left||keys.right)?60:0; tp.onGround=true;
   tp.animT=frame*((keys.left||keys.right)?0.3:0.12);
   drawShiro(tp);
   cam.x=keepX; cam.y=keepY;
@@ -12903,7 +12912,7 @@ function drawStageSelect(){
   var tp=newPlayer(0,0);
   tp.form=(player&&player.form)||'cape'; tp.h=tp.form==='small'?30:44;
   tp.x=sn.x-48; tp.y=sn.y+20-tp.h; tp.face=sn.face;
-  tp.vx=sn.walking?2:0;
+  tp.vx=sn.walking?60:0;
   tp.onGround=true; tp.animT=frame*(sn.walking?0.3:0.12);
   drawShiro(tp);
   cam.x=saveCam.x; cam.y=saveCam.y;
