@@ -1793,7 +1793,7 @@ function mkEnemy(kind,tx){
                           
   var h=(kind==='walker'&&(theme==='snow'||theme==='icecave'))?38:26;
   return {kind:kind,x:tx*TILE+4,y:GROUND_Y*TILE-h,w:24,h:h,vx:0,vy:0,dir:-1,
-          state:'walk',dead:false,squash:0,active:false,spin:0};
+          state:'walk',dead:false,squash:0,active:false,spin:0,homeX:tx*TILE+4};
 }
                                                                   
                                                                     
@@ -1802,7 +1802,7 @@ var townPortals=[], portalCoolT=0;
 var gateInside=false;
 var gearGateInside=false;
 var gearGatePrevUp=false;
-function gateHiddenEnemy(e){ return (courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside)||((courseIdx===14&&!gearGateInside&&e.x>46*TILE)||(courseIdx===14&&gearGateInside&&e.x<44*TILE)); }
+function gateHiddenEnemy(e){ return (courseIdx===13&&e.underSide!==undefined&&e.underSide!==gateInside); }
 var townSubMap=false, townMapKind='outer', townOuterState=null, townHouseState=null, townAlleyState=null;
 var alleyWhisperT=0, alleyWhisperCool=0;
 var alleyWindowOff=false;
@@ -3045,13 +3045,20 @@ function handPlat(cx,cy,rTiles,period,phase){
     w:4*TILE,h:12,baseX:cx*TILE,baseY:cy*TILE,
     axis:'x',range:rTiles*TILE,period:period,phase:phase||0,dx:0,dy:0,kind:'hand',ang:a0});
 }
-function buildCourse14(){
+var gearOutsideState=null, gearInsideState=null;
+function buildGearOutside(){
   SIGNS=SIGNS_14;
   ground(0,2,22);
   ground(25,27,22);
   for(var bx=3;bx<=24;bx++) set(bx,22,'ground');
   pillar(3,23,25); pillar(4,23,25); pillar(23,23,25); pillar(24,23,25);
   for(var stx2=28;stx2<=39;stx2++) ground(stx2,stx2,Math.floor(bridgeStairSurfaceY(stx2*TILE+16)/TILE));
+  ground(40,47,19);
+  blocks(10,19,'?'); blocks(14,19,'I'); coinRow(8,20,5); walker(20);
+  bigCoins=[{x:34*TILE,y:17.5*TILE,taken:false}];
+}
+function buildGearInside(){
+  SIGNS=SIGNS_14;
   ground(40,57,19);
   ground(78,95,16);
   ground(110,127,13);
@@ -3065,19 +3072,37 @@ function buildCourse14(){
   swingPlat(134.5,6.5,7.6,7,1.2);
   gearPlat(162,11,3,6,0.8);
   gearPlat(171,10.5,3,6,3.4);
-  blocks(10,19,'?'); blocks(14,19,'I'); coinRow(8,20,5); walker(20);
   blocks(45,16,'B?B'); coinRow(43,17,5); enemyAt('turtle',51,19); flyer(54,14);
   blocks(80,13,'?'); coinRow(81,14,4); enemyAt('spike',84,16); flyer(93,11);
   blocks(114,10,'F'); coinRow(116,11,5); enemyAt('walker',120,13); enemyAt('spike',124,13);
   blocks(145,9,'?'); coinRow(146,10,4); enemyAt('turtle',150,12);
   blocks(179,6,'P'); coinRow(181,7,5); enemyAt('spike',184,9); flyer(188,5); coinRow(196,7,3);
   bigCoins=[
-    {x:34*TILE,y:17.5*TILE,taken:false},
     {x:66.5*TILE,y:14.5*TILE,taken:false},
     {x:103*TILE,y:6.2*TILE,taken:false},
     {x:134.5*TILE,y:10.5*TILE,taken:false},
     {x:165.5*TILE,y:7.5*TILE,taken:false}
   ];
+  var taken=courseBigTaken(14);
+  bigCoins.forEach(function(bc,i){ bc.taken=taken.indexOf(i+1)>=0; });
+}
+function buildCourse14(){
+  gearOutsideState=null; gearInsideState=null;
+  buildGearOutside();
+}
+function switchGearScene(toInside){
+  if(toInside===gearGateInside) return;
+  if(player) player.standingPlat=null;
+  if(gearGateInside) gearInsideState=captureTownMapState(); else gearOutsideState=captureTownMapState();
+  var st=toInside?gearInsideState:gearOutsideState;
+  if(st){ applyTownMapState(st); }
+  else{
+    tiles={}; coins=[]; enemies=[]; items=[]; platforms=[]; bigCoins=[];
+    particles=[]; floats=[]; spinTimers={}; spinAges={}; bumpAnims={}; platT=0;
+    if(toInside){ buildGearInside(); gearInsideState=captureTownMapState(); }
+    else{ buildGearOutside(); gearOutsideState=captureTownMapState(); }
+  }
+  gearGateInside=toInside;
 }
 
 function openingEn(){
@@ -3195,7 +3220,7 @@ function startCourse(idx,keepSession){
   if(!keepSession) checkpointKeep[idx]=false;
   checkpointHit=!!checkpointKeep[idx];
   if(idx===13&&checkpointHit) gateInside=true;
-  if(idx===14&&checkpointHit) gearGateInside=true;
+  if(idx===14&&checkpointHit) switchGearScene(true);
   if(checkpointHit){
     var chkData=checkpointData[idx];
     if(!chkData){
@@ -3289,8 +3314,6 @@ function tileSolidAt(tx,ty){
   if(courseIdx===13&&!gateInside&&tx===26&&ty<11) return true;
   if(courseIdx===14&&!gearGateInside&&tx===46&&ty<19) return true;
   if(courseIdx===14&&gearGateInside&&tx===42&&ty<19) return true;
-  if(courseIdx===14&&!gearGateInside&&tx>=45&&ty<19) return false;
-  if(courseIdx===14&&gearGateInside&&tx<42&&ty<19) return false;
   var t=get(tx,ty); if(!t) return false;
    
    
@@ -3684,7 +3707,7 @@ function updatePlayer(dt){
   if(state==='play'&&courseIdx===14&&!gearGateInside&&portalCoolT<=0&&p.onGround&&keys.up&&!gearGatePrevUp){
     var gearGateCx=p.x+p.w/2;
     if(Math.abs(gearGateCx-43.5*TILE)<3.2*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
-      gearGateInside=true;
+      switchGearScene(true);
       p.x=45.6*TILE-p.w/2; p.y=19*TILE-p.h; p.face=1;
       p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
       p.invuln=Math.max(p.invuln||0,0.8); p.noBlinkT=0.8; p.holdingIce=false; p.townSwim=false; p.townZone=null;
@@ -3699,7 +3722,7 @@ function updatePlayer(dt){
   if(state==='play'&&courseIdx===14&&gearGateInside&&portalCoolT<=0&&p.onGround&&keys.up&&!gearGatePrevUp){
     var gearGateOutCx=p.x+p.w/2;
     if(Math.abs(gearGateOutCx-45.6*TILE)<3.4*TILE&&Math.abs(p.y+p.h-19*TILE)<7){
-      gearGateInside=false;
+      switchGearScene(false);
       p.x=43.5*TILE-p.w/2; p.y=19*TILE-p.h; p.face=-1;
       p.vx=0; p.vy=0; p.sx=0; p.sy=0; p.crouch=false; p.spinning=false; p.flying=0;
       p.invuln=Math.max(p.invuln||0,0.8); p.noBlinkT=0.8; p.holdingIce=false; p.townSwim=false; p.townZone=null;
