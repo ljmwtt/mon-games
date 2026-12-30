@@ -11573,11 +11573,6 @@ function drawTownMap(){
     ctx.strokeStyle='rgba(122,74,22,0.7)'; ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(n.x-24+d*12,n.y+27,4.4,0,6.283); ctx.stroke();
   }
-  if(save.secret&&save.secret[i]){
-    circle(n.x-14,n.y-14,8,'#43c465');
-    ctx.fillStyle='#fff'; ctx.font='bold 10px sans-serif';
-    ctx.fillText('鍵',n.x-14,n.y-10.5);
-  }
   ctx.restore();
   });
   var sn=mapShiroPos();
