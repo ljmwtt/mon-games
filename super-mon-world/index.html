@@ -1144,7 +1144,7 @@ function refreshStageOpen(){ if(save.cleared[3]&&save.unlocked<5) save.unlocked=
 refreshStageOpen();
 function starCount(){ return save.stars.filter(Boolean).length; }
 function stageStarColor(i){ return (STAGES[i]&&STAGES[i].star)||'#ffd83d'; }
-function stageCourses(stageIdx){ var out=[]; COURSES.forEach(function(c,i){ if(c.stage===stageIdx+1) out.push(i); }); return out; }
+function stageCourses(stageIdx){ var out=[]; COURSES.forEach(function(c,i){ if(c.stage===stageIdx+1&&i!==15) out.push(i); }); return out; }
 function persistSave(){
   if(player) save.form=player.form;
   save.reserve=reserve;
