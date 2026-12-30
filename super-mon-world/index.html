@@ -12023,6 +12023,7 @@ function alleyWalk(dir){
     mapStopPos={x:rdest.x,y:rdest.y};
     startMapWalk(fp,{x:rdest.x,y:rdest.y},null,13);
     if(mapWalk) mapWalk.dur=1300;
+    if(state==='title') refreshMapOverlay();
     return;
   }
   if(fp.x>ALLEY_NODE.x+4){
@@ -12030,6 +12031,7 @@ function alleyWalk(dir){
     mapStopPos={x:ALLEY_NODE.x,y:ALLEY_NODE.y};
     startMapWalk(fp,{x:ALLEY_NODE.x,y:ALLEY_NODE.y},null,13);
     if(mapWalk) mapWalk.dur=1300;
+    if(state==='title') refreshMapOverlay();
     return;
   }
    
@@ -12222,9 +12224,9 @@ function mapRoadLegs(fromCourse,toCourse,from,dest){
                                                                  
                                                                 
                                                               
-  if(dest&&fromCourse===13&&toCourse===13&&dest.x===ALLEY_RIGHT.x&&dest.y===ALLEY_RIGHT.y)
+  if(dest&&fromCourse===13&&(toCourse===13||toCourse===15)&&dest.x===ALLEY_RIGHT.x&&dest.y===ALLEY_RIGHT.y)
     return [{a:from,c:{x:320,y:232},c2:{x:402,y:228},b:n}];
-  if(dest&&fromCourse===13&&toCourse===13&&dest.x===ALLEY_NODE.x&&dest.y===ALLEY_NODE.y&&from.x>ALLEY_NODE.x)
+  if(dest&&fromCourse===13&&(toCourse===13||toCourse===15)&&dest.x===ALLEY_NODE.x&&dest.y===ALLEY_NODE.y&&from.x>ALLEY_NODE.x)
     return [{a:from,c:{x:402,y:228},c2:{x:320,y:232},b:n}];
   if(dest&&fromCourse===13&&toCourse===13&&dest.x===ALLEY_NODE.x&&dest.y===ALLEY_NODE.y)
     return [{a:from,c:{x:140,y:222},c2:{x:205,y:214},b:n}];
@@ -12270,8 +12272,8 @@ function mapShiroPos(){
     return {x:ROAD_ANIM_DEFS[roadAnim.id].origin.x,
             y:ROAD_ANIM_DEFS[roadAnim.id].origin.y,face:1,walking:false};
   if(!mapWalk||mapWalk.to!==selectedCourse){
-    if(mapAlleyScreen&&selectedCourse===13){
-      var asp=mapStopPos||ALLEY_NODE;
+    if(mapAlleyScreen&&(selectedCourse===13||selectedCourse===15)){
+      var asp=mapStopPos||(selectedCourse===15?ALLEY_RIGHT:ALLEY_NODE);
       return {x:asp.x,y:asp.y,face:asp.x<ALLEY_NODE.x?1:-1,walking:false};
     }
     if(mapRift&&selectedCourse===8)
