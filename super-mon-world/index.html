@@ -11753,7 +11753,7 @@ function drawAlleyMap(){
     ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
   }
-  if((selectedCourse===15&&!mapWalk)||(selectedCourse===13&&mapWalk&&mapWalk.from&&mapWalk.from.x>ALLEY_NODE.x+4)){
+  if((selectedCourse===15&&!mapWalk)||(selectedCourse===13&&mapWalk&&mapWalk.from&&mapWalk.from.x>ALLEY_NODE.x+4&&(performance.now()-mapWalk.t0)<mapWalk.dur*0.5)){
     ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
     ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
     for(var iy=-80;iy<300;iy+=36){ ctx.beginPath(); ctx.moveTo(-200,iy); ctx.lineTo(760,iy); ctx.stroke(); }
