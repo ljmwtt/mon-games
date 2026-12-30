@@ -11350,15 +11350,6 @@ function drawSnowMap(){
                                                                   
                                                               
                         
-  if(save.cleared[13]){
-    ctx.save(); ctx.globalAlpha*=roadDestAlpha(15);
-    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
-    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
-    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
-    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
-    ctx.restore();
-  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11589,15 +11580,6 @@ function drawTownMap(){
   }
   ctx.restore();
   });
-  if(save.cleared[13]){
-    ctx.save(); ctx.globalAlpha*=roadDestAlpha(15);
-    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
-    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
-    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
-    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
-    ctx.restore();
-  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
@@ -11771,15 +11753,6 @@ function drawAlleyMap(){
     ctx.fillStyle='#fff'; ctx.font='bold 11px sans-serif';
     ctx.fillText('★',ALLEY_NODE.x+16,ALLEY_NODE.y-12);
   }
-  if(save.cleared[13]&&selectedCourse===15){
-    ctx.save(); ctx.globalAlpha*=roadDestAlpha(15);
-    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
-    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
-    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
-    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
-    ctx.restore();
-  }
   if(selectedCourse===15){
     ctx.fillStyle='#0d1b26'; ctx.fillRect(-900,-560,2800,1260);
     ctx.strokeStyle='rgba(90,130,145,0.4)'; ctx.lineWidth=2;
@@ -11946,15 +11919,6 @@ function drawTitle(){
     ctx.restore();
   });
                                                                 
-  if(save.cleared[13]){
-    ctx.save(); ctx.globalAlpha*=roadDestAlpha(15);
-    circle(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,save.cleared[15]?'#ffd83d':'#ffffff');
-    ctx.strokeStyle='#7a4a16'; ctx.lineWidth=2.5;
-    ctx.beginPath(); ctx.arc(ALLEY_RIGHT.x,ALLEY_RIGHT.y,19,0,6.283); ctx.stroke();
-    ctx.fillStyle='#7a4a16'; ctx.textAlign='center';
-    ctx.font='bold 12px sans-serif'; ctx.fillText('3-5',ALLEY_RIGHT.x,ALLEY_RIGHT.y+4);
-    ctx.restore();
-  }
   var sn=mapShiroPos();
   var saveCam={x:cam.x,y:cam.y};
   cam.x=0; cam.y=0;
