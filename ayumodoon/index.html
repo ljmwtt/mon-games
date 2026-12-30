@@ -230,7 +230,7 @@
             calc(14px + env(safe-area-inset-left,0px));
     background:linear-gradient(180deg, rgba(10,13,34,0) 34%, rgba(10,13,34,.55) 72%, rgba(10,13,34,.82)); }
   .overlay[hidden] { display:none; }
-  .panel { width:min(640px,100%); max-height:100%; overflow-y:auto; overscroll-behavior:contain;
+  .panel { width:min(640px,100%); max-height:100%; overflow-y:auto; overflow-x:hidden; overscroll-behavior:contain;
     -webkit-overflow-scrolling:touch;
     background:rgba(17,22,50,.90); border:3px solid rgba(255,255,255,.18); border-radius:26px;
     padding:clamp(16px,3.6vw,28px); text-align:center;
@@ -334,7 +334,6 @@
     .gearRow .gearName { width:42px; font-size:12px; white-space:nowrap; }
     .swatch { width:27px; height:27px; }
     .bigBtn { margin-top:7px; min-height:48px; font-size:20px; }
-    #inkWrap { left:41%; }
     #minimap { width:96px; height:66px; }
     #feed { top:calc(150px + env(safe-area-inset-top,0px)); }
     #stickHint { display:none; }
@@ -497,6 +496,10 @@
     #sensNote { margin-bottom:4px; font-size:11px; line-height:1.35; }
     .sensBtns button { min-height:36px; }
   }
+  @media (max-width:620px) {
+    #inkWrap { left:min(50%, calc(100% - 192px - min(110px,18vw))); }
+    #chargeWrap { left:min(50%, calc(100% - 192px - min(100px,17vw))); }
+  }
   @media (prefers-reduced-motion: reduce) {
     #timer.urgent,#specialBtn.ready,#resultTitle { animation:none; }
   }
@@ -521,7 +524,7 @@
 <div id="feed"></div>
 
 <div id="cornerBtns">
-  <button class="smallBtn" id="restartBtn" title="最初から">↻</button>
+  <button class="smallBtn" id="restartBtn" title="最初から" aria-label="最初から"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3v5h-5"/></svg></button>
   <button class="smallBtn" id="gyroBtn">ジャイロ オン</button>
   <button class="smallBtn" id="soundBtn" aria-label="音 オン" title="音 オン">🔈</button>
 </div>
@@ -840,6 +843,7 @@ function applyLang(){
     b.classList.toggle("on",b.getAttribute("data-lang")===LANG);
   });
   document.getElementById("restartBtn").title = T("restart");
+  document.getElementById("restartBtn").setAttribute("aria-label",T("restart"));
                                                                   
                                                            
   var back=document.getElementById("mon-back"), title=document.getElementById("mon-title");
