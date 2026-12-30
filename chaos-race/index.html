@@ -8994,11 +8994,7 @@ function netStatusText(){
     if(NET.statusErr&&NET.diag)t+=" "+NET.diag;
     return t;
   }
-  if(NET.mode==="host"){
-    var hd=NET.hostDiag||{},tags=Object.keys(hd);
-    return T("netShareCode")+(tags.length?
-      " ["+tags.map(function(t){return t+":"+hd[t];}).join(" ")+"]":"");
-  }
+  if(NET.mode==="host")return T("netShareCode");
   if(NET.mode==="guest"){
     if(NET.hostRacing&&!NET.inRace)return T("netRacingNow");
     return T("netGuestWait");
