@@ -84,10 +84,6 @@
   #result .total{white-space:nowrap}
   #seriesWinner{font-weight:900;color:#c2541a;font-size:18px;margin:0 0 10px;line-height:1.5}
   #result .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-  #confirm{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;align-items:center;justify-content:center;padding:16px}
-  #confirm .box{background:#fff;color:#263238;border-radius:20px;padding:22px;width:min(94vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-  #confirm p{margin:0 0 16px;font-weight:900;font-size:17px}
-  #confirm .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
   .opp{position:relative}
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
   #field .fieldPlay.latest .card{animation:pop .28s ease}
@@ -189,14 +185,12 @@
     <div id="btns">
       <button class="act main" id="playBtn" type="button">出す</button>
       <button class="act" id="passBtn" type="button">パス</button>
-      <button class="act" id="newBtn" type="button">最初から</button>
     </div>
     <div id="myBubble"></div>
     <div id="stamps"></div>
     <div id="stats"></div>
   </div>
 </main>
-<div id="confirm"><div class="box"><p id="confirmText"></p><div class="btns"><button class="act main" id="confirmYes" type="button"></button><button class="act" id="confirmNo" type="button"></button></div></div></div>
 <div id="banner"></div>
 <div id="lobby"><div class="box">
   <h2 id="lobbyTitle"></h2>
@@ -205,7 +199,7 @@
     <div class="rt" id="ruleBoxTitle"></div>
     <div id="countRow"><span id="countLbl"></span></div>
     <div id="ruleGrid"></div>
-    <div id="roundsRow" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:900"><span id="roundsLbl"></span><span class="countBtn on" id="targetLbl"></span></div>
+    <div id="roundsRow" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:900"><span id="roundsLbl"></span><span id="targetLbl"></span></div>
     <div id="countRow2" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:900"><span id="shibariLbl"></span></div>
     <div class="note" id="ruleNote"></div>
   </div>
@@ -244,7 +238,7 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',newGame:'最初から',close:'とじる',restartAsk:'最初からやり直す？',restartYes:'やり直す',restartNo:'やめる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
@@ -285,7 +279,7 @@ const T={
    '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、代わりに一番弱いカードを自動で受け取る。',
    'ポイントはマイナスなし。上がった人は、その時点でまだ上がっていない全員に残っているカードの合計点をもらう。1位は下の全員分、2位はその下の全員分、最後の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。合計500点に先に届いた人が総合優勝。',
    '最初はダイヤの3を持っている人から。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',newGame:'Restart',close:'Close',restartAsk:'Start over from the beginning?',restartYes:'Restart',restartNo:'Cancel',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
@@ -750,8 +744,9 @@ function maybeCpu(){
   armTurnTimer();netBroadcastState();
   if(over||pendingChoice||isHuman(turn))return;
   busy=true;render();
+  const scheduledRound=roundId;
   setTimeout(()=>{
-    if(over)return;
+    if(over||paused||roundId!==scheduledRound||(NET.mode==='host'&&!NET.started))return;
     const pi=turn;
     const cards=cpuChoose(pi);
     busy=false;
@@ -860,7 +855,6 @@ function render(){
   const s=stats();
   $('stats').textContent=t.stats(s.wins,s.games);
   $('timerWrap').style.display=(NET.mode&&!over&&turnDeadline)?'block':'none';
-  $('newBtn').style.display=NET.mode==='guest'?'none':'';
   showBanner();
 }
 function tryPlay(){
@@ -901,7 +895,9 @@ function buildRuleUI(){
     b.textContent=t.people(n);b.setAttribute('aria-pressed',playerCount===n?'true':'false');
     b.disabled=!canEditRules()||n<humans;
     b.onclick=()=>{if(!canEditRules()||n<Object.keys(NET.humans).length)return;
-      playerCount=n;prevOrder=null;resetSeries();savePrefs();buildRuleUI();netDrawUI();
+      playerCount=n;prevOrder=null;resetSeries();savePrefs();
+      if(NET.mode==='host')compactHumanSeats();
+      buildRuleUI();netDrawUI();
       if(!NET.mode){newGame();paused=true;render();}
       if(NET.mode==='host')netBroadcastLobby();};
     cr.appendChild(b);
@@ -939,11 +935,9 @@ function applyLang(){
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
   $('rulesBtn').textContent=t.rules;
   $('playBtn').textContent=t.play;$('passBtn').textContent=t.pass;
-$('newBtn').textContent=t.newGame;
   $('rulesTitle').textContent=t.rulesTitle;
   $('rulesList').innerHTML=t.rulesList.map(x=>'<li>'+x+'</li>').join('');
   $('rulesClose').textContent=t.close;
-  $('confirmText').textContent=t.restartAsk;$('confirmYes').textContent=t.restartYes;$('confirmNo').textContent=t.restartNo;
   $('soundBtn').textContent=soundOn?'🔊':'🔇';
   $('lobbyTitle').textContent=t.gname;$('lobbySub').textContent=t.online;
   $('soloBtn').textContent=t.solo;$('netCreateBtn').textContent=t.netCreate;$('netJoinBtn').textContent=t.netJoin;
@@ -960,10 +954,6 @@ $('rulesClose').onclick=()=>{$('rules').style.display='none';};
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').style.display='none';});
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
-$('newBtn').onclick=()=>{if(NET.mode==='guest')return;beep(440,.08);$('confirm').style.display='flex';};
-$('confirmYes').onclick=()=>{$('confirm').style.display='none';if(NET.mode==='guest')return;beep(440,.1);newGame();};
-$('confirmNo').onclick=()=>{$('confirm').style.display='none';};
-$('confirm').addEventListener('click',e=>{if(e.target===$('confirm'))$('confirm').style.display='none';});
 $('againBtn').onclick=()=>{
   if(NET.mode==='guest'){netSend({t:'act',a:'rematch'});$('againBtn').textContent=T[lang].rematchWait;$('againBtn').disabled=true;return;}
   $('result').style.display='none';newGame(!seriesOver);};
@@ -972,7 +962,6 @@ $('shareBtn').onclick=async()=>{
   try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text);}catch(e){}
 };
 document.addEventListener('keydown',e=>{
-  if($('confirm').style.display==='flex'){if(e.key==='Escape')$('confirm').style.display='none';return;}
   if($('rules').style.display==='flex'){if(e.key==='Escape')$('rules').style.display='none';return;}
   if(turn!==mySeat||over||busy)return;
   const n=players[mySeat].length;if(!n)return;
@@ -1746,10 +1735,22 @@ function netLeaveRoom(){
   setTimeout(netResetSolo,250);
 }
 function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
+function compactHumanSeats(){
+  if(NET.mode!=='host')return;
+  const olds=Object.keys(NET.humans).map(Number).sort((a,b)=>a-b);
+  const map={};olds.forEach((old,i)=>{map[old]=i;});
+  const humans={},names={},tokenOf={};
+  olds.forEach(old=>{const ns=map[old];humans[ns]=true;
+    if(NET.names[old])names[ns]=NET.names[old];
+    if(NET.tokenOf[old])tokenOf[ns]=NET.tokenOf[old];});
+  NET.humans=humans;NET.names=names;NET.tokenOf=tokenOf;
+  Object.keys(NET.seatOf).forEach(pid=>{if(map[NET.seatOf[pid]]!==undefined)NET.seatOf[pid]=map[NET.seatOf[pid]];});
+  if(map[mySeat]!==undefined)mySeat=map[mySeat];
+}
 function netBroadcastLobby(){
   if(NET.mode!=='host')return;
   for(const pid in NET.connList)for(const c of NET.connList[pid])
-    if(c.open)c.send({t:'lobby',humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount});
+    if(c.open)c.send({t:'lobby',seat:NET.seatOf[pid],humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount});
   netDrawUI();
 }
 function setBanner(code){banner={code,seq:++bannerSeq};}
@@ -1824,10 +1825,14 @@ function netApplyState(st){
 function netGuestOnData(d){
   if(!d)return;
   if(d.t==='lobby'){NET.humans=d.humans;NET.names=d.names||{};NET.started=d.started;
+    if(Number.isInteger(d.seat))mySeat=d.seat;
     if(d.rules)RULES=sanitizeRules(d.rules);
     if([2,3,4,5,6].includes(d.count))playerCount=d.count;
     if(d.shibariCount===2||d.shibariCount===3)shibariCount=d.shibariCount;
-    netDrawUI();}
+    if(!NET.started){paused=true;busy=false;turnDeadline=0;prevOrder=null;resetSeries();rematchVotes={};
+      pendingChoice=null;pendingQueue=[];pendingCtx=null;selected=new Set();cursor=0;
+      $('result').style.display='none';$('lobby').style.display='flex';}
+    netDrawUI();if(!NET.started)render();}
   else if(d.t==='state')netApplyState(d.state);
   else if(d.t==='stamp')showStamp(d.seat,d.s);
   else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
