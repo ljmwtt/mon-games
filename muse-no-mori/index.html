@@ -1770,14 +1770,28 @@ function buildScene(){
   const hedgeCount=185;
   const hedge=new THREE.InstancedMesh(hedgeGeo,hedgeMat,hedgeCount);
   const dummy=new THREE.Object3D();let hi=0;
+  const hedgeBase=[];
   for(let i=0;i<hedgeCount;i++){
     const t=i/hedgeCount*Math.PI*2;
     if(Math.sin(t)>0.62){dummy.position.set(0,-8,0);dummy.scale.set(0.01,0.01,0.01);}
     else dummy.position.set(Math.cos(t)*87,0.95,Math.sin(t)*64);
     if(Math.sin(t)<=0.62)dummy.scale.set(1.38,0.9,1.18);dummy.rotation.y=rnd()*3;
     dummy.updateMatrix();hedge.setMatrixAt(hi++,dummy.matrix);
+    hedgeBase.push({p:[dummy.position.x,dummy.position.y,dummy.position.z],
+      s:[2.35,1.53,2.0],r:[0,dummy.rotation.y,0],f:1});
   }
   hedge.castShadow=true;hedge.receiveShadow=true;scene.add(hedge);
+  const hedgeAlpha=new THREE.InstancedBufferAttribute(new Float32Array(hedgeCount).fill(1),1);
+  hedgeGeo.setAttribute('aAlpha',hedgeAlpha);
+  hedgeMat.transparent=true;
+  hedgeMat.onBeforeCompile=sh=>{
+    sh.vertexShader='attribute float aAlpha;varying float vAlpha;\n'+sh.vertexShader
+      .replace('#include <begin_vertex>','#include <begin_vertex>\n vAlpha=aAlpha;');
+    sh.fragmentShader='varying float vAlpha;\n'+sh.fragmentShader
+      .replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.a*=vAlpha;');
+  };
+  fadeInst.push({im:hedge,base:hedgeBase,mode:true,alphaAttr:hedgeAlpha});
+  occluders.push(hedge);
 
    
   const grassTex=canvasTex(128,128,(c)=>{
