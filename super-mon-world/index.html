@@ -10013,7 +10013,8 @@ function drawTownMap(){
   ctx.save(); ctx.translate(0,34);
   var wallCols=['#e8906f','#f2c48d','#d96c5f','#f6e3c2','#e8a2a2','#f0b26b'];
   var roofCols=['#9c4a32','#8c3f2c','#a85a38','#7a3a2a'];
-  for(var hi=0;hi<8;hi++){
+  var townHouseMax=exitOpen('a',12)?8:6;
+  for(var hi=0;hi<townHouseMax;hi++){
     var hx=-50+hi*88, hh=74+((hi*37)%34);
     R(hx,150-hh,80,hh,wallCols[hi%6]);
     ctx.fillStyle=roofCols[hi%4];
@@ -12256,9 +12257,10 @@ function courseRoadSegments(){
       }
       if(exitOpen('a'))
         add(4,5,164,166,238,198,282,196,304,190);
-      if(save.cleared[9]&&mapSceneBlend<=0.5)
+      if(save.cleared[9]&&mapSceneBlend<=0.5){
         add(9,10,ROAD_67_GROUND[0],ROAD_67_GROUND[1],ROAD_67_GROUND[2],ROAD_67_GROUND[3],ROAD_67_GROUND[4],ROAD_67_GROUND[5],ROAD_67_GROUND[6],ROAD_67_GROUND[7]);
         add(9,10,ROAD_67_PLAIN[0],ROAD_67_PLAIN[1],ROAD_67_PLAIN[2],ROAD_67_PLAIN[3],ROAD_67_PLAIN[4],ROAD_67_PLAIN[5],ROAD_67_PLAIN[6],ROAD_67_PLAIN[7]);
+      }
       if(save.cleared[10]&&mapSceneBlend<=0.5)
         add(10,'crossNext',560,196,640,224,710,224,790,206);
       if(save.cleared[5]&&mapSceneBlend>0.5)
