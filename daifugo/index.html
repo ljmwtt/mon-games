@@ -30,28 +30,13 @@
   #dirBadge{background:#1565c0;box-shadow:0 3px 0 #003c8f}
   #field{display:flex;justify-content:center;align-items:center;min-height:114px;position:relative;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:6px 18px;min-width:min(320px,86vw)}
   #field .empty{opacity:.75;font-weight:700;border:2px dashed rgba(255,255,255,.4);border-radius:12px;padding:18px 26px}
-  .card{--pip:13px;--ace:30px;--face:30px;--center:26px;width:58px;height:82px;background:#fff;border-radius:8px;border:1.5px solid #bbb;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;flex:none;color:#222;user-select:none;overflow:hidden}
+  .card{width:58px;height:82px;background:#fff;border-radius:8px;border:1.5px solid #bbb;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;flex:none;color:#222;user-select:none;overflow:hidden}
   .card.red{color:#d32f2f}
-  .card .tl,.card .br{position:absolute;font-weight:900;font-size:15px;line-height:1.02;text-align:center;z-index:2}
-  .card .tl{top:3px;left:4px}
-  .card .br{bottom:3px;right:4px;transform:rotate(180deg)}
-  .card .tl .cs,.card .br .cs{display:block;font-size:11px;line-height:1.05}
-  .card .pips{position:absolute;inset:0}
-  .card .pip{position:absolute;font-size:var(--pip);line-height:1;transform:translate(-50%,-50%)}
-  .card .pip.inv{transform:translate(-50%,-50%) rotate(180deg)}
-  .card .pip.ace{font-size:var(--ace)}
-  .card .pip.center{font-size:var(--center)}
-  .card.s2 .pip,.card.s2 .cs{transform-origin:center}
-  .card .face{position:absolute;left:23%;right:9%;top:11%;bottom:11%;border:1.5px solid currentColor;border-radius:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;background:linear-gradient(165deg,#fff8e1,#ffe9b8)}
-  .card.faceJ .face{background:linear-gradient(165deg,#e3f2fd,#bbdefb)}
-  .card.faceQ .face{background:linear-gradient(165deg,#fce4ec,#f8bbd0)}
-  .card.faceK .face{background:linear-gradient(165deg,#fff8e1,#ffecb3)}
-  .card .face .fr{font-size:var(--face);font-weight:900;font-family:Georgia,"Times New Roman",serif;line-height:.95}
-  .card .face .fs{font-size:calc(var(--pip) + 2px);line-height:1.1}
+  .card .tl{position:absolute;top:3px;left:4px;font-weight:900;font-size:15px;line-height:1.02;text-align:center;z-index:2}
+  .card .tl .cs{display:block;font-size:17px;line-height:1.05}
   .card .ct2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px}
   .card.joker{color:#ffd75e;background:linear-gradient(160deg,#4a148c,#7b1fa2);border-color:#ffd75e}
   .card .tl.jokerTl{font-size:10px;line-height:1.15;letter-spacing:.5px}
-  .card .jokerWord{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-weight:900;font-size:10px;letter-spacing:1px}
   .fieldPlay{position:absolute;left:50%;top:50%;display:flex}
   .fieldPlay.prev{filter:brightness(.68) saturate(.6)}
   #field .fieldPlay .card{margin-left:var(--field-overlap,-16px)}
@@ -122,10 +107,10 @@
   .ruleBtn:disabled,.countBtn:disabled{opacity:.55;cursor:default}
   .countBtn{min-width:44px}
   @media (max-width:480px){
-    .card{--pip:11px;--ace:24px;--face:24px;--center:22px;width:46px;height:66px}
+    .card{width:46px;height:66px}
     .card .ct2{font-size:25px}
-    .card .tl,.card .br{font-size:13px}
-    .card .tl .cs,.card .br .cs{font-size:10px}
+    .card .tl{font-size:13px}
+    .card .tl .cs{font-size:15px}
     #field{min-height:100px}
     #hand{min-height:88px}
     .opp{min-height:62px;padding:4px 6px}
@@ -146,10 +131,10 @@
     #timerWrap{height:5px;margin-bottom:2px}
     #mid{gap:3px}
     #rev,#bind,#dirBadge,#seriesBadge{font-size:11.5px;padding:1px 10px}
-    .card{--pip:10px;--ace:22px;--face:21px;--center:20px;width:44px;height:60px}
+    .card{width:44px;height:60px}
     .card .ct2{font-size:21px}
-    .card .tl,.card .br{font-size:12px}
-    .card .tl .cs,.card .br .cs{font-size:9px}
+    .card .tl{font-size:12px}
+    .card .tl .cs{font-size:13px}
     #field{min-height:80px;padding:3px 14px}
     #field .empty{padding:8px 18px}
     #msg{font-size:14px;min-height:20px;padding:1px 12px}
@@ -755,15 +740,11 @@ function maybeCpu(){
 }
 function cardEl(c){
   const d=document.createElement('div');
-  d.className='card'+(c.joker?' joker':(isRed(c)?' red':'')+' s'+c.suit+('JQK'.includes(c.rank)?' face'+c.rank:''));
+  d.className='card'+(c.joker?' joker':(isRed(c)?' red':''));
   if(c.joker){
     d.innerHTML='<div class="tl jokerTl">J<br>O<br>K<br>E<br>R</div><div class="ct2">★</div>';
   }else{
-    const corner='<div class="tl">'+c.rank+'<span class="cs">'+SUITS[c.suit]+'</span></div><div class="br">'+c.rank+'<span class="cs">'+SUITS[c.suit]+'</span></div>';
-    let center='';
-    if('JQK'.includes(c.rank))center='<div class="face"><span class="fr">'+c.rank+'</span><span class="fs">'+SUITS[c.suit]+'</span></div>';
-    else center='<div class="pips"><span class="pip '+(c.rank==='A'?'ace':'center')+'" style="left:54%;top:52%">'+SUITS[c.suit]+'</span></div>';
-    d.innerHTML=corner+center;
+    d.innerHTML='<div class="tl">'+c.rank+'<span class="cs">'+SUITS[c.suit]+'</span></div>';
   }
   return d;
 }
