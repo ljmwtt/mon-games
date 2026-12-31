@@ -76,8 +76,12 @@
   #banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.7);background:#e5382b;color:#fff;font-weight:900;font-size:30px;padding:10px 34px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;white-space:nowrap}
   #banner.show{animation:bannerIn 1.5s ease forwards}
   @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
-  #timerWrap{height:8px;background:rgba(0,0,0,.35);border-radius:99px;margin:0 auto 4px;max-width:520px;overflow:hidden;display:none}
-  #timerBar{height:100%;width:100%;background:#ffd75e;border-radius:99px;transition:width .25s linear}
+  #timerWrap{display:none;align-items:center;gap:10px;width:min(520px,94vw);margin:6px auto 2px;padding:5px 14px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);border-radius:999px}
+  #timerLabel{font-weight:900;font-size:16px;white-space:nowrap;min-width:76px;text-align:center}
+  #timerTrack{flex:1;height:14px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
+  #timerBar{height:100%;width:100%;background:#ffd75e;border-radius:99px;transition:width .1s linear}
+  #timerWrap.low{border-color:#e5382b}
+  #timerWrap.low #timerLabel{color:#ff8a80}
   #timerBar.low{background:#e5382b}
   #stamps{display:flex;justify-content:center;gap:6px;padding:2px 0 0;flex-wrap:wrap}
   #stamps button{font-family:inherit;font-weight:800;font-size:13px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
@@ -132,8 +136,10 @@
     .opp .ct{font-size:13px;line-height:1.15;white-space:nowrap}
     .opp .rank{font-size:15px}
     .backs{height:18px;margin-top:0}.back{width:12px;height:18px;margin-left:-6px}
-    #timerWrap{position:absolute;top:37px;left:174px;right:144px;height:5px;margin:0;max-width:none;z-index:3}
-    #mid{grid-column:2;grid-row:1;gap:6px;min-width:0;padding-top:2px;justify-content:space-evenly}
+    #timerWrap{position:absolute;top:38px;left:174px;right:144px;width:auto;margin:0;padding:3px 12px;z-index:3}
+    #timerLabel{font-size:15px;min-width:70px}
+    #timerTrack{height:12px}
+    #mid{grid-column:2;grid-row:1;gap:6px;min-width:0;padding-top:30px;justify-content:space-evenly}
     #badges{gap:5px;flex-wrap:nowrap}
     #rev,#bind,#dirBadge,#seriesBadge{font-size:13px;padding:2px 12px;white-space:nowrap}
     .card{width:60px;height:84px;border-radius:9px}
@@ -148,9 +154,9 @@
     #hand .card.playable{transform:translateY(-6px)}
     #hand .card.sel{transform:translateY(-13px)}
     #btns{position:absolute;right:8px;top:44px;width:128px;display:flex;flex-direction:column;gap:8px;padding:0;flex-wrap:nowrap}
-    button.act{width:100%;font-size:17px;padding:13px 8px;white-space:nowrap}
+    button.act{width:100%;font-size:17px;padding:10px 8px;white-space:nowrap}
     #stamps{position:absolute;right:8px;bottom:4px;width:128px;display:flex;flex-direction:column;gap:5px;padding:0;flex-wrap:nowrap}
-    #stamps button{width:100%;font-size:13px;padding:5px 6px;white-space:nowrap}
+    #stamps button{width:100%;font-size:13px;padding:3px 6px;white-space:nowrap}
     #myBubble{position:absolute;right:144px;bottom:92px;width:0}
     #stats{display:none}
   }
@@ -173,15 +179,15 @@
   @media (orientation:landscape) and (max-height:360px){
     main{padding-top:39px}
     .opp{max-height:64px}
-    #mid{gap:4px;padding-top:2px}
+    #mid{gap:4px;padding-top:30px}
     #field{min-height:100px}
     #msg{font-size:15px;min-height:23px;padding:2px 12px}
     #handWrap{padding-top:12px}
     #hand{min-height:86px}
-    #btns{top:42px;gap:6px}
-    button.act{padding:10px 8px}
-    #stamps{gap:4px}
-    #stamps button{padding:3px 6px}
+    #btns{top:42px;gap:4px}
+    button.act{padding:6px 8px}
+    #stamps{gap:3px}
+    #stamps button{padding:2px 6px}
   }
 </style>
 </head>
@@ -195,7 +201,7 @@
 </div>
 <main>
   <div id="opps"></div>
-  <div id="timerWrap"><div id="timerBar"></div></div>
+  <div id="timerWrap"><span id="timerLabel"></span><div id="timerTrack"><div id="timerBar"></div></div></div>
   <div id="mid">
     <div id="badges"><div id="seriesBadge"></div><div id="rev"></div><div id="bind"></div><div id="dirBadge"></div></div>
     <div id="field"></div>
@@ -206,6 +212,7 @@
     <div id="btns">
       <button class="act main" id="playBtn" type="button">出す</button>
       <button class="act" id="passBtn" type="button">パス</button>
+      <button class="act" id="clearBtn" type="button">選択解除</button>
     </div>
     <div id="myBubble"></div>
     <div id="stamps"></div>
@@ -259,7 +266,7 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
@@ -271,21 +278,21 @@ const T={
   netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrCode:'その合言葉の部屋が見つからなかったよ。',
   netErrFormat:'合言葉は6文字だよ。',netErrFull:'その部屋は満員だよ。',netErrRace:'その部屋はもう対戦中だよ。',
   netHostLeft:'ホストが部屋を出たよ。',netLeftCpu:n=>n+' が抜けたのでCPUが引き継ぐよ',player:n=>'プレイヤー'+n,host:'ホスト',cpuFill:'CPU',
-  timeUp:n=>n+' は時間切れ',rematchWait:'ホストの開始を待ってるよ',rematchReq:n=>'もう一回希望 '+n+' 人',
+  timeUp:n=>n+' は時間切れ',timer:n=>'残り '+n+'秒',rematchWait:'ホストの開始を待ってるよ',rematchReq:n=>'もう一回希望 '+n+' 人',
   stamps:['いいね！','すごい！','えっ！','つらい…','あつい！','がんばれ！'],
   ruleBox:'ルール',playersLbl:'人数',roundsLbl:'',target500:'500点先取で勝ち',shibariLbl:'縛り発動',times:n=>n+'回',people:n=>n+'人',on:'あり',off:'なし',ruleNote:'ホストが選ぶ。ゲストは見るだけ。',
   ruleNames:{cut8:'8切り',revolution:'革命',stairs:'階段',spade3:'スペ3返し',foul:'反則上がり',pass7:'7渡し',discard10:'10捨て',jback:'Jバック',shibari:'縛り',miyako:'都落ち',kenjo:'献上',skip5:'5スキップ',reverse9:'9リバース'},
-  give:'渡す',discard:'捨てる',givePrompt:'渡すカードを選んでね',discardPrompt:'捨てるカードを選んでね',
+  give:'渡す',discard:'捨てる',givePrompt:n=>'渡すカードを選んでね（あと'+n+'枚）',discardPrompt:n=>'捨てるカードを選んでね（あと'+n+'枚）',kenjoReturn:'返す',kenjoPrompt:n=>'献上の返しを選んでね（あと'+n+'枚）',kenjoReturned:(n,m)=>n+' が '+m+' に返した',
   gave:(n,m)=>n+' が '+m+' にカードを渡した',discarded:n=>n+' がカードを捨てた',
   jbackMsg:'Jバック！ この場だけ強さが逆転',bindMsg:s=>'縛り！ '+s+' だけ出せる',bound:s=>'縛り '+s,
   skipMsg:n=>n+' はスキップ',reverseMsg:'9リバース！ 順番が逆に',dirRev:'逆回り',
-  kenjoMsg:'献上したよ（自動）',miyakoMsg:n=>n+' は都落ちで大貧民…',
+  kenjoMsg:'献上が終わったよ',miyakoMsg:n=>n+' は都落ちで大貧民…',
   points:n=>n+'点',plusPoints:n=>'+'+n+'点',totalPoints:n=>'合計 '+n+'点',seriesNow:(r,pts)=>'第'+r+'戦・あなた '+pts+' / 500点',
   resultRound:r=>'結果（第'+r+'戦）',seriesChampion:(names,pts)=>'総合優勝 '+names+'（'+pts+'点）',
   ranksByCount:{2:['大富豪','大貧民'],3:['大富豪','平民','大貧民'],4:['大富豪','富豪','貧民','大貧民'],5:['大富豪','富豪','平民','貧民','大貧民'],6:['大富豪','富豪','上平民','下平民','貧民','大貧民']},
   rulesTitle:'大富豪のルール',rulesList:[
    '手札を全部なくした順に順位が決まる。人数は2〜6人で選べる。通信対戦は残りがCPUで、1手30秒まで。ルールはロビーでホストが選ぶ。',
-   '強さは 3 が一番弱く、4・5・…・K・A・2 の順に強い。ジョーカーは一番強い。',
+   '強さは 3 が一番弱く、4・5・…・K・A・2 の順に強い。ジョーカーは2枚あり、一番強い。',
    '出せるのは、同じ数字の組（1枚〜4枚）か、同じマークで数字が続く階段（3枚以上）。ジョーカーは代わりになる。',
    '場のカードと同じ枚数・同じ形で、より強いものだけ出せる。出せない・出したくないときはパス。',
    '8を出すと場が流れて、もう一度出せる（8切り）。',
@@ -297,10 +304,10 @@ const T={
    '同じマークが続くと、そのマークしか出せなくなる（縛り）。',
    '5を出すと次の人を飛ばす（5スキップ）。9を出すと順番が逆になる（9リバース）。',
    '前の大富豪が1位になれないと大貧民になる（都落ち）。',
-   '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、代わりに一番弱いカードを自動で受け取る。',
+   '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、大富豪・富豪が返すカードを選ぶ。時間切れのときは一番弱いカードを返す。',
    'ポイントはマイナスなし。上がった人は、その時点でまだ上がっていない全員に残っているカードの合計点をもらう。1位は下の全員分、2位はその下の全員分、最後の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。合計500点に先に届いた人が総合優勝。',
    '最初はダイヤの3を持っている人から。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
@@ -312,21 +319,21 @@ const T={
   netErrConn:"Couldn't connect. Solo still works.",netErrCode:'No room with that code.',
   netErrFormat:'The code is 6 characters.',netErrFull:'That room is full.',netErrRace:'That game already started.',
   netHostLeft:'The host left the room.',netLeftCpu:n=>n+' left. A CPU takes over.',player:n=>'Player '+n,host:'Host',cpuFill:'CPU',
-  timeUp:n=>n+' ran out of time',rematchWait:'Waiting for the host',rematchReq:n=>n+' want a rematch',
+  timeUp:n=>n+' ran out of time',timer:n=>n+'s left',rematchWait:'Waiting for the host',rematchReq:n=>n+' want a rematch',
   stamps:['Nice!','Wow!','What?!','Ouch…','Hot!','Go go!'],
   ruleBox:'Rules',playersLbl:'Players',roundsLbl:'',target500:'First to 500 wins',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n, on:'ON',off:'OFF',ruleNote:'The host picks. Guests can view.',
   ruleNames:{cut8:'8-cut',revolution:'Revolution',stairs:'Stairs',spade3:'Spade 3',foul:'Foul finish',pass7:'7-pass',discard10:'10-discard',jback:'J-back',shibari:'Suit bind',miyako:'Capital fall',kenjo:'Tribute',skip5:'5-skip',reverse9:'9-reverse'},
-  give:'Give',discard:'Discard',givePrompt:'Pick a card to give',discardPrompt:'Pick a card to discard',
+  give:'Give',discard:'Discard',givePrompt:n=>'Pick cards to give ('+n+' left)',discardPrompt:n=>'Pick cards to discard ('+n+' left)',kenjoReturn:'Return',kenjoPrompt:n=>'Pick tribute to return ('+n+' left)',kenjoReturned:(n,m)=>n+' returned a card to '+m,
   gave:(n,m)=>n+' gave a card to '+m,discarded:n=>n+' discarded a card',
   jbackMsg:'J-back! Strength flips for this field',bindMsg:s=>'Bound! Only '+s, bound:s=>'Bound '+s,
   skipMsg:n=>n+' is skipped',reverseMsg:'9-reverse! Order flipped',dirRev:'Reversed',
-  kenjoMsg:'Tribute exchanged (auto)',miyakoMsg:n=>n+' fell to Daihinmin…',
+  kenjoMsg:'Tribute done',miyakoMsg:n=>n+' fell to Daihinmin…',
   points:n=>n+' pts',plusPoints:n=>'+'+n+' pts',totalPoints:n=>'Total '+n+' pts',seriesNow:(r,pts)=>'Game '+r+' · You '+pts+' / 500 pts',
   resultRound:r=>'Result (game '+r+')',seriesChampion:(names,pts)=>'Series winner: '+names+' ('+pts+' pts)',
   ranksByCount:{2:['Daifugo','Daihinmin'],3:['Daifugo','Heimin','Daihinmin'],4:['Daifugo','Fugo','Hinmin','Daihinmin'],5:['Daifugo','Fugo','Heimin','Hinmin','Daihinmin'],6:['Daifugo','Fugo','Upper Heimin','Lower Heimin','Hinmin','Daihinmin']},
   rulesTitle:'How to play Daifugo',rulesList:[
    'Finish order decides the ranks. Pick 2–6 players. Online fills with CPUs, 30 seconds per turn. The host picks rules in the lobby.',
-   '3 is weakest, then 4, 5, … K, A, 2. The joker is strongest.',
+   '3 is weakest, then 4, 5, … K, A, 2. There are two jokers, and they are strongest.',
    'Play a set of equal ranks (1–4 cards) or a same-suit run of 3+ (stairs). The joker is wild.',
    'Match the field: same count, same shape, stronger. Otherwise pass.',
    'Playing an 8 clears the field and you lead again (8-cut).',
@@ -338,7 +345,7 @@ const T={
    'Same suit twice in a row binds the field to that suit.',
    'Playing a 5 skips the next player. Playing a 9 reverses the order.',
    'If the previous Daifugo does not finish first, they fall to Daihinmin.',
-   'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo and Hinmin their strongest to Fugo, receiving the weakest cards back automatically.',
+   'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo and Hinmin their strongest to Fugo. Daifugo and Fugo pick the cards to return; on timeout the weakest card is returned.',
    'Points are never negative. When you finish, you score the total value of every card still held by players who have not finished yet: 1st scores from everyone below, 2nd from everyone below them, and last scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to 500 total points wins the series.',
    'The holder of the 3 of diamonds starts.']}
 };
@@ -426,41 +433,36 @@ function name(i){if(i===mySeat)return T[lang].you;if(isHuman(i)&&NET.names[i])re
 function isRed(c){return c.suit===1||c.suit===2;}
 function sortHand(h){h.sort((a,b)=>((a.joker?99:rankVal(a.rank))-(b.joker?99:rankVal(b.rank)))||((a.suit||0)-(b.suit||0)));}
 function applyKenjo(){
-  if(!RULES.kenjo||!prevOrder||prevOrder.length!==playerCount)return false;
+  if(!RULES.kenjo||!prevOrder||prevOrder.length!==playerCount)return [];
   const pairs=[[prevOrder[playerCount-1],prevOrder[0],2]];
   if(playerCount>=4)pairs.push([prevOrder[playerCount-2],prevOrder[1],1]);
-  const moves=[];
-  pairs.forEach(([from,to,n])=>{
-    const give=players[from].slice().sort((a,b)=>cardStrength(b)-cardStrength(a)).slice(0,n);
-    const back=players[to].slice().sort((a,b)=>cardStrength(a)-cardStrength(b)).slice(0,n);
-    moves.push({from,to,give,back});
-  });
-  moves.forEach(m=>{
-    m.give.forEach(c=>players[m.from].splice(players[m.from].indexOf(c),1));
-    m.back.forEach(c=>players[m.to].splice(players[m.to].indexOf(c),1));
-  });
-  moves.forEach(m=>{players[m.to].push(...m.give);players[m.from].push(...m.back);});
+  const moves=pairs.map(([from,to,n])=>({from,to,n,
+    give:players[from].slice().sort((a,b)=>cardStrength(b)-cardStrength(a)).slice(0,n)}));
+  moves.forEach(m=>{m.give.forEach(c=>players[m.from].splice(players[m.from].indexOf(c),1));});
+  moves.forEach(m=>{players[m.to].push(...m.give);});
   players.forEach(sortHand);
-  return true;
+  return moves.map(m=>({pi:m.to,kind:'kenjo',count:m.n,to:m.from}));
 }
 function newGame(keepSeries){
   if(!keepSeries){prevOrder=null;resetSeries();}
   ensureSeries();roundPoints=Array.from({length:playerCount},()=>null);seriesOver=false;
   const deck=[];
   for(let s=0;s<4;s++)RANKS.forEach((r,k)=>deck.push({suit:s,rank:r,id:s*13+k}));
-  deck.push({joker:true,id:52});
+  deck.push({joker:true,id:52});deck.push({joker:true,id:53});
   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
   players=Array.from({length:playerCount},()=>[]);
   deck.forEach((c,i)=>players[i%playerCount].push(c));
   players.forEach(sortHand);
-  const kenjoDone=applyKenjo();
+  const kenjoQueue=applyKenjo();
   field=null;fieldHistory=[];fieldOwner=-1;revolution=false;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;dir=1;
   pendingChoice=null;pendingQueue=[];pendingCtx=null;
   passes=0;finished=[];fouls=[];over=false;selected=new Set();cursor=0;busy=false;
+  turn=0;
+  $('result').style.display='none';$('againBtn').disabled=false;
+  lastMsg='';roundId++;rematchVotes={};
+  if(kenjoQueue.length){pendingQueue=kenjoQueue;pendingCtx={kenjo:true};processPending();return;}
   turn=players.findIndex(h=>h.some(c=>c.suit===2&&c.rank==='3'));
   if(turn<0)turn=0;
-  $('result').style.display='none';$('againBtn').disabled=false;
-  lastMsg=kenjoDone?T[lang].kenjoMsg:'';roundId++;rematchVotes={};
   armTurnTimer();
   render();
   netBroadcastState();
@@ -546,17 +548,37 @@ function advanceTurn(from,skips){
 }
 function clearField(){field=null;fieldHistory=[];fieldOwner=-1;passes=0;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;}
 function countRank(cards,r){return cards.filter(c=>!c.joker&&c.rank===r).length;}
+function choiceNeed(q){return q.kind==='kenjo'?1:Math.min(q.count,(players[q.pi]||[]).length);}
+function choicePrompt(q){
+  const t=T[lang];
+  if(q.kind==='kenjo')return t.kenjoPrompt(q.count);
+  const left=Math.max(0,choiceNeed(q)-(q.pi===mySeat?selected.size:0));
+  return q.kind==='pass7'?t.givePrompt(left):t.discardPrompt(left);
+}
+function toggleSelect(i){
+  if(pendingChoice&&pendingChoice.pi===mySeat){
+    if(pendingChoice.kind==='kenjo'){selected=new Set(selected.has(i)?[]:[i]);return;}
+    if(selected.has(i))selected.delete(i);
+    else if(selected.size<choiceNeed(pendingChoice))selected.add(i);
+    return;
+  }
+  if(selected.has(i))selected.delete(i);else selected.add(i);
+}
 function autoChoiceCard(pi,kind){
   const hand=players[pi];if(!hand.length)return null;
   const sorted=hand.slice().sort((a,b)=>cardStrength(a)-cardStrength(b));
-  if(kind==='pass7')return sorted[0];
+  if(kind==='pass7'||kind==='kenjo')return sorted[0];
   const nonJ=sorted.filter(c=>!c.joker);
   return nonJ.length?nonJ[nonJ.length-1]:sorted[sorted.length-1];
 }
-function applyChoice(pi,kind,card){
+function applyChoice(pi,kind,card,q){
   const hand=players[pi];const k=hand.indexOf(card);if(k<0)return false;
   hand.splice(k,1);
-  if(kind==='pass7'){
+  if(kind==='kenjo'){
+    const to=q?q.to:pi;
+    players[to].push(card);sortHand(players[to]);
+    lastMsg=T[lang].kenjoReturned(name(pi),name(to));
+  }else if(kind==='pass7'){
     const to=nextActive(pi);
     players[to].push(card);sortHand(players[to]);
     lastMsg=T[lang].gave(name(pi),name(to));
@@ -568,6 +590,13 @@ function applyChoice(pi,kind,card){
 }
 function finishPendingTurn(){
   const ctx=pendingCtx;pendingChoice=null;pendingQueue=[];pendingCtx=null;
+  if(ctx&&ctx.kenjo){
+    players.forEach(sortHand);
+    turn=players.findIndex(h=>h.some(c=>c.suit===2&&c.rank==='3'));
+    if(turn<0)turn=0;
+    lastMsg=T[lang].kenjoMsg;
+    render();maybeCpu();return;
+  }
   if(!ctx){render();maybeCpu();return;}
   if(players[ctx.pi].length===0&&!finished.includes(ctx.pi)&&!fouls.includes(ctx.pi)){
     recordFinishPoints(ctx.pi);
@@ -592,19 +621,19 @@ function processPending(){
     if(q.count<=0||players[q.pi].length===0){pendingQueue.shift();continue;}
     if(isHuman(q.pi)&&NET.mode!=='guest'&&q.pi!==mySeat){
       pendingChoice=q;turn=q.pi;
-      lastMsg=q.kind==='pass7'?T[lang].givePrompt:T[lang].discardPrompt;
+      lastMsg=choicePrompt(q);
       render();armTurnTimer();netBroadcastState();return;
     }
     if(isHuman(q.pi)&&q.pi===mySeat&&NET.mode!=='guest'){
       pendingChoice=q;turn=q.pi;selected=new Set();cursor=0;
-      lastMsg=q.kind==='pass7'?T[lang].givePrompt:T[lang].discardPrompt;
+      lastMsg=choicePrompt(q);
       render();armTurnTimer();netBroadcastState();return;
     }
     if(NET.mode==='guest'){
       pendingChoice=q;turn=q.pi;render();return;
     }
     const card=autoChoiceCard(q.pi,q.kind);
-    if(card)applyChoice(q.pi,q.kind,card);
+    if(card)applyChoice(q.pi,q.kind,card,q);
     q.count--;
     if(q.count<=0)pendingQueue.shift();
   }
@@ -613,7 +642,7 @@ function processPending(){
 function resolveChoice(pi,card){
   if(!pendingChoice||pendingChoice.pi!==pi)return false;
   const q=pendingChoice;
-  if(!applyChoice(pi,q.kind,card))return false;
+  if(!applyChoice(pi,q.kind,card,q))return false;
   q.count--;selected=new Set();cursor=0;
   if(q.count<=0){pendingQueue.shift();pendingChoice=null;}
   processPending();
@@ -837,7 +866,7 @@ function render(){
     playableIds=hintCache.ids;
   }
   let msg=lastMsg;
-  if(pendingChoice&&pendingChoice.pi===mySeat)msg=pendingChoice.kind==='pass7'?t.givePrompt:t.discardPrompt;
+  if(pendingChoice&&pendingChoice.pi===mySeat)msg=choicePrompt(pendingChoice);
   else if(!over&&turn===mySeat&&!pendingChoice)msg=(playableIds&&playableIds.size===0)?t.hintNone:((msg?msg+'　':'')+t.yourTurn);
   else if(!over&&turn!==mySeat&&!msg)msg=t.wait(name(turn));
   $('msg').textContent=msg;
@@ -859,30 +888,31 @@ function render(){
     d.onclick=()=>{
       if(turn!==mySeat||over||busy)return;
       cursor=i;
-      if(pendingChoice&&pendingChoice.pi===mySeat)selected=new Set(selected.has(i)?[]:[i]);
-      else if(selected.has(i))selected.delete(i);else selected.add(i);
+      toggleSelect(i);
       beep(700,.05,'sine',.06);render();
     };
     hand.appendChild(d);
   });
   const myTurn=turn===mySeat&&!over&&!busy&&!paused;
   const myChoice=pendingChoice&&pendingChoice.pi===mySeat;
-  $('playBtn').textContent=myChoice?(pendingChoice.kind==='pass7'?t.give:t.discard):t.play;
-  $('playBtn').disabled=!myTurn||selected.size===0||(myChoice&&selected.size!==1);
+  $('playBtn').textContent=myChoice?(pendingChoice.kind==='kenjo'?t.kenjoReturn:(pendingChoice.kind==='pass7'?t.give:t.discard)):t.play;
+  $('playBtn').disabled=!myTurn||selected.size===0||(myChoice&&selected.size!==choiceNeed(pendingChoice));
   $('passBtn').disabled=!myTurn||!field||!!pendingChoice;
+  $('clearBtn').textContent=t.clearSel;$('clearBtn').disabled=selected.size===0||busy||over;
   const s=stats();
   $('stats').textContent=t.stats(s.wins,s.games);
-  $('timerWrap').style.display=(NET.mode&&!over&&turnDeadline)?'block':'none';
+  const tw=$('timerWrap');tw.style.display=(!over&&!paused)?'flex':'none';tw.style.visibility=turnDeadline?'visible':'hidden';updateTimerUI();
   showBanner();
 }
 function tryPlay(){
   if(turn!==mySeat||over||busy)return;
   if(pendingChoice&&pendingChoice.pi===mySeat){
-    const idx=[...selected][0];if(idx===undefined)return;
-    const card=players[mySeat][idx];selected=new Set();cursor=0;
-    if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'choice',id:card.id});
+    const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]).filter(Boolean);
+    if(cards.length!==choiceNeed(pendingChoice))return;
+    selected=new Set();cursor=0;
+    if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'choice',ids:cards.map(c=>c.id),id:cards[0].id});
       setTimeout(()=>{if(busy&&pendingChoice&&pendingChoice.pi===mySeat){busy=false;render();}},3000);return;}
-    resolveChoice(mySeat,card);return;
+    cards.forEach(card=>resolveChoice(mySeat,card));return;
   }
   const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]);
   const p=analyze(cards);
@@ -952,7 +982,7 @@ function applyLang(){
   $('gname').textContent=t.gname;
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
   $('rulesBtn').textContent=t.rules;
-  $('playBtn').textContent=t.play;$('passBtn').textContent=t.pass;
+  $('playBtn').textContent=t.play;$('passBtn').textContent=t.pass;$('clearBtn').textContent=t.clearSel;
   $('rulesTitle').textContent=t.rulesTitle;
   $('rulesList').innerHTML=t.rulesList.map(x=>'<li>'+x+'</li>').join('');
   $('rulesClose').textContent=t.close;
@@ -973,6 +1003,7 @@ window.addEventListener('resize',()=>render());
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').style.display='none';});
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
+$('clearBtn').onclick=()=>{if(!selected.size||busy||over)return;selected=new Set();beep(500,.05,'sine',.05);render();};
 $('againBtn').onclick=()=>{
   if(NET.mode==='guest'){netSend({t:'act',a:'rematch'});$('againBtn').textContent=T[lang].rematchWait;$('againBtn').disabled=true;return;}
   $('result').style.display='none';newGame(!seriesOver);};
@@ -986,7 +1017,7 @@ document.addEventListener('keydown',e=>{
   const n=players[mySeat].length;if(!n)return;
   if(e.key==='ArrowLeft'){cursor=(cursor+n-1)%n;render();e.preventDefault();}
   else if(e.key==='ArrowRight'){cursor=(cursor+1)%n;render();e.preventDefault();}
-  else if(e.key===' '){if(pendingChoice)selected=new Set(selected.has(cursor)?[]:[cursor]);else if(selected.has(cursor))selected.delete(cursor);else selected.add(cursor);render();e.preventDefault();}
+  else if(e.key===' '){toggleSelect(cursor);render();e.preventDefault();}
   else if(e.key==='Enter'){tryPlay();e.preventDefault();}
   else if(e.key==='p'||e.key==='P'){tryPass();}
 });
@@ -1000,7 +1031,7 @@ setInterval(()=>{
     const n=players[mySeat].length;
     if(pressed(14)){cursor=(cursor+n-1)%n;render();}
     if(pressed(15)){cursor=(cursor+1)%n;render();}
-    if(pressed(0)){if(pendingChoice)selected=new Set(selected.has(cursor)?[]:[cursor]);else if(selected.has(cursor))selected.delete(cursor);else selected.add(cursor);render();}
+    if(pressed(0)){toggleSelect(cursor);render();}
     if(pressed(2))tryPlay();
     if(pressed(1))tryPass();
   }
@@ -1780,15 +1811,29 @@ function showBanner(){
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
 }
 function armTurnTimer(){
-  if(!NET.mode||NET.mode==='guest'||over){if(!NET.mode)turnDeadline=0;return;}
+  if(NET.mode==='guest')return;
+  if(over||paused){turnDeadline=0;return;}
   turnDeadline=isHuman(turn)?Date.now()+30000:0;
+  updateTimerUI();
+}
+function updateTimerUI(){
+  const wrap=$('timerWrap'),bar=$('timerBar'),label=$('timerLabel');
+  if(!wrap||!bar||!label)return;
+  wrap.style.display=(!over&&!paused)?'flex':'none';
+  wrap.style.visibility=turnDeadline?'visible':'hidden';
+  if(!turnDeadline||over){bar.style.width='100%';bar.className='';wrap.classList.remove('low');label.textContent=T[lang].timer(30);return;}
+  const left=Math.max(0,turnDeadline-Date.now());
+  bar.style.width=(left/300)+'%';
+  const low=left<8000;
+  bar.className=low?'low':'';
+  wrap.classList.toggle('low',low);
+  label.textContent=T[lang].timer(Math.ceil(left/1000));
 }
 setInterval(()=>{
-  if(!turnDeadline||over){$('timerBar').style.width='100%';return;}
+  updateTimerUI();
+  if(!turnDeadline||over||paused)return;
   const left=Math.max(0,turnDeadline-Date.now());
-  const bar=$('timerBar');bar.style.width=(left/300)+'%';bar.className=left<8000?'low':'';
-  bar.id='timerBar';
-  if(left<=0&&NET.mode==='host'&&isHuman(turn)&&!busy){
+  if(left<=0&&NET.mode!=='guest'&&isHuman(turn)&&!busy){
     const pi=turn;turnDeadline=0;
     lastMsg=T[lang].timeUp(name(pi));
     if(pendingChoice&&pendingChoice.pi===pi){
@@ -1798,7 +1843,7 @@ setInterval(()=>{
     else if(field)doPass(pi);
     else{const cards=cpuChoose(pi);if(cards)doPlay(pi,cards);else doPass(pi);}
   }
-},250);
+},100);
 function netStateFor(seat){
   return {seat,hand:players[seat],counts:players.map(h=>h.length),
     field:field?{cards:field.cards,type:field.type,count:field.count,strength:field.strength,rank:field.rank,lo:field.lo,hi:field.hi}:null,
@@ -1863,8 +1908,11 @@ function netHostAction(seat,d){
   if(over||!NET.started||busy)return;
   if(d.a==='choice'){
     if(!pendingChoice||pendingChoice.pi!==seat)return;
-    const card=players[seat].find(c=>c.id===d.id);
-    if(card)resolveChoice(seat,card);
+    const ids=Array.isArray(d.ids)?d.ids:[d.id];
+    if(ids.length!==choiceNeed(pendingChoice)||new Set(ids).size!==ids.length)return;
+    const cards=ids.map(id=>players[seat].find(c=>c.id===id));
+    if(cards.some(c=>!c))return;
+    cards.forEach(card=>resolveChoice(seat,card));
     return;
   }
   if(turn!==seat||pendingChoice)return;
