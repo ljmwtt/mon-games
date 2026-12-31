@@ -4017,6 +4017,7 @@ function updatePlayer(dt){
       p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     }
     if(courseIdx===15){
+      if(p.y+p.h/2>townWaterY()+6) p.vy-=300*dt;
       p.vx+=(waterwayGateOpen?460:380)*dt;
       p.vx=clamp(p.vx,-swimCap,swimCap+(waterwayGateOpen?150:110));
     }
