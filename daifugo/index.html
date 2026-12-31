@@ -15,7 +15,9 @@
   #opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
   .opp{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 8px;text-align:center;min-height:74px}
   .opp.turn{border-color:#ffd75e;box-shadow:0 0 0 2px rgba(255,215,94,.45)}
-  .opp .nm{font-weight:900;font-size:15px}
+  .opp .nm{font-weight:900;font-size:15px;display:flex;justify-content:center;gap:6px;min-width:0}
+  .opp .nmName{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .opp .pts{white-space:nowrap;flex:none}
   .opp .ct{font-size:13px;opacity:.92}
   .backs{display:flex;justify-content:center;margin-top:4px;height:26px}
   .back{width:18px;height:26px;border-radius:3px;background:repeating-linear-gradient(45deg,#b03a2e 0 4px,#8e2a20 4px 8px);border:1.5px solid #fff;margin-left:-9px}
@@ -63,7 +65,9 @@
   #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
   #result .box{background:#fff;color:#263238;border-radius:20px;padding:22px;width:min(94vw,380px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
   #result h2{margin:0 0 10px;font-size:24px}
-  #result .row{display:flex;justify-content:space-between;font-weight:800;padding:5px 10px;border-bottom:1px solid #eee}
+  #result .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;font-weight:800;padding:5px 10px;border-bottom:1px solid #eee;text-align:left}
+  #result .row .rk{white-space:nowrap}
+  #result .row .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #result .row.me{color:#c2541a}
   #result .pts{color:#1d5c38;white-space:nowrap}
   #result .total{white-space:nowrap}
@@ -90,10 +94,11 @@
   @keyframes bub{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
   #myBubble{position:relative;height:0}
   #lobby{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;align-items:center;justify-content:center;padding:16px}
-  #lobby .box{background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(94vw,420px);max-height:88dvh;overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
-  #lobby h2{margin:0 0 4px;font-size:22px}
-  #lobby .sub{font-weight:700;opacity:.75;margin-bottom:12px;font-size:14px}
-  #lobby .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+  #lobby .box{background:#fff;color:#263238;border-radius:20px;padding:14px 16px;width:min(94vw,420px);max-height:92dvh;overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #lobby h2{margin:0;font-size:21px}
+  #lobby .sub{font-weight:700;opacity:.75;margin-bottom:8px;font-size:13.5px}
+  #lobby .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+  #lobby button.act{padding:10px 22px}
   #netCodeInput{font-family:inherit;font-size:20px;font-weight:900;letter-spacing:.25em;text-align:center;text-transform:uppercase;width:180px;padding:10px;border:2px solid #bbb;border-radius:12px}
   #netCodeBig{font-size:34px;font-weight:900;letter-spacing:.3em;color:#1d5c38}
   #netStatus{white-space:pre-line;font-weight:700;line-height:1.6;min-height:24px;font-size:14px}
@@ -101,17 +106,17 @@
   #members .m{display:flex;justify-content:space-between;font-weight:800;padding:6px 10px;border-bottom:1px solid #eee}
   #members .m .tag{color:#1d5c38}
   button.act.alt{background:#2e7d4f;color:#fff}
-  #ruleBox{border:2px solid #d7e8dc;background:#f4faf5;border-radius:16px;padding:10px;margin:0 0 12px}
-  #ruleBox .rt{font-weight:900;color:#1d5c38;margin-bottom:6px}
-  #ruleBox .note{font-size:12.5px;font-weight:700;opacity:.75;margin-top:6px}
-  #countRow{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:8px;font-weight:900}
-  #ruleGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-  .ruleBtn,.countBtn{font-family:inherit;font-weight:900;font-size:14px;border:2px solid #b9d6c2;background:#fff;color:#607d6b;border-radius:999px;padding:8px 6px;cursor:pointer}
+  #ruleBox{border:2px solid #d7e8dc;background:#f4faf5;border-radius:16px;padding:8px;margin:0 0 8px}
+  #ruleBox .rt{font-weight:900;color:#1d5c38;margin-bottom:2px}
+  #ruleBox .note{font-size:12px;font-weight:700;opacity:.75;margin-top:4px}
+  #countRow{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:900}
+  #ruleGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .ruleBtn,.countBtn{font-family:inherit;font-weight:900;font-size:13.5px;border:2px solid #b9d6c2;background:#fff;color:#607d6b;border-radius:999px;padding:6px 5px;cursor:pointer}
   .ruleBtn.on,.countBtn.on{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
   .ruleBtn:disabled,.countBtn:disabled{opacity:.55;cursor:default}
   .countBtn{min-width:44px}
-  #targetLbl{flex:0 0 100%}
-  #targetRange{width:min(200px,54vw);accent-color:#2e7d4f;cursor:pointer;margin:0}
+  #targetLbl{white-space:nowrap}
+  #targetRange{width:min(120px,30vw);accent-color:#2e7d4f;cursor:pointer;margin:0}
   #targetRange:disabled{cursor:default;opacity:.55}
   .targetEnd{font-size:12px;opacity:.65}
   @media (max-width:480px){
@@ -163,6 +168,22 @@
     #stamps button{width:100%;font-size:13px;padding:3px 6px;white-space:nowrap}
     #myBubble{position:absolute;right:144px;bottom:92px;width:0}
     #stats{display:none}
+    #lobby{padding:8px}
+    #lobby .box{width:min(96vw,780px);max-height:96dvh;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-areas:"title title" "sub sub" "rules actions" "rules status";column-gap:14px;align-items:start}
+    #lobbyTitle{grid-area:title}#lobbySub{grid-area:sub;margin-bottom:6px}
+    #ruleBox{grid-area:rules;margin:0}
+    #netIdle,#netRoom{grid-area:actions}
+    #netStatus{grid-area:status}
+    #ruleGrid{grid-template-columns:1fr 1fr 1fr}
+    #lobby h2{font-size:19px}#lobbySub{margin-bottom:4px}
+    #ruleBox{padding:6px 8px}
+    #ruleBox .rt{font-size:14px;margin:0}
+    #countRow{margin-bottom:4px}
+    .ruleBtn,.countBtn{padding:4px 4px;font-size:13px}
+    #roundsRow,#countRow2{margin-top:4px!important}
+    #ruleBox .note{margin-top:2px}
+    #lobby .row{margin:5px 0}
+    #netCodeInput{width:150px}
   }
   @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
     main{grid-template-columns:132px minmax(0,1fr) 108px}
@@ -181,6 +202,9 @@
     #myBubble{right:124px}
   }
   @media (orientation:landscape) and (max-height:360px){
+    #lobbySub{display:none}
+    #ruleBox .note{display:none}
+    .ruleBtn,.countBtn{padding:3px 4px}
     main{padding-top:39px}
     .opp{max-height:64px}
     #mid{gap:4px;padding-top:30px}
@@ -272,7 +296,7 @@ if(lang!=='en')lang='ja';
 const T={
  ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
-  passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',
+  passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',revBadge:'革命中',jbackBadge:'Jバック中',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
   ranks:['大富豪','富豪','貧民','大貧民'],result:'結果',stats:(w,g)=>'大富豪 '+w+' 回 / '+g+' ゲーム',
   shareText:r=>'大富豪で「'+r+'」だった！🃏 https://ljmwtt.github.io/mon-games/daifugo/',
@@ -295,25 +319,25 @@ const T={
   resultRound:r=>'結果（第'+r+'戦）',seriesChampion:(names,pts)=>'総合優勝 '+names+'（'+pts+'点）',
   ranksByCount:{2:['大富豪','大貧民'],3:['大富豪','平民','大貧民'],4:['大富豪','富豪','貧民','大貧民'],5:['大富豪','富豪','平民','貧民','大貧民'],6:['大富豪','富豪','上平民','下平民','貧民','大貧民']},
   rulesTitle:'大富豪のルール',rulesList:[
-   '手札を全部なくした順に順位が決まる。人数は2〜6人で選べる。通信対戦は残りがCPUで、1手30秒まで。ルールはロビーでホストが選ぶ。',
+   '手札を全部なくした順に順位が決まる。人数は2〜6人で選べる。通信対戦は残りがCPU。1手30秒までで、時間切れは自動でパス（場が空きなら自動で出す）。ルールはロビーでホストが選ぶ。',
    '強さは 3 が一番弱く、4・5・…・K・A・2 の順に強い。ジョーカーは2枚あり、一番強い。',
-   '出せるのは、同じ数字の組（1枚〜4枚）か、同じマークで数字が続く階段（3枚以上）。ジョーカーは代わりになる。',
+   '出せるのは、同じ数字の組（ジョーカー含め最大6枚）か、同じマークで数字が続く階段（3枚以上）。ジョーカーは代わりになる。',
    '場のカードと同じ枚数・同じ形で、より強いものだけ出せる。出せない・出したくないときはパス。',
    '8を出すと場が流れて、もう一度出せる（8切り）。',
    '4枚以上を一度に出すと革命。強さが逆転する（もう一度で戻る）。',
    'ジョーカー1枚には、スペードの3で勝てる（スペ3返し）。',
    '8・2・ジョーカー・革命になる出し方で上がると反則上がりで大貧民。革命中は3で上がるのも反則。',
-   '7を出すと次の人に手札を1枚渡す（7渡し）。10を出すと手札を1枚捨てる（10捨て）。出した枚数分。',
+   '7を出すと、出した7の枚数だけ次の人に手札を渡す（7渡し）。10を出すと、出した10の枚数だけ手札を捨てる（10捨て）。',
    'Jを出すとその場が流れるまで強さが逆転する（Jバック）。',
    '同じマークが続くと、そのマークしか出せなくなる（縛り）。',
    '5を出すと次の人を飛ばす（5スキップ）。9を出すと順番が逆になる（9リバース）。',
    '前の大富豪が1位になれないと大貧民になる（都落ち）。',
-   '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、大富豪・富豪が返すカードを選ぶ。時間切れのときは一番弱いカードを返す。',
+   '2戦目から、大貧民は一番強い2枚を大富豪へ自動で献上し、大富豪が返す2枚を選ぶ。4人以上では貧民も一番強い1枚を富豪へ献上し、富豪が返す1枚を選ぶ。時間切れのときは一番弱いカードを返す。',
    'ポイントはマイナスなし。上がった人は、その時点でまだ上がっていない全員に残っているカードの合計点をもらう。1位は下の全員分、2位はその下の全員分、最後の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。ロビーで選んだ点数（100〜2000点、100点きざみ）に先に届いた人が総合優勝。',
    '最初はダイヤの3を持っている人から。']},
  en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
-  passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',
+  passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',revBadge:'Revolution',jbackBadge:'J-back',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
   ranks:['Daifugo','Fugo','Hinmin','Daihinmin'],result:'Result',stats:(w,g)=>'Daifugo '+w+' / '+g+' games',
   shareText:r=>'I finished as '+r+' in DAIFUGO! 🃏 https://ljmwtt.github.io/mon-games/daifugo/',
@@ -336,20 +360,20 @@ const T={
   resultRound:r=>'Result (game '+r+')',seriesChampion:(names,pts)=>'Series winner: '+names+' ('+pts+' pts)',
   ranksByCount:{2:['Daifugo','Daihinmin'],3:['Daifugo','Heimin','Daihinmin'],4:['Daifugo','Fugo','Hinmin','Daihinmin'],5:['Daifugo','Fugo','Heimin','Hinmin','Daihinmin'],6:['Daifugo','Fugo','Upper Heimin','Lower Heimin','Hinmin','Daihinmin']},
   rulesTitle:'How to play Daifugo',rulesList:[
-   'Finish order decides the ranks. Pick 2–6 players. Online fills with CPUs, 30 seconds per turn. The host picks rules in the lobby.',
+   'Finish order decides the ranks. Pick 2–6 players. Online fills with CPUs. 30 seconds per turn; on timeout you auto-pass (or auto-play if the field is empty). The host picks rules in the lobby.',
    '3 is weakest, then 4, 5, … K, A, 2. There are two jokers, and they are strongest.',
-   'Play a set of equal ranks (1–4 cards) or a same-suit run of 3+ (stairs). The joker is wild.',
+   'Play a set of equal ranks (up to 6 cards with jokers) or a same-suit run of 3+ (stairs). The joker is wild.',
    'Match the field: same count, same shape, stronger. Otherwise pass.',
    'Playing an 8 clears the field and you lead again (8-cut).',
    'Playing 4+ cards at once is a revolution: strength flips (again to flip back).',
    'The 3 of spades beats a lone joker.',
    'Finishing with an 8, a 2, the joker, or a revolution play is a foul: Daihinmin. During revolution, finishing with a 3 is also a foul.',
-   'Playing a 7: give a card to the next player. Playing a 10: discard a card. Once per such card.',
+   'Playing 7s: give that many cards to the next player. Playing 10s: discard that many cards.',
    'Playing a J flips strength until the field clears (J-back).',
-   'Same suit twice in a row binds the field to that suit.',
+   'The same suit(s) continuing for the chosen number of plays binds the field to that suit.',
    'Playing a 5 skips the next player. Playing a 9 reverses the order.',
    'If the previous Daifugo does not finish first, they fall to Daihinmin.',
-   'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo and Hinmin their strongest to Fugo. Daifugo and Fugo pick the cards to return; on timeout the weakest card is returned.',
+   'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo, who picks 2 cards to return. With 4+ players, Hinmin also gives their strongest card to Fugo, who picks 1 to return. On timeout the weakest cards are returned.',
    'Points are never negative. When you finish, you score the total value of every card still held by players who have not finished yet: 1st scores from everyone below, 2nd from everyone below them, and last scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to the target chosen in the lobby (100–2000 pts, in steps of 100) wins the series.',
    'The holder of the 3 of diamonds starts.']}
 };
@@ -372,7 +396,7 @@ function stats(){
 }
 let hintCache={key:'',ids:null};let renderedFieldSig=null;
 let players=[],field=null,fieldHistory=[],fieldOwner=-1,turn=0,revolution=false,passes=0,finished=[],fouls=[],over=false,selected=new Set(),cursor=0,busy=false,lastMsg='';
-let jBack=false,boundSuits=null,suitStreakSuits=null,suitStreak=0,dir=1,pendingChoice=null,pendingQueue=[],pendingCtx=null,prevOrder=null;
+let jBack=false,boundSuits=null,suitStreakSuits=null,suitStreak=0,dir=1,pendingChoice=null,pendingQueue=[],pendingCtx=null,prevOrder=null,fieldPassed=[];
 const RULE_KEYS=['cut8','revolution','stairs','spade3','foul','pass7','discard10','jback','shibari','miyako','skip5','reverse9'];
 const RULE_DEFAULTS={cut8:true,revolution:true,stairs:true,spade3:true,foul:true,pass7:false,discard10:false,jback:false,shibari:false,miyako:false,kenjo:true,skip5:false,reverse9:false};
 function sanitizeRules(r){const o={};RULE_KEYS.forEach(k=>o[k]=r&&typeof r[k]==='boolean'?r[k]:RULE_DEFAULTS[k]);o.kenjo=true;return o;}
@@ -415,7 +439,7 @@ function seriesWinners(){ensureSeries();const max=Math.max(...seriesPoints,0);
   return Array.from({length:playerCount},(_,i)=>i).filter(i=>seriesPoints[i]===max);}
 function resultRowsHtml(){
   ensureSeries();
-  return finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span>'+rankNames()[i]+'</span><span>'+escHtml(name(pi))+'</span><span class="pts">'+T[lang].plusPoints(roundPoints[pi]||0)+'</span><span class="total">'+T[lang].totalPoints(seriesPoints[pi]||0)+'</span></div>').join('');
+  return finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span class="rk">'+rankNames()[i]+'</span><span class="nm2">'+escHtml(name(pi))+'</span><span class="pts">'+T[lang].plusPoints(roundPoints[pi]||0)+'</span><span class="total">'+T[lang].totalPoints(seriesPoints[pi]||0)+'</span></div>').join('');
 }
 function showResult(){
   const t=T[lang];ensureSeries();
@@ -460,7 +484,7 @@ function newGame(keepSeries){
   deck.forEach((c,i)=>players[i%playerCount].push(c));
   players.forEach(sortHand);
   const kenjoQueue=applyKenjo();
-  field=null;fieldHistory=[];fieldOwner=-1;revolution=false;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;dir=1;
+  field=null;fieldHistory=[];fieldOwner=-1;passes=0;fieldPassed=[];revolution=false;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;dir=1;
   pendingChoice=null;pendingQueue=[];pendingCtx=null;
   passes=0;finished=[];fouls=[];over=false;selected=new Set();cursor=0;busy=false;
   turn=0;
@@ -518,18 +542,45 @@ function beats(p,f){
   return effStrength(p)>effStrength(f);
 }
 function legalPlays(hand){
-  const out=[];const n=hand.length;
-  const idx=[...Array(n).keys()];
-  function combos(start,chosen,size){
-    if(chosen.length===size){
-      const cards=chosen.map(i=>hand[i]);const p=analyze(cards);
-      if(p&&beats(p,field))out.push({cards,play:p});
-      return;
-    }
-    for(let i=start;i<n;i++){chosen.push(i);combos(i+1,chosen,size);chosen.pop();}
+  const out=[];const seen=new Set();
+  const jokers=hand.filter(c=>c.joker);
+  const byRank={};const bySuit=[[],[],[],[]];
+  hand.forEach(c=>{if(c.joker)return;(byRank[c.rank]=byRank[c.rank]||[]).push(c);bySuit[c.suit].push(c);});
+  function choose(arr,k,cb){
+    if(k<0||k>arr.length)return;
+    const cur=[];
+    (function rec(i){if(cur.length===k){cb(cur.slice());return;}
+      for(let j=i;j<arr.length;j++){cur.push(arr[j]);rec(j+1);cur.pop();}})(0);
   }
-  const sizes=field?[field.count]:[1,2,3,4,5,6];
-  for(const s of sizes)if(s<=n)combos(0,[],s);
+  function add(cards){
+    const key=cards.map(c=>c.id).sort((a,b)=>a-b).join('.');
+    if(seen.has(key))return;seen.add(key);
+    const p=analyze(cards);
+    if(p&&beats(p,field))out.push({cards,play:p});
+  }
+  const sizes=field?[field.count]:Array.from({length:Math.min(hand.length,13)},(_,i)=>i+1);
+  for(const size of sizes){
+    if(size>hand.length)continue;
+    if(size<=jokers.length)choose(jokers,size,add);
+    if(size<=6)for(const r in byRank){
+      const group=byRank[r];
+      for(let a=1;a<=Math.min(group.length,size);a++){
+        const b=size-a;if(b>jokers.length)continue;
+        choose(group,a,real=>choose(jokers,b,jk=>add(real.concat(jk))));
+      }
+    }
+    if(RULES.stairs&&size>=3)for(let suit=0;suit<4;suit++){
+      const group=bySuit[suit];
+      for(let k=Math.max(2,size-jokers.length);k<=Math.min(size,group.length);k++){
+        choose(group,k,real=>{
+          const vals=real.map(c=>rankVal(c.rank));
+          if(new Set(vals).size!==vals.length)return;
+          if(Math.max(...vals)-Math.min(...vals)+1>size)return;
+          choose(jokers,size-k,jk=>add(real.concat(jk)));
+        });
+      }
+    }
+  }
   return out;
 }
 function isFoulFinish(cards,play){
@@ -552,7 +603,7 @@ function advanceTurn(from,skips){
   for(let k=0;k<(skips||0);k++)t=nextActive(t);
   return t;
 }
-function clearField(){field=null;fieldHistory=[];fieldOwner=-1;passes=0;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;}
+function clearField(){field=null;fieldHistory=[];fieldOwner=-1;passes=0;fieldPassed=[];jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;}
 function countRank(cards,r){return cards.filter(c=>!c.joker&&c.rank===r).length;}
 function choiceNeed(q){return Math.min(q.count,(players[q.pi]||[]).length);}
 function choicePrompt(q){
@@ -660,6 +711,8 @@ function resolveChoices(pi,cards){
   return true;
 }
 function doPlay(pi,cards){
+  if(pi===mySeat){selected=new Set();cursor=0;}
+  fieldPassed=[];
   const hand=players[pi];
   const prevField=field;
   cards.forEach(c=>{const k=hand.indexOf(c);if(k>=0)hand.splice(k,1);});
@@ -698,7 +751,7 @@ function doPlay(pi,cards){
   const skips=RULES.skip5?countRank(cards,'5'):0;
   if(skips>0&&activeCount()>1){
     let t=pi;const skipped=[];
-    for(let k=0;k<Math.min(skips,activeCount()-1);k++){t=nextActive(t);skipped.push(name(t));}
+    for(let k=0;k<Math.min(skips,activeCount()-1);k++){t=nextActive(t);skipped.push(name(t));if(!fieldPassed.includes(t))fieldPassed.push(t);}
     msg=T[lang].skipMsg(skipped.join('・'));
   }
   if(hand.length===0){
@@ -730,10 +783,13 @@ function doPlay(pi,cards){
   finishPendingTurn();
 }
 function doPass(pi){
+  if(pi===mySeat){selected=new Set();cursor=0;}
   passes++;beep(300,.08,'sine',.07);
+  if(!fieldPassed.includes(pi))fieldPassed.push(pi);
   let msg=T[lang].passed(name(pi));
-  const need=activeCount()-1;
-  if(field&&passes>=need){
+  const waiting=Array.from({length:playerCount},(_,i)=>i)
+    .filter(i=>i!==fieldOwner&&!finished.includes(i)&&!fouls.includes(i));
+  if(field&&waiting.length&&waiting.every(i=>fieldPassed.includes(i))){
     const leader=(finished.includes(fieldOwner)||fouls.includes(fieldOwner))?nextActive(fieldOwner):fieldOwner;
     clearField();turn=leader;
     msg=T[lang].fieldClear(name(leader));
@@ -783,7 +839,7 @@ function cpuChoose(pi){
   const finishing=plays.filter(x=>x.cards.length===hand.length&&!isFoulFinish(x.cards,x.play));
   if(finishing.length)return finishing[0].cards;
   let pool=plays.filter(x=>x.cards.length<hand.length);
-  if(!pool.length)pool=plays;
+  if(!pool.length){if(field)return null;pool=plays;}
   pool.sort((a,b)=>{
     const sa=effStrength(a.play),sb=effStrength(b.play);
     const ja=a.cards.some(c=>c.joker)?1:0,jb=b.cards.some(c=>c.joker)?1:0;
@@ -832,7 +888,7 @@ function render(){
     d.className='opp'+(turn===i&&!over?' turn':'');
     const fi=fouls.includes(i)?playerCount-1:finished.indexOf(i);
     ensureSeries();
-    let inner='<div class="nm">'+escHtml(name(i))+(NET.mode&&i===0?' ('+t.host+')':'')+' <span class="pts">'+t.points(seriesPoints[i]||0)+'</span></div>';
+    let inner='<div class="nm"><span class="nmName">'+escHtml(name(i))+(NET.mode&&i===0?' ('+t.host+')':'')+'</span><span class="pts">'+t.points(seriesPoints[i]||0)+'</span></div>';
     if(fi>=0)inner+='<div class="rank">'+rankNames()[fi]+'</div>';
     else{
       inner+='<div class="ct">'+t.cards((players[i]||[]).length)+'</div>'+'<div class="backs">';
@@ -864,7 +920,7 @@ function render(){
   }
   ensureSeries();$('seriesBadge').textContent=t.seriesNow(seriesRound+(over?0:1),seriesPoints[mySeat]||0,targetPoints);
   $('rev').style.display=effRev()?'block':'none';
-  $('rev').textContent=jBack?t.jbackMsg:t.revOn;
+  $('rev').textContent=jBack?t.jbackBadge:t.revBadge;
   $('bind').style.display=boundSuits?'block':'none';
   $('bind').textContent=boundSuits?t.bound(boundSuits.map(x=>SUITS[x]).join('')):'';
   $('dirBadge').style.display=dir<0?'block':'none';
@@ -888,8 +944,10 @@ function render(){
   const hStep=hn>1?Math.min(cw-26,(avail-cw)/(hn-1)):cw;
   $('hand').style.setProperty('--hand-overlap',(-Math.max(0,cw-Math.max(9,hStep)))+'px');
   const fn=field?field.cards.length:0;
-  const fStep=fn>1?Math.min(cw-16,(avail-cw)/(fn-1)):cw;
+  const histReserve=(field&&fieldHistory.length>1)?76:0;
+  const fStep=fn>1?Math.min(cw-16,(Math.max(cw+40,avail-histReserve)-cw)/(fn-1)):cw;
   $('field').style.setProperty('--field-overlap',(-Math.max(0,cw-Math.max(14,fStep)))+'px');
+  if(cursor>=(players[mySeat]||[]).length)cursor=Math.max(0,(players[mySeat]||[]).length-1);
   const hand=$('hand');hand.innerHTML='';
   (players[mySeat]||[]).forEach((c,i)=>{
     const d=cardEl(c);
@@ -897,7 +955,7 @@ function render(){
     if(selected.has(i))d.classList.add('sel');
     if(i===cursor&&turn===mySeat&&!over)d.classList.add('cursor');
     d.onclick=()=>{
-      if(turn!==mySeat||over||busy)return;
+      if(turn!==mySeat||over||busy||paused)return;
       cursor=i;
       toggleSelect(i);
       beep(700,.05,'sine',.06);render();
@@ -916,7 +974,7 @@ function render(){
   showBanner();
 }
 function tryPlay(){
-  if(turn!==mySeat||over||busy)return;
+  if(turn!==mySeat||over||busy||paused)return;
   if(pendingChoice&&pendingChoice.pi===mySeat){
     const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]).filter(Boolean);
     if(cards.length!==choiceNeed(pendingChoice))return;
@@ -933,7 +991,7 @@ function tryPlay(){
   doPlay(mySeat,cards);
 }
 function tryPass(){
-  if(turn!==mySeat||over||busy||pendingChoice)return;
+  if(turn!==mySeat||over||busy||paused||pendingChoice)return;
   if(!field){lastMsg=T[lang].mustLead;render();return;}
   selected=new Set();cursor=0;
   if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'pass'});setTimeout(()=>{if(busy&&turn===mySeat){busy=false;render();}},3000);return;}
@@ -1032,7 +1090,7 @@ $('shareBtn').onclick=async()=>{
 };
 document.addEventListener('keydown',e=>{
   if($('rules').style.display==='flex'){if(e.key==='Escape')$('rules').style.display='none';return;}
-  if(turn!==mySeat||over||busy)return;
+  if(turn!==mySeat||over||busy||paused)return;
   const n=players[mySeat].length;if(!n)return;
   if(e.key==='ArrowLeft'){cursor=(cursor+n-1)%n;render();e.preventDefault();}
   else if(e.key==='ArrowRight'){cursor=(cursor+1)%n;render();e.preventDefault();}
@@ -1046,7 +1104,7 @@ setInterval(()=>{
   if(!gp)return;
   const b=gp.buttons.map(x=>x.pressed);
   const pressed=i=>b[i]&&!padPrev[i];
-  if(turn===mySeat&&!over&&!busy&&players[mySeat].length){
+  if(turn===mySeat&&!over&&!busy&&!paused&&players[mySeat].length){
     const n=players[mySeat].length;
     if(pressed(14)){cursor=(cursor+n-1)%n;render();}
     if(pressed(15)){cursor=(cursor+1)%n;render();}
@@ -1867,9 +1925,9 @@ function netStateFor(seat){
   return {seat,hand:players[seat],counts:players.map(h=>h.length),
     field:field?{cards:field.cards,type:field.type,count:field.count,strength:field.strength,rank:field.rank,lo:field.lo,hi:field.hi}:null,
     fieldHistory:fieldHistory.map(pl=>pl.cards),
-    fieldOwner,turn,revolution,jBack,boundSuits,dir,pendingChoice,passes,finished,fouls,over,humans:NET.humans,names:NET.names,
+    fieldOwner,turn,revolution,jBack,boundSuits,dir,pendingChoice,passes,fieldPassed,finished,fouls,over,humans:NET.humans,names:NET.names,
     rules:RULES,count:playerCount,shibariCount,target:targetPoints,seriesPoints,seriesRound,roundPoints,seriesOver,suitStreak,suitStreakSuits,
-    msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),banner,turnDeadline,roundId,
+    msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),banner,turnDeadline,turnLeft:turnDeadline?Math.max(0,turnDeadline-Date.now()):0,roundId,
     rematch:Object.keys(rematchVotes).length};
 }
 function netBroadcastState(){
@@ -1890,11 +1948,14 @@ function netApplyState(st){
   if(Array.isArray(st.roundPoints))roundPoints=st.roundPoints.slice();
   seriesOver=!!st.seriesOver;ensureSeries();
   suitStreak=st.suitStreak||0;suitStreakSuits=st.suitStreakSuits||null;
+  const prevHandIds=(players[mySeat]||[]).map(c=>c.id).join(',');
   players=Array.from({length:playerCount},(_,p)=>p===mySeat?st.hand:Array.from({length:st.counts[p]||0},()=>({suit:0,rank:'3',id:-1})));
+  if((players[mySeat]||[]).map(c=>c.id).join(',')!==prevHandIds){selected=new Set();cursor=0;}
   field=st.field;fieldHistory=Array.isArray(st.fieldHistory)?st.fieldHistory.map(cards=>({cards})):(field?[{cards:field.cards}]:[]);fieldOwner=st.fieldOwner;turn=st.turn;revolution=st.revolution;
   jBack=!!st.jBack;boundSuits=st.boundSuits||null;dir=st.dir===-1?-1:1;
-  pendingChoice=st.pendingChoice||null;passes=st.passes;
-  finished=st.finished;fouls=st.fouls;over=st.over;banner=st.banner;turnDeadline=st.turnDeadline||0;
+  pendingChoice=st.pendingChoice||null;passes=st.passes;fieldPassed=Array.isArray(st.fieldPassed)?st.fieldPassed.slice():fieldPassed;
+  finished=st.finished;fouls=st.fouls;over=st.over;banner=st.banner;
+  turnDeadline=st.turnLeft?Date.now()+st.turnLeft:(st.turnLeft===0?0:(st.turnDeadline||0));
   if(st.roundId!==roundId){roundId=st.roundId;selected=new Set();cursor=0;$('result').style.display='none';$('againBtn').disabled=false;}
   lastMsg=(st.msg||'').split('\u0001YOU\u0001').join(name(0));
   busy=false;paused=false;$('lobby').style.display='none';
@@ -2195,7 +2256,7 @@ function netHostOnConn(conn){
       let exist=NET.seatOf[conn.peer];
       if(exist===undefined&&d.token){const ts=Object.keys(NET.tokenOf).find(k=>NET.tokenOf[k]===d.token);if(ts!==undefined)exist=+ts;}
       if(exist!==undefined&&d.token)NET.tokenOf[exist]=d.token;
-      if(exist!==undefined){NET.conns[conn.peer]=conn;NET.names[exist]=monSanitizeName(d.name);
+      if(exist!==undefined){NET.humans[exist]=true;NET.seatOf[conn.peer]=exist;NET.conns[conn.peer]=conn;NET.names[exist]=monSanitizeName(d.name);
         conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,
                    state:NET.started?netStateFor(exist):null});return;}
       if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
