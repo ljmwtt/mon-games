@@ -122,30 +122,66 @@
     #stamps button{font-size:12px;padding:5px 8px}
   }
   @media (orientation:landscape) and (max-height:520px){
-    main{padding:46px 10px 2px;max-width:none}
-    #opps{max-width:760px;margin:0 auto;width:100%;gap:6px}
-    .opp{min-height:34px;padding:3px 8px;display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px}
-    .opp .nm{font-size:13.5px;white-space:nowrap}
-    .opp .ct{font-size:12px;white-space:nowrap}
-    .backs{height:16px;margin-top:0}.back{width:11px;height:16px;margin-left:-6px}
-    #timerWrap{height:5px;margin-bottom:2px}
-    #mid{gap:3px}
-    #rev,#bind,#dirBadge,#seriesBadge{font-size:11.5px;padding:1px 10px}
-    .card{width:44px;height:60px}
-    .card .ct2{font-size:21px}
-    .card .tl{font-size:12px}
-    .card .tl .cs{font-size:13px}
-    #field{min-height:80px;padding:3px 14px}
-    #field .empty{padding:8px 18px}
-    #msg{font-size:14px;min-height:20px;padding:1px 12px}
-    #handWrap{padding-top:11px}
-    #hand{min-height:64px}
-    #hand .card.sel{transform:translateY(-10px)}
-    #btns{gap:7px;padding:4px 0 1px;flex-wrap:nowrap}
-    button.act{font-size:14.5px;padding:7px 20px;white-space:nowrap}
-    #stamps{gap:5px;padding:2px 0 0;flex-wrap:nowrap}
-    #stamps button{font-size:11.5px;padding:3px 10px;white-space:nowrap}
+    #band{height:36px;padding:0 12px;gap:8px}
+    #band a{font-size:14px}
+    #band button{padding:3px 9px;font-size:13px}
+    main{position:relative;padding:40px 8px 4px;max-width:none;display:grid;grid-template-columns:158px minmax(0,1fr) 128px;grid-template-rows:minmax(0,1fr) auto;column-gap:8px}
+    #opps{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;justify-content:center;gap:6px;min-height:0}
+    .opp{flex:1 1 0;min-height:0;max-height:78px;padding:4px 7px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;column-gap:7px;row-gap:2px;border-radius:12px}
+    .opp .nm{flex:1 1 100%;font-size:15px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .opp .ct{font-size:13px;line-height:1.15;white-space:nowrap}
+    .opp .rank{font-size:15px}
+    .backs{height:18px;margin-top:0}.back{width:12px;height:18px;margin-left:-6px}
+    #timerWrap{position:absolute;top:37px;left:174px;right:144px;height:5px;margin:0;max-width:none;z-index:3}
+    #mid{grid-column:2;grid-row:1;gap:6px;min-width:0;padding-top:2px;justify-content:space-evenly}
+    #badges{gap:5px;flex-wrap:nowrap}
+    #rev,#bind,#dirBadge,#seriesBadge{font-size:13px;padding:2px 12px;white-space:nowrap}
+    .card{width:60px;height:84px;border-radius:9px}
+    .card .tl{top:4px;left:5px;font-size:17px}
+    .card .tl .cs{font-size:19px}
+    .card .tl.jokerTl{font-size:11px}
+    #field{width:min(100%,480px);min-width:0;min-height:110px;padding:6px 14px}
+    #field .empty{padding:12px 22px;font-size:15px}
+    #msg{font-size:16px;line-height:1.25;min-height:26px;padding:3px 14px;max-width:100%}
+    #handWrap{grid-column:2;grid-row:2;padding-top:14px;min-width:0}
+    #hand{min-height:86px}
+    #hand .card.playable{transform:translateY(-6px)}
+    #hand .card.sel{transform:translateY(-13px)}
+    #btns{position:absolute;right:8px;top:44px;width:128px;display:flex;flex-direction:column;gap:8px;padding:0;flex-wrap:nowrap}
+    button.act{width:100%;font-size:17px;padding:13px 8px;white-space:nowrap}
+    #stamps{position:absolute;right:8px;bottom:4px;width:128px;display:flex;flex-direction:column;gap:5px;padding:0;flex-wrap:nowrap}
+    #stamps button{width:100%;font-size:13px;padding:5px 6px;white-space:nowrap}
+    #myBubble{position:absolute;right:144px;bottom:92px;width:0}
     #stats{display:none}
+  }
+  @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+    main{grid-template-columns:132px minmax(0,1fr) 108px}
+    #timerWrap{left:148px;right:124px}
+    .opp .nm{font-size:13.5px}
+    .opp .ct{font-size:12px}
+    .card{width:50px;height:70px}
+    .card .tl{font-size:14px}
+    .card .tl .cs{font-size:16px}
+    #field{min-height:90px}
+    #msg{font-size:14.5px}
+    #hand{min-height:72px}
+    #btns,#stamps{width:108px}
+    button.act{font-size:15.5px;padding:11px 6px}
+    #stamps button{font-size:12px;padding:4px 4px}
+    #myBubble{right:124px}
+  }
+  @media (orientation:landscape) and (max-height:360px){
+    main{padding-top:39px}
+    .opp{max-height:64px}
+    #mid{gap:4px;padding-top:2px}
+    #field{min-height:100px}
+    #msg{font-size:15px;min-height:23px;padding:2px 12px}
+    #handWrap{padding-top:12px}
+    #hand{min-height:86px}
+    #btns{top:42px;gap:6px}
+    button.act{padding:10px 8px}
+    #stamps{gap:4px}
+    #stamps button{padding:3px 6px}
   }
 </style>
 </head>
@@ -805,8 +841,9 @@ function render(){
   else if(!over&&turn===mySeat&&!pendingChoice)msg=(playableIds&&playableIds.size===0)?t.hintNone:((msg?msg+'　':'')+t.yourTurn);
   else if(!over&&turn!==mySeat&&!msg)msg=t.wait(name(turn));
   $('msg').textContent=msg;
-  const avail=Math.min((typeof innerWidth!=='undefined'?innerWidth:860)-16,840);
-  const cw=(avail<=480)?46:((typeof innerHeight!=='undefined'&&innerHeight<=520&&avail>innerHeight)?44:58);
+  const landscape=(typeof innerHeight!=='undefined'&&typeof innerWidth!=='undefined'&&innerHeight<=520&&innerWidth>innerHeight);
+  const avail=landscape?Math.max(220,innerWidth-(innerWidth<=700?272:318)):Math.min((typeof innerWidth!=='undefined'?innerWidth:860)-16,840);
+  const cw=landscape?(innerWidth<=700?50:60):(avail<=480?46:58);
   const hn=(players[mySeat]||[]).length;
   const hStep=hn>1?Math.min(cw-26,(avail-cw)/(hn-1)):cw;
   $('hand').style.setProperty('--hand-overlap',(-Math.max(0,cw-Math.max(9,hStep)))+'px');
@@ -932,6 +969,7 @@ $('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
 $('soundBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('daifugo-sound',soundOn?'on':'off');}catch(e){}applyLang();if(soundOn)beep(660,.1);};
 $('rulesBtn').onclick=()=>{$('rules').style.display='flex';};
 $('rulesClose').onclick=()=>{$('rules').style.display='none';};
+window.addEventListener('resize',()=>render());
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').style.display='none';});
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
