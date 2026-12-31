@@ -3057,7 +3057,7 @@ function releaseHeld(){
   var frozen=(e.state==='frozen'||e.state==='frozenslide');
   if(keys.up){
     e.state=frozen?'frozenslide':'shellmove';
-    e.vx=player.face*60; e.vy=-540; e.heldGrace=0.35;
+    e.vx=player.face*90; e.vy=-780; e.heldGrace=0.35;
   }else if(keys.down&&player.onGround){
     e.state=frozen?'frozen':'shell'; e.vx=0; e.vy=0; e.heldGrace=0.3;
   }else{
@@ -3819,7 +3819,7 @@ function throwHeldIceBall(){
   spawnIceBall(p.face,inLakeWater(p));
   if(keys.up&&!inLakeWater(p)){
     var thrown=iceBalls[iceBalls.length-1];
-    if(thrown){ thrown.vx=p.face*220; thrown.vy=-430; }
+    if(thrown){ thrown.vx=p.face*160; thrown.vy=-640; }
   }
   sfx('iceball');
 }
