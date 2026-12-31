@@ -252,6 +252,22 @@
     text-shadow:2px 2px 0 #e5382b,-2px -1px 0 #1e88e5,0 3px 9px rgba(0,0,0,.5);
   }
                           
+
+  .g-daifugo{
+    background:
+      radial-gradient(90% 160% at 92% -10%,rgba(255,215,94,.38),rgba(255,215,94,0) 52%),
+      radial-gradient(80% 140% at 0% 115%,rgba(90,200,140,.30),rgba(90,200,140,0) 55%),
+      linear-gradient(140deg,#1d5c38 0%,#14532d 55%,#0b3520 100%);
+    border-color:#c9a227;
+    box-shadow:0 8px 26px rgba(20,90,50,.40),inset 0 1px 0 rgba(255,230,160,.35);
+  }
+  .g-daifugo .name{
+    font-family:"Mochiy Pop One","Hiragino Maru Gothic ProN",sans-serif;
+    font-size:24px;letter-spacing:.06em;color:#ffd75e;
+    text-shadow:2px 2px 0 #5d4300,0 2px 9px rgba(0,40,15,.7);
+  }
+  html[lang="en"] .g-daifugo .name{font-size:21px;letter-spacing:.08em}
+                         
   .g-quest{
     background:
       radial-gradient(90% 160% at 92% -10%,rgba(255,215,94,.34),rgba(255,215,94,0) 52%),
@@ -306,7 +322,7 @@
     .game{min-height:54px;padding:10px 20px}
     .g-mon .name,.g-burn .name,.g-race .name,.g-quest .name{font-size:21px}
     .g-ayu .name{font-size:23px}
-    .g-durian .name,.g-neko .name,.g-color .name,.g-mori .name{font-size:20px}
+    .g-durian .name,.g-neko .name,.g-color .name,.g-daifugo .name,.g-mori .name{font-size:20px}
     .game .arrow{width:30px;height:30px;font-size:21px}
   }
   @media (prefers-reduced-motion:reduce){
@@ -1064,6 +1080,21 @@
         </g>
       </svg>
       <span class="name" data-ja="カラーマッチ" data-en="COLOR MATCH">カラーマッチ</span>
+      <span class="arrow" aria-hidden="true">›</span>
+    </a>
+    <a class="game g-daifugo" data-url="https://ljmwtt.github.io/mon-games/daifugo/" href="https://ljmwtt.github.io/mon-games/daifugo/?lang=ja">
+      <svg class="bg-deco" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <g transform="translate(-16,0)">
+          <g transform="rotate(-14 316 46)"><rect x="294" y="12" width="44" height="64" rx="7" fill="#fff"/><text x="303" y="32" font-size="17" font-weight="900" fill="#222">2</text><text x="316" y="62" font-size="26" fill="#222" text-anchor="middle">♠</text></g>
+          <g transform="rotate(0 356 46)"><rect x="334" y="8" width="44" height="64" rx="7" fill="#fff"/><text x="343" y="28" font-size="17" font-weight="900" fill="#d32f2f">A</text><text x="356" y="58" font-size="26" fill="#d32f2f" text-anchor="middle">♥</text></g>
+          <g transform="rotate(14 396 46)"><rect x="374" y="12" width="44" height="64" rx="7" fill="#fff"/><text x="383" y="32" font-size="15" font-weight="900" fill="#6a1b9a">J</text><text x="396" y="62" font-size="24" fill="#6a1b9a" text-anchor="middle">★</text></g>
+          <polygon points="338,6 346,-4 354,4 362,-6 370,6 368,14 340,14" fill="#ffd75e" stroke="#c9a227" stroke-width="1.6" transform="translate(0,6)"/>
+        </g>
+        <g fill="#ffd75e" opacity=".55">
+          <circle cx="36" cy="16" r="3"/><circle cx="92" cy="64" r="2.6"/><circle cx="152" cy="12" r="2.4"/><circle cx="208" cy="66" r="3"/>
+        </g>
+      </svg>
+      <span class="name" data-ja="大富豪" data-en="DAIFUGO">大富豪</span>
       <span class="arrow" aria-hidden="true">›</span>
     </a>
     </section>
