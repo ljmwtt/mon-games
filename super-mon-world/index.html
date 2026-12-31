@@ -12367,9 +12367,12 @@ var startStage=0;
 STAGES.forEach(function(st,i){ if(st.open&&stageCourses(i).length) startStage=i; });
 var startList=stageCourses(startStage), startPick=startList[0];
 startList.forEach(function(ci){ if(ci!==13&&!courseLocked(ci)&&courseVisible(ci)) startPick=ci; });
+if(PREVIEW_BEFORE32){ showMap(12,'saved'); }
+else{
 showMap(startPick,'saved');
 showStageSelect();
 try{ if(!localStorage.getItem(OPENING_KEY)) startOpening(); }catch(_){}
+}
 fit();
 var last=performance.now(), acc=0, STEP=1/60;
 function loop(now){
