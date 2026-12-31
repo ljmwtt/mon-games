@@ -33,7 +33,9 @@
   .card.red{color:#d32f2f}
   .card .tl{position:absolute;top:3px;left:5px;font-weight:900;font-size:16px;line-height:1.05;text-align:center}
   .card .ct2{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px}
-  .card.joker{color:#6a1b9a;background:linear-gradient(160deg,#fff,#f3e5f5)}
+  .card.joker{color:#ffd75e;background:linear-gradient(160deg,#4a148c,#7b1fa2);border-color:#ffd75e}
+  .card .tl.jokerTl{font-size:10px;line-height:1.15;letter-spacing:.5px}
+  .card .jokerWord{position:absolute;bottom:4px;left:0;right:0;text-align:center;font-weight:900;font-size:10px;letter-spacing:1px}
   #field .card{margin-left:var(--field-overlap,-16px)}
   #field .card:first-child{margin-left:0}
   #handWrap{padding-top:16px}
@@ -681,7 +683,7 @@ function cardEl(c){
   const d=document.createElement('div');
   d.className='card'+(c.joker?' joker':isRed(c)?' red':'');
   if(c.joker){
-    d.innerHTML='<div class="tl">J<br>★</div><div class="ct2">🃏</div>';
+    d.innerHTML='<div class="tl jokerTl">J<br>O<br>K<br>E<br>R</div><div class="ct2">★</div><div class="jokerWord">JOKER</div>';
   }else{
     d.innerHTML='<div class="tl">'+c.rank+'<br>'+SUITS[c.suit]+'</div><div class="ct2">'+SUITS[c.suit]+'</div>';
   }
