@@ -290,9 +290,9 @@ function stats(){
 }
 let players=[],field=null,fieldOwner=-1,turn=0,revolution=false,passes=0,finished=[],fouls=[],over=false,selected=new Set(),cursor=0,busy=false,lastMsg='';
 let jBack=false,boundSuits=null,suitStreakSuits=null,suitStreak=0,dir=1,pendingChoice=null,pendingQueue=[],pendingCtx=null,prevOrder=null;
-const RULE_KEYS=['cut8','revolution','stairs','spade3','foul','pass7','discard10','jback','shibari','miyako','kenjo','skip5','reverse9'];
-const RULE_DEFAULTS={cut8:true,revolution:true,stairs:true,spade3:true,foul:true,pass7:false,discard10:false,jback:false,shibari:false,miyako:false,kenjo:false,skip5:false,reverse9:false};
-function sanitizeRules(r){const o={};RULE_KEYS.forEach(k=>o[k]=r&&typeof r[k]==='boolean'?r[k]:RULE_DEFAULTS[k]);return o;}
+const RULE_KEYS=['cut8','revolution','stairs','spade3','foul','pass7','discard10','jback','shibari','miyako','skip5','reverse9'];
+const RULE_DEFAULTS={cut8:true,revolution:true,stairs:true,spade3:true,foul:true,pass7:false,discard10:false,jback:false,shibari:false,miyako:false,kenjo:true,skip5:false,reverse9:false};
+function sanitizeRules(r){const o={};RULE_KEYS.forEach(k=>o[k]=r&&typeof r[k]==='boolean'?r[k]:RULE_DEFAULTS[k]);o.kenjo=true;return o;}
 function loadPrefs(){try{const d=JSON.parse(localStorage.getItem('daifugo-prefs')||'{}');
   return{rules:sanitizeRules(d.rules),count:[2,3,4,5,6].includes(d.count)?d.count:4,
     shibariCount:d.shibariCount===3?3:2};}catch(e){return{rules:sanitizeRules(null),count:4,shibariCount:2};}}
