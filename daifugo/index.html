@@ -24,6 +24,7 @@
   #mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
   #msg{font-weight:900;font-size:17px;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.5);min-height:24px;padding:2px 14px;background:rgba(0,0,0,.32);border-radius:999px;max-width:96%}
   #badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:0}
+  #seriesBadge{background:rgba(0,0,0,.38);color:#ffd75e;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px}
   #rev,#bind,#dirBadge{display:none;background:#e5382b;color:#fff;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px;box-shadow:0 3px 0 #8e1f16}
   #bind{background:#6a1b9a;box-shadow:0 3px 0 #38006b}
   #dirBadge{background:#1565c0;box-shadow:0 3px 0 #003c8f}
@@ -63,6 +64,9 @@
   #result h2{margin:0 0 10px;font-size:24px}
   #result .row{display:flex;justify-content:space-between;font-weight:800;padding:5px 10px;border-bottom:1px solid #eee}
   #result .row.me{color:#c2541a}
+  #result .pts{color:#1d5c38;white-space:nowrap}
+  #result .total{white-space:nowrap}
+  #seriesWinner{font-weight:900;color:#c2541a;font-size:18px;margin:0 0 10px;line-height:1.5}
   #result .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   #confirm{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:45;align-items:center;justify-content:center;padding:16px}
   #confirm .box{background:#fff;color:#263238;border-radius:20px;padding:22px;width:min(94vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
@@ -128,7 +132,7 @@
     .backs{height:16px;margin-top:0}.back{width:11px;height:16px;margin-left:-6px}
     #timerWrap{height:5px;margin-bottom:2px}
     #mid{gap:3px}
-    #rev,#bind,#dirBadge{font-size:11.5px;padding:1px 10px}
+    #rev,#bind,#dirBadge,#seriesBadge{font-size:11.5px;padding:1px 10px}
     .card{width:44px;height:60px}
     .card .ct2{font-size:21px}
     .card .tl{font-size:13px}
@@ -158,7 +162,7 @@
   <div id="opps"></div>
   <div id="timerWrap"><div id="timerBar"></div></div>
   <div id="mid">
-    <div id="badges"><div id="rev"></div><div id="bind"></div><div id="dirBadge"></div></div>
+    <div id="badges"><div id="seriesBadge"></div><div id="rev"></div><div id="bind"></div><div id="dirBadge"></div></div>
     <div id="field"></div>
     <div id="msg"></div>
   </div>
@@ -184,6 +188,7 @@
     <div class="rt" id="ruleBoxTitle"></div>
     <div id="countRow"><span id="countLbl"></span></div>
     <div id="ruleGrid"></div>
+    <div id="roundsRow" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:900"><span id="roundsLbl"></span><span class="countBtn on" id="targetLbl"></span></div>
     <div id="countRow2" style="display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:8px;font-weight:900"><span id="shibariLbl"></span></div>
     <div class="note" id="ruleNote"></div>
   </div>
@@ -209,6 +214,7 @@
 </div></div>
 <div id="result"><div class="box">
   <h2 id="resultTitle"></h2>
+  <div id="seriesWinner"></div>
   <div id="resultRows"></div>
   <div class="btns">
     <button class="act main" id="againBtn" type="button"></button>
@@ -221,7 +227,7 @@ const $=id=>document.getElementById(id);
 let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',hint:'ヒント',newGame:'最初から',close:'とじる',restartAsk:'最初からやり直す？',restartYes:'やり直す',restartNo:'やめる',again:'もう一回',share:'結果をシェア',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',hint:'ヒント',newGame:'最初から',close:'とじる',restartAsk:'最初からやり直す？',restartYes:'やり直す',restartNo:'やめる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
@@ -235,13 +241,15 @@ const T={
   netHostLeft:'ホストが部屋を出たよ。',netLeftCpu:n=>n+' が抜けたのでCPUが引き継ぐよ',player:n=>'プレイヤー'+n,host:'ホスト',cpuFill:'CPU',
   timeUp:n=>n+' は時間切れ',rematchWait:'ホストの開始を待ってるよ',rematchReq:n=>'もう一回希望 '+n+' 人',
   stamps:['いいね！','すごい！','えっ！','つらい…','あつい！','がんばれ！'],
-  ruleBox:'ルール',playersLbl:'人数',shibariLbl:'縛り発動',times:n=>n+'回',people:n=>n+'人',on:'あり',off:'なし',ruleNote:'ホストが選ぶ。ゲストは見るだけ。',
+  ruleBox:'ルール',playersLbl:'人数',roundsLbl:'目標',target500:'500点先取',shibariLbl:'縛り発動',times:n=>n+'回',people:n=>n+'人',on:'あり',off:'なし',ruleNote:'ホストが選ぶ。ゲストは見るだけ。',
   ruleNames:{cut8:'8切り',revolution:'革命',stairs:'階段',spade3:'スペ3返し',foul:'反則上がり',pass7:'7渡し',discard10:'10捨て',jback:'Jバック',shibari:'縛り',miyako:'都落ち',kenjo:'献上',skip5:'5スキップ',reverse9:'9リバース'},
   give:'渡す',discard:'捨てる',givePrompt:'渡すカードを選んでね',discardPrompt:'捨てるカードを選んでね',
   gave:(n,m)=>n+' が '+m+' にカードを渡した',discarded:n=>n+' がカードを捨てた',
   jbackMsg:'Jバック！ この場だけ強さが逆転',bindMsg:s=>'縛り！ '+s+' だけ出せる',bound:s=>'縛り '+s,
   skipMsg:n=>n+' はスキップ',reverseMsg:'9リバース！ 順番が逆に',dirRev:'逆回り',
   kenjoMsg:'献上したよ（自動）',miyakoMsg:n=>n+' は都落ちで大貧民…',
+  points:n=>n+'点',plusPoints:n=>'+'+n+'点',totalPoints:n=>'合計 '+n+'点',seriesNow:(r,pts)=>'第'+r+'戦・あなた '+pts+' / 500点',
+  resultRound:r=>'結果（第'+r+'戦）',seriesChampion:(names,pts)=>'総合優勝 '+names+'（'+pts+'点）',
   ranksByCount:{2:['大富豪','大貧民'],3:['大富豪','平民','大貧民'],4:['大富豪','富豪','貧民','大貧民'],5:['大富豪','富豪','平民','貧民','大貧民'],6:['大富豪','富豪','上平民','下平民','貧民','大貧民']},
   rulesTitle:'大富豪のルール',rulesList:[
    '手札を全部なくした順に順位が決まる。人数は2〜6人で選べる。通信対戦は残りがCPUで、1手30秒まで。ルールはロビーでホストが選ぶ。',
@@ -258,8 +266,9 @@ const T={
    '5を出すと次の人を飛ばす（5スキップ）。9を出すと順番が逆になる（9リバース）。',
    '前の大富豪が1位になれないと大貧民になる（都落ち）。',
    '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、代わりに一番弱いカードを自動で受け取る。',
+   'ポイントはUNO方式でマイナスなし。大富豪だけが、上がった時点で他の全員に残っているカードの合計点をもらう。他の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。合計500点に先に届いた人が総合優勝。',
    '最初はダイヤの3を持っている人から。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',hint:'Hint',newGame:'Restart',close:'Close',restartAsk:'Start over from the beginning?',restartYes:'Restart',restartNo:'Cancel',again:'Play again',share:'Share result',
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',hint:'Hint',newGame:'Restart',close:'Close',restartAsk:'Start over from the beginning?',restartYes:'Restart',restartNo:'Cancel',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
@@ -273,13 +282,15 @@ const T={
   netHostLeft:'The host left the room.',netLeftCpu:n=>n+' left. A CPU takes over.',player:n=>'Player '+n,host:'Host',cpuFill:'CPU',
   timeUp:n=>n+' ran out of time',rematchWait:'Waiting for the host',rematchReq:n=>n+' want a rematch',
   stamps:['Nice!','Wow!','What?!','Ouch…','Hot!','Go go!'],
-  ruleBox:'Rules',playersLbl:'Players',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n, on:'ON',off:'OFF',ruleNote:'The host picks. Guests can view.',
+  ruleBox:'Rules',playersLbl:'Players',roundsLbl:'Goal',target500:'First to 500',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n, on:'ON',off:'OFF',ruleNote:'The host picks. Guests can view.',
   ruleNames:{cut8:'8-cut',revolution:'Revolution',stairs:'Stairs',spade3:'Spade 3',foul:'Foul finish',pass7:'7-pass',discard10:'10-discard',jback:'J-back',shibari:'Suit bind',miyako:'Capital fall',kenjo:'Tribute',skip5:'5-skip',reverse9:'9-reverse'},
   give:'Give',discard:'Discard',givePrompt:'Pick a card to give',discardPrompt:'Pick a card to discard',
   gave:(n,m)=>n+' gave a card to '+m,discarded:n=>n+' discarded a card',
   jbackMsg:'J-back! Strength flips for this field',bindMsg:s=>'Bound! Only '+s, bound:s=>'Bound '+s,
   skipMsg:n=>n+' is skipped',reverseMsg:'9-reverse! Order flipped',dirRev:'Reversed',
   kenjoMsg:'Tribute exchanged (auto)',miyakoMsg:n=>n+' fell to Daihinmin…',
+  points:n=>n+' pts',plusPoints:n=>'+'+n+' pts',totalPoints:n=>'Total '+n+' pts',seriesNow:(r,pts)=>'Game '+r+' · You '+pts+' / 500 pts',
+  resultRound:r=>'Result (game '+r+')',seriesChampion:(names,pts)=>'Series winner: '+names+' ('+pts+' pts)',
   ranksByCount:{2:['Daifugo','Daihinmin'],3:['Daifugo','Heimin','Daihinmin'],4:['Daifugo','Fugo','Hinmin','Daihinmin'],5:['Daifugo','Fugo','Heimin','Hinmin','Daihinmin'],6:['Daifugo','Fugo','Upper Heimin','Lower Heimin','Hinmin','Daihinmin']},
   rulesTitle:'How to play Daifugo',rulesList:[
    'Finish order decides the ranks. Pick 2–6 players. Online fills with CPUs, 30 seconds per turn. The host picks rules in the lobby.',
@@ -296,6 +307,7 @@ const T={
    'Playing a 5 skips the next player. Playing a 9 reverses the order.',
    'If the previous Daifugo does not finish first, they fall to Daihinmin.',
    'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo and Hinmin their strongest to Fugo, receiving the weakest cards back automatically.',
+   'UNO-style points, never negative. Only the Daifugo scores: the total value of every card the others still hold when they finish. Everyone else scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to 500 total points wins the series.',
    'The holder of the 3 of diamonds starts.']}
 };
 const SUITS=['♠','♥','♦','♣'];
@@ -327,8 +339,49 @@ function loadPrefs(){try{const d=JSON.parse(localStorage.getItem('daifugo-prefs'
 let RULES=loadPrefs().rules;
 let playerCount=loadPrefs().count;
 let shibariCount=loadPrefs().shibariCount;
-function savePrefs(){try{localStorage.setItem('daifugo-prefs',JSON.stringify({rules:RULES,count:playerCount,shibariCount,shibariCount}));}catch(e){}}
+const TARGET_POINTS=500;
+let seriesPoints=[],seriesRound=0,roundPoints=[],seriesOver=false,pointsCountedRound=-1;
+function savePrefs(){try{localStorage.setItem('daifugo-prefs',JSON.stringify({rules:RULES,count:playerCount,shibariCount}));}catch(e){}}
 function rankNames(){return T[lang].ranksByCount[playerCount]||T[lang].ranksByCount[4];}
+function resetSeries(){seriesPoints=Array.from({length:playerCount},()=>0);seriesRound=0;roundPoints=Array.from({length:playerCount},()=>null);seriesOver=false;}
+function ensureSeries(){if(seriesPoints.length!==playerCount)seriesPoints=Array.from({length:playerCount},(_,i)=>seriesPoints[i]||0);
+  if(roundPoints.length!==playerCount)roundPoints=Array.from({length:playerCount},(_,i)=>roundPoints[i]??null);}
+function cardPointValue(c){
+  if(c.joker)return 30;
+  if(c.rank==='2')return 20;
+  if(c.rank==='A')return 15;
+  if(c.rank==='K')return 13;
+  if(c.rank==='Q')return 12;
+  if(c.rank==='J')return 11;
+  return parseInt(c.rank,10)||0;
+}
+function recordFinishPoints(pi){
+  ensureSeries();
+  if(roundPoints[pi]!==null&&roundPoints[pi]!==undefined)return roundPoints[pi];
+  if(finished.length>0){roundPoints[pi]=0;return 0;}
+  let sum=0;
+  for(let i=0;i<playerCount;i++){
+    if(i===pi)continue;
+    sum+=(players[i]||[]).reduce((a,c)=>a+cardPointValue(c),0);
+  }
+  roundPoints=Array.from({length:playerCount},()=>0);
+  roundPoints[pi]=sum;
+  return sum;
+}
+function seriesWinners(){ensureSeries();const max=Math.max(...seriesPoints,0);
+  return Array.from({length:playerCount},(_,i)=>i).filter(i=>seriesPoints[i]===max);}
+function resultRowsHtml(){
+  ensureSeries();
+  return finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span>'+rankNames()[i]+'</span><span>'+escHtml(name(pi))+'</span><span class="pts">'+T[lang].plusPoints(roundPoints[pi]||0)+'</span><span class="total">'+T[lang].totalPoints(seriesPoints[pi]||0)+'</span></div>').join('');
+}
+function showResult(){
+  const t=T[lang];ensureSeries();
+  $('resultTitle').textContent=t.resultRound(Math.max(1,seriesRound));
+  $('seriesWinner').textContent=seriesOver?t.seriesChampion(seriesWinners().map(i=>name(i)).join('・'),Math.max(...seriesPoints,0)):'';
+  $('resultRows').innerHTML=resultRowsHtml();
+  $('againBtn').textContent=seriesOver?t.newSeries:t.nextRound;
+  $('shareBtn').textContent=t.share;
+}
 function effRev(){return revolution!==jBack;}
 function cardStrength(c){return c.joker?100:rankVal(c.rank);}
 let mySeat=0,paused=true,roundId=0,countedRound=-1,bannerSeq=0,lastBannerSeq=0,banner=null,turnDeadline=0,rematchVotes={};
@@ -361,7 +414,8 @@ function applyKenjo(){
   return true;
 }
 function newGame(keepSeries){
-  if(!keepSeries)prevOrder=null;
+  if(!keepSeries){prevOrder=null;resetSeries();}
+  ensureSeries();roundPoints=Array.from({length:playerCount},()=>null);seriesOver=false;
   const deck=[];
   for(let s=0;s<4;s++)RANKS.forEach((r,k)=>deck.push({suit:s,rank:r,id:s*13+k}));
   deck.push({joker:true,id:52});
@@ -486,6 +540,7 @@ function finishPendingTurn(){
   const ctx=pendingCtx;pendingChoice=null;pendingQueue=[];pendingCtx=null;
   if(!ctx){render();maybeCpu();return;}
   if(players[ctx.pi].length===0&&!finished.includes(ctx.pi)&&!fouls.includes(ctx.pi)){
+    recordFinishPoints(ctx.pi);
     finished.push(ctx.pi);
     lastMsg=T[lang].finished(name(ctx.pi),rankNames()[finished.length-1]);
     if(activeCount()<=1){endGame(ctx.pi,false);return;}
@@ -578,6 +633,7 @@ function doPlay(pi,cards){
   }
   if(hand.length===0){
     if(isFoulFinish(cards,play)){
+      ensureSeries();roundPoints[pi]=0;
       fouls.push(pi);
       msg=T[lang].foul(name(pi));beep(180,.3,'sawtooth',.08);
       clearField();
@@ -585,6 +641,7 @@ function doPlay(pi,cards){
       turn=advanceTurn(pi,skips);
       lastMsg=msg;render();maybeCpu();return;
     }
+    recordFinishPoints(pi);
     finished.push(pi);
     msg=T[lang].finished(name(pi),rankNames()[finished.length-1]);
     beep(1046,.25,'triangle');
@@ -626,6 +683,16 @@ function endGame(lastPi,foul){
       finished.splice(finished.indexOf(champ),1);finished.push(champ);miyako=true;
     }
   }
+  if(miyako)roundPoints[finished[finished.length-1]]=0;
+  finished.forEach(pi=>{
+    if(roundPoints[pi]===null||roundPoints[pi]===undefined)roundPoints[pi]=0;
+  });
+  ensureSeries();
+  if(pointsCountedRound!==roundId){
+    pointsCountedRound=roundId;seriesRound++;
+    finished.forEach(pi=>{seriesPoints[pi]+=(roundPoints[pi]||0);});
+    seriesOver=Math.max(...seriesPoints,0)>=TARGET_POINTS;
+  }
   prevOrder=finished.slice();
   over=true;busy=false;pendingChoice=null;pendingQueue=[];pendingCtx=null;
   turnDeadline=0;
@@ -634,10 +701,7 @@ function endGame(lastPi,foul){
   lastMsg=miyako?T[lang].miyakoMsg(name(finished[finished.length-1]))
     :T[lang].finished(name(finished[0]),rankNames()[0]);
   render();
-  $('resultTitle').textContent=T[lang].result;
-  $('resultRows').innerHTML=finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span>'+rankNames()[i]+'</span><span>'+escHtml(name(pi))+'</span></div>').join('');
-  $('againBtn').textContent=T[lang].again;$('againBtn').disabled=false;
-  $('shareBtn').textContent=T[lang].share;
+  showResult();$('againBtn').disabled=false;
   render();netBroadcastState();
   setTimeout(()=>{$('result').style.display='flex';},700);
 }
@@ -696,7 +760,8 @@ function render(){
     const d=document.createElement('div');
     d.className='opp'+(turn===i&&!over?' turn':'');
     const fi=fouls.includes(i)?playerCount-1:finished.indexOf(i);
-    let inner='<div class="nm">'+escHtml(name(i))+(NET.mode&&i===0?' ('+t.host+')':'')+'</div>';
+    ensureSeries();
+    let inner='<div class="nm">'+escHtml(name(i))+(NET.mode&&i===0?' ('+t.host+')':'')+' <span class="pts">'+t.points(seriesPoints[i]||0)+'</span></div>';
     if(fi>=0)inner+='<div class="rank">'+rankNames()[fi]+'</div>';
     else{
       inner+='<div class="ct">'+t.cards((players[i]||[]).length)+'</div>'+'<div class="backs">';
@@ -709,6 +774,7 @@ function render(){
   const f=$('field');f.innerHTML='';
   if(field)field.cards.forEach(c=>f.appendChild(cardEl(c)));
   else f.innerHTML='<div class="empty">'+t.fieldEmpty+'</div>';
+  ensureSeries();$('seriesBadge').textContent=t.seriesNow(seriesRound+(over?0:1),seriesPoints[mySeat]||0);
   $('rev').style.display=effRev()?'block':'none';
   $('rev').textContent=jBack?t.jbackMsg:t.revOn;
   $('bind').style.display=boundSuits?'block':'none';
@@ -809,11 +875,13 @@ function buildRuleUI(){
     b.textContent=t.people(n);b.setAttribute('aria-pressed',playerCount===n?'true':'false');
     b.disabled=!canEditRules()||n<humans;
     b.onclick=()=>{if(!canEditRules()||n<Object.keys(NET.humans).length)return;
-      playerCount=n;prevOrder=null;savePrefs();buildRuleUI();netDrawUI();
+      playerCount=n;prevOrder=null;resetSeries();savePrefs();buildRuleUI();netDrawUI();
       if(!NET.mode){newGame();paused=true;render();}
       if(NET.mode==='host')netBroadcastLobby();};
     cr.appendChild(b);
   });
+  $('roundsLbl').textContent=t.roundsLbl;
+  $('targetLbl').textContent=t.target500;
   $('shibariLbl').textContent=t.shibariLbl;
   const cr2=$('countRow2');
   cr2.querySelectorAll('.countBtn').forEach(b=>b.remove());
@@ -873,7 +941,7 @@ $('confirmNo').onclick=()=>{$('confirm').style.display='none';};
 $('confirm').addEventListener('click',e=>{if(e.target===$('confirm'))$('confirm').style.display='none';});
 $('againBtn').onclick=()=>{
   if(NET.mode==='guest'){netSend({t:'act',a:'rematch'});$('againBtn').textContent=T[lang].rematchWait;$('againBtn').disabled=true;return;}
-  $('result').style.display='none';newGame(true);};
+  $('result').style.display='none';newGame(!seriesOver);};
 $('shareBtn').onclick=async()=>{
   const text=T[lang].shareText(rankNames()[finished.indexOf(mySeat)]);
   try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text);}catch(e){}
@@ -1645,7 +1713,7 @@ function netResetSolo(){
   NET.mode=null;NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.tokenOf={};
   NET.code=null;NET.humans={0:true};NET.names={};NET.started=false;NET.busy=false;NET.diag='';
   mySeat=0;paused=false;turnDeadline=0;
-  const pref=loadPrefs();RULES=pref.rules;playerCount=pref.count;shibariCount=pref.shibariCount;prevOrder=null;
+  const pref=loadPrefs();RULES=pref.rules;playerCount=pref.count;shibariCount=pref.shibariCount;prevOrder=null;resetSeries();
   $('lobby').style.display='flex';netDrawUI();newGame();paused=true;
 }
 function netLeaveRoom(){
@@ -1691,7 +1759,7 @@ function netStateFor(seat){
   return {seat,hand:players[seat],counts:players.map(h=>h.length),
     field:field?{cards:field.cards,type:field.type,count:field.count,strength:field.strength,rank:field.rank,lo:field.lo,hi:field.hi}:null,
     fieldOwner,turn,revolution,jBack,boundSuits,dir,pendingChoice,passes,finished,fouls,over,humans:NET.humans,names:NET.names,
-    rules:RULES,count:playerCount,shibariCount,suitStreak,suitStreakSuits,
+    rules:RULES,count:playerCount,shibariCount,seriesPoints,seriesRound,roundPoints,seriesOver,suitStreak,suitStreakSuits,
     msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),banner,turnDeadline,roundId,
     rematch:Object.keys(rematchVotes).length};
 }
@@ -1707,6 +1775,10 @@ function netApplyState(st){
   if(st.rules)RULES=sanitizeRules(st.rules);
   if([2,3,4,5,6].includes(st.count))playerCount=st.count;
   if(st.shibariCount===2||st.shibariCount===3)shibariCount=st.shibariCount;
+  if(Array.isArray(st.seriesPoints))seriesPoints=st.seriesPoints.slice();
+  if(Number.isInteger(st.seriesRound))seriesRound=st.seriesRound;
+  if(Array.isArray(st.roundPoints))roundPoints=st.roundPoints.slice();
+  seriesOver=!!st.seriesOver;ensureSeries();
   suitStreak=st.suitStreak||0;suitStreakSuits=st.suitStreakSuits||null;
   players=Array.from({length:playerCount},(_,p)=>p===mySeat?st.hand:Array.from({length:st.counts[p]||0},()=>({suit:0,rank:'3',id:-1})));
   field=st.field;fieldOwner=st.fieldOwner;turn=st.turn;revolution=st.revolution;
@@ -1719,9 +1791,7 @@ function netApplyState(st){
   if(over){
     if(countedRound!==roundId){countedRound=roundId;const s=stats();s.games++;if(finished[0]===mySeat)s.wins++;
       try{localStorage.setItem('daifugo-stats',JSON.stringify(s));}catch(e){}}
-    $('resultTitle').textContent=T[lang].result;
-    $('resultRows').innerHTML=finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span>'+rankNames()[i]+'</span><span>'+escHtml(name(pi))+'</span></div>').join('');
-    $('againBtn').textContent=T[lang].again;$('shareBtn').textContent=T[lang].share;
+    showResult();
     setTimeout(()=>{if(over)$('result').style.display='flex';},500);
   }
   render();
@@ -2040,7 +2110,7 @@ $('netCopyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(NET.co
 $('netLeaveBtn').onclick=()=>netLeaveRoom();
 $('netStartBtn').onclick=()=>{
   if(NET.mode!=='host')return;
-  const keep=NET.started&&over;
+  const keep=NET.started&&over&&!seriesOver;
   NET.started=true;paused=false;$('lobby').style.display='none';
   netBroadcastLobby();newGame(keep);
 };
