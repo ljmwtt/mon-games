@@ -344,6 +344,13 @@
   #openingSkip{position:fixed;left:12px;top:56px;z-index:40;min-height:44px;padding:8px 18px;
     border:3px solid #7a4a16;border-radius:999px;background:rgba(255,255,255,.92);
     color:#7a4a16;font-size:15px;font-weight:800;cursor:pointer}
+
+  @media (min-aspect-ratio:1/1) and (max-height:500px){
+    #controls .dpad{grid-template-columns:41px 41px 41px;grid-template-rows:41px 41px 41px;margin-left:4px}
+    #controls .dpad .pad{width:58px;height:58px;font-size:22px}
+    .abtns{--ab:58px}
+    #controls{padding:0 6px}
+  }
 </style>
  
 <script>
