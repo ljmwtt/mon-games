@@ -3376,13 +3376,14 @@ function updatePlayer(dt){
         var ghCx=gh.x*TILE;
         var ghCy=11*TILE-74+Math.sin((frame+gh.stage*37)*0.045)*5-gh.rise;
         if(p.x<ghCx+17&&p.x+p.w>ghCx-17&&p.y<ghCy+40&&p.y+p.h>ghCy-28){
-          if(p.starT>0||p.slideT>0||p.slopeSlide){
+          if(p.slideT>0||p.slopeSlide){
             gh.mode='gone'; gh.alpha=0; gh.rise=0; gh.cover=false;
             addScore(200,ghCx,ghCy-34); sfx('kick');
             burst(ghCx,ghCy,'#ffd83d',22,190);
             burst(ghCx,ghCy,'#ffffff',14,140);
             continue;
           }
+          if(p.starT>0) continue;
           var ghWasVuln=(p.invuln||0)<=0;
           hurtPlayer();
           if(p.dead) return;
