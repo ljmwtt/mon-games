@@ -22,7 +22,7 @@
   #subMsg{position:absolute;top:calc(20% + min(19vw,124px));left:0;right:0;text-align:center;font-size:20px;font-weight:900;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.5)}
   #itemSlot{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:86px;height:86px;border:4px solid #fff;border-radius:16px;background:rgba(10,30,70,.55);box-shadow:0 4px 14px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:center}
   #itemIcon{font-size:38px;line-height:1;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.4))}
-  #itemName{font-size:12px;font-weight:900;margin-top:3px;text-shadow:1px 1px 0 rgba(0,0,0,.6)}
+  #itemName{font-size:12px;font-weight:900;margin-top:3px;text-shadow:1px 1px 0 rgba(0,0,0,.6);max-width:100%;text-align:center;line-height:1.15;overflow-wrap:anywhere}
   #itemSlot.roulette{animation:slotShake .12s infinite alternate}
   @keyframes slotShake{from{transform:rotate(-2deg) scale(1.03)}to{transform:rotate(2deg) scale(1.03)}}
   #minimapWrap{position:absolute;top:calc(env(safe-area-inset-top,0px) + 108px);right:12px;background:rgba(8,40,20,.45);border:3px solid rgba(255,255,255,.85);border-radius:14px;padding:4px}
@@ -2177,7 +2177,12 @@ var BEST_KEY="chaos-race-best-v1";
 function loadBestTimes(){
   try{
     var o=JSON.parse(localStorage.getItem(BEST_KEY));
-    return o&&typeof o==="object"?o:{};
+    if(!o||typeof o!=="object"||Array.isArray(o))return {};
+    var clean={};
+    Object.keys(o).forEach(function(k){
+      if(typeof o[k]==="number"&&isFinite(o[k])&&o[k]>0)clean[k]=o[k];
+    });
+    return clean;
   }catch(e){return {};}
 }
 function bestTimeFor(course){
@@ -7271,7 +7276,7 @@ function showFinishOverlay(){
   var sorted=updateRanks();
   var html="";
   sorted.slice(0,10).forEach(function(k,i){
-    html+="<div"+(k.isPlayer?" class=\"me\"":"")+">"+(settings.lang==="en"?(i+1)+". "+netEscapeHtml(kartDisplayName(k))+(k.isPlayer?" (You)":""):rankLabel(i+1)+"　"+netEscapeHtml(kartDisplayName(k))+(k.isPlayer?"（あなた）":""))+"</div>";
+    html+="<div"+(k.isPlayer?" class=\"me\"":"")+">"+(settings.lang==="en"?(i+1)+". "+netEscapeHtml(kartDisplayName(k)):rankLabel(i+1)+"　"+netEscapeHtml(kartDisplayName(k)))+"</div>";
   });
   if(playerFinishRank>10)html+="<div class=\"me\">"+(settings.lang==="en"?playerFinishRank+". You":rankLabel(playerFinishRank)+"　あなた")+"</div>";
   $("topList").innerHTML=html;
@@ -11053,7 +11058,7 @@ window.addEventListener("keydown",function(ev){
   if(ev.code==="KeyP"||ev.code==="Escape"){
     if(state==="paused"||NET.pauseOverlay)setPaused(false);else setPaused(true);
   }
-  if(ev.code==="Enter"&&state==="menu")startCountdown();
+  if(ev.code==="Enter"&&state==="menu"&&!(ev.target&&ev.target.closest&&ev.target.closest("input,textarea,select,button")))startCountdown();
 });
 window.addEventListener("keyup",function(ev){
   keys[ev.code]=false;
@@ -11096,6 +11101,7 @@ $("countInput").addEventListener("change",function(){
 });
 $("countInput").addEventListener("focus",function(){$("countInput").select();});
 $("countInput").addEventListener("keydown",function(ev){
+  ev.stopPropagation();
   if(ev.key==="Enter")$("countInput").blur();
 });
  
