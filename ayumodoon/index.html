@@ -37,6 +37,7 @@
     display:flex; align-items:flex-start; gap:10px;
   }
   .pct { font-weight:900; font-size:clamp(19px,4.8vw,30px); line-height:1.05; min-width:88px;
+    padding:2px 8px; border-radius:999px; background:rgba(10,14,34,.45);
     text-shadow:0 2px 0 rgba(0,0,0,.45),0 3px 12px rgba(0,0,0,.4); font-variant-numeric:tabular-nums; }
   .pct small { font-size:.55em; }
   #pctBlue { color:#4dd8ff; text-align:right; }
@@ -503,6 +504,21 @@
   @media (prefers-reduced-motion: reduce) {
     #timer.urgent,#specialBtn.ready,#resultTitle { animation:none; }
   }
+  @media (max-width:560px) {
+    #modeStatus { font-size:12.5px; }
+    body.area #minimapWrap,body.area #cornerBtns {
+      top:calc(96px + env(safe-area-inset-top,0px)); }
+    body.area #feed { top:calc(170px + env(safe-area-inset-top,0px)); }
+  }
+  @media (max-height:600px) and (min-width:561px) {
+    body.area #cornerBtns { top:calc(88px + env(safe-area-inset-top,0px)); }
+    body.area #feed { top:calc(88px + env(safe-area-inset-top,0px)); }
+  }
+  @media (max-height:600px) and (min-width:640px) and (max-width:860px) {
+    #menuOverlay .langSeg button { padding:2px 3px; font-size:9.5px; }
+    #menuOverlay #menuGyroBtn,#menuOverlay #sensBtn,#menuOverlay #padGyroBtn {
+      padding:2px 2px; font-size:8px; }
+  }
 </style>
 </head>
 <body>
@@ -818,6 +834,7 @@ function applyLang(){
     b.textContent = T("modes")[b.getAttribute("data-mode")];
   });
   document.getElementById("modeDesc").textContent = T("modeDesc")[gameMode];
+  document.getElementById("stageSeg").setAttribute("aria-label",T("stageLabel"));
   document.querySelectorAll("#stageSeg .stageBtn").forEach(function(b){
     var st=STAGES[parseInt(b.getAttribute("data-stage"),10)];
     b.querySelector(".stageName").textContent = T("stages")[st.id].name;
@@ -2683,12 +2700,13 @@ function updateGyroBtn(){
       :T("howAimStick");
   }
   if(!b) return;
-  b.style.display=(needsPermit&&!stickOnly)?"none":"";
-  b.textContent=stickOnly?T("stickAim"):(gyroOn?T("gyroOn"):T("gyroOff"));
+  b.style.display="";
+  b.textContent=stickOnly?T("stickAim")
+    :needsPermit?T("gyroPermit"):(gyroOn?T("gyroOn"):T("gyroOff"));
   b.title=stickOnly?T("stickAimTitle"):"";
   b.setAttribute("aria-label",b.textContent);
   b.classList.toggle("stickOnly",stickOnly);
-  b.classList.remove("needsPermit");
+  b.classList.toggle("needsPermit",needsPermit&&!stickOnly);
 }
 function requestGyroPermit(){
   initAudio();
@@ -2702,7 +2720,7 @@ document.getElementById("menuGyroBtn").addEventListener("click",requestGyroPermi
 document.getElementById("gyroBtn").addEventListener("click",function(){
   initAudio();
   if(phonePadStickOnly()){ updateGyroBtn(); return; }
-  if(gyroNeedsPermit&&!gyroPermitted) return;
+  if(gyroNeedsPermit&&!gyroPermitted){ requestGyroPermit(); return; }
   gyroOn=!gyroOn;
                                                                          
   requestGyroRecalibrate();
@@ -3591,14 +3609,14 @@ function separateFighters(){
     }
   }
 }
-function update(dt){
+function update(dt,rawDt){
                                                                 
   if(window.__monPaused) return;
   elapsed+=dt;
   shake=Math.max(0,shake-dt*0.9);
   updateParticles(dt);
   if(state==="intro"){
-    introT+=dt;
+    introT+=Math.min(0.5,Math.max(dt,rawDt||dt));
     fighters.forEach(function(f){
       updateFighterCommon(f,dt);
       f.heading=f.team===0?Math.PI/2:-Math.PI/2;
@@ -4342,7 +4360,7 @@ function animate(now){
     var dt=Math.min(0.033,rawDt);
     lastT=now;
     syncAimMode();
-    update(dt);
+    update(dt,rawDt);
     syncVisuals(dt);
                                                                    
                                                                        
