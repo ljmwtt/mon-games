@@ -266,7 +266,7 @@ const T={
    '5を出すと次の人を飛ばす（5スキップ）。9を出すと順番が逆になる（9リバース）。',
    '前の大富豪が1位になれないと大貧民になる（都落ち）。',
    '2戦目から、大貧民は一番強い2枚を大富豪へ、貧民は一番強い1枚を富豪へ自動で献上し、代わりに一番弱いカードを自動で受け取る。',
-   'ポイントはUNO方式でマイナスなし。大富豪だけが、上がった時点で他の全員に残っているカードの合計点をもらう。他の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。合計500点に先に届いた人が総合優勝。',
+   'ポイントはマイナスなし。上がった人は、その時点でまだ上がっていない全員に残っているカードの合計点をもらう。1位は下の全員分、2位はその下の全員分、最後の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。合計500点に先に届いた人が総合優勝。',
    '最初はダイヤの3を持っている人から。']},
  en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',hint:'Hint',newGame:'Restart',close:'Close',restartAsk:'Start over from the beginning?',restartYes:'Restart',restartNo:'Cancel',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
@@ -307,7 +307,7 @@ const T={
    'Playing a 5 skips the next player. Playing a 9 reverses the order.',
    'If the previous Daifugo does not finish first, they fall to Daihinmin.',
    'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo and Hinmin their strongest to Fugo, receiving the weakest cards back automatically.',
-   'UNO-style points, never negative. Only the Daifugo scores: the total value of every card the others still hold when they finish. Everyone else scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to 500 total points wins the series.',
+   'Points are never negative. When you finish, you score the total value of every card still held by players who have not finished yet: 1st scores from everyone below, 2nd from everyone below them, and last scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to 500 total points wins the series.',
    'The holder of the 3 of diamonds starts.']}
 };
 const SUITS=['♠','♥','♦','♣'];
@@ -358,13 +358,11 @@ function cardPointValue(c){
 function recordFinishPoints(pi){
   ensureSeries();
   if(roundPoints[pi]!==null&&roundPoints[pi]!==undefined)return roundPoints[pi];
-  if(finished.length>0){roundPoints[pi]=0;return 0;}
   let sum=0;
   for(let i=0;i<playerCount;i++){
-    if(i===pi)continue;
+    if(i===pi||finished.includes(i)||fouls.includes(i))continue;
     sum+=(players[i]||[]).reduce((a,c)=>a+cardPointValue(c),0);
   }
-  roundPoints=Array.from({length:playerCount},()=>0);
   roundPoints[pi]=sum;
   return sum;
 }
