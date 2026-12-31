@@ -554,28 +554,31 @@ function advanceTurn(from,skips){
 }
 function clearField(){field=null;fieldHistory=[];fieldOwner=-1;passes=0;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;}
 function countRank(cards,r){return cards.filter(c=>!c.joker&&c.rank===r).length;}
-function choiceNeed(q){return q.kind==='kenjo'?1:Math.min(q.count,(players[q.pi]||[]).length);}
+function choiceNeed(q){return Math.min(q.count,(players[q.pi]||[]).length);}
 function choicePrompt(q){
   const t=T[lang];
-  if(q.kind==='kenjo')return t.kenjoPrompt(q.count);
   const left=Math.max(0,choiceNeed(q)-(q.pi===mySeat?selected.size:0));
+  if(q.kind==='kenjo')return t.kenjoPrompt(left);
   return q.kind==='pass7'?t.givePrompt(left):t.discardPrompt(left);
 }
 function toggleSelect(i){
   if(pendingChoice&&pendingChoice.pi===mySeat){
-    if(pendingChoice.kind==='kenjo'){selected=new Set(selected.has(i)?[]:[i]);return;}
     if(selected.has(i))selected.delete(i);
     else if(selected.size<choiceNeed(pendingChoice))selected.add(i);
     return;
   }
   if(selected.has(i))selected.delete(i);else selected.add(i);
 }
-function autoChoiceCard(pi,kind){
-  const hand=players[pi];if(!hand.length)return null;
-  const sorted=hand.slice().sort((a,b)=>cardStrength(a)-cardStrength(b));
-  if(kind==='pass7'||kind==='kenjo')return sorted[0];
-  const nonJ=sorted.filter(c=>!c.joker);
-  return nonJ.length?nonJ[nonJ.length-1]:sorted[sorted.length-1];
+function autoChoiceCards(pi,kind,count){
+  const pool=(players[pi]||[]).slice();const cards=[];
+  while(cards.length<count&&pool.length){
+    const sorted=pool.slice().sort((a,b)=>cardStrength(a)-cardStrength(b));
+    let card;
+    if(kind==='pass7'||kind==='kenjo')card=sorted[0];
+    else{const nonJ=sorted.filter(c=>!c.joker);card=nonJ.length?nonJ[nonJ.length-1]:sorted[sorted.length-1];}
+    cards.push(card);pool.splice(pool.indexOf(card),1);
+  }
+  return cards;
 }
 function applyChoice(pi,kind,card,q){
   const hand=players[pi];const k=hand.indexOf(card);if(k<0)return false;
@@ -638,18 +641,20 @@ function processPending(){
     if(NET.mode==='guest'){
       pendingChoice=q;turn=q.pi;render();return;
     }
-    const card=autoChoiceCard(q.pi,q.kind);
-    if(card)applyChoice(q.pi,q.kind,card,q);
-    q.count--;
+    const cards=autoChoiceCards(q.pi,q.kind,choiceNeed(q));
+    cards.forEach(card=>applyChoice(q.pi,q.kind,card,q));
+    q.count-=cards.length;
     if(q.count<=0)pendingQueue.shift();
   }
   finishPendingTurn();
 }
-function resolveChoice(pi,card){
+function resolveChoices(pi,cards){
   if(!pendingChoice||pendingChoice.pi!==pi)return false;
   const q=pendingChoice;
-  if(!applyChoice(pi,q.kind,card,q))return false;
-  q.count--;selected=new Set();cursor=0;
+  if(!Array.isArray(cards)||cards.length!==choiceNeed(q)||new Set(cards).size!==cards.length)return false;
+  if(cards.some(card=>!players[pi].includes(card)))return false;
+  cards.forEach(card=>applyChoice(pi,q.kind,card,q));
+  q.count-=cards.length;selected=new Set();cursor=0;
   if(q.count<=0){pendingQueue.shift();pendingChoice=null;}
   processPending();
   return true;
@@ -918,7 +923,7 @@ function tryPlay(){
     selected=new Set();cursor=0;
     if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'choice',ids:cards.map(c=>c.id),id:cards[0].id});
       setTimeout(()=>{if(busy&&pendingChoice&&pendingChoice.pi===mySeat){busy=false;render();}},3000);return;}
-    cards.forEach(card=>resolveChoice(mySeat,card));return;
+    resolveChoices(mySeat,cards);return;
   }
   const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]);
   const p=analyze(cards);
@@ -1851,8 +1856,8 @@ setInterval(()=>{
     const pi=turn;turnDeadline=0;
     lastMsg=T[lang].timeUp(name(pi));
     if(pendingChoice&&pendingChoice.pi===pi){
-      const card=autoChoiceCard(pi,pendingChoice.kind);
-      if(card)resolveChoice(pi,card);else processPending();
+      const cards=autoChoiceCards(pi,pendingChoice.kind,choiceNeed(pendingChoice));
+      if(cards.length)resolveChoices(pi,cards);else processPending();
     }
     else if(field)doPass(pi);
     else{const cards=cpuChoose(pi);if(cards)doPlay(pi,cards);else doPass(pi);}
@@ -1928,7 +1933,7 @@ function netHostAction(seat,d){
     if(ids.length!==choiceNeed(pendingChoice)||new Set(ids).size!==ids.length)return;
     const cards=ids.map(id=>players[seat].find(c=>c.id===id));
     if(cards.some(c=>!c))return;
-    cards.forEach(card=>resolveChoice(seat,card));
+    resolveChoices(seat,cards);
     return;
   }
   if(turn!==seat||pendingChoice)return;
@@ -1951,8 +1956,8 @@ function netGuestGone(pid){
   lastMsg=T[lang].netLeftCpu(name(seat));
   netBroadcastLobby();
   if(NET.started&&!over&&pendingChoice&&pendingChoice.pi===seat){
-    const card=autoChoiceCard(seat,pendingChoice.kind);
-    if(card)resolveChoice(seat,card);else processPending();
+    const cards=autoChoiceCards(seat,pendingChoice.kind,choiceNeed(pendingChoice));
+    if(cards.length)resolveChoices(seat,cards);else processPending();
   }
   else if(NET.started&&!over){armTurnTimer();netBroadcastState();render();maybeCpu();}
   else render();
