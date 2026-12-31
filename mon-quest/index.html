@@ -271,6 +271,15 @@ body.in-battle #hud .hpbar,body.in-battle #hud .mpbar{width:82px}
                                                                      
                                                                   
                                                             
+@media(max-aspect-ratio:1/1){
+  #shop{bottom:12px;padding:10px 12px}
+  #shopTitle{font-size:17px;margin-bottom:3px}
+  #shopMsg{font-size:14.5px;line-height:1.4;min-height:0;margin-bottom:6px}
+  #shopList{gap:7px}
+  #shopList button{padding:7px 10px;font-size:min(15px,4vw)}
+  body[data-shop="fountain"] #stage{height:calc(100dvh - 46px - 240px)}
+  body[data-shop="shop"] #stage{height:calc(100dvh - 46px - 285px)}
+}
 body:not(.in-battle) #hudLuna,body:not(.in-battle) #hudSora{display:none!important}
 </style>
  
@@ -1117,41 +1126,55 @@ function freshFlags(){return{lantern:false,chests:{},starGate:false,visitedStarr
   luna:{joined:false,lv:1,exp:0,hp:22,maxhp:22,mp:10,maxmp:10,mpBonus:0},
   sora:{joined:false,lv:1,exp:0,hp:26,maxhp:26,mp:8,maxmp:8}};}
 let flags=freshFlags();
+function clampInt(v,lo,hi,def){const n=(typeof v==='number'&&isFinite(v))?Math.floor(v):def;return Math.max(lo,Math.min(hi,n));}
+function plainObj(v){return(v&&typeof v==='object'&&!Array.isArray(v))?v:{};}
+function normalizeMate(c,def,stats){
+  const out=Object.assign({},def,plainObj(c));
+  out.joined=out.joined===true;
+  out.lv=clampInt(out.lv,1,99,def.lv);
+  out.exp=Math.min(clampInt(out.exp,0,999999,0),expNext(out.lv)-1);
+  const st=stats(out.lv);
+  out.maxhp=Math.max(st.maxhp,clampInt(out.maxhp,1,9999,def.maxhp));
+  out.maxmp=Math.max(st.maxmp,clampInt(out.maxmp,0,9999,def.maxmp));
+  out.hp=clampInt(out.hp,0,out.maxhp,def.hp);
+  out.mp=clampInt(out.mp,0,out.maxmp,def.mp);
+  return out;
+}
 function normalizeFlags(f){
-  const base=freshFlags();if(!f)return base;
-                                                                                 
-  const lunaDef=Object.assign({},base.luna),soraDef=Object.assign({},base.sora);
+  const base=freshFlags();if(!f||typeof f!=='object'||Array.isArray(f))return base;
   const out=Object.assign(base,f);
-  out.chests=f.chests||{};out.equip=f.equip||{};
-                                                                    
+  out.chests=plainObj(f.chests);out.equip=plainObj(f.equip);
+  for(const k of['lantern','starGate','visitedStarry','starChart','chartReported','guardianDown'])
+    out[k]=out[k]===true;
   if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
-                                                        
-  out.wishes=(typeof out.wishes==='number'&&out.wishes>0)?Math.floor(out.wishes):0;
-  out.luna=Object.assign({},lunaDef,(f.luna&&typeof f.luna==='object')?f.luna:{});
-  for(const k of['lv','exp','hp','maxhp','mp','maxmp'])
-    if(typeof out.luna[k]!=='number'||!isFinite(out.luna[k]))out.luna[k]=lunaDef[k];
-  out.luna.joined=out.luna.joined===true;
-                                                                       
-                                                                       
-                                                                    
-                                                 
-  if(typeof out.luna.mpBonus!=='number'||!(out.luna.mpBonus>=0))
+  out.wishes=clampInt(out.wishes,0,999999,0);
+  out.luna=normalizeMate(f.luna,base.luna,lunaStats);
+  if(typeof out.luna.mpBonus!=='number'||!isFinite(out.luna.mpBonus)||out.luna.mpBonus<0)
     out.luna.mpBonus=(out.chartReported&&out.luna.joined)?4:0;
+  out.luna.mpBonus=clampInt(out.luna.mpBonus,0,99,0);
   if(out.luna.joined){
     const wantMp=lunaStats(out.luna.lv).maxmp+out.luna.mpBonus;
-    if(out.luna.maxmp<wantMp){out.luna.maxmp=wantMp;
-      if(out.luna.mp>out.luna.maxmp)out.luna.mp=out.luna.maxmp;}
+    if(out.luna.maxmp<wantMp)out.luna.maxmp=wantMp;
+    out.luna.mp=Math.min(out.luna.mp,out.luna.maxmp);
   }
-                                                                            
-  out.sora=Object.assign({},soraDef,(f.sora&&typeof f.sora==='object')?f.sora:{});
-  for(const k of['lv','exp','hp','maxhp','mp','maxmp'])
-    if(typeof out.sora[k]!=='number'||!isFinite(out.sora[k]))out.sora[k]=soraDef[k];
-  out.sora.joined=out.sora.joined===true;
+  out.sora=normalizeMate(f.sora,base.sora,soraStats);
   if(['none','active','found','joined'].indexOf(out.soraQuest)<0)out.soraQuest=out.sora.joined?'joined':'none';
-                                                                                      
   out.soraMet=out.soraMet===true||out.soraQuest==='active'||out.soraQuest==='joined';
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
+}
+function normalizeHero(){
+  hero.name=(typeof hero.name==='string')?Array.from(hero.name).slice(0,6).join(''):'';
+  hero.lv=clampInt(hero.lv,1,99,1);
+  hero.exp=Math.min(clampInt(hero.exp,0,999999,0),expNext(hero.lv)-1);
+  hero.maxhp=clampInt(hero.maxhp,1,9999,24);
+  hero.maxmp=clampInt(hero.maxmp,0,9999,6);
+  hero.hp=clampInt(hero.hp,1,hero.maxhp,hero.maxhp);
+  hero.mp=clampInt(hero.mp,0,hero.maxmp,hero.maxmp);
+  hero.atk=clampInt(hero.atk,0,9999,8);
+  hero.def=clampInt(hero.def,0,9999,4);
+  hero.gold=clampInt(hero.gold,0,9999999,0);
+  hero.herbs=clampInt(hero.herbs,0,9999,3);
 }
 function lunaStats(lv){return{maxhp:18+lv*4,maxmp:8+lv*2};}
 function soraStats(lv){return{maxhp:20+lv*5,maxmp:5+lv*2};}
@@ -1343,7 +1366,7 @@ const TOWN=[
 "#............==......#",
 "#.,....FF....==...,.##",
 "#......FF....==......#",
-"##########==##########"
+"######################"
 ];
 const FIELD=[
 "############CC############",
@@ -1498,7 +1521,7 @@ const TS=32;
 const solid=new Set(['#','R','H','D','~','F','S','o','T','*','N','I','P','L','O','A','M','J','k','p','W','B','r']);
 const npcs=[
  {x:11.5,y:6.5,hx:11.5,hy:6.5,tx:11.5,ty:6.5,wait:2,dir:'down',frame:0,c:'#8a6fd6',key:'elder',i:0},
- {x:6.5,y:8.5,hx:6.5,hy:8.5,tx:6.5,ty:8.5,wait:1,dir:'down',frame:0,c:'#ff8fb3',key:'girl',i:0},
+ {x:7.5,y:7.5,hx:7.5,hy:7.5,tx:7.5,ty:7.5,wait:1,dir:'down',frame:0,c:'#ff8fb3',key:'girl',i:0},
  {x:15.5,y:11.5,hx:15.5,hy:11.5,tx:15.5,ty:11.5,wait:3,dir:'down',frame:0,c:'#5ec8e6',key:'boy',i:0}
 ];
 const starryNpcs=[
@@ -1723,8 +1746,10 @@ function interact(){
   }
   else if(t==='C'&&!flags.lantern)showMsg([T[lang].cave]);
   else if(t==='T'){
-    const id=Math.floor(fx)+','+Math.floor(fy);
-    if(flags.chests[id]){showMsg([T[lang].chestEmpty]);return;}
+    const legacy=Math.floor(fx)+','+Math.floor(fy),id=curMap+':'+legacy;
+    const legacyChest={cave:['21,1','3,7'],ruins:['2,2','21,14'],pass:['23,12']};
+    if(flags.chests[id]||((legacyChest[curMap]||[]).includes(legacy)&&flags.chests[legacy])){
+      showMsg([T[lang].chestEmpty]);return;}
     flags.chests[id]=true;se.level();
      
      
@@ -1763,9 +1788,11 @@ function armSwallowReleaseClick(){
  
 function openShop(type){
   shopSel=0;shopOpen=type;armSwallowReleaseClick();se.talk();renderShop();
+  document.body.dataset.shop=type;fitCanvas();
   $('shop').style.display='block';syncControls();
 }
-function closeShop(){shopOpen=null;$('shop').style.display='none';syncControls();}
+function closeShop(){shopOpen=null;$('shop').style.display='none';
+  delete document.body.dataset.shop;fitCanvas();syncControls();}
 function renderShop(msg){
   const t=T[lang],list=$('shopList');list.innerHTML='';
   $('shopTitle').textContent=shopOpen==='inn'?t.innTitle:shopOpen==='fountain'?t.fountainTitle:t.shopTitle;
@@ -1851,7 +1878,7 @@ function renderMenu(msg){
   if(flags.subquest==='active')lines.push(T[lang].questMenuActive);
   else if(flags.subquest==='found')lines.push(T[lang].questMenuFound);
   const eq=[];
-  if(flags.chests['21,1'])eq.push(ja?'✨ひかりのうでわ':'✨ Bracelet of Light');
+  if(flags.chests['cave:21,1']||flags.chests['21,1'])eq.push(ja?'✨ひかりのうでわ':'✨ Bracelet of Light');
   if(flags.equip.brace)eq.push(ja?'💪てつのうでわ':'💪 Iron Bracelet');
   if(flags.equip.cape)eq.push(ja?'🧣まもりのマント':'🧣 Guardian Cape');
   if(flags.equip.starCape)eq.push(ja?'🧣ほしのマント':'🧣 Star Cape');
@@ -1939,6 +1966,7 @@ function startGame(fresh){
   if(fresh){try{localStorage.removeItem('ayumon-save-v1');}catch(e){}saveData=null;}
   else if(saveData&&saveData.hero){
     Object.assign(hero,saveData.hero);
+    normalizeHero();
     flags=normalizeFlags(saveData.flags);
     curMap=MAPS[saveData.map]?saveData.map:'town';
     player.x=saveData.x||10.5;player.y=saveData.y||13.5;
@@ -2178,9 +2206,13 @@ function startBattle(kind,opts){
   setTimeout(()=>{if(battle&&battle.phase==='intro')showMenu();},800);
 }
 function bmsg(s){$('bmsg').textContent=fillName(s);}
+function cmdDisabled(cmd){
+  return(cmd==='spell'&&hero.mp<3)||(cmd==='item'&&(hero.herbs<1||hero.hp>=hero.maxhp));
+}
 function showMenu(){
   if(!battle)return;
-  battle.phase='menu';                                                        
+  battle.phase='menu';
+  if(cmdDisabled(CMDS[battle.sel]))battle.sel=0;
   $('bmenu').style.display='grid';
   bmsg(lang==='ja'?'{name}は どうする？':'What will {name} do?');
   applyLang();paintMenu();
@@ -2188,22 +2220,19 @@ function showMenu(){
 function paintMenu(){
   document.querySelectorAll('#bmenu button').forEach((b,i)=>{
     b.classList.toggle('sel',battle&&i===battle.sel);
-    b.disabled=!battle||battle.phase!=='menu'||
-      (b.dataset.cmd==='spell'&&hero.mp<3)||
-      (b.dataset.cmd==='item'&&(hero.herbs<1||hero.hp>=hero.maxhp));
+    b.disabled=!battle||battle.phase!=='menu'||cmdDisabled(b.dataset.cmd);
   });
 }
 const CMDS=['attack','spell','item','flee'];
 function battleNav(dir){
   if(!battle||battle.phase!=='menu')return;
+  const wide=innerWidth/innerHeight>=7/4;
+  const step=(dir==='down'||dir==='right')?1:-1;
   let s=battle.sel;
-  if(innerWidth/innerHeight>=7/4){
-    if(dir==='down'||dir==='right')s=(s+1)%4;
-    else if(dir==='up'||dir==='left')s=(s+3)%4;
-  }else{
-    if(dir==='left'||dir==='right')s^=1;
-    if(dir==='up'||dir==='down')s^=2;
-  }
+  if(wide)s=(s+step+4)%4;
+  else if(dir==='left'||dir==='right')s^=1;
+  else s^=2;
+  for(let i=0;i<4&&cmdDisabled(CMDS[s]);i++)s=(s+step+4)%4;
   battle.sel=s;se.talk();paintMenu();
 }
 function battleConfirm(){
@@ -2377,7 +2406,7 @@ async function victory(){
     while(C.exp>=expNext(C.lv)){
       C.exp-=expNext(C.lv);C.lv++;
       const st=mate.stats(C.lv);
-      C.maxhp=st.maxhp;C.maxmp=Math.max(C.maxmp,st.maxmp+(C.mpBonus||0));  
+      C.maxhp=Math.max(C.maxhp,st.maxhp);C.maxmp=Math.max(C.maxmp,st.maxmp+(C.mpBonus||0));  
       C.hp=Math.min(C.maxhp,C.hp+8);C.mp=C.maxmp;
       bmsg(mate.level(C.lv));se.level();updateHud();
       burst(mate.x,280,mate.color,24);
@@ -2504,7 +2533,7 @@ function drawTile(t,px,py,tx,ty,layer){
       shard(px+9,15,5,'#7c5cd6');shard(px+17,23,6.5,'#38b6e8');shard(px+24,12,4.5,'#a78bfa');
     }
     if(object&&t==='T'){  
-      const open=!!flags.chests[tx+','+ty];
+      const open=!!(flags.chests[curMap+':'+tx+','+ty]||flags.chests[tx+','+ty]);
       ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(px+16,py+28,13,3.6,0,0,7);ctx.fill();
       ctx.fillStyle='#7a4a24';ctx.fillRect(px+4,py+15,24,13);
       ctx.fillStyle='#96602f';ctx.fillRect(px+4,py+15,24,4);
@@ -2884,7 +2913,7 @@ function drawTile(t,px,py,tx,ty,layer){
     ctx.moveTo(px+14,py+5);ctx.lineTo(px+17,py+18);ctx.lineTo(px+25,py+23);ctx.stroke();
     ctx.fillStyle='#5d8a4a';ctx.beginPath();ctx.ellipse(px+9,py+11,5,2.4,-.5,0,7);ctx.fill();}
   if(object&&t==='T'&&curMap==='pass'){  
-    const open=!!flags.chests[tx+','+ty];
+    const open=!!(flags.chests[curMap+':'+tx+','+ty]||flags.chests[tx+','+ty]);
     ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.ellipse(px+16,py+28,13,3.6,0,0,7);ctx.fill();
     ctx.fillStyle='#7a4a24';ctx.fillRect(px+4,py+15,24,13);
     ctx.fillStyle='#96602f';ctx.fillRect(px+4,py+15,24,4);
