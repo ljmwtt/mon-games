@@ -406,7 +406,7 @@ function pierLocal(x,z){
 }
 function onPier(x,z){
   const l=pierLocal(x,z);
-  return Math.abs(l.x)<=0.95&&l.z<=2.45&&l.z>=-4.95;
+  return Math.abs(l.x)<=1.18&&l.z<=2.45&&l.z>=-4.95;
 }
 const PLAZA={x:0,z:9,r:9};
 const FLAT_RECTS=[[-39,-35,10,7.5],[39,-35,9.5,7],[0,-44,7.5,6.5],[-49,30,7.5,6.5],[49,30,7.5,6.5],[0,-16,9.5,5]];
@@ -1506,9 +1506,10 @@ function buildScene(){
       reed.rotation.z=(rnd()-0.5)*0.22;pond.add(reed);
     }
   }
-  [[-10.6,-2.5,1.15],[10.4,2.8,0.9],[7.5,-4.3,0.7]].forEach(([x,z,s])=>{
+  [[-10.6,-2.5,1.15],[12.4,0.8,0.9],[7.5,-4.3,0.7]].forEach(([x,z,s])=>{
     const rock=mesh(new THREE.DodecahedronGeometry(s,0),mat(0x9aa3a8,0.95),x,s*0.42,z);
     rock.scale.y=0.68;rock.rotation.set(rnd(),rnd()*3,rnd());pond.add(rock);
+    solidCircle(POND.x+x,POND.z+z,s*0.82);
   });
    
   const pier=new THREE.Group();pier.position.set(7.6,0,1.8);pier.rotation.y=0.5;
@@ -1519,7 +1520,12 @@ function buildScene(){
   [[-1.1,1.9],[1.1,1.9],[-1.1,0],[1.1,0],[-1.1,-4.8],[1.1,-4.8]].forEach(([x,z])=>{
     pier.add(mesh(new THREE.CylinderGeometry(0.13,0.15,1.15,8),mat(0x7a4a21,0.95),x,0.1,z));
   });
+  [-1.55,1.55].forEach(x=>{
+    pier.add(mesh(new THREE.CylinderGeometry(0.12,0.14,1.25,8),mat(0x7a4a21,0.95),x,0.62,2.62));
+    pier.add(mesh(new THREE.SphereGeometry(0.2,10,8),mat(0xfff2d8,0.8),x,1.32,2.62));
+  });
   pond.add(pier);
+  solidCircle(-21.82,38.35,0.2);solidCircle(-24.53,39.8,0.2);
    
   for(let i=0;i<16;i++){
     const sp=new THREE.Mesh(new THREE.PlaneGeometry(0.85,0.16),
@@ -1938,6 +1944,7 @@ function rebuildPlayer(){
 function blocked(x,z,pad){
   const r=0.55+(pad||0);
   if(x<-80.4||x>80.4||z<-55.4||z>53.4)return true;
+  if((x/85)*(x/85)+(z/62)*(z/62)>1)return true;
   for(const s of solids){
     if(s.r!=null){if(Math.hypot(x-s.x,z-s.z)<r+s.r)return true;}
     else{
@@ -2916,11 +2923,15 @@ function updateOcclusion(now){
   const cam=camera.position;
    
   const targets=[{x:player.x,y:py+1.5,z:player.z,main:true},
+    {x:player.x,y:py+0.9,z:player.z,main:true},
+    {x:player.x-0.45,y:py+0.9,z:player.z,main:true},
+    {x:player.x+0.45,y:py+0.9,z:player.z,main:true},
     {x:player.x,y:py+0.35,z:player.z,main:true}];
-  [grandpa,umi].forEach(o=>{
+  [grandpa,umi,shiro].forEach(o=>{
     if(o&&Math.hypot(o.position.x-player.x,o.position.z-player.z)<17){
-      targets.push({x:o.position.x,y:1.6,z:o.position.z});
-      targets.push({x:o.position.x,y:0.4,z:o.position.z});
+      targets.push({x:o.position.x,y:o.position.y+1.6,z:o.position.z});
+      targets.push({x:o.position.x,y:o.position.y+0.9,z:o.position.z});
+      targets.push({x:o.position.x,y:o.position.y+0.4,z:o.position.z});
     }
   });
   for(const entry of fadeInst){
