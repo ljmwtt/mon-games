@@ -964,8 +964,10 @@ function ceilFree25(x,w){return courseIdx===8&&x+w>163*TILE&&x<191*TILE;}
 var platforms=[], platT=0, lavaPits=[];
 var boss=null, projectiles=[], shockwaves=[], bossSnowballs=[], iceBalls=[];
 var PREVIEW_MODE=/[?&]preview=1(?:&|$)/.test(location.search);
-var SAVE_KEY=PREVIEW_MODE?'super-mon-world-preview-save-v1':'super-mon-world-save-v1';
+var PREVIEW_BEFORE32=/[?&]preview=before32(?:&|$)/.test(location.search);
+var SAVE_KEY=PREVIEW_BEFORE32?'super-mon-world-preview-before32-save-v1':(PREVIEW_MODE?'super-mon-world-preview-save-v1':'super-mon-world-save-v1');
 if(PREVIEW_MODE){try{localStorage.setItem(SAVE_KEY,JSON.stringify({unlocked:16,cleared:[true,true,true,true,true,true,true,true,true,true,true,true,true,true,true],exits:{4:{a:true,b:true},8:{a:true,b:true},12:{a:true,b:true}},secret:[,,,,,,,,,,,,true],stars:[true,true],big:{},form:'big',reserve:null,courseLayout:2,alleySecretGoal:1,twoGoal25:1}));}catch(_){}}
+if(PREVIEW_BEFORE32){try{localStorage.setItem(SAVE_KEY,JSON.stringify({unlocked:13,cleared:[true,true,true,true,true,true,true,true,true,true,true,true],exits:{4:{a:true,b:true},8:{a:true,b:true}},secret:[],stars:[true,true],big:{},form:'big',reserve:null,courseLayout:2,alleySecretGoal:1,twoGoal25:1}));}catch(_){}}
 var save={unlocked:1,cleared:[],big:{},secret:[],stars:[],form:'small',reserve:null};
 try{
   var rawSave=localStorage.getItem(SAVE_KEY);
