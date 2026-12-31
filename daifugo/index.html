@@ -7,10 +7,14 @@
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Kaku Gothic New","Hiragino Sans",sans-serif;background:radial-gradient(120% 90% at 50% 0%,#2e7d4f 0%,#1d5c38 55%,#123d24 100%);color:#fff;min-height:100dvh;overflow:hidden}
-  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:20}
+  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:60}
+  #band>*{flex:none}
+  :focus-visible{outline:3px solid #4fc3f7;outline-offset:2px}
   #band a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
-  #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em}
-  #band button{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:4px 10px;font-weight:700;cursor:pointer;font-family:inherit}
+  #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+  #band button{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:6px 10px;min-height:32px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+  @media (max-width:480px){#band{gap:5px;padding:0 8px}#band a{font-size:13px}#band button{padding:5px 6px;font-size:12px}#band .gname{display:none}}
+  @media (max-width:380px){#band{gap:4px;padding:0 6px}#band a{font-size:11.5px}#band button{padding:4px 5px;font-size:11.5px;min-height:30px}}
   main{height:100dvh;padding:50px 10px 8px;display:flex;flex-direction:column;max-width:860px;margin:0 auto}
   #opps{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
   .opp{background:rgba(0,0,0,.28);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 8px;text-align:center;min-height:74px}
@@ -24,12 +28,14 @@
   .back:first-child{margin-left:0}
   .rank{color:#ffd75e;font-weight:900}
   #mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
-  #msg{font-weight:900;font-size:17px;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.5);min-height:24px;padding:2px 14px;background:rgba(0,0,0,.32);border-radius:999px;max-width:96%}
-  #badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:0}
+  #msg{font-weight:900;font-size:17px;line-height:1.3;overflow-wrap:anywhere;text-align:center;text-shadow:0 2px 4px rgba(0,0,0,.5);min-height:24px;padding:2px 14px;background:rgba(0,0,0,.32);border-radius:999px;max-width:96%}
+  #badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:0;flex:none;max-width:100%}
+  #msg,#field{flex:none}
   #seriesBadge{background:rgba(0,0,0,.38);color:#ffd75e;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px}
-  #rev,#bind,#dirBadge{display:none;background:#e5382b;color:#fff;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px;box-shadow:0 3px 0 #8e1f16}
+  #rev,#bind,#dirBadge,#jbackBadge{display:none;background:#e5382b;color:#fff;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px;box-shadow:0 3px 0 #8e1f16}
   #bind{background:#6a1b9a;box-shadow:0 3px 0 #38006b}
   #dirBadge{background:#1565c0;box-shadow:0 3px 0 #003c8f}
+  #jbackBadge{background:#ef6c00;box-shadow:0 3px 0 #9e4200}
   #field{display:flex;justify-content:center;align-items:center;min-height:114px;position:relative;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:6px 18px;min-width:min(320px,86vw)}
   #field .empty{opacity:.75;font-weight:700;border:2px dashed rgba(255,255,255,.4);border-radius:12px;padding:18px 26px}
   .card{width:58px;height:82px;background:#fff;border-radius:8px;border:1.5px solid #bbb;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;flex:none;color:#222;user-select:none;overflow:hidden}
@@ -47,27 +53,31 @@
   #hand{display:flex;justify-content:center;align-items:flex-end;min-height:96px;padding:0 2px}
   #hand .card{margin-left:var(--hand-overlap,-26px);cursor:pointer;transition:transform .1s}
   #hand .card:first-child{margin-left:0}
-  #hand .card.playable{transform:translateY(-6px);outline:3px solid #69f0ae;box-shadow:0 0 10px rgba(105,240,174,.85)}
-  #hand .card.dim{filter:brightness(.68) saturate(.65)}
-  #hand .card.sel{transform:translateY(-16px);outline:3px solid #ffd75e;filter:none}
-  #hand .card.cursor{outline:3px solid #4fc3f7}
+  #hand .card.playable{transform:translateY(-6px);outline:3px solid #69f0ae;box-shadow:0 0 0 2px #123d24,0 0 10px rgba(105,240,174,.85)}
+  #hand.twoRow{flex-wrap:wrap;align-content:flex-end}
+  #hand .card.rowStart{margin-left:0}
+  #hand .card.leadCombo{outline:2px dashed rgba(255,215,94,.95);outline-offset:-2px}
+  #hand .card.dim{filter:brightness(.78) saturate(.75)}
+  #hand .card.foulHint{transform:translateY(-6px);outline:3px solid #e5382b;box-shadow:0 0 0 2px #fff,0 0 10px rgba(229,56,43,.8)}
+  #hand .card.sel{transform:translateY(-16px);outline:3px solid #ffd75e;filter:none;z-index:3}
+  #hand .card.cursor{outline:3px solid #4fc3f7;z-index:2}
   #hand .card.sel.cursor{outline:3px solid #ffd75e;box-shadow:0 0 0 5px rgba(79,195,247,.7)}
   #btns{display:flex;justify-content:center;gap:10px;padding:8px 0 2px;flex-wrap:wrap}
   button.act{font-family:inherit;font-weight:900;font-size:16px;border:none;border-radius:999px;padding:13px 26px;cursor:pointer;background:#fff;color:#1d5c38;box-shadow:0 4px 0 rgba(0,0,0,.35)}
   button.act.main{background:#ffd75e;color:#5d4300}
-  button.act:disabled{opacity:.45;cursor:default}
+  button.act:disabled{opacity:.55;cursor:default}
   button.act:active:not(:disabled){transform:translateY(3px);box-shadow:none}
   #stats{text-align:center;font-size:13px;opacity:.9;font-weight:700;padding-bottom:2px}
-  #rules{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
-  #rules .box{background:#fff;color:#263238;border-radius:18px;padding:18px 20px;width:min(94vw,440px);max-height:86dvh;overflow:auto;line-height:1.65;font-size:14.5px}
+  #rules{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:56px 16px 16px}
+  #rules .box{background:#fff;color:#263238;border-radius:18px;padding:18px 20px;width:min(94vw,440px);max-height:calc(100dvh - 76px);overflow:auto;line-height:1.65;font-size:14.5px}
   #rules h2{margin:0 0 8px;font-size:19px}
   #rules ul{margin:0 0 12px;padding-left:20px}
-  #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:16px}
-  #result .box{background:#fff;color:#263238;border-radius:20px;padding:22px;width:min(94vw,380px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:56px 12px 12px}
+  #result .box{background:#fff;color:#263238;border-radius:20px;padding:22px;width:min(94vw,380px);max-height:calc(100dvh - 72px);overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
   #result h2{margin:0 0 10px;font-size:24px}
   #result .row{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px;align-items:center;font-weight:800;padding:5px 10px;border-bottom:1px solid #eee;text-align:left}
   #result .row .rk{white-space:nowrap}
-  #result .row .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #result .row .nm2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
   #result .row.me{color:#c2541a}
   #result .pts{color:#1d5c38;white-space:nowrap}
   #result .total{white-space:nowrap}
@@ -77,7 +87,8 @@
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
   #field .fieldPlay.latest .card{animation:pop .28s ease}
   @keyframes pop{from{transform:translateY(26px) scale(.8);opacity:0}to{transform:none;opacity:1}}
-  #banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.7);background:#e5382b;color:#fff;font-weight:900;font-size:30px;padding:10px 34px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:40;opacity:0;pointer-events:none;white-space:nowrap}
+  #banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.7);background:#e5382b;color:#fff;font-weight:900;font-size:30px;padding:10px 34px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:25;opacity:0;pointer-events:none;max-width:94vw;text-align:center;line-height:1.3}
+  #banner.multi{font-size:20px;padding:8px 22px;border-radius:24px;word-break:keep-all;overflow-wrap:break-word}
   #banner.show{animation:bannerIn 1.5s ease forwards}
   @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
   #timerWrap{display:none;align-items:center;gap:10px;width:min(520px,94vw);margin:6px auto 2px;padding:5px 14px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);border-radius:999px}
@@ -88,13 +99,15 @@
   #timerWrap.low #timerLabel{color:#ff8a80}
   #timerBar.low{background:#e5382b}
   #stamps{display:flex;justify-content:center;gap:6px;padding:2px 0 0;flex-wrap:wrap}
-  #stamps button{font-family:inherit;font-weight:800;font-size:13px;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:5px 12px;cursor:pointer}
-  #stamps button:disabled{opacity:.4}
-  .bubble{position:absolute;left:50%;top:-14px;transform:translateX(-50%);background:#fff;color:#263238;font-weight:900;font-size:14px;border-radius:999px;padding:4px 14px;box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:5;white-space:nowrap;animation:bub 2.4s ease forwards;pointer-events:none}
+  #stamps button{font-family:inherit;font-weight:800;font-size:13px;line-height:1.25;border:2px solid rgba(255,255,255,.55);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:7px 12px;cursor:pointer}
+  #stamps button:disabled{opacity:.5;cursor:default}
+  #bubbleLayer{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+  .bubble{position:absolute;left:50%;top:0;transform:translateX(-50%);background:#fff;color:#263238;font-weight:900;font-size:14px;border-radius:999px;padding:4px 14px;box-shadow:0 4px 12px rgba(0,0,0,.35);z-index:5;white-space:nowrap;animation:bub 2.4s ease forwards;pointer-events:none}
   @keyframes bub{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
   #myBubble{position:relative;height:0}
-  #lobby{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;align-items:center;justify-content:center;padding:16px}
-  #lobby .box{background:#fff;color:#263238;border-radius:20px;padding:14px 16px;width:min(94vw,420px);max-height:92dvh;overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
+  #lobby{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;align-items:center;justify-content:center;padding:54px 12px 12px}
+  #lobbyHint{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:5px 16px;pointer-events:none;z-index:2;white-space:nowrap}
+  #lobby .box{background:#fff;color:#263238;border-radius:20px;padding:14px 16px;width:min(94vw,420px);max-height:calc(100dvh - 70px);overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
   #lobby h2{margin:0;font-size:21px}
   #lobby .sub{font-weight:700;opacity:.75;margin-bottom:8px;font-size:13.5px}
   #lobby .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0}
@@ -111,12 +124,12 @@
   #ruleBox .note{font-size:12px;font-weight:700;opacity:.75;margin-top:4px}
   #countRow{display:flex;gap:5px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:6px;font-weight:900}
   #ruleGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-  .ruleBtn,.countBtn{font-family:inherit;font-weight:900;font-size:13.5px;border:2px solid #b9d6c2;background:#fff;color:#607d6b;border-radius:999px;padding:6px 5px;cursor:pointer}
+  .ruleBtn,.countBtn{font-family:inherit;font-weight:900;font-size:13.5px;border:2px solid #b9d6c2;background:#fff;color:#43584a;border-radius:999px;padding:6px 5px;cursor:pointer}
   .ruleBtn.on,.countBtn.on{background:#2e7d4f;border-color:#2e7d4f;color:#fff}
   .ruleBtn:disabled,.countBtn:disabled{opacity:.55;cursor:default}
   .countBtn{min-width:44px}
   #targetLbl{white-space:nowrap}
-  #targetRange{width:min(120px,30vw);accent-color:#2e7d4f;cursor:pointer;margin:0}
+  #targetRange{width:min(120px,30vw);height:34px;accent-color:#2e7d4f;cursor:pointer;margin:0}
   #targetRange:disabled{cursor:default;opacity:.55}
   .targetEnd{font-size:12px;opacity:.65}
   @media (max-width:480px){
@@ -132,7 +145,35 @@
     #btns{gap:6px;padding:6px 0 2px;flex-wrap:nowrap}
     button.act{font-size:14.5px;padding:11px 13px;white-space:nowrap}
     #stamps{gap:4px}
-    #stamps button{font-size:12px;padding:5px 8px}
+    #stamps button{font-size:12px;padding:6px 8px}
+    .opp .nm{font-size:13px;gap:3px}.opp .pts{font-size:12px}
+    #seriesBadge,#rev,#bind,#dirBadge,#jbackBadge{font-size:12px;padding:2px 9px}
+    #field{min-height:86px}
+    #result .box{padding:16px 14px}
+    #result .row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rk nm" "pts total";gap:1px 8px;font-size:13.5px;padding:4px 8px}
+    #result .row .rk{grid-area:rk;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #result .row .nm2{grid-area:nm;text-align:right}
+    #result .row .pts{grid-area:pts}
+    #result .row .total{grid-area:total;text-align:right}
+    #ruleGrid{grid-template-columns:1fr 1fr 1fr}
+    .ruleBtn,.countBtn{font-size:12px;padding:5px 2px;white-space:nowrap;overflow:hidden;min-width:0}
+    #lobby .box{padding:10px 12px}
+    #lobby h2{font-size:19px}#lobby .sub{font-size:12.5px;margin-bottom:4px}
+    #ruleBox{padding:6px;margin-bottom:6px}
+    #lobby button.act{padding:9px 18px;font-size:15px}
+    #netCodeInput{padding:7px;font-size:17px}
+    #lobby .row{margin:4px 0}
+    #members .m{padding:3px 10px}
+    #targetRange{width:88px}#targetLbl{font-size:13.5px}
+  }
+  @media (orientation:portrait) and (max-height:660px){
+    .opp{min-height:50px}.backs{display:none}
+    #hand{min-height:78px}#handWrap{padding-top:12px}
+    #msg{font-size:14px;min-height:21px}
+    #btns{padding:4px 0 0}button.act{padding:9px 12px}
+    #stamps button{padding:4px 7px;font-size:11.5px}
+    #stats{font-size:12px;padding:0}
+    #timerWrap{margin:3px auto 0;padding:3px 12px}
   }
   @media (orientation:landscape) and (max-height:520px){
     #band{height:36px;padding:0 12px;gap:8px}
@@ -149,8 +190,8 @@
     #timerLabel{font-size:15px;min-width:70px}
     #timerTrack{height:12px}
     #mid{grid-column:2;grid-row:1;gap:6px;min-width:0;padding-top:30px;justify-content:space-evenly}
-    #badges{gap:5px;flex-wrap:nowrap}
-    #rev,#bind,#dirBadge,#seriesBadge{font-size:13px;padding:2px 12px;white-space:nowrap}
+    #badges{gap:5px;flex-wrap:wrap}
+    #rev,#bind,#dirBadge,#jbackBadge,#seriesBadge{font-size:13px;padding:2px 12px;white-space:nowrap;flex:none}
     .card{width:60px;height:84px;border-radius:9px}
     .card .tl{top:4px;left:5px;font-size:17px}
     .card .tl .cs{font-size:19px}
@@ -162,14 +203,25 @@
     #hand{min-height:86px}
     #hand .card.playable{transform:translateY(-6px)}
     #hand .card.sel{transform:translateY(-13px)}
-    #btns{position:absolute;right:8px;top:44px;width:128px;display:flex;flex-direction:column;gap:8px;padding:0;flex-wrap:nowrap}
-    button.act{width:100%;font-size:17px;padding:10px 8px;white-space:nowrap}
-    #stamps{position:absolute;right:8px;bottom:4px;width:128px;display:flex;flex-direction:column;gap:5px;padding:0;flex-wrap:nowrap}
-    #stamps button{width:100%;font-size:13px;padding:3px 6px;white-space:nowrap}
+    #btns{position:absolute;right:8px;top:42px;width:128px;display:flex;flex-direction:column;gap:6px;padding:0;flex-wrap:nowrap}
+    #btns button.act{width:100%;font-size:16px;line-height:1.2;padding:8px 6px;white-space:nowrap}
+    #stamps{position:absolute;right:8px;bottom:4px;width:128px;display:flex;flex-direction:column;gap:4px;padding:0;flex-wrap:nowrap}
+    #stamps button{width:100%;font-size:12.5px;line-height:1.2;padding:3px 6px;white-space:nowrap}
     #myBubble{position:absolute;right:144px;bottom:92px;width:0}
-    #stats{display:none}
-    #lobby{padding:8px}
-    #lobby .box{width:min(96vw,780px);max-height:96dvh;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-areas:"title title" "sub sub" "rules actions" "rules status";column-gap:14px;align-items:start}
+    #opps{padding-bottom:24px}
+    #stats{position:absolute;left:8px;bottom:2px;width:158px;text-align:center;font-size:11.5px;padding:1px 4px;background:rgba(0,0,0,.35);border-radius:999px;z-index:2}
+    #lobby,#result,#rules{padding-top:44px}
+    #lobby .box{max-height:calc(100dvh - 52px)}
+    #result .box{width:min(94vw,540px);max-height:calc(100dvh - 52px);padding:10px 16px}
+    #result h2{font-size:19px;margin:0 0 4px}
+    #seriesWinner{font-size:15px;margin:0 0 4px}
+    #rematchInfo{min-height:0!important;font-size:13px}
+    #result .row{padding:2px 8px;font-size:14px}
+    #result .btns{margin-top:8px;gap:8px}
+    #result button.act{width:auto;font-size:15px;line-height:1.2;padding:8px 18px;white-space:nowrap}
+    #rules .box{max-height:calc(100dvh - 52px)}
+    #lobby{padding:44px 8px 8px}
+    #lobby .box{width:min(96vw,780px);max-height:calc(100dvh - 52px);padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) 210px;grid-template-areas:"title title" "sub sub" "rules actions" "rules status";column-gap:14px;align-items:start}
     #lobbyTitle{grid-area:title}#lobbySub{grid-area:sub;margin-bottom:6px}
     #ruleBox{grid-area:rules;margin:0}
     #netIdle,#netRoom{grid-area:actions}
@@ -186,6 +238,7 @@
     #netCodeInput{width:150px}
   }
   @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+    main.bigHand .card{width:46px;height:64px}
     main{grid-template-columns:132px minmax(0,1fr) 108px}
     #timerWrap{left:148px;right:124px}
     .opp .nm{font-size:13.5px}
@@ -197,8 +250,9 @@
     #msg{font-size:14.5px}
     #hand{min-height:72px}
     #btns,#stamps{width:108px}
-    button.act{font-size:15.5px;padding:11px 6px}
-    #stamps button{font-size:12px;padding:4px 4px}
+    #btns button.act{font-size:15px;padding:7px 5px}
+    #stamps button{font-size:11.5px;padding:2px 4px}
+    #stats{width:132px}
     #myBubble{right:124px}
   }
   @media (orientation:landscape) and (max-height:360px){
@@ -212,31 +266,52 @@
     #msg{font-size:15px;min-height:23px;padding:2px 12px}
     #handWrap{padding-top:12px}
     #hand{min-height:86px}
-    #btns{top:42px;gap:4px}
-    button.act{padding:6px 8px}
+    #btns{top:40px;gap:4px}
+    #btns button.act{padding:6px 6px}
     #stamps{gap:3px}
-    #stamps button{padding:2px 6px}
+    #stamps button{padding:2px 5px}
+    #result .row{padding:1px 8px;font-size:13px}
+    #result button.act{padding:6px 14px;font-size:14px}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    main.bigHand #mid{padding-top:24px;gap:4px}
+    main.bigHand #field{min-height:88px}
+    main.bigHand #msg{font-size:14px;min-height:23px}
+    main.bigHand .card{width:54px;height:76px}
+    main.bigHand #handWrap{padding-top:6px}
+  }
+  @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+    main.bigHand .card{width:46px;height:64px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #hand .card{transition:none}
+    #field .fieldPlay.latest .card{animation:none}
+    #banner.show{animation:none;opacity:1;transform:translate(-50%,-50%)}
+    .bubble{animation:none}
+    #timerBar{transition:none}
+    button.act:active:not(:disabled){transform:none}
   }
 </style>
 </head>
 <body>
 <div id="band">
   <a id="back" href="https://ljmwtt.github.io/mon-games/?lang=ja">‹ もんげーむず</a>
-  <button id="langBtn" type="button">EN</button>
-  <button id="soundBtn" type="button" aria-label="sound">🔊</button>
-  <button id="rulesBtn" type="button">ルール</button>
+  <button id="langBtn" type="button" aria-label="Switch language">EN</button>
+  <button id="soundBtn" type="button" aria-label="sound" aria-pressed="true">🔊</button>
+  <button id="rulesBtn" type="button" aria-haspopup="dialog">ルール</button>
+  <button id="netLeaveGameBtn" type="button" style="display:none"></button>
   <span class="gname" id="gname">大富豪</span>
 </div>
 <main>
   <div id="opps"></div>
-  <div id="timerWrap"><span id="timerLabel"></span><div id="timerTrack"><div id="timerBar"></div></div></div>
+  <div id="timerWrap" aria-live="off"><span id="timerLabel"></span><div id="timerTrack"><div id="timerBar"></div></div></div>
   <div id="mid">
-    <div id="badges"><div id="seriesBadge"></div><div id="rev"></div><div id="bind"></div><div id="dirBadge"></div></div>
-    <div id="field"></div>
-    <div id="msg"></div>
+    <div id="badges"><div id="seriesBadge"></div><div id="rev"></div><div id="jbackBadge"></div><div id="bind"></div><div id="dirBadge"></div></div>
+    <div id="field" role="group"></div>
+    <div id="msg" aria-live="polite"></div>
   </div>
   <div id="handWrap">
-    <div id="hand"></div>
+    <div id="hand" role="group"></div>
     <div id="btns">
       <button class="act main" id="playBtn" type="button">出す</button>
       <button class="act" id="passBtn" type="button">パス</button>
@@ -247,8 +322,8 @@
     <div id="stats"></div>
   </div>
 </main>
-<div id="banner"></div>
-<div id="lobby"><div class="box">
+<div id="banner" aria-hidden="true"></div><div id="bubbleLayer" aria-hidden="true"></div>
+<div id="lobby" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle"><div class="box" id="lobbyBox">
   <h2 id="lobbyTitle"></h2>
   <div class="sub" id="lobbySub"></div>
   <div id="ruleBox">
@@ -273,35 +348,41 @@
     <button class="act" id="netLeaveBtn" type="button"></button></div>
   </div>
   <div id="netStatus"></div>
-</div></div>
-<div id="rules"><div class="box">
+</div><div id="lobbyHint"></div></div>
+<div id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="box">
   <h2 id="rulesTitle"></h2>
   <ul id="rulesList"></ul>
   <div style="text-align:center"><button class="act main" id="rulesClose" type="button"></button></div>
 </div></div>
-<div id="result"><div class="box">
+<div id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="box">
   <h2 id="resultTitle"></h2>
   <div id="seriesWinner"></div>
+  <div id="rematchInfo" style="font-weight:800;color:#1d5c38;min-height:20px"></div>
   <div id="resultRows"></div>
   <div class="btns">
     <button class="act main" id="againBtn" type="button"></button>
     <button class="act" id="shareBtn" type="button"></button>
+    <button class="act" id="netLobbyResultBtn" type="button" style="display:none"></button>
+    <button class="act" id="netLeaveResultBtn" type="button" style="display:none"></button>
   </div>
 </div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+function safeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function safeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+let lang=new URLSearchParams(location.search).get('lang')||safeGet('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',copied:'コピーした！',shared:'シェアした！',shareFail:'コピーできなかった',foulWarn:'反則上がりになる',leadCombo:'組・階段で出せる',turnNow:'いまの番',handLbl:n=>'あなたの手札 '+n+' 枚',fieldLbl:'場',jbackBanner:'Jバック！',scrollHint:'↓ スクロールできるよ',suitNames:['スペード','ハート','ダイヤ','クラブ'],jokerName:'ジョーカー',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',revBadge:'革命中',jbackBadge:'Jバック中',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
   ranks:['大富豪','富豪','貧民','大貧民'],result:'結果',stats:(w,g)=>'大富豪 '+w+' 回 / '+g+' ゲーム',
   shareText:r=>'大富豪で「'+r+'」だった！🃏 https://ljmwtt.github.io/mon-games/daifugo/',
   online:'通信対戦（残りはCPU）',solo:'1人で遊ぶ',netCreate:'部屋を作る',netJoin:'部屋に入る',netCode:'合言葉',netCopy:'コピー',netCopied:'コピーしたよ',
-  netLeave:'部屋を出る',netStartAll:'このメンバーで始める',netGuestWait:'ホストの開始を待ってるよ',netShare:'合言葉を友だちに教えてね',
+  netLeave:'部屋を出る',netLobby:'ロビーに戻る',netStartAll:'このメンバーで始める',netGuestWait:'ホストの開始を待ってるよ',netShare:'合言葉を友だちに教えてね',
+  netReissued:'合言葉が重なったので作り直したよ。新しい合言葉を教えてね。',netTakenLate:'一部の通信で合言葉が重なったよ。入っている人はそのまま遊べるよ。',
   netMembers:n=>'いま '+n+' 人',netCreating:'部屋を作ってるよ…',netConnecting:'部屋に入ってるよ…',netReconnecting:'つなぎ直してるよ…',
   netErrConn:'通信対戦に接続できなかったよ。1人用はそのまま遊べるよ。',netErrCode:'その合言葉の部屋が見つからなかったよ。',
   netErrFormat:'合言葉は6文字だよ。',netErrFull:'その部屋は満員だよ。',netErrRace:'その部屋はもう対戦中だよ。',
@@ -310,8 +391,8 @@ const T={
   stamps:['いいね！','すごい！','えっ！','つらい…','あつい！','がんばれ！'],
   ruleBox:'ルール',playersLbl:'人数',roundsLbl:'',targetLbl:n=>n+'点先取で勝ち',shibariLbl:'縛り発動',times:n=>n+'回',people:n=>n+'人',on:'あり',off:'なし',ruleNote:'ホストが選ぶ。ゲストは見るだけ。',
   ruleNames:{cut8:'8切り',revolution:'革命',stairs:'階段',spade3:'スペ3返し',foul:'反則上がり',pass7:'7渡し',discard10:'10捨て',jback:'Jバック',shibari:'縛り',miyako:'都落ち',kenjo:'献上',skip5:'5スキップ',reverse9:'9リバース'},
-  give:'渡す',discard:'捨てる',givePrompt:n=>'渡すカードを選んでね（あと'+n+'枚）',discardPrompt:n=>'捨てるカードを選んでね（あと'+n+'枚）',kenjoReturn:'返す',kenjoPrompt:n=>'献上の返しを選んでね（あと'+n+'枚）',kenjoReturned:(n,m)=>n+' が '+m+' に返した',
-  gave:(n,m)=>n+' が '+m+' にカードを渡した',discarded:n=>n+' がカードを捨てた',
+  give:'渡す',discard:'捨てる',givePrompt:n=>'渡すカードを選んでね（あと'+n+'枚）',discardPrompt:n=>'捨てるカードを選んでね（あと'+n+'枚）',kenjoReturn:'返す',kenjoPrompt:n=>'献上の返しを選んでね（あと'+n+'枚）',kenjoReturned:(n,m,c)=>n+' が '+m+' に'+(c>1?c+'枚':'')+'返した',
+  gave:(n,m,c)=>n+' が '+m+' にカードを'+(c>1?c+'枚':'')+'渡した',discarded:(n,c)=>n+' がカードを'+(c>1?c+'枚':'')+'捨てた',
   jbackMsg:'Jバック！ この場だけ強さが逆転',bindMsg:s=>'縛り！ '+s+' だけ出せる',bound:s=>'縛り '+s,
   skipMsg:n=>n+' はスキップ',reverseMsg:'9リバース！ 順番が逆に',dirRev:'逆回り',
   kenjoMsg:'献上が終わったよ',miyakoMsg:n=>n+' は都落ちで大貧民…',
@@ -334,27 +415,30 @@ const T={
    '前の大富豪が1位になれないと大貧民になる（都落ち）。',
    '2戦目から、大貧民は一番強い2枚を大富豪へ自動で献上し、大富豪が返す2枚を選ぶ。4人以上では貧民も一番強い1枚を富豪へ献上し、富豪が返す1枚を選ぶ。時間切れのときは一番弱いカードを返す。',
    'ポイントはマイナスなし。上がった人は、その時点でまだ上がっていない全員に残っているカードの合計点をもらう。1位は下の全員分、2位はその下の全員分、最後の人は0点。カードの点は3〜10が数字通り、J11・Q12・K13・A15・2は20・ジョーカー30。ロビーで選んだ点数（100〜2000点、100点きざみ）に先に届いた人が総合優勝。',
-   '最初はダイヤの3を持っている人から。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',
-  you:'You',cpu:n=>'CPU'+n,cards:n=>n+' cards left',fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
+   '最初はダイヤの3を持っている人から。',
+   'キーボード：←→でカーソル、スペースで選択、Enterで出す、Pでパス、Cで選択解除、Escでダイアログを閉じる。ロビー・結果でも矢印キーで移動できる。',
+   '場が空きのとき、組・階段で出せるカードは黄色い破線で示す。手札が多いときは2列になる。コントローラ：十字キー／スティックで移動、A選択、X出す、Bパス、Y選択解除。ロビー・結果・ルールでも十字キーとAで操作できる。']},
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',copied:'Copied!',shared:'Shared!',shareFail:'Copy failed',foulWarn:'foul finish',leadCombo:'can lead as a set or stairs',turnNow:'taking a turn',handLbl:n=>'Your hand, '+n+(n===1?' card':' cards'),fieldLbl:'Field',jbackBanner:'J-back!',scrollHint:'↓ Scroll for more',suitNames:['spades','hearts','diamonds','clubs'],jokerName:'Joker',
+  you:'You',cpu:n=>'CPU'+n,cards:n=>n+(n===1?' card left':' cards left'),fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',revBadge:'Revolution',jbackBadge:'J-back',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
-  ranks:['Daifugo','Fugo','Hinmin','Daihinmin'],result:'Result',stats:(w,g)=>'Daifugo '+w+' / '+g+' games',
+  ranks:['Daifugo','Fugo','Hinmin','Daihinmin'],result:'Result',stats:(w,g)=>'Daifugo '+w+' / '+g+(g===1?' game':' games'),
   shareText:r=>'I finished as '+r+' in DAIFUGO! 🃏 https://ljmwtt.github.io/mon-games/daifugo/',
   online:'Online (rest CPU)',solo:'Play solo',netCreate:'Create room',netJoin:'Join room',netCode:'Room code',netCopy:'Copy',netCopied:'Copied!',
-  netLeave:'Leave room',netStartAll:'Start with these members',netGuestWait:'Waiting for the host to start',netShare:'Tell your friends the room code',
+  netLeave:'Leave room',netLobby:'Back to lobby',netStartAll:'Start with these members',netGuestWait:'Waiting for the host to start',netShare:'Tell your friends the room code',
+  netReissued:'That code was taken, so a new one was made. Share the new code.',netTakenLate:'That code clashed on one connection. Players already in can keep playing.',
   netMembers:n=>n+' in the room',netCreating:'Creating room…',netConnecting:'Joining room…',netReconnecting:'Reconnecting…',
   netErrConn:"Couldn't connect. Solo still works.",netErrCode:'No room with that code.',
   netErrFormat:'The code is 6 characters.',netErrFull:'That room is full.',netErrRace:'That game already started.',
   netHostLeft:'The host left the room.',netLeftCpu:n=>n+' left. A CPU takes over.',player:n=>'Player '+n,host:'Host',cpuFill:'CPU',
-  timeUp:n=>n+' ran out of time',timer:n=>n+'s left',rematchWait:'Waiting for the host',rematchReq:n=>n+' want a rematch',
+  timeUp:n=>n+' ran out of time',timer:n=>n+'s left',rematchWait:'Waiting for the host',rematchReq:n=>n+(n===1?' wants a rematch':' want a rematch'),
   stamps:['Nice!','Wow!','What?!','Ouch…','Hot!','Go go!'],
   ruleBox:'Rules',playersLbl:'Players',roundsLbl:'',targetLbl:n=>'First to '+n+' wins',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n, on:'ON',off:'OFF',ruleNote:'The host picks. Guests can view.',
   ruleNames:{cut8:'8-cut',revolution:'Revolution',stairs:'Stairs',spade3:'Spade 3',foul:'Foul finish',pass7:'7-pass',discard10:'10-discard',jback:'J-back',shibari:'Suit bind',miyako:'Capital fall',kenjo:'Tribute',skip5:'5-skip',reverse9:'9-reverse'},
-  give:'Give',discard:'Discard',givePrompt:n=>'Pick cards to give ('+n+' left)',discardPrompt:n=>'Pick cards to discard ('+n+' left)',kenjoReturn:'Return',kenjoPrompt:n=>'Pick tribute to return ('+n+' left)',kenjoReturned:(n,m)=>n+' returned a card to '+m,
-  gave:(n,m)=>n+' gave a card to '+m,discarded:n=>n+' discarded a card',
+  give:'Give',discard:'Discard',givePrompt:n=>'Pick cards to give ('+n+' left)',discardPrompt:n=>'Pick cards to discard ('+n+' left)',kenjoReturn:'Return',kenjoPrompt:n=>'Pick tribute to return ('+n+' left)',kenjoReturned:(n,m,c)=>n+' returned '+(c>1?c+' cards':'a card')+' to '+m,
+  gave:(n,m,c)=>n+' gave '+(c>1?c+' cards':'a card')+' to '+m,discarded:(n,c)=>n+' discarded '+(c>1?c+' cards':'a card'),
   jbackMsg:'J-back! Strength flips for this field',bindMsg:s=>'Bound! Only '+s, bound:s=>'Bound '+s,
-  skipMsg:n=>n+' is skipped',reverseMsg:'9-reverse! Order flipped',dirRev:'Reversed',
+  skipMsg:(n,c)=>n+(c>1?' are skipped':' is skipped'),reverseMsg:'9-reverse! Order flipped',dirRev:'Reversed',
   kenjoMsg:'Tribute done',miyakoMsg:n=>n+' fell to Daihinmin…',
   points:n=>n+' pts',plusPoints:n=>'+'+n+' pts',totalPoints:n=>'Total '+n+' pts',seriesNow:(r,pts,target)=>'Game '+r+' · You '+pts+' / '+target+' pts',
   resultRound:r=>'Result (game '+r+')',seriesChampion:(names,pts)=>'Series winner: '+names+' ('+pts+' pts)',
@@ -375,25 +459,48 @@ const T={
    'If the previous Daifugo does not finish first, they fall to Daihinmin.',
    'From game 2, Daihinmin auto-gives their 2 strongest cards to Daifugo, who picks 2 cards to return. With 4+ players, Hinmin also gives their strongest card to Fugo, who picks 1 to return. On timeout the weakest cards are returned.',
    'Points are never negative. When you finish, you score the total value of every card still held by players who have not finished yet: 1st scores from everyone below, 2nd from everyone below them, and last scores 0. Card values: 3–10 face value, J11, Q12, K13, A15, 2 is 20, joker 30. First to the target chosen in the lobby (100–2000 pts, in steps of 100) wins the series.',
-   'The holder of the 3 of diamonds starts.']}
+   'The holder of the 3 of diamonds starts.',
+   'Keyboard: arrows move the cursor, Space selects, Enter plays, P passes, C clears the selection, Esc closes dialogs. Arrows also navigate the lobby and result screens.',
+   'When the field is empty, cards that can lead as a set or stairs get a dashed yellow outline. A big hand wraps into two rows. Controller: D-pad/stick moves, A selects, X plays, B passes, Y clears; D-pad + A also work in the lobby, result, and rules.']}
 };
 const SUITS=['♠','♥','♦','♣'];
 const RANKS=['3','4','5','6','7','8','9','10','J','Q','K','A','2'];
 function rankVal(r){return RANKS.indexOf(r);}
-let soundOn=localStorage.getItem('daifugo-sound')!=='off';
-let audioCtx=null;
-function beep(f,d,type,v){
-  if(!soundOn)return;
+let soundOn=safeGet('daifugo-sound')!=='off';
+let audioCtx=null,audioUnlocked=false;
+// No AudioContext (and no sound) before a user gesture: creating one
+// early leaves it suspended and can swallow the first real sounds.
+function unlockAudio(){
+  audioUnlocked=true;
+  try{if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();}catch(e){}
+}
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('pointerdown',unlockAudio,true);
+  document.addEventListener('keydown',unlockAudio,true);
+}
+function beep(f,d,type,v,delay){
+  if(!soundOn||!audioUnlocked)return;
   try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  const t0=audioCtx.currentTime+(delay||0);
   const o=audioCtx.createOscillator(),g=audioCtx.createGain();
-  o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(v||.12,audioCtx.currentTime);
-  g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+(d||.12));
-  o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||.12));}catch(e){}
+  o.type=type||'sine';o.frequency.value=f;
+  g.gain.setValueAtTime(Math.min(v||.09,.1),t0);
+  g.gain.exponentialRampToValueAtTime(.001,t0+(d||.12));
+  o.connect(g).connect(audioCtx.destination);o.start(t0);o.stop(t0+(d||.12));}catch(e){}
+}
+function endSound(){
+  if(finished[0]===mySeat){beep(660,.14,'triangle',.09);beep(880,.14,'triangle',.09,.13);beep(1046,.3,'triangle',.09,.26);}
+  else if(finished[finished.length-1]===mySeat){beep(440,.16,'sine',.08);beep(330,.16,'sine',.08,.15);beep(220,.32,'sine',.08,.3);}
+  else{beep(520,.14,'triangle',.08);beep(660,.22,'triangle',.08,.13);}
 }
 function stats(){
-  try{const s=JSON.parse(localStorage.getItem('daifugo-stats')||'{}');
-  return{wins:+s.wins||0,games:+s.games||0};}catch(e){return{wins:0,games:0};}
+  try{const s=JSON.parse(safeGet('daifugo-stats')||'{}')||{};
+  const games=Math.max(0,Math.floor(+s.games)||0);
+  const wins=Math.min(games,Math.max(0,Math.floor(+s.wins)||0));
+  return{wins,games};}catch(e){return{wins:0,games:0};}
 }
+function saveStats(s){safeSet('daifugo-stats',JSON.stringify({wins:Math.max(0,Math.floor(s.wins)||0),games:Math.max(0,Math.floor(s.games)||0)}));}
 let hintCache={key:'',ids:null};let renderedFieldSig=null;
 let players=[],field=null,fieldHistory=[],fieldOwner=-1,turn=0,revolution=false,passes=0,finished=[],fouls=[],over=false,selected=new Set(),cursor=0,busy=false,lastMsg='';
 let jBack=false,boundSuits=null,suitStreakSuits=null,suitStreak=0,dir=1,pendingChoice=null,pendingQueue=[],pendingCtx=null,prevOrder=null,fieldPassed=[];
@@ -401,7 +508,7 @@ const RULE_KEYS=['cut8','revolution','stairs','spade3','foul','pass7','discard10
 const RULE_DEFAULTS={cut8:true,revolution:true,stairs:true,spade3:true,foul:true,pass7:false,discard10:false,jback:false,shibari:false,miyako:false,kenjo:true,skip5:false,reverse9:false};
 function sanitizeRules(r){const o={};RULE_KEYS.forEach(k=>o[k]=r&&typeof r[k]==='boolean'?r[k]:RULE_DEFAULTS[k]);o.kenjo=true;return o;}
 function sanitizeTarget(v){v=+v;return Number.isInteger(v)&&v>=100&&v<=2000&&v%100===0?v:500;}
-function loadPrefs(){try{const d=JSON.parse(localStorage.getItem('daifugo-prefs')||'{}');
+function loadPrefs(){try{const d=JSON.parse(safeGet('daifugo-prefs')||'{}');
   return{rules:sanitizeRules(d.rules),count:[2,3,4,5,6].includes(d.count)?d.count:4,
     shibariCount:d.shibariCount===3?3:2,target:sanitizeTarget(d.target)};}
   catch(e){return{rules:sanitizeRules(null),count:4,shibariCount:2,target:500};}}
@@ -410,7 +517,7 @@ let playerCount=loadPrefs().count;
 let shibariCount=loadPrefs().shibariCount;
 let targetPoints=loadPrefs().target;
 let seriesPoints=[],seriesRound=0,roundPoints=[],seriesOver=false,pointsCountedRound=-1;
-function savePrefs(){try{localStorage.setItem('daifugo-prefs',JSON.stringify({rules:RULES,count:playerCount,shibariCount,target:targetPoints}));}catch(e){}}
+function savePrefs(){safeSet('daifugo-prefs',JSON.stringify({rules:RULES,count:playerCount,shibariCount,target:targetPoints}));}
 function rankNames(){return T[lang].ranksByCount[playerCount]||T[lang].ranksByCount[4];}
 function resetSeries(){seriesPoints=Array.from({length:playerCount},()=>0);seriesRound=0;roundPoints=Array.from({length:playerCount},()=>null);seriesOver=false;}
 function ensureSeries(){if(seriesPoints.length!==playerCount)seriesPoints=Array.from({length:playerCount},(_,i)=>seriesPoints[i]||0);
@@ -439,27 +546,115 @@ function seriesWinners(){ensureSeries();const max=Math.max(...seriesPoints,0);
   return Array.from({length:playerCount},(_,i)=>i).filter(i=>seriesPoints[i]===max);}
 function resultRowsHtml(){
   ensureSeries();
-  return finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span class="rk">'+rankNames()[i]+'</span><span class="nm2">'+escHtml(name(pi))+'</span><span class="pts">'+T[lang].plusPoints(roundPoints[pi]||0)+'</span><span class="total">'+T[lang].totalPoints(seriesPoints[pi]||0)+'</span></div>').join('');
+  return finished.map((pi,i)=>'<div class="row'+(pi===mySeat?' me':'')+'"><span class="rk">'+rankNames()[i]+'</span><span class="nm2">'+escHtml(resultName(pi))+'</span><span class="pts">'+T[lang].plusPoints(roundPoints[pi]||0)+'</span><span class="total">'+T[lang].totalPoints(seriesPoints[pi]||0)+'</span></div>').join('');
 }
 function showResult(){
   const t=T[lang];ensureSeries();
   $('resultTitle').textContent=t.resultRound(Math.max(1,seriesRound));
-  $('seriesWinner').textContent=seriesOver?t.seriesChampion(seriesWinners().map(i=>name(i)).join('・'),Math.max(...seriesPoints,0)):'';
+  $('seriesWinner').textContent=seriesOver?t.seriesChampion(seriesWinners().map(i=>resultName(i)).join('・'),Math.max(...seriesPoints,0)):'';
+  if($('rematchInfo'))$('rematchInfo').textContent=rematchCount>0?t.rematchReq(rematchCount):'';
   $('resultRows').innerHTML=resultRowsHtml();
-  $('againBtn').textContent=seriesOver?t.newSeries:t.nextRound;
+  $('againBtn').textContent=(NET.mode==='guest'&&myRematchVote)?t.rematchWait:(seriesOver?t.newSeries:t.nextRound);
+  if(NET.mode==='guest')$('againBtn').disabled=myRematchVote;
   $('shareBtn').textContent=t.share;
+  if($('netLeaveResultBtn')){$('netLeaveResultBtn').textContent=t.netLeave;$('netLeaveResultBtn').style.display=NET.mode?'':'none';}
+  if($('netLobbyResultBtn')){$('netLobbyResultBtn').textContent=t.netLobby;$('netLobbyResultBtn').style.display=NET.mode==='host'?'':'none';}
 }
 function effRev(){return revolution!==jBack;}
 function cardStrength(c){return c.joker?100:rankVal(c.rank);}
 let mySeat=0,paused=true,roundId=0,countedRound=-1,bannerSeq=0,lastBannerSeq=0,banner=null,turnDeadline=0,rematchVotes={};
-const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},tokenOf:{},humans:{0:true},names:{},code:null,started:false,busy:false,diag:'',hostDiag:{}};
+let rematchCount=0,myRematchVote=false,lastStateSeq=-1,countedRoundKey=safeGet('daifugo-counted-round')||'',cpuScheduled=false,cpuTimer=null,netExitByeSent=false,netCodeReissued=false;
+const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},tokenOf:{},humans:{0:true},names:{},code:null,started:false,busy:false,diag:'',hostDiag:{},roomId:null,stateSeq:0,lastSeen:{},lastHostSeen:0,lastPingAt:0,leftNames:{},stampLast:{},helloBcAt:{},helloBcTimer:{}};
 function rnd(n){return Math.floor(Math.random()*n);}
 function isHuman(p){return !!NET.humans[p];}
 function monSanitizeName(n){if(typeof n!=='string')return '';return Array.from(n.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,10).join('');}
-function monMyName(){try{var s=JSON.parse(localStorage.getItem('mon-drive-session'));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return '';}
+function monMyName(){try{var s=JSON.parse(safeGet('mon-drive-session'));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return '';}
 function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function myToken(){try{let t=localStorage.getItem('daifugo-token');if(!t){t='t'+Math.random().toString(36).slice(2,12);localStorage.setItem('daifugo-token',t);}return t;}catch(e){return 't'+Math.random().toString(36).slice(2,12);}}
-function name(i){if(i===mySeat)return T[lang].you;if(isHuman(i)&&NET.names[i])return NET.names[i];if(isHuman(i))return T[lang].player(i+1);return T[lang].cpu(i);}
+function myToken(){let t=safeGet('daifugo-token');if(!t){t='t'+Math.random().toString(36).slice(2,12);safeSet('daifugo-token',t);}return t;}
+// Base display name is the same from every seat: the logged-in name, or
+// Player N when unlogged (host included). Messages still say You/あなた
+// for your own seat; member/result lists show base name + (You).
+function baseName(i){if(isHuman(i)&&NET.names[i])return NET.names[i];if(isHuman(i))return T[lang].player(i+1);return T[lang].cpu(i);}
+function memberName(i){const b=baseName(i);return i===mySeat?(lang==='ja'?b+'（'+T[lang].you+'）':b+' ('+T[lang].you+')'):b;}
+function name(i){if(i===mySeat)return T[lang].you;return baseName(i);}
+function resultName(i){
+  if(!isHuman(i)&&NET.leftNames[i])return NET.leftNames[i];
+  if(NET.mode&&isHuman(i))return memberName(i);
+  return name(i);
+}
+// Structured message (code+args) so language switches and guests localize
+// in their own language instead of seeing the host's stored string.
+let lastMsgCode=null;
+function formatMsg(m){
+  if(!m||!m.code)return '';
+  const t=T[lang];let out='';
+  if(Array.isArray(m.parts)&&m.parts.length>1)
+    out=m.parts.map(x=>formatMsg(x)).filter(Boolean).join(lang==='ja'?'　':' · ');
+  else
+  if(m.code==='skipMsg'){
+    const seats=(m.args&&m.args[0]&&m.args[0].ps)||[];
+    out=t.skipMsg(seats.map(x=>name(x)).join(lang==='ja'?'・':', '),seats.length);
+  }else{
+    const fn=t[m.code];
+    const args=(m.args||[]).map(x=>{
+      if(x&&typeof x==='object'){
+        if(x.p!==undefined)return name(x.p);
+        if(x.r!==undefined)return rankNames()[x.r];
+        if(x.v!==undefined)return x.v;
+      }
+      return x;
+    });
+    out=typeof fn==='function'?fn(...args):(fn||'');
+  }
+  if(m.prefix&&(!m.prefixUntil||Date.now()<m.prefixUntil)){
+    const pre=formatMsg(m.prefix);
+    if(pre&&out&&pre!==out)out=pre+(lang==='ja'?'　':' · ')+out;
+  }
+  return out;
+}
+function setMsg(code,...args){
+  lastMsgCode=code?{code,args}:null;
+  lastMsg=formatMsg(lastMsgCode);
+}
+// Multi-effect play: one structured message carrying every effect, so
+// language switching and guests still localize the whole thing. The
+// top-level code stays the base event for older guests / compat checks.
+function composeMsg(parts){
+  parts=(parts||[]).filter(Boolean);
+  if(!parts.length)return null;
+  if(parts.length===1)return parts[0];
+  return {code:parts[0].code,args:parts[0].args,parts};
+}
+function setMsgParts(parts){
+  lastMsgCode=composeMsg(parts);
+  lastMsg=formatMsg(lastMsgCode);
+}
+function withMsgPrefix(msg,prefix){
+  if(!msg||!prefix)return msg;
+  return Object.assign({},msg,{prefix});
+}
+function setMsgWithPrefix(code,args,prefix){
+  lastMsgCode=withMsgPrefix({code,args},prefix);
+  lastMsg=formatMsg(lastMsgCode);
+}
+function clearErrorMsg(){
+  if(lastMsgCode&&(lastMsgCode.code==='noPlay'||lastMsgCode.code==='mustLead'))setMsg(null);
+}
+// Dialog pause: rules / leave-confirm freeze the 30s turn timer (the
+// deadline is extended by the time the dialog was open) and block input.
+let dialogPause={count:0,at:0};
+function uiDialogOpened(){
+  if(dialogPause.count===0)dialogPause.at=Date.now();
+  dialogPause.count++;
+}
+function uiDialogClosed(){
+  if(dialogPause.count>0)dialogPause.count--;
+  if(dialogPause.count===0&&dialogPause.at){
+    if(turnDeadline)turnDeadline+=Date.now()-dialogPause.at;
+    dialogPause.at=0;updateTimerUI();
+  }
+}
+function dialogOpen(){return dialogPause.count>0;}
 function isRed(c){return c.suit===1||c.suit===2;}
 function sortHand(h){h.sort((a,b)=>((a.joker?99:rankVal(a.rank))-(b.joker?99:rankVal(b.rank)))||((a.suit||0)-(b.suit||0)));}
 function applyKenjo(){
@@ -487,9 +682,11 @@ function newGame(keepSeries){
   field=null;fieldHistory=[];fieldOwner=-1;passes=0;fieldPassed=[];revolution=false;jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;dir=1;
   pendingChoice=null;pendingQueue=[];pendingCtx=null;
   passes=0;finished=[];fouls=[];over=false;selected=new Set();cursor=0;busy=false;
+  if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}cpuScheduled=false;
   turn=0;
   $('result').style.display='none';$('againBtn').disabled=false;
-  lastMsg='';roundId++;rematchVotes={};
+  setMsg(null);roundId++;rematchVotes={};rematchCount=0;myRematchVote=false;NET.leftNames={};banner=null;
+  try{const be=$('banner');if(be&&be.classList)be.classList.remove('show');}catch(e){}
   if(kenjoQueue.length){pendingQueue=kenjoQueue;pendingCtx={kenjo:true};processPending();return;}
   turn=players.findIndex(h=>h.some(c=>c.suit===2&&c.rank==='3'));
   if(turn<0)turn=0;
@@ -498,28 +695,49 @@ function newGame(keepSeries){
   netBroadcastState();
   maybeCpu();
 }
-function analyze(cards){
-  if(!cards.length)return null;
-  const jokers=cards.filter(c=>c.joker).length;
+// All interpretations of a card set. A real card + jokers can be a set
+// (7+JK+JK = triple 7) and/or stairs (5-6-7 / 6-7-8 / 7-8-9); stairs
+// with jokers also have several placements. analyze() picks the one
+// that fits the field, else the effectively strongest (revolution and
+// J-back flip which placement is strongest).
+function analyzeAll(cards){
+  const out=[];
+  if(!cards.length)return out;
   const real=cards.filter(c=>!c.joker);
-  if(!real.length)return{type:'set',count:cards.length,strength:100,cards};
+  if(!real.length){out.push({type:'set',count:cards.length,strength:100,cards});return out;}
   if(real.every(c=>c.rank===real[0].rank)){
-    return{type:'set',count:cards.length,strength:rankVal(real[0].rank),rank:real[0].rank,cards};
+    out.push({type:'set',count:cards.length,strength:rankVal(real[0].rank),rank:real[0].rank,cards});
   }
   if(RULES.stairs&&cards.length>=3&&real.every(c=>c.suit===real[0].suit)){
     const vals=[...new Set(real.map(c=>rankVal(c.rank)))].sort((a,b)=>a-b);
     if(vals.length===real.length){
       const span=vals[vals.length-1]-vals[0]+1;
       if(span<=cards.length){
-        let lo=vals[0],hi=vals[vals.length-1];
-        let extra=cards.length-span;
-        while(extra>0&&hi<12){hi++;extra--;}
-        while(extra>0&&lo>0){lo--;extra--;}
-        if(extra===0)return{type:'stairs',count:cards.length,strength:hi,lo,hi,cards};
+        // Every window [lo,lo+count-1] inside 3..2 that covers the reals.
+        const loMin=Math.max(0,vals[vals.length-1]-cards.length+1);
+        const loMax=Math.min(vals[0],13-cards.length);
+        for(let lo=loMin;lo<=loMax;lo++){
+          const hi=lo+cards.length-1;
+          out.push({type:'stairs',count:cards.length,strength:hi,lo,hi,cards});
+        }
       }
     }
   }
-  return null;
+  return out;
+}
+function analyze(cards){
+  const all=analyzeAll(cards);
+  if(!all.length)return null;
+  const pickBest=list=>list.slice().sort((a,b)=>
+    effStrength(b)-effStrength(a)||
+    (a.type===b.type?0:(a.type==='set'?-1:1)))[0];
+  if(field){
+    const win=all.filter(p=>beats(p,field));
+    if(win.length)return pickBest(win);
+    const same=all.filter(p=>p.type===field.type&&p.count===field.count);
+    if(same.length)return pickBest(same);
+  }
+  return pickBest(all);
 }
 function effStrength(p){
   if(p.strength>=100)return 100;
@@ -571,7 +789,7 @@ function legalPlays(hand){
     }
     if(RULES.stairs&&size>=3)for(let suit=0;suit<4;suit++){
       const group=bySuit[suit];
-      for(let k=Math.max(2,size-jokers.length);k<=Math.min(size,group.length);k++){
+      for(let k=Math.max(1,size-jokers.length);k<=Math.min(size,group.length);k++){
         choose(group,k,real=>{
           const vals=real.map(c=>rankVal(c.rank));
           if(new Set(vals).size!==vals.length)return;
@@ -603,6 +821,13 @@ function advanceTurn(from,skips){
   for(let k=0;k<(skips||0);k++)t=nextActive(t);
   return t;
 }
+// After the player has left the rotation (finish/foul via pending choice):
+// if every remaining player was skipped, the field clears and the next
+// player leads instead of the skipped players losing their turn (R2).
+function advanceAfterExit(pi,skips){
+  if(skips>0&&skips>=activeCount()){clearField();return nextActive(pi);}
+  return advanceTurn(pi,skips);
+}
 function clearField(){field=null;fieldHistory=[];fieldOwner=-1;passes=0;fieldPassed=[];jBack=false;boundSuits=null;suitStreakSuits=null;suitStreak=0;}
 function countRank(cards,r){return cards.filter(c=>!c.joker&&c.rank===r).length;}
 function choiceNeed(q){return Math.min(q.count,(players[q.pi]||[]).length);}
@@ -631,19 +856,24 @@ function autoChoiceCards(pi,kind,count){
   }
   return cards;
 }
-function applyChoice(pi,kind,card,q){
+function applyChoice(pi,kind,card,q,total){
   const hand=players[pi];const k=hand.indexOf(card);if(k<0)return false;
   hand.splice(k,1);
   if(kind==='kenjo'){
     const to=q?q.to:pi;
     players[to].push(card);sortHand(players[to]);
-    lastMsg=T[lang].kenjoReturned(name(pi),name(to));
+    setMsg('kenjoReturned',{p:pi},{p:to},total||1);
   }else if(kind==='pass7'){
     const to=nextActive(pi);
     players[to].push(card);sortHand(players[to]);
-    lastMsg=T[lang].gave(name(pi),name(to));
+    setMsg('gave',{p:pi},{p:to},total||1);
   }else{
-    lastMsg=T[lang].discarded(name(pi));
+    setMsg('discarded',{p:pi},total||1);
+  }
+  if(pendingCtx&&pendingCtx.prefixMsg){
+    lastMsgCode=withMsgPrefix(lastMsgCode,pendingCtx.prefixMsg);
+    lastMsg=formatMsg(lastMsgCode);
+    pendingCtx.prefixMsg=lastMsgCode;
   }
   beep(760,.08,'triangle');
   return true;
@@ -654,17 +884,28 @@ function finishPendingTurn(){
     players.forEach(sortHand);
     turn=players.findIndex(h=>h.some(c=>c.suit===2&&c.rank==='3'));
     if(turn<0)turn=0;
-    lastMsg=T[lang].kenjoMsg;
+    setMsg('kenjoMsg');
     render();maybeCpu();return;
   }
   if(!ctx){render();maybeCpu();return;}
   if(players[ctx.pi].length===0&&!finished.includes(ctx.pi)&&!fouls.includes(ctx.pi)){
+    if(ctx.foul){
+      // Finishing by giving/discarding the last cards after a foul play
+      // (8/2/joker/revolution) is still a foul finish (R1).
+      ensureSeries();roundPoints[ctx.pi]=0;
+      fouls.push(ctx.pi);
+      setMsgWithPrefix('foul',[{p:ctx.pi}],ctx.prefixMsg);beep(180,.3,'sawtooth',.08);
+      clearField();
+      if(activeCount()<=1){endGame(ctx.pi,true,ctx.prefixMsg);return;}
+      turn=advanceTurn(ctx.pi,ctx.skips);
+      render();maybeCpu();return;
+    }
     recordFinishPoints(ctx.pi);
     finished.push(ctx.pi);
-    lastMsg=T[lang].finished(name(ctx.pi),rankNames()[finished.length-1]);
-    if(activeCount()<=1){endGame(ctx.pi,false);return;}
-    if(ctx.has8)clearField();
-    turn=advanceTurn(ctx.pi,ctx.skips);
+    setMsgWithPrefix('finished',[{p:ctx.pi},{r:finished.length-1}],ctx.prefixMsg);
+    if(activeCount()<=1){endGame(ctx.pi,false,ctx.prefixMsg);return;}
+    if(ctx.has8){clearField();turn=advanceTurn(ctx.pi,ctx.skips);}
+    else turn=advanceAfterExit(ctx.pi,ctx.skips);
     render();maybeCpu();return;
   }
   if(ctx.has8&&RULES.cut8){
@@ -681,19 +922,19 @@ function processPending(){
     if(q.count<=0||players[q.pi].length===0){pendingQueue.shift();continue;}
     if(isHuman(q.pi)&&NET.mode!=='guest'&&q.pi!==mySeat){
       pendingChoice=q;turn=q.pi;
-      lastMsg=choicePrompt(q);
+      setMsgWithPrefix(q.kind==='kenjo'?'kenjoPrompt':(q.kind==='pass7'?'givePrompt':'discardPrompt'),[choiceNeed(q)],pendingCtx&&pendingCtx.prefixMsg);
       render();armTurnTimer();netBroadcastState();return;
     }
     if(isHuman(q.pi)&&q.pi===mySeat&&NET.mode!=='guest'){
       pendingChoice=q;turn=q.pi;selected=new Set();cursor=0;
-      lastMsg=choicePrompt(q);
+      setMsgWithPrefix(q.kind==='kenjo'?'kenjoPrompt':(q.kind==='pass7'?'givePrompt':'discardPrompt'),[choiceNeed(q)],pendingCtx&&pendingCtx.prefixMsg);
       render();armTurnTimer();netBroadcastState();return;
     }
     if(NET.mode==='guest'){
       pendingChoice=q;turn=q.pi;render();return;
     }
     const cards=autoChoiceCards(q.pi,q.kind,choiceNeed(q));
-    cards.forEach(card=>applyChoice(q.pi,q.kind,card,q));
+    cards.forEach(card=>applyChoice(q.pi,q.kind,card,q,cards.length));
     q.count-=cards.length;
     if(q.count<=0)pendingQueue.shift();
   }
@@ -704,7 +945,7 @@ function resolveChoices(pi,cards){
   const q=pendingChoice;
   if(!Array.isArray(cards)||cards.length!==choiceNeed(q)||new Set(cards).size!==cards.length)return false;
   if(cards.some(card=>!players[pi].includes(card)))return false;
-  cards.forEach(card=>applyChoice(pi,q.kind,card,q));
+  cards.forEach(card=>applyChoice(pi,q.kind,card,q,cards.length));
   q.count-=cards.length;selected=new Set();cursor=0;
   if(q.count<=0){pendingQueue.shift();pendingChoice=null;}
   processPending();
@@ -718,7 +959,10 @@ function doPlay(pi,cards){
   cards.forEach(c=>{const k=hand.indexOf(c);if(k>=0)hand.splice(k,1);});
   const play=analyze(cards);
   field=play;fieldHistory.push(play);fieldOwner=pi;passes=0;
-  let msg=T[lang].played(name(pi));
+  const playedMsg={code:'played',args:[{p:pi}]};
+  // Every effect of this play, in trigger order, for the message,
+  // banner, and staggered sounds (none of them overwrite the others).
+  const effects=[];
   beep(520,.09,'triangle');
   // 縛り（同じマークが shibariCount 回続いたら発動）
   if(RULES.shibari&&!boundSuits){
@@ -730,55 +974,62 @@ function doPlay(pi,cards){
     }else{suitStreakSuits=null;suitStreak=0;}
     if(suitStreak>=shibariCount&&suitStreakSuits){
       boundSuits=suitStreakSuits;
-      msg=T[lang].bindMsg(boundSuits.map(x=>SUITS[x]).join(''));
+      effects.push({msg:{code:'bindMsg',args:[{v:boundSuits.map(x=>SUITS[x]).join('')}]},sound:[740,.1,'triangle',.06]});
     }
   }
   // 革命（階段4枚以上＝階段革命も含む）
   if(RULES.revolution&&cards.length>=4){
     revolution=!revolution;
-    msg=revolution?T[lang].revOn:T[lang].revOff;
-    setBanner(revolution?'revOn':'revOff');beep(880,.18,'square',.08);
+    effects.push({msg:{code:revolution?'revOn':'revOff',args:[]},banner:revolution?'revOn':'revOff',sound:[880,.18,'square',.07]});
   }
   // Jバック
   if(RULES.jback&&countRank(cards,'J')>0){
-    jBack=!jBack;msg=T[lang].jbackMsg;beep(660,.14,'square',.07);
+    jBack=!jBack;effects.push({msg:{code:'jbackMsg',args:[]},banner:'jbackBanner',sound:[660,.14,'square',.06]});
   }
   // 9リバース
   if(RULES.reverse9&&countRank(cards,'9')%2===1){
-    dir=-dir;msg=T[lang].reverseMsg;beep(440,.14,'square',.07);
+    dir=-dir;effects.push({msg:{code:'reverseMsg',args:[]},sound:[440,.14,'square',.06]});
   }
   const has8=RULES.cut8&&countRank(cards,'8')>0;
-  const skips=RULES.skip5?countRank(cards,'5'):0;
+  // Cap skips at the number of other active players so the marked
+  // (fieldPassed) players and the turn advance agree; skipping everyone
+  // wraps back to the player and the field clears for a re-lead (R2).
+  const skips=RULES.skip5?Math.min(countRank(cards,'5'),Math.max(0,activeCount()-1)):0;
   if(skips>0&&activeCount()>1){
     let t=pi;const skipped=[];
-    for(let k=0;k<Math.min(skips,activeCount()-1);k++){t=nextActive(t);skipped.push(name(t));if(!fieldPassed.includes(t))fieldPassed.push(t);}
-    msg=T[lang].skipMsg(skipped.join('・'));
+    for(let k=0;k<skips;k++){t=nextActive(t);skipped.push(t);if(!fieldPassed.includes(t))fieldPassed.push(t);}
+    effects.push({msg:{code:'skipMsg',args:[{ps:skipped}]},sound:[580,.1,'sine',.06]});
   }
+  if(has8)effects.push({msg:{code:'cut',args:[]},banner:'cut',sound:[990,.12,'square',.06]});
+  const effectMsgs=effects.map(e=>e.msg);
+  const bannerCodes=effects.map(e=>e.banner).filter(Boolean);
+  if(bannerCodes.length)setBannerCodes(bannerCodes);
+  effects.forEach((e,i)=>{if(e.sound)beep(e.sound[0],e.sound[1],e.sound[2],e.sound[3],.09*(i+1));});
   if(hand.length===0){
     if(isFoulFinish(cards,play)){
       ensureSeries();roundPoints[pi]=0;
       fouls.push(pi);
-      msg=T[lang].foul(name(pi));beep(180,.3,'sawtooth',.08);
+      beep(180,.3,'sawtooth',.08,.09*(effects.length+1));
       clearField();
-      if(activeCount()<=1)return endGame(pi,true);
+      if(activeCount()<=1)return endGame(pi,true,composeMsg(effectMsgs));
       turn=advanceTurn(pi,skips);
-      lastMsg=msg;render();maybeCpu();return;
+      setMsgParts([{code:'foul',args:[{p:pi}]},...effectMsgs]);render();maybeCpu();return;
     }
     recordFinishPoints(pi);
     finished.push(pi);
-    msg=T[lang].finished(name(pi),rankNames()[finished.length-1]);
-    beep(1046,.25,'triangle');
-    if(activeCount()<=1)return endGame(pi,false);
-    if(has8){clearField();turn=advanceTurn(pi,skips);lastMsg=msg;render();maybeCpu();return;}
-    turn=advanceTurn(pi,skips);
-    lastMsg=msg;render();maybeCpu();return;
+    const finMsg={code:'finished',args:[{p:pi},{r:finished.length-1}]};
+    beep(1046,.25,'triangle',.09,.09*(effects.length+1));
+    if(activeCount()<=1)return endGame(pi,false,composeMsg(effectMsgs));
+    if(has8){clearField();turn=advanceTurn(pi,skips);setMsgParts([finMsg,...effectMsgs]);render();maybeCpu();return;}
+    turn=advanceAfterExit(pi,skips);
+    setMsgParts([finMsg,...effectMsgs]);render();maybeCpu();return;
   }
   pendingQueue=[];
   if(RULES.pass7&&countRank(cards,'7')>0)pendingQueue.push({pi,kind:'pass7',count:countRank(cards,'7')});
   if(RULES.discard10&&countRank(cards,'10')>0)pendingQueue.push({pi,kind:'discard10',count:countRank(cards,'10')});
-  pendingCtx={pi,has8,skips};
-  lastMsg=has8?T[lang].cut:msg;
-  if(has8)setBanner('cut');
+  pendingCtx={pi,has8,skips,foul:isFoulFinish(cards,play),
+    prefixMsg:composeMsg([playedMsg,...effectMsgs])};
+  setMsgParts([playedMsg,...effectMsgs]);
   if(pendingQueue.length){processPending();return;}
   finishPendingTurn();
 }
@@ -786,19 +1037,19 @@ function doPass(pi){
   if(pi===mySeat){selected=new Set();cursor=0;}
   passes++;beep(300,.08,'sine',.07);
   if(!fieldPassed.includes(pi))fieldPassed.push(pi);
-  let msg=T[lang].passed(name(pi));
+  let msg={code:'passed',args:[{p:pi}]};
   const waiting=Array.from({length:playerCount},(_,i)=>i)
     .filter(i=>i!==fieldOwner&&!finished.includes(i)&&!fouls.includes(i));
   if(field&&waiting.length&&waiting.every(i=>fieldPassed.includes(i))){
     const leader=(finished.includes(fieldOwner)||fouls.includes(fieldOwner))?nextActive(fieldOwner):fieldOwner;
     clearField();turn=leader;
-    msg=T[lang].fieldClear(name(leader));
+    msg={code:'fieldClear',args:[{p:leader}]};
   }else{
     turn=nextActive(pi);
   }
-  lastMsg=msg;render();maybeCpu();
+  lastMsgCode=msg;lastMsg=formatMsg(msg);render();maybeCpu();
 }
-function endGame(lastPi,foul){
+function endGame(lastPi,foul,prefixMsg){
   const rest=Array.from({length:playerCount},(_,i)=>i).filter(i=>!finished.includes(i)&&!fouls.includes(i));
   rest.forEach(i=>finished.push(i));
   fouls.slice().reverse().forEach(i=>finished.push(i));
@@ -822,14 +1073,16 @@ function endGame(lastPi,foul){
   prevOrder=finished.slice();
   over=true;busy=false;pendingChoice=null;pendingQueue=[];pendingCtx=null;
   turnDeadline=0;
-  const s=stats();if(countedRound!==roundId){countedRound=roundId;s.games++;if(finished[0]===mySeat)s.wins++;}
-  try{localStorage.setItem('daifugo-stats',JSON.stringify(s));}catch(e){}
-  lastMsg=miyako?T[lang].miyakoMsg(name(finished[finished.length-1]))
-    :T[lang].finished(name(finished[0]),rankNames()[0]);
+  const s=stats();const firstCount=countedRound!==roundId;
+  if(firstCount){countedRound=roundId;s.games++;if(finished[0]===mySeat)s.wins++;}
+  saveStats(s);
+  if(firstCount)endSound();
+  if(miyako)setMsgWithPrefix('miyakoMsg',[{p:finished[finished.length-1]}],prefixMsg);
+  else setMsgWithPrefix('finished',[{p:finished[0]},{r:0}],prefixMsg);
   render();
   showResult();$('againBtn').disabled=false;
   render();netBroadcastState();
-  setTimeout(()=>{$('result').style.display='flex';},700);
+  setTimeout(()=>{if(over){$('result').style.display='flex';try{$('againBtn').focus({preventScroll:true});}catch(e){}}},700);
 }
 
 function cpuChoose(pi){
@@ -839,6 +1092,14 @@ function cpuChoose(pi){
   const finishing=plays.filter(x=>x.cards.length===hand.length&&!isFoulFinish(x.cards,x.play));
   if(finishing.length)return finishing[0].cards;
   let pool=plays.filter(x=>x.cards.length<hand.length);
+  // Avoid plays that would finish by 7-pass/10-discard after a foul play.
+  const safePool=pool.filter(x=>{
+    if(!isFoulFinish(x.cards,x.play))return true;
+    const need=(RULES.pass7?countRank(x.cards,'7'):0)+(RULES.discard10?countRank(x.cards,'10'):0);
+    return hand.length-x.cards.length>need;
+  });
+  if(safePool.length)pool=safePool;
+  else if(pool.length&&field)return null;
   if(!pool.length){if(field)return null;pool=plays;}
   pool.sort((a,b)=>{
     const sa=effStrength(a.play),sb=effStrength(b.play);
@@ -856,19 +1117,25 @@ function cpuChoose(pi){
   if(field&&best.cards.some(c=>c.joker)&&hand.length>3&&Math.random()<.6)return null;
   return best.cards;
 }
-function maybeCpu(){
+function maybeCpu(keepTimer){
   if(NET.mode==='guest')return;
-  armTurnTimer();netBroadcastState();
-  if(over||pendingChoice||isHuman(turn))return;
-  busy=true;render();
+  if(!keepTimer)armTurnTimer();
+  netBroadcastState();
+  if(cpuScheduled&&!cpuTimer)cpuScheduled=false; // stale flag, no live timer
+  if(over||pendingChoice||isHuman(turn)||cpuScheduled)return;
+  busy=true;cpuScheduled=true;render();
   const scheduledRound=roundId;
-  setTimeout(()=>{
-    if(over||paused||roundId!==scheduledRound||(NET.mode==='host'&&!NET.started))return;
+  const cpuStep=()=>{
+    if(dialogOpen()&&!over&&!paused&&roundId===scheduledRound){cpuTimer=setTimeout(cpuStep,300);return;}
+    cpuScheduled=false;cpuTimer=null;
+    if(over||paused||roundId!==scheduledRound||(NET.mode==='host'&&!NET.started)){busy=false;return;}
+    if(pendingChoice||isHuman(turn)){busy=false;render();return;}
     const pi=turn;
     const cards=cpuChoose(pi);
     busy=false;
     if(cards)doPlay(pi,cards);else doPass(pi);
-  },750+Math.random()*450);
+  };
+  cpuTimer=setTimeout(cpuStep,750+Math.random()*450);
 }
 function cardEl(c){
   const d=document.createElement('div');
@@ -880,8 +1147,33 @@ function cardEl(c){
   }
   return d;
 }
+let handRowN=1;
+function cardName(c){
+  return c.joker?T[lang].jokerName:(c.rank+' '+T[lang].suitNames[c.suit]);
+}
+// Leading hint: any single card can lead, so glowing playable cards
+// would glow the whole hand. Mark only cards that can lead as part of
+// a multi-card set/stairs (dashed outline, no lift, no glow).
+function leadComboIds(hand){
+  const ids=new Set();
+  const jokers=hand.filter(c=>c.joker);
+  if(jokers.length&&hand.length>=2)jokers.forEach(c=>ids.add(c.id));
+  const byRank={},bySuit=[[],[],[],[]];
+  hand.forEach(c=>{if(c.joker)return;(byRank[c.rank]=byRank[c.rank]||[]).push(c);bySuit[c.suit].push(c);});
+  Object.values(byRank).forEach(g=>{if(g.length>=2)g.forEach(c=>ids.add(c.id));});
+  if(RULES.stairs)for(let suit=0;suit<4;suit++){
+    const g=bySuit[suit],vals=new Map(g.map(c=>[rankVal(c.rank),c]));
+    for(let lo=0;lo<=10;lo++){
+      const inWin=[lo,lo+1,lo+2].filter(v=>vals.has(v));
+      if(inWin.length===3||(inWin.length===2&&jokers.length>=1)||
+         (inWin.length===1&&jokers.length>=2))
+        inWin.forEach(v=>ids.add(vals.get(v).id));
+    }
+  }
+  return ids;
+}
 function render(){
-  const t=T[lang];
+  const t=T[lang];netUpdateLeaveBtns();
   $('opps').innerHTML='';
   for(let k=1;k<playerCount;k++){const i=(mySeat+k)%playerCount;
     const d=document.createElement('div');
@@ -896,6 +1188,11 @@ function render(){
       inner+='</div>';
     }
     d.innerHTML=inner;
+    d.setAttribute('role','group');
+    d.setAttribute('aria-label',name(i)+' '+
+      (fi>=0?rankNames()[fi]:t.cards((players[i]||[]).length))+' '+
+      t.points(seriesPoints[i]||0)+
+      (turn===i&&!over?' ('+t.turnNow+')':''));
     $('opps').appendChild(d);
   }
   const f=$('field');
@@ -918,45 +1215,91 @@ function render(){
     }
     else f.innerHTML='<div class="empty">'+t.fieldEmpty+'</div>';
   }
+  f.setAttribute('aria-label',t.fieldLbl+': '+
+    (field?field.cards.map(cardName).join(', '):t.fieldEmpty));
   ensureSeries();$('seriesBadge').textContent=t.seriesNow(seriesRound+(over?0:1),seriesPoints[mySeat]||0,targetPoints);
-  $('rev').style.display=effRev()?'block':'none';
-  $('rev').textContent=jBack?t.jbackBadge:t.revBadge;
+  $('rev').style.display=revolution?'block':'none';
+  $('rev').textContent=t.revBadge;
+  $('jbackBadge').style.display=jBack?'block':'none';
+  $('jbackBadge').textContent=t.jbackBadge;
   $('bind').style.display=boundSuits?'block':'none';
   $('bind').textContent=boundSuits?t.bound(boundSuits.map(x=>SUITS[x]).join('')):'';
   $('dirBadge').style.display=dir<0?'block':'none';
   $('dirBadge').textContent=t.dirRev;
-  let playableIds=null;
+  let playableIds=null,foulIds=null;
   if(field&&!over&&turn===mySeat&&!pendingChoice){
     const hand0=players[mySeat]||[];
-    const key=hand0.map(c=>c.id).join(',')+'|'+field.cards.map(c=>c.id).join(',')+'|'+effRev()+'|'+(boundSuits||[]).join('');
-    if(hintCache.key!==key){const ids=new Set();legalPlays(hand0).forEach(x=>x.cards.forEach(c=>ids.add(c.id)));hintCache={key,ids};}
-    playableIds=hintCache.ids;
+    const key=hand0.map(c=>c.id).join(',')+'|'+field.cards.map(c=>c.id).join(',')+'|'+field.type+field.strength+'|'+effRev()+'|'+(boundSuits||[]).join('')+'|'+JSON.stringify(RULES)+'|'+shibariCount;
+    if(hintCache.key!==key){
+      const ids=new Set(),foulOnly=new Map();
+      legalPlays(hand0).forEach(x=>{
+        const need=(RULES.pass7?countRank(x.cards,'7'):0)+(RULES.discard10?countRank(x.cards,'10'):0);
+        const foulFinish=isFoulFinish(x.cards,x.play)&&(hand0.length-x.cards.length<=need);
+        x.cards.forEach(c=>{ids.add(c.id);
+          foulOnly.set(c.id,foulOnly.has(c.id)?(foulOnly.get(c.id)&&foulFinish):foulFinish);});
+      });
+      const fids=new Set();foulOnly.forEach((v,id)=>{if(v)fids.add(id);});
+      hintCache={key,ids,foulIds:fids};
+    }
+    playableIds=hintCache.ids;foulIds=hintCache.foulIds;
+  }
+  let leadIds=null;
+  if(!field&&!over&&turn===mySeat&&!pendingChoice){
+    leadIds=leadComboIds(players[mySeat]||[]);
+    if((players[mySeat]||[]).length===1){
+      const c0=players[mySeat][0];
+      if(isFoulFinish([c0],analyze([c0])))foulIds=new Set([c0.id]);
+    }
   }
   let msg=lastMsg;
-  if(pendingChoice&&pendingChoice.pi===mySeat)msg=choicePrompt(pendingChoice);
-  else if(!over&&turn===mySeat&&!pendingChoice)msg=(playableIds&&playableIds.size===0)?t.hintNone:((msg?msg+'　':'')+t.yourTurn);
+  if(pendingChoice&&pendingChoice.pi===mySeat){
+    const pre=(pendingCtx&&pendingCtx.prefixMsg)||(lastMsgCode&&lastMsgCode.prefix);
+    msg=(pre?formatMsg(pre)+(lang==='ja'?'　':' · '):'')+choicePrompt(pendingChoice);
+  }
+  else if(!over&&turn===mySeat&&!pendingChoice)msg=(msg?msg+(lang==='ja'?'　':' · '):'')+((playableIds&&playableIds.size===0)?t.hintNone:t.yourTurn);
   else if(!over&&turn!==mySeat&&!msg)msg=t.wait(name(turn));
   $('msg').textContent=msg;
   const landscape=(typeof innerHeight!=='undefined'&&typeof innerWidth!=='undefined'&&innerHeight<=520&&innerWidth>innerHeight);
   const avail=landscape?Math.max(220,innerWidth-(innerWidth<=700?272:318)):Math.min((typeof innerWidth!=='undefined'?innerWidth:860)-16,840);
-  const cw=landscape?(innerWidth<=700?50:60):(avail<=480?46:58);
   const hn=(players[mySeat]||[]).length;
-  const hStep=hn>1?Math.min(cw-26,(avail-cw)/(hn-1)):cw;
+  // Big hands (2-player games deal 27) wrap into two rows so each
+  // card's tap strip roughly doubles instead of shrinking to ~10px.
+  const twoRow=hn>18;
+  const cw=landscape?(twoRow?(innerWidth<=700?46:54):(innerWidth<=700?50:60)):(avail<=480?46:58);
+  handRowN=twoRow?Math.ceil(hn/2):Math.max(1,hn);
+  const ch=landscape?(twoRow?(innerWidth<=700?64:76):(innerWidth<=700?70:84)):(avail<=480?66:82);
+  const rowOffset=Math.round(ch*(landscape?.50:.58));
+  const hStep=handRowN>1?Math.min(twoRow?cw-16:cw-26,
+    ((twoRow?avail-14:avail)-cw)/(handRowN-1)):cw;
+  document.querySelector('main').classList.toggle('bigHand',twoRow);
   $('hand').style.setProperty('--hand-overlap',(-Math.max(0,cw-Math.max(9,hStep)))+'px');
+  $('hand').classList.toggle('twoRow',twoRow);
+  $('hand').style.minHeight=twoRow?(rowOffset+ch)+'px':'';
   const fn=field?field.cards.length:0;
   const histReserve=(field&&fieldHistory.length>1)?76:0;
   const fStep=fn>1?Math.min(cw-16,(Math.max(cw+40,avail-histReserve)-cw)/(fn-1)):cw;
   $('field').style.setProperty('--field-overlap',(-Math.max(0,cw-Math.max(14,fStep)))+'px');
   if(cursor>=(players[mySeat]||[]).length)cursor=Math.max(0,(players[mySeat]||[]).length-1);
-  const hand=$('hand');hand.innerHTML='';
+  const hand=$('hand');hand.innerHTML='';hand.setAttribute('aria-label',t.handLbl(hn));
   (players[mySeat]||[]).forEach((c,i)=>{
     const d=cardEl(c);
-    if(playableIds){if(playableIds.has(c.id))d.classList.add('playable');else if(!selected.has(i))d.classList.add('dim');}
+    const isFoulHint=!!(foulIds&&foulIds.has(c.id));
+    const isLeadCombo=!!(leadIds&&leadIds.has(c.id));
+    if(playableIds){if(isFoulHint)d.classList.add('foulHint');else if(playableIds.has(c.id))d.classList.add('playable');else if(!selected.has(i))d.classList.add('dim');}
+    else if(isFoulHint)d.classList.add('foulHint');
+    else if(isLeadCombo)d.classList.add('leadCombo');
+    if(twoRow&&i>=handRowN)d.style.marginTop=(-(ch-rowOffset))+'px';
+    if(i===0||(twoRow&&i===handRowN))d.classList.add('rowStart');
     if(selected.has(i))d.classList.add('sel');
     if(i===cursor&&turn===mySeat&&!over)d.classList.add('cursor');
+    d.setAttribute('role','button');
+    d.setAttribute('aria-pressed',selected.has(i)?'true':'false');
+    d.setAttribute('aria-label',cardName(c)+(isFoulHint?' ('+t.foulWarn+')':(isLeadCombo?' ('+t.leadCombo+')':'')));
+    d.tabIndex=(!paused&&!over&&i===cursor)?0:-1; // roving tabindex: one Tab stop for the hand
+    d.dataset.idx=i;
     d.onclick=()=>{
-      if(turn!==mySeat||over||busy||paused)return;
-      cursor=i;
+      if(turn!==mySeat||over||busy||paused||dialogOpen())return;
+      cursor=i;clearErrorMsg();
       toggleSelect(i);
       beep(700,.05,'sine',.06);render();
     };
@@ -965,16 +1308,26 @@ function render(){
   const myTurn=turn===mySeat&&!over&&!busy&&!paused;
   const myChoice=pendingChoice&&pendingChoice.pi===mySeat;
   $('playBtn').textContent=myChoice?(pendingChoice.kind==='kenjo'?t.kenjoReturn:(pendingChoice.kind==='pass7'?t.give:t.discard)):t.play;
-  $('playBtn').disabled=!myTurn||selected.size===0||(myChoice&&selected.size!==choiceNeed(pendingChoice));
+  let selLegal=false;
+  if(myChoice)selLegal=selected.size===choiceNeed(pendingChoice);
+  else if(selected.size){
+    const selCards=[...selected].sort((a,b)=>a-b).map(i=>(players[mySeat]||[])[i]).filter(Boolean);
+    const selPlay=selCards.length===selected.size?analyze(selCards):null;
+    selLegal=!!(selPlay&&beats(selPlay,field));
+  }
+  $('playBtn').disabled=!myTurn||!selLegal;
   $('passBtn').disabled=!myTurn||!field||!!pendingChoice;
-  $('clearBtn').textContent=t.clearSel;$('clearBtn').disabled=selected.size===0||busy||over;
+  $('clearBtn').textContent=t.clearSel;$('clearBtn').disabled=selected.size===0||!myTurn;
   const s=stats();
   $('stats').textContent=t.stats(s.wins,s.games);
   const tw=$('timerWrap');tw.style.display=(!over&&!paused)?'flex':'none';tw.style.visibility=turnDeadline?'visible':'hidden';updateTimerUI();
   showBanner();
+  if(typeof refreshStampButtons==='function')refreshStampButtons();
+  if(typeof positionBubbles==='function')positionBubbles();
+  if(typeof updateLobbyHint==='function')updateLobbyHint();
 }
 function tryPlay(){
-  if(turn!==mySeat||over||busy||paused)return;
+  if(turn!==mySeat||over||busy||paused||dialogOpen())return;
   if(pendingChoice&&pendingChoice.pi===mySeat){
     const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]).filter(Boolean);
     if(cards.length!==choiceNeed(pendingChoice))return;
@@ -985,14 +1338,14 @@ function tryPlay(){
   }
   const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]);
   const p=analyze(cards);
-  if(!p||!beats(p,field)){lastMsg=T[lang].noPlay;beep(200,.15,'sawtooth',.07);render();return;}
+  if(!p||!beats(p,field)){setMsg('noPlay');beep(200,.15,'sawtooth',.07);render();return;}
   selected=new Set();cursor=0;
   if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'play',ids:cards.map(c=>c.id)});setTimeout(()=>{if(busy&&turn===mySeat){busy=false;render();}},3000);return;}
   doPlay(mySeat,cards);
 }
 function tryPass(){
-  if(turn!==mySeat||over||busy||paused||pendingChoice)return;
-  if(!field){lastMsg=T[lang].mustLead;render();return;}
+  if(turn!==mySeat||over||busy||paused||pendingChoice||dialogOpen())return;
+  if(!field){setMsg('mustLead');render();return;}
   selected=new Set();cursor=0;
   if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'pass'});setTimeout(()=>{if(busy&&turn===mySeat){busy=false;render();}},3000);return;}
   doPass(mySeat);
@@ -1022,11 +1375,11 @@ function buildRuleUI(){
   $('targetLbl').textContent=t.targetLbl(targetPoints);
   const tr=$('targetRange');
   tr.value=targetPoints;tr.disabled=!canEditRules();
-  tr.setAttribute('aria-label',t.targetLbl(targetPoints));
+  tr.setAttribute('aria-label',t.targetLbl(targetPoints));tr.setAttribute('aria-valuetext',t.targetLbl(targetPoints));
   tr.oninput=()=>{if(!canEditRules())return;
     targetPoints=sanitizeTarget(tr.value);tr.value=targetPoints;
     $('targetLbl').textContent=t.targetLbl(targetPoints);
-    tr.setAttribute('aria-label',t.targetLbl(targetPoints));
+    tr.setAttribute('aria-label',t.targetLbl(targetPoints));tr.setAttribute('aria-valuetext',t.targetLbl(targetPoints));
     savePrefs();render();
     if(NET.mode==='host')netBroadcastLobby();};
   $('shibariLbl').textContent=t.shibariLbl;
@@ -1053,66 +1406,254 @@ function buildRuleUI(){
     g.appendChild(b);
   });
 }
+function updateLobbyHint(){
+  const hint=$('lobbyHint'),box=$('lobbyBox');
+  if(!hint||!box)return;
+  hint.textContent=T[lang].scrollHint;
+  const show=$('lobby').style.display==='flex'&&box.scrollHeight>box.clientHeight+4&&box.scrollTop+box.clientHeight<box.scrollHeight-4;
+  hint.style.display=show?'block':'none';
+}
+function clearSelection(){
+  if(!selected.size||busy||over||paused||dialogOpen()||turn!==mySeat)return false;
+  selected=new Set();clearErrorMsg();beep(500,.05,'sine',.05);render();return true;
+}
+let rulesPrevFocus=null;
+function openRules(){
+  if($('rules').style.display==='flex')return;
+  rulesPrevFocus=document.activeElement;
+  $('rules').style.display='flex';uiDialogOpened();
+  $('rulesClose').focus();
+}
+function closeRules(){
+  if($('rules').style.display!=='flex')return;
+  $('rules').style.display='none';uiDialogClosed();
+  if(rulesPrevFocus&&rulesPrevFocus.focus)rulesPrevFocus.focus();else $('rulesBtn').focus();
+}
 function applyLang(){
   const t=T[lang];document.documentElement.lang=lang;
   $('back').textContent=t.back;$('back').href='https://ljmwtt.github.io/mon-games/?lang='+lang;
   $('gname').textContent=t.gname;
   $('langBtn').textContent=lang==='ja'?'EN':'日本語';
+  $('langBtn').setAttribute('aria-label',lang==='ja'?'Switch to English':'日本語に切り替え');
   $('rulesBtn').textContent=t.rules;
   $('playBtn').textContent=t.play;$('passBtn').textContent=t.pass;$('clearBtn').textContent=t.clearSel;
   $('rulesTitle').textContent=t.rulesTitle;
   $('rulesList').innerHTML=t.rulesList.map(x=>'<li>'+x+'</li>').join('');
   $('rulesClose').textContent=t.close;
-  $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',soundOn?'true':'false');
   $('lobbyTitle').textContent=t.gname;$('lobbySub').textContent=t.online;
   $('soloBtn').textContent=t.solo;$('netCreateBtn').textContent=t.netCreate;$('netJoinBtn').textContent=t.netJoin;
   $('netCodeInput').placeholder=t.netCode;$('netCodeLbl').textContent=t.netCode;$('netCopyBtn').textContent=t.netCopy;
   $('netLeaveBtn').textContent=t.netLeave;
   buildStamps();buildRuleUI();netDrawUI();
-  try{localStorage.setItem('mon-lang',lang);}catch(e){}
-  render();
+  safeSet('mon-lang',lang);
+  if(lastMsgCode)lastMsg=formatMsg(lastMsgCode);
+  if(banner){$('banner').textContent=bannerText();$('banner').classList.toggle('multi',!!(banner.codes&&banner.codes.length>1));}
+  if(over||$('result').style.display==='flex')showResult();
+  render();updateLobbyHint();
 }
 $('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
-$('soundBtn').onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('daifugo-sound',soundOn?'on':'off');}catch(e){}applyLang();if(soundOn)beep(660,.1);};
-$('rulesBtn').onclick=()=>{$('rules').style.display='flex';};
-$('rulesClose').onclick=()=>{$('rules').style.display='none';};
-window.addEventListener('resize',()=>render());
-$('rules').addEventListener('click',e=>{if(e.target===$('rules'))$('rules').style.display='none';});
+$('soundBtn').onclick=()=>{soundOn=!soundOn;safeSet('daifugo-sound',soundOn?'on':'off');applyLang();if(soundOn)beep(660,.1);};
+$('rulesBtn').onclick=()=>{if($('rules').style.display==='flex')closeRules();else openRules();};
+$('rulesClose').onclick=closeRules;
+let resizeQueued=false;
+window.addEventListener('resize',()=>{
+  if(resizeQueued)return;resizeQueued=true;
+  requestAnimationFrame(()=>{resizeQueued=false;render();});
+});
+$('rules').addEventListener('click',e=>{if(e.target===$('rules'))closeRules();});
+$('lobbyBox').addEventListener('scroll',updateLobbyHint);
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
-$('clearBtn').onclick=()=>{if(!selected.size||busy||over)return;selected=new Set();beep(500,.05,'sine',.05);render();};
+$('clearBtn').onclick=clearSelection;
 $('againBtn').onclick=()=>{
-  if(NET.mode==='guest'){netSend({t:'act',a:'rematch'});$('againBtn').textContent=T[lang].rematchWait;$('againBtn').disabled=true;return;}
-  $('result').style.display='none';newGame(!seriesOver);};
+  if(NET.mode==='guest'){myRematchVote=true;netSend({t:'act',a:'rematch'});$('againBtn').textContent=T[lang].rematchWait;$('againBtn').disabled=true;return;}
+  $('result').style.display='none';newGame(!seriesOver);focusHandCard();};
 $('shareBtn').onclick=async()=>{
-  const text=T[lang].shareText(rankNames()[finished.indexOf(mySeat)]);
-  try{if(navigator.share)await navigator.share({text});else await navigator.clipboard.writeText(text);}catch(e){}
+  const ri=finished.indexOf(mySeat);
+  const text=T[lang].shareText(rankNames()[ri>=0?ri:rankNames().length-1]);
+  const btn=$('shareBtn');
+  let feedback;
+  try{
+    if(navigator.share){await navigator.share({text});feedback=T[lang].shared;}
+    else{await navigator.clipboard.writeText(text);feedback=T[lang].copied;}
+  }catch(e){feedback=T[lang].shareFail;}
+  btn.textContent=feedback;
+  setTimeout(()=>{if(btn.textContent===feedback)btn.textContent=T[lang].share;},2000);
 };
+// Shared overlay navigation for keyboard arrows and the controller:
+// cycle the visible, enabled controls of the open overlay.
+function navEls(root){
+  return [...root.querySelectorAll('button,input')].filter(el=>{
+    if(el.disabled)return false;
+    const r=el.getBoundingClientRect();
+    return r.width>0&&r.height>0;
+  });
+}
+function focusEl(el){
+  if(!el)return false;
+  try{el.focus({preventScroll:false,focusVisible:true});}
+  catch(e){try{el.focus();}catch(e2){return false;}}
+  return true;
+}
+function moveNavFocus(root,dir,preferred){
+  const els=navEls(root);
+  if(!els.length)return false;
+  const i=els.indexOf(document.activeElement);
+  if(i<0){
+    const pref=preferred&&els.includes(preferred)?preferred:(dir>0?els[0]:els[els.length-1]);
+    return focusEl(pref);
+  }
+  return focusEl(els[(i+dir+els.length)%els.length]);
+}
+function overlayRoot(){
+  const leaveOv=document.getElementById('monLeaveOv');
+  if(leaveOv&&leaveOv.style.display==='flex')return leaveOv;
+  if($('rules').style.display==='flex')return $('rules');
+  if($('lobby').style.display==='flex')return $('lobby');
+  if($('result').style.display==='flex')return $('result');
+  return null;
+}
+function overlayPreferred(root){
+  if(root.id==='rules')return $('rulesClose');
+  if(root.id==='result')return $('againBtn');
+  if(root.id==='lobby')return $('netRoom').style.display!=='none'?$('netStartBtn'):$('soloBtn');
+  if(root.id==='monLeaveOv')return document.getElementById('monLeaveStay');
+  return null;
+}
+function moveCursor(dirName){
+  const n=(players[mySeat]||[]).length;
+  if(!n)return;
+  const twoRow=handRowN<n;
+  if(dirName==='left')cursor=(cursor+n-1)%n;
+  else if(dirName==='right')cursor=(cursor+1)%n;
+  else if(!twoRow)cursor=(cursor+(dirName==='up'?n-1:1))%n;
+  else if(dirName==='down')cursor=cursor+handRowN<n?cursor+handRowN:cursor-handRowN;
+  else cursor=cursor-handRowN>=0?cursor-handRowN:Math.min(n-1,cursor+handRowN);
+  if(cursor<0)cursor=0;
+  render();
+}
+function focusHandCard(){
+  const c=$('hand').children[cursor];
+  if(c)try{c.focus({preventScroll:true});}catch(e){c.focus();}
+}
 document.addEventListener('keydown',e=>{
-  if($('rules').style.display==='flex'){if(e.key==='Escape')$('rules').style.display='none';return;}
+  const leaveOv=document.getElementById('monLeaveOv');
+  if(leaveOv&&leaveOv.style.display==='flex'){
+    if(e.key.startsWith('Arrow')){moveNavFocus(leaveOv,
+      (e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1,overlayPreferred(leaveOv));e.preventDefault();}
+    return; // leave script handles Escape/Tab
+  }
+  if($('rules').style.display==='flex'){
+    if(e.key==='Escape'){closeRules();e.preventDefault();}
+    else if(e.key.startsWith('Arrow')){
+      moveNavFocus($('rules'),(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1,$('rulesClose'));
+      e.preventDefault();
+    }
+    else if(e.key==='Tab'){
+      const els=[$('back'),$('langBtn'),$('soundBtn'),$('rulesBtn'),$('netLeaveGameBtn'),$('rulesClose')]
+        .filter(el=>el&&el.style.display!=='none'&&!el.disabled);
+      const i=els.indexOf(document.activeElement);
+      const next=els[(i+(e.shiftKey?-1:1)+els.length)%els.length];
+      if(next){next.focus();e.preventDefault();}
+    }
+    return;
+  }
+  const ae=document.activeElement;
+  const tag=ae&&ae.tagName;
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(ae&&ae.isContentEditable))return;
+  const root=overlayRoot();
+  if(root){
+    if(e.key.startsWith('Arrow')){
+      moveNavFocus(root,(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1,overlayPreferred(root));
+      e.preventDefault();
+    }else if((e.key==='Enter'||e.key===' ')&&!navEls(root).includes(ae)){
+      focusEl(overlayPreferred(root));e.preventDefault();
+    }
+    return;
+  }
+  if(dialogOpen())return;
+  // Focused hand card: Space/Enter toggles that card, focus is restored.
+  if(ae&&ae.classList&&ae.classList.contains('card')&&ae.dataset.idx!==undefined&&(e.key===' '||e.key==='Enter')){
+    e.preventDefault();
+    if(turn!==mySeat||over||busy||paused)return;
+    cursor=+ae.dataset.idx;clearErrorMsg();toggleSelect(cursor);
+    beep(700,.05,'sine',.06);render();
+    const nc=$('hand').children[cursor];if(nc)nc.focus();
+    return;
+  }
+  // Focused button/link: Enter/Space activates it natively, not the game.
+  if((tag==='BUTTON'||tag==='A')&&(e.key==='Enter'||e.key===' '))return;
+  if(e.key==='Escape'){if(selected.size)clearSelection();return;}
   if(turn!==mySeat||over||busy||paused)return;
   const n=players[mySeat].length;if(!n)return;
-  if(e.key==='ArrowLeft'){cursor=(cursor+n-1)%n;render();e.preventDefault();}
-  else if(e.key==='ArrowRight'){cursor=(cursor+1)%n;render();e.preventDefault();}
-  else if(e.key===' '){toggleSelect(cursor);render();e.preventDefault();}
+  if(e.key.startsWith('Arrow')){
+    const wasCard=ae&&ae.classList&&ae.classList.contains('card');
+    moveCursor(e.key.slice(5).toLowerCase());
+    if(wasCard){const nc=$('hand').children[cursor];if(nc)nc.focus();}
+    e.preventDefault();
+  }
+  else if(e.key===' '){clearErrorMsg();toggleSelect(cursor);render();e.preventDefault();}
   else if(e.key==='Enter'){tryPlay();e.preventDefault();}
   else if(e.key==='p'||e.key==='P'){tryPass();}
+  else if(e.key==='c'||e.key==='C'||e.key==='Backspace'||e.key==='Delete'){clearSelection();e.preventDefault();}
 });
-let padPrev=[];
-setInterval(()=>{
-  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
-  if(!gp)return;
-  const b=gp.buttons.map(x=>x.pressed);
+// Controller: D-pad + left stick (with hysteresis), hold-to-repeat on
+// directions (400ms delay, then every 120ms), A select/confirm,
+// X play, B pass/back, Y clear. Works in lobby/result/rules/leave too.
+let padPrev=[],padHold={},padAxis={x:0,y:0};
+function padStep(gp,now){
+  now=now||Date.now();
+  const b=gp.buttons.map(x=>!!x.pressed);
+  const ax=gp.axes||[];
+  const latch=(v,cur)=>v>0.55?1:(v<-0.55?-1:(Math.abs(v)<0.35?0:cur));
+  padAxis.x=latch(ax[0]||0,padAxis.x);
+  padAxis.y=latch(ax[1]||0,padAxis.y);
+  const dirs={left:!!b[14]||padAxis.x<0,right:!!b[15]||padAxis.x>0,
+    up:!!b[12]||padAxis.y<0,down:!!b[13]||padAxis.y>0};
+  const fire={};
+  for(const k in dirs){
+    if(dirs[k]){
+      if(!padHold[k]){fire[k]=true;padHold[k]={next:now+400};}
+      else if(now>=padHold[k].next){fire[k]=true;padHold[k].next=now+120;}
+    }else delete padHold[k];
+  }
   const pressed=i=>b[i]&&!padPrev[i];
-  if(turn===mySeat&&!over&&!busy&&!paused&&players[mySeat].length){
-    const n=players[mySeat].length;
-    if(pressed(14)){cursor=(cursor+n-1)%n;render();}
-    if(pressed(15)){cursor=(cursor+1)%n;render();}
-    if(pressed(0)){toggleSelect(cursor);render();}
+  const root=overlayRoot();
+  if(root){
+    if(fire.left||fire.up)moveNavFocus(root,-1,overlayPreferred(root));
+    if(fire.right||fire.down)moveNavFocus(root,1,overlayPreferred(root));
+    if(pressed(0)){
+      const els=navEls(root);
+      if(els.includes(document.activeElement))document.activeElement.click();
+      else focusEl(overlayPreferred(root));
+    }
+    if(pressed(1)){
+      if(root.id==='rules')closeRules();
+      else if(root.id==='monLeaveOv'&&window.__monLeaveClose)window.__monLeaveClose();
+      else{
+        const leave=root.id==='result'?$('netLeaveResultBtn'):$('netLeaveBtn');
+        if(leave&&navEls(root).includes(leave))focusEl(leave);
+        else focusEl(overlayPreferred(root));
+      }
+    }
+    padPrev=b;return;
+  }
+  if(turn===mySeat&&!over&&!busy&&!paused&&!dialogOpen()&&(players[mySeat]||[]).length){
+    if(fire.left)moveCursor('left');
+    if(fire.right)moveCursor('right');
+    if(fire.up)moveCursor('up');
+    if(fire.down)moveCursor('down');
+    if(pressed(0)){clearErrorMsg();toggleSelect(cursor);beep(700,.05,'sine',.06);render();}
     if(pressed(2))tryPlay();
     if(pressed(1))tryPass();
+    if(pressed(3))clearSelection();
   }
   padPrev=b;
+}
+setInterval(()=>{
+  const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
+  if(gp)padStep(gp);
 },80);
 // ---- online (same transports as color-match: PubNub / MQTT / PeerJS) ----
 var NET_ICE_SERVERS=[
@@ -1203,7 +1744,8 @@ function netShimConn(remoteId,label){
   conn._deliver=function(d){
     if(conn._closed)return;
     if(conn._has("data"))conn._emit("data",d);
-    else conn._dataQueue.push(d);
+    else if(label==="state")conn._dataQueue=[d];
+    else if(conn._dataQueue.length<400)conn._dataQueue.push(d);
   };
   conn._openRelay=function(relaySend){
     conn._relaySend=relaySend;
@@ -1628,7 +2170,7 @@ function netPubNubBus(inbox){
   bus.publish=function(topic,msg){
     try{
       fetch(base+"/publish/demo/demo/0/"+encodeURIComponent(topic)+"/0/"+
-        encodeURIComponent(JSON.stringify(msg)),{cache:"no-store"})
+        encodeURIComponent(JSON.stringify(msg)),{cache:"no-store",keepalive:true})
         .catch(function(){});
     }catch(e){}
   };
@@ -1825,6 +2367,14 @@ const NET_CHARS='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 let netStatusKey='',netStatusArg=null,netPeerLoading=null;
 function netStatus(k,arg){netStatusKey=k;netStatusArg=arg;netDrawUI();}
 function netNormalizeCode(v){return String(v||'').normalize('NFKC').replace(/[\s\-ー]/g,'').toUpperCase();}
+function netUpdateLeaveBtns(){
+  const inRoom=!!NET.mode;
+  const g=$('netLeaveGameBtn'),r=$('netLeaveResultBtn'),lb=$('netLobbyResultBtn');
+  if(g){g.textContent=T[lang].netLeave;g.style.display=inRoom?'':'none';}
+  if(r){r.textContent=T[lang].netLeave;r.style.display=inRoom?'':'none';}
+  if(lb){lb.textContent=T[lang].netLobby;lb.style.display=NET.mode==='host'?'':'none';}
+  const gn=$('gname');if(gn)gn.style.display=inRoom?'none':'';
+}
 function netDrawUI(){
   const t=T[lang];if(!$('lobby'))return;
   const inRoom=NET.mode==='host'||NET.mode==='guest';
@@ -1839,29 +2389,80 @@ function netDrawUI(){
   $('netStatus').innerText=st;
   if(inRoom){
     $('members').innerHTML=Array.from({length:playerCount},(_,i)=>i).map(i=>{
-      const nm=isHuman(i)?(escHtml(name(i))):t.cpuFill;
+      const nm=isHuman(i)?(escHtml(memberName(i))):t.cpuFill;
       const tag=i===0?t.host:(isHuman(i)?'':'CPU');
       return '<div class="m"><span>'+nm+'</span><span class="tag">'+tag+'</span></div>';}).join('');
     $('netStartBtn').style.display=NET.mode==='host'?'':'none';
     $('netStartBtn').textContent=NET.started?t.again:t.netStartAll;
   }
+  netUpdateLeaveBtns();
   if($('ruleGrid'))buildRuleUI();
+  if(typeof updateLobbyHint==='function')updateLobbyHint();
 }
 function netResetSolo(){
   try{NET.peer&&NET.peer.destroy();}catch(e){}
   (NET.peers||[]).forEach(p=>{try{p.destroy();}catch(e){}});
   NET.mode=null;NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.tokenOf={};
   NET.code=null;NET.humans={0:true};NET.names={};NET.started=false;NET.busy=false;NET.diag='';
-  mySeat=0;paused=false;turnDeadline=0;
+  NET.roomId=null;NET.stateSeq=0;NET.lastSeen={};NET.lastHostSeen=0;NET.lastPingAt=0;
+  NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};
+  mySeat=0;paused=false;turnDeadline=0;cpuScheduled=false;netExitByeSent=false;
+  banner=null;lastBannerSeq=0;countedRound=-1;pointsCountedRound=-1;lastStateSeq=-1;
+  rematchVotes={};rematchCount=0;myRematchVote=false;
+  $('result').style.display='none';$('againBtn').disabled=false;
   const pref=loadPrefs();RULES=pref.rules;playerCount=pref.count;shibariCount=pref.shibariCount;targetPoints=pref.target;prevOrder=null;resetSeries();
   $('lobby').style.display='flex';netDrawUI();newGame();paused=true;
 }
-function netLeaveRoom(){
-  if(NET.mode==='host'){for(const pid in NET.connList)for(const c of NET.connList[pid])if(c.open)try{c.send({t:'bye'});}catch(e){}}
+function netCtlConn(pid){
+  if(NET.seatOf[pid]===undefined)return null;
+  const list=NET.connList[pid]||[];
+  for(let i=list.length-1;i>=0;i--){const c=list[i];if(c.open&&c.label!=='state')return c;}
+  return null;
+}
+function netSendSeated(pid,d){const c=netCtlConn(pid);if(c)try{c.send(d);}catch(e){}}
+function netSendBye(){
+  if(NET.mode==='host'){for(const pid in NET.seatOf)netSendSeated(pid,{t:'bye'});}
   else if(NET.mode==='guest')netSend({t:'bye'});
+}
+function netLeaveRoom(){
+  if(!NET.mode)return;
+  netSendBye();netExitByeSent=true;
   setTimeout(netResetSolo,250);
 }
+function netExitBye(){
+  if(!NET.mode||netExitByeSent)return;
+  netExitByeSent=true;netSendBye();
+}
 function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
+// Host only, between rounds/series (result screen): reopen the lobby so
+// rules/target/count can change and new guests can join, without
+// destroying the room. Live guests follow via the lobby broadcast;
+// ghost seats (departed guests kept only for token rejoin) are cleared.
+function netReturnToLobby(){
+  if(NET.mode!=='host'||!NET.started||!over)return false;
+  const liveSeats=new Set([mySeat]);
+  for(const pid in NET.seatOf)if(netCtlConn(pid))liveSeats.add(NET.seatOf[pid]);
+  for(let i=0;i<playerCount;i++){
+    if(liveSeats.has(i))continue;
+    delete NET.humans[i];delete NET.names[i];delete NET.tokenOf[i];
+    delete NET.leftNames[i];delete NET.stampLast[i];
+  }
+  for(const pid in NET.seatOf){
+    if(netCtlConn(pid))continue;
+    delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.lastSeen[pid];
+  }
+  NET.names[mySeat]=monMyName();
+  NET.started=false;paused=true;over=false;busy=false;cpuScheduled=false;
+  if(cpuTimer){clearTimeout(cpuTimer);cpuTimer=null;}
+  turnDeadline=0;pendingChoice=null;pendingQueue=[];pendingCtx=null;
+  selected=new Set();cursor=0;banner=null;
+  rematchVotes={};rematchCount=0;myRematchVote=false;
+  prevOrder=null;resetSeries();setMsg(null);
+  $('result').style.display='none';$('againBtn').disabled=false;
+  $('lobby').style.display='flex';
+  netBroadcastLobby();netDrawUI();render();
+  return true;
+}
 function compactHumanSeats(){
   if(NET.mode!=='host')return;
   const olds=Object.keys(NET.humans).map(Number).sort((a,b)=>a-b);
@@ -1871,21 +2472,38 @@ function compactHumanSeats(){
     if(NET.names[old])names[ns]=NET.names[old];
     if(NET.tokenOf[old])tokenOf[ns]=NET.tokenOf[old];});
   NET.humans=humans;NET.names=names;NET.tokenOf=tokenOf;
+  const remap=m=>{const o={};olds.forEach(old=>{if(m[old]!==undefined)o[map[old]]=m[old];});return o;};
+  NET.leftNames=remap(NET.leftNames);NET.stampLast=remap(NET.stampLast);
+  NET.helloBcAt=remap(NET.helloBcAt);
   Object.keys(NET.seatOf).forEach(pid=>{if(map[NET.seatOf[pid]]!==undefined)NET.seatOf[pid]=map[NET.seatOf[pid]];});
   if(map[mySeat]!==undefined)mySeat=map[mySeat];
 }
 function netBroadcastLobby(){
   if(NET.mode!=='host')return;
-  for(const pid in NET.connList)for(const c of NET.connList[pid])
-    if(c.open)c.send({t:'lobby',seat:NET.seatOf[pid],humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints});
+  const seq=++NET.stateSeq;
+  for(const pid in NET.seatOf)
+    netSendSeated(pid,{t:'lobby',seat:NET.seatOf[pid],humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,seq,roomId:NET.roomId});
   netDrawUI();
 }
-function setBanner(code){banner={code,seq:++bannerSeq};}
+function setBanner(code){setBannerCodes([code]);}
+function setBannerCodes(codes){
+  codes=(codes||[]).filter(Boolean);
+  if(codes.length)banner={code:codes[0],codes,seq:++bannerSeq};
+}
+function bannerText(){
+  if(!banner)return '';
+  return (banner.codes||[banner.code]).map(c=>T[lang][c]||'').filter(Boolean)
+    .join(lang==='ja'?'　':' · ');
+}
+let bannerTimer=null;
 function showBanner(){
   if(!banner||banner.seq===lastBannerSeq)return;
   lastBannerSeq=banner.seq;
-  const el=$('banner');el.textContent=T[lang][banner.code]||'';
+  const el=$('banner');el.textContent=bannerText();
+  el.classList.toggle('multi',!!(banner.codes&&banner.codes.length>1));
   el.classList.remove('show');void el.offsetWidth;el.classList.add('show');
+  if(bannerTimer)clearTimeout(bannerTimer);
+  bannerTimer=setTimeout(()=>{bannerTimer=null;el.classList.remove('show');},1550);
 }
 function armTurnTimer(){
   if(NET.mode==='guest')return;
@@ -1899,46 +2517,84 @@ function updateTimerUI(){
   wrap.style.display=(!over&&!paused)?'flex':'none';
   wrap.style.visibility=turnDeadline?'visible':'hidden';
   if(!turnDeadline||over){bar.style.width='100%';bar.className='';wrap.classList.remove('low');label.textContent=T[lang].timer(30);return;}
-  const left=Math.max(0,turnDeadline-Date.now());
+  const left=Math.max(0,turnDeadline-(dialogOpen()?dialogPause.at:Date.now()));
   bar.style.width=(left/300)+'%';
   const low=left<8000;
   bar.className=low?'low':'';
   wrap.classList.toggle('low',low);
   label.textContent=T[lang].timer(Math.ceil(left/1000));
 }
+let timerWarn={key:'',sec:99};
 setInterval(()=>{
   updateTimerUI();
-  if(!turnDeadline||over||paused)return;
+  if(turnDeadline&&turn===mySeat&&!over&&!paused&&!dialogOpen()&&
+     !(typeof document!=='undefined'&&document.hidden)){
+    const sec=Math.ceil(Math.max(0,turnDeadline-Date.now())/1000);
+    const key=roundId+':'+turn+':'+(pendingChoice?pendingChoice.pi:'');
+    if(timerWarn.key!==key)timerWarn={key,sec:99};
+    if(sec>=1&&sec<=5&&sec<timerWarn.sec)beep(sec===1?1180:880,.07,'sine',.06);
+    if(sec<timerWarn.sec)timerWarn.sec=sec;
+  }
+  if(lastMsgCode&&lastMsgCode.prefix&&lastMsgCode.prefixUntil&&Date.now()>=lastMsgCode.prefixUntil){
+    delete lastMsgCode.prefix;delete lastMsgCode.prefixUntil;
+    lastMsg=formatMsg(lastMsgCode);render();
+  }
+  if(!turnDeadline||over||paused||dialogOpen())return;
+  // Background tab: timers are throttled and the player cannot act, so
+  // the solo/host turn deadline is frozen while hidden (extended on
+  // return in the visibilitychange handler) instead of auto-acting.
+  if(typeof document!=='undefined'&&document.hidden)return;
   const left=Math.max(0,turnDeadline-Date.now());
   if(left<=0&&NET.mode!=='guest'&&isHuman(turn)&&!busy){
     const pi=turn;turnDeadline=0;
-    lastMsg=T[lang].timeUp(name(pi));
     if(pendingChoice&&pendingChoice.pi===pi){
       const cards=autoChoiceCards(pi,pendingChoice.kind,choiceNeed(pendingChoice));
       if(cards.length)resolveChoices(pi,cards);else processPending();
     }
     else if(field)doPass(pi);
     else{const cards=cpuChoose(pi);if(cards)doPlay(pi,cards);else doPass(pi);}
+    // Keep the timeout reason visible in front of the resulting message.
+    if(lastMsgCode&&lastMsgCode.code!=='timeUp'){
+      lastMsgCode.prefix={code:'timeUp',args:[{p:pi}]};
+      lastMsgCode.prefixUntil=Date.now()+4000;
+      lastMsg=formatMsg(lastMsgCode);render();netBroadcastState();
+    }else setMsg('timeUp',{p:pi});
   }
 },100);
-function netStateFor(seat){
-  return {seat,hand:players[seat],counts:players.map(h=>h.length),
+function msgForGuest(){
+  // Replace only the standalone "you" token so names containing it
+  // (e.g. "Young") are not corrupted (minimal M8 fix).
+  if(lang==='en')return lastMsg.replace(/\bYou\b/g,'\u0001YOU\u0001');
+  return lastMsg.replace(/(^|[\s。])あなた(?=[\sはがをにの…!！]|$)/g,'$1\u0001YOU\u0001');
+}
+function netStateFor(seat,seq){
+  return {seat,seq:seq===undefined?NET.stateSeq:seq,roomId:NET.roomId,
+    roundUid:(NET.roomId||NET.code||'room')+':'+roundId,
+    hand:players[seat],counts:players.map(h=>h.length),
     field:field?{cards:field.cards,type:field.type,count:field.count,strength:field.strength,rank:field.rank,lo:field.lo,hi:field.hi}:null,
     fieldHistory:fieldHistory.map(pl=>pl.cards),
-    fieldOwner,turn,revolution,jBack,boundSuits,dir,pendingChoice,passes,fieldPassed,finished,fouls,over,humans:NET.humans,names:NET.names,
+    fieldOwner,turn,revolution,jBack,boundSuits,dir,pendingChoice,passes,fieldPassed,finished,fouls,over,humans:NET.humans,names:NET.names,leftNames:NET.leftNames,
     rules:RULES,count:playerCount,shibariCount,target:targetPoints,seriesPoints,seriesRound,roundPoints,seriesOver,suitStreak,suitStreakSuits,
-    msg:lastMsg.split(T[lang].you).join('\u0001YOU\u0001'),banner,turnDeadline,turnLeft:turnDeadline?Math.max(0,turnDeadline-Date.now()):0,roundId,
+    msg:msgForGuest(),msgCode:lastMsgCode,banner,turnDeadline,turnLeft:turnDeadline?Math.max(0,turnDeadline-Date.now()):0,roundId,
     rematch:Object.keys(rematchVotes).length};
 }
 function netBroadcastState(){
   if(NET.mode!=='host'||!NET.started||!players.length)return;
-  for(const pid in NET.connList)for(const c of NET.connList[pid])
-    if(c.open)c.send({t:'state',state:netStateFor(NET.seatOf[pid])});
+  const seq=++NET.stateSeq;
+  for(const pid in NET.seatOf)
+    netSendSeated(pid,{t:'state',state:netStateFor(NET.seatOf[pid],seq)});
 }
 function netApplyState(st){
   if(!st)return;
+  if(st.roomId&&NET.roomId&&st.roomId!==NET.roomId)return;
+  if(Number.isInteger(st.seq)){
+    if(st.seq<lastStateSeq)return;
+    lastStateSeq=st.seq;
+  }
+  if(st.roomId)NET.roomId=st.roomId;
+  NET.lastHostSeen=Date.now();
   if(Number.isInteger(st.seat))mySeat=st.seat;
-  NET.humans=st.humans;NET.names=st.names||NET.names;NET.started=true;
+  NET.humans=st.humans;NET.names=st.names||NET.names;NET.leftNames=st.leftNames||{};NET.started=true;
   if(st.rules)RULES=sanitizeRules(st.rules);
   if([2,3,4,5,6].includes(st.count))playerCount=st.count;
   if(st.shibariCount===2||st.shibariCount===3)shibariCount=st.shibariCount;
@@ -1954,39 +2610,66 @@ function netApplyState(st){
   field=st.field;fieldHistory=Array.isArray(st.fieldHistory)?st.fieldHistory.map(cards=>({cards})):(field?[{cards:field.cards}]:[]);fieldOwner=st.fieldOwner;turn=st.turn;revolution=st.revolution;
   jBack=!!st.jBack;boundSuits=st.boundSuits||null;dir=st.dir===-1?-1:1;
   pendingChoice=st.pendingChoice||null;passes=st.passes;fieldPassed=Array.isArray(st.fieldPassed)?st.fieldPassed.slice():fieldPassed;
-  finished=st.finished;fouls=st.fouls;over=st.over;banner=st.banner;
+  finished=st.finished;fouls=st.fouls;over=st.over;banner=st.banner||null;
+  if(Number.isInteger(st.rematch))rematchCount=Math.max(0,st.rematch);
   turnDeadline=st.turnLeft?Date.now()+st.turnLeft:(st.turnLeft===0?0:(st.turnDeadline||0));
-  if(st.roundId!==roundId){roundId=st.roundId;selected=new Set();cursor=0;$('result').style.display='none';$('againBtn').disabled=false;}
-  lastMsg=(st.msg||'').split('\u0001YOU\u0001').join(name(0));
+  if(st.roundId!==roundId){roundId=st.roundId;selected=new Set();cursor=0;myRematchVote=false;$('result').style.display='none';$('againBtn').disabled=false;}
+  if(st.msgCode&&typeof st.msgCode.code==='string'){
+    lastMsgCode=st.msgCode;lastMsg=formatMsg(lastMsgCode);
+  }else{
+    lastMsgCode=null;
+    lastMsg=(st.msg||'').split('\u0001YOU\u0001').join(name(0));
+  }
+  if(over&&rematchCount>0)setMsg('rematchReq',rematchCount);
   busy=false;paused=false;$('lobby').style.display='none';
   if(over){
-    if(countedRound!==roundId){countedRound=roundId;const s=stats();s.games++;if(finished[0]===mySeat)s.wins++;
-      try{localStorage.setItem('daifugo-stats',JSON.stringify(s));}catch(e){}}
+    const uid=st.roundUid||((st.roomId||NET.code||'room')+':'+st.roundId);
+    if(uid!==countedRoundKey){countedRoundKey=uid;safeSet('daifugo-counted-round',uid);
+      countedRound=roundId;const s=stats();s.games++;if(finished[0]===mySeat)s.wins++;saveStats(s);endSound();}
     showResult();
-    setTimeout(()=>{if(over)$('result').style.display='flex';},500);
+    setTimeout(()=>{if(over){$('result').style.display='flex';try{$('againBtn').focus({preventScroll:true});}catch(e){}}},500);
   }
   render();
 }
 function netGuestOnData(d){
   if(!d)return;
-  if(d.t==='lobby'){NET.humans=d.humans;NET.names=d.names||{};NET.started=d.started;
+  NET.lastHostSeen=Date.now();
+  if(d.t==='ping'){netSend({t:'pong'});return;}
+  // Host tab went to background: give its throttled timers a grace
+  // period instead of declaring the host gone after 25s of silence.
+  if(d.t==='away'){NET.lastHostSeen=Date.now()+90000;return;}
+  if(d.t==='lobby'){
+    if(d.roomId&&NET.roomId&&d.roomId!==NET.roomId)return;
+    if(Number.isInteger(d.seq)){if(d.seq<lastStateSeq)return;lastStateSeq=d.seq;}
+    if(d.roomId)NET.roomId=d.roomId;
+    NET.humans=d.humans;NET.names=d.names||{};NET.started=d.started;
     if(Number.isInteger(d.seat))mySeat=d.seat;
     if(d.rules)RULES=sanitizeRules(d.rules);
     if([2,3,4,5,6].includes(d.count))playerCount=d.count;
     if(d.shibariCount===2||d.shibariCount===3)shibariCount=d.shibariCount;
     if(d.target!==undefined)targetPoints=sanitizeTarget(d.target);
-    if(!NET.started){paused=true;busy=false;turnDeadline=0;prevOrder=null;resetSeries();rematchVotes={};
-      pendingChoice=null;pendingQueue=[];pendingCtx=null;selected=new Set();cursor=0;
-      $('result').style.display='none';$('lobby').style.display='flex';}
+    if(!NET.started){paused=true;busy=false;over=false;turnDeadline=0;prevOrder=null;resetSeries();rematchVotes={};rematchCount=0;myRematchVote=false;banner=null;
+      pendingChoice=null;pendingQueue=[];pendingCtx=null;selected=new Set();cursor=0;setMsg(null);
+      field=null;fieldHistory=[];fieldOwner=-1;finished=[];fouls=[];
+      $('result').style.display='none';$('againBtn').disabled=false;$('lobby').style.display='flex';}
     netDrawUI();if(!NET.started)render();}
   else if(d.t==='state')netApplyState(d.state);
   else if(d.t==='stamp')showStamp(d.seat,d.s);
   else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
 }
-function netHostAction(seat,d){
-  if(d.a==='stamp'){showStamp(seat,d.s);broadcastStamp(seat,d.s);return;}
-  if(d.a==='rematch'){if(over){rematchVotes[seat]=true;netBroadcastState();
-    lastMsg=T[lang].rematchReq(Object.keys(rematchVotes).length);render();}return;}
+function netHostAction(seat,d,pid){
+  if(d.a==='stamp'){
+    if(!NET.started||over)return;
+    if(!Number.isInteger(d.s)||d.s<0||d.s>=T[lang].stamps.length)return;
+    const now=Date.now();
+    if(now-(NET.stampLast[seat]||0)<2000)return;
+    NET.stampLast[seat]=now;
+    showStamp(seat,d.s);broadcastStamp(seat,d.s,pid);return;
+  }
+  if(d.a==='rematch'){if(over){rematchVotes[seat]=true;
+    rematchCount=Object.keys(rematchVotes).length;
+    setMsg('rematchReq',rematchCount);
+    netBroadcastState();render();showResult();}return;}
   if(over||!NET.started||busy)return;
   if(d.a==='choice'){
     if(!pendingChoice||pendingChoice.pi!==seat)return;
@@ -2012,44 +2695,161 @@ function netHostAction(seat,d){
 function netGuestGone(pid){
   const seat=NET.seatOf[pid];
   if(seat===undefined)return;
-  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];
-  delete NET.humans[seat];delete NET.names[seat];
-  lastMsg=T[lang].netLeftCpu(name(seat));
+  const leftName=name(seat);
+  delete NET.seatOf[pid];delete NET.conns[pid];delete NET.connList[pid];delete NET.lastSeen[pid];
+  // Another live connection (e.g. duplicate tab) still holds this seat.
+  const stillHere=Object.keys(NET.seatOf).some(p2=>NET.seatOf[p2]===seat&&netCtlConn(p2));
+  if(stillHere)return;
+  delete NET.humans[seat];delete NET.names[seat];delete NET.stampLast[seat];
+  if(leftName&&leftName!==T[lang].cpu(seat))NET.leftNames[seat]=leftName;
+  delete rematchVotes[seat];rematchCount=Object.keys(rematchVotes).length;
+  setMsg('netLeftCpu',{v:leftName});
   netBroadcastLobby();
   if(NET.started&&!over&&pendingChoice&&pendingChoice.pi===seat){
     const cards=autoChoiceCards(seat,pendingChoice.kind,choiceNeed(pendingChoice));
     if(cards.length)resolveChoices(seat,cards);else processPending();
   }
-  else if(NET.started&&!over){armTurnTimer();netBroadcastState();render();maybeCpu();}
+  else if(NET.started&&!over){
+    const wasTurn=turn===seat;
+    render();maybeCpu(!wasTurn);
+  }
+  else if(NET.started&&over){netBroadcastState();render();showResult();}
   else render();
 }
 let stampCool=0;
+function stampsEnabled(){
+  return !paused&&!over&&!dialogOpen()&&Date.now()>=stampCool&&
+    !(NET.mode&&!NET.started)&&$('lobby').style.display!=='flex'&&$('result').style.display!=='flex';
+}
+function refreshStampButtons(){
+  const w=$('stamps');if(!w)return;
+  const en=stampsEnabled();
+  [...w.children].forEach(b=>{b.disabled=!en;});
+}
 function buildStamps(){
   const w=$('stamps');if(!w)return;w.innerHTML='';
   T[lang].stamps.forEach((s,i)=>{
     const b=document.createElement('button');b.type='button';b.textContent=s;
     b.onclick=()=>sendStamp(i);w.appendChild(b);});
+  refreshStampButtons();
 }
 function sendStamp(i){
+  if(!Number.isInteger(i)||i<0||i>=T[lang].stamps.length)return;
+  if(NET.mode&&(!NET.started||over))return;
+  if(paused||over||dialogOpen()||$('lobby').style.display==='flex')return;
   const now=Date.now();if(now<stampCool)return;stampCool=now+2000;
+  refreshStampButtons();
+  setTimeout(refreshStampButtons,2050);
   showStamp(mySeat,i);
   if(NET.mode==='guest')netSend({t:'act',a:'stamp',s:i});
   else if(NET.mode==='host')broadcastStamp(mySeat,i);
 }
-function broadcastStamp(seat,i){
-  for(const pid in NET.connList)for(const c of NET.connList[pid])
-    if(c.open)c.send({t:'stamp',seat,s:i});
+function broadcastStamp(seat,i,exceptPid){
+  for(const pid in NET.seatOf){
+    if(pid===exceptPid)continue;
+    if(exceptPid===undefined&&NET.seatOf[pid]===seat)continue;
+    netSendSeated(pid,{t:'stamp',seat,s:i});
+  }
+}
+// Heartbeat / presence (H1): host pings seated guests every 5s over the
+// ctl connection (works on PeerJS and the relay shim alike); guests reply
+// pong. Either side treats 25s of silence as the peer having vanished.
+// Detection pauses while this tab is hidden (timers are throttled then);
+// clocks reset when the tab becomes visible again.
+const NET_PING_MS=5000,NET_PEER_TIMEOUT_MS=25000;
+function netHeartbeatTick(now){
+  now=now||Date.now();
+  if(typeof document!=='undefined'&&document.hidden)return;
+  if(NET.mode==='host'){
+    if(now-NET.lastPingAt>=NET_PING_MS){
+      NET.lastPingAt=now;
+      for(const pid in NET.seatOf)netSendSeated(pid,{t:'ping'});
+    }
+    const gone=Object.keys(NET.seatOf).filter(pid=>
+      NET.lastSeen[pid]&&now-NET.lastSeen[pid]>NET_PEER_TIMEOUT_MS);
+    gone.forEach(pid=>netGuestGone(pid));
+  }else if(NET.mode==='guest'){
+    if(NET.lastHostSeen&&now-NET.lastHostSeen>NET_PEER_TIMEOUT_MS){
+      netResetSolo();netStatus('netHostLeft');
+    }
+  }
+}
+setInterval(()=>netHeartbeatTick(),1000);
+if(typeof window!=='undefined'&&window.addEventListener){
+  window.addEventListener('pagehide',netExitBye);
+  window.addEventListener('beforeunload',netExitBye);
+}
+let hiddenAt=0,hiddenDeadlineLeft=null,hiddenTurnKey='',awayExtKey='';
+if(typeof document!=='undefined'&&document.addEventListener){
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden){
+      hiddenAt=Date.now();
+      hiddenDeadlineLeft=(!dialogOpen()&&turnDeadline&&!over&&!paused&&NET.mode!=='guest')
+        ?Math.max(0,turnDeadline-hiddenAt):null;
+      hiddenTurnKey=roundId+':'+turn+':'+(pendingChoice?pendingChoice.pi:'');
+      // Tell the other side this tab is backgrounded so its presence
+      // watchdog grants a grace period (see 'away' handlers).
+      if(NET.mode==='host'){for(const pid in NET.seatOf)netSendSeated(pid,{t:'away'});}
+      else if(NET.mode==='guest')netSend({t:'away'});
+      return;
+    }
+    const now=Date.now();
+    const hiddenFor=hiddenAt?now-hiddenAt:0;
+    hiddenAt=0;
+    NET.lastHostSeen=NET.mode==='guest'?now:NET.lastHostSeen;
+    Object.keys(NET.lastSeen).forEach(pid=>{NET.lastSeen[pid]=now;});
+    NET.lastPingAt=0;netHeartbeatTick(now);
+    if(NET.mode!=='guest'&&!over&&!paused&&turnDeadline&&!dialogOpen()){
+      // Freeze semantics: restore the time left when the tab hid. If
+      // the turn changed while hidden (CPU played), guarantee a grace
+      // period instead of an instant timeout on return.
+      const sameTurn=hiddenTurnKey===roundId+':'+turn+':'+(pendingChoice?pendingChoice.pi:'');
+      if(sameTurn&&hiddenDeadlineLeft!==null)turnDeadline=Math.max(turnDeadline,now+hiddenDeadlineLeft);
+      else if(turnDeadline<now+10000)turnDeadline=now+10000;
+    }
+    hiddenDeadlineLeft=null;
+    // CPU catch-up: a step scheduled before hiding may be stuck behind
+    // throttled timers; reschedule it now instead of waiting it out.
+    if(cpuScheduled&&cpuTimer&&hiddenFor>1500&&!dialogOpen()&&NET.mode!=='guest'){
+      clearTimeout(cpuTimer);cpuTimer=null;cpuScheduled=false;busy=false;
+    }
+    if(NET.mode!=='guest'&&!over&&!paused)maybeCpu(true);
+    else if(NET.mode==='host')netBroadcastState();
+    render();
+  });
+}
+let liveBubbles=[];
+function bubbleAnchor(seat){
+  if(seat===mySeat)return $('hand');
+  const k=((seat-mySeat)%playerCount+playerCount)%playerCount;
+  return $('opps').children[k-1]||null;
+}
+function positionBubbles(){
+  const bySeat={};
+  liveBubbles=liveBubbles.filter(x=>x.el.isConnected&&Date.now()<x.until);
+  liveBubbles.forEach(x=>{
+    const host=bubbleAnchor(x.seat);if(!host)return;
+    const r=host.getBoundingClientRect();
+    const idx=bySeat[x.seat]=(bySeat[x.seat]||0)+1;
+    x.el.style.left=(r.left+r.width/2)+'px';
+    // Opponents: below their panel (never under the top band).
+    // Own: above the hand (never over the Play/Pass buttons).
+    x.el.style.top=(x.seat===mySeat?(r.top-34-(idx-1)*32):(r.bottom+4+(idx-1)*32))+'px';
+  });
 }
 function showStamp(seat,i){
   const text=T[lang].stamps[i];if(!text)return;
   beep(980,.07,'sine',.05);
-  let hostEl;
-  if(seat===mySeat)hostEl=$('myBubble');
-  else{const k=((seat-mySeat)%playerCount+playerCount)%playerCount;hostEl=$('opps').children[k-1];}
-  if(!hostEl)return;
+  if(!bubbleAnchor(seat))return;
   const b=document.createElement('div');b.className='bubble';b.textContent=text;
-  if(seat===mySeat){b.style.top='-30px';}
-  hostEl.appendChild(b);setTimeout(()=>b.remove(),2450);
+  $('bubbleLayer').appendChild(b);
+  const rec={seat,el:b,until:Date.now()+2450};
+  liveBubbles.push(rec);
+  const sameSeat=liveBubbles.filter(x=>x.seat===seat);
+  while(sameSeat.length>3){const old=sameSeat.shift();old.el.remove();
+    liveBubbles=liveBubbles.filter(x=>x!==old);}
+  positionBubbles();
+  setTimeout(()=>{b.remove();liveBubbles=liveBubbles.filter(x=>x!==rec);},2450);
 }
 function netLoadPeer(cb){
   if(typeof Peer!=='undefined')return cb(true);
@@ -2109,7 +2909,12 @@ function netCreateRoom(attempt,fixedCode){
     if(dead){try{peer.destroy();}catch(e){}return;}
     if(opened){netDrawUI();return;}
     opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
-    if(!fixedCode){NET.humans={0:true};mySeat=0;NET.names={0:monMyName()};}NET.busy=false;netStatusKey='';netDrawUI();
+    if(!fixedCode){NET.humans={0:true};mySeat=0;NET.names={0:monMyName()};
+      NET.roomId=netRandId('r');NET.stateSeq=0;NET.lastSeen={};NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};}
+    NET.lastPingAt=0;netExitByeSent=false;
+    NET.busy=false;
+    if(netCodeReissued&&!fixedCode){netCodeReissued=false;netStatus('netReissued');}
+    else netStatusKey='';
     netDrawUI();
     const early=earlyConns.splice(0);
     early.forEach(conn=>netHostOnConn(conn));
@@ -2120,7 +2925,19 @@ function netCreateRoom(attempt,fixedCode){
     if(dead)return;
     states[tag]=type;
     if(type==='unavailable-id'&&!opened){diag.push(tag+':taken');reissue();return;}
-    if(type==='unavailable-id'&&opened){diag.push(tag+':taken-late');netDrawUI();return;}
+    if(type==='unavailable-id'&&opened){
+      // Split brain: another host owns this code on that transport, so
+      // guests arriving there join the other room. Before any guest
+      // has seated here, reissue a fresh code; afterwards warn only
+      // (reissuing would kick seated guests).
+      const hasGuest=Object.keys(NET.seatOf).length>0||
+        Object.keys(NET.humans).some(k=>+k!==mySeat);
+      if(!fixedCode&&!NET.started&&!hasGuest&&NET.mode==='host'&&NET.code===code){
+        diag.push(tag+':taken-late-reissue');netCodeReissued=true;reissue();return;
+      }
+      diag.push(tag+':taken-late');netDrawUI();
+      $('netStatus').innerText=T[lang].netTakenLate;return;
+    }
     diag.push(tag+':'+type);pending--;netDrawUI();maybeFail();
   };
   pending++;
@@ -2175,48 +2992,76 @@ function netJoinRoom(){
   const hostId=netPeerId(code);
   const guestId=netRandId('g');
   let won=false,finished=false,remaining=1;
-  const livePeers=[],diag=[],helloCtls=[];
+  const livePeers=[],diag=[],helloCtls=[],cleanups=[];
+  // Cancel every transport's timers/hello loop (except optionally the
+  // winning peer) so a reject/welcome cannot leak or race the others.
+  const cancelTransports=exceptPeer=>{
+    cleanups.forEach(c=>{if(c.peer!==exceptPeer)c.fn();});
+  };
+  const byeOthers=exceptConn=>{
+    let sent=false;
+    helloCtls.forEach(c=>{if(c!==exceptConn){try{c.send({t:'bye'});sent=true;}catch(e){}}});
+    return sent;
+  };
+  const destroyPeers=(peers,delay)=>{
+    const kill=()=>peers.forEach(p=>{try{p.destroy();}catch(e){}});
+    if(delay)setTimeout(kill,450);else kill();
+  };
   const finishFail=()=>{
     if(finished||won)return;finished=true;NET.busy=false;
-    helloCtls.forEach(c=>{try{c.send({t:'bye'});}catch(e){}});
-    const toKill=livePeers.slice();
-    setTimeout(()=>toKill.forEach(p=>{try{p.destroy();}catch(e){}}),helloCtls.length?450:0);
+    cancelTransports(null);
+    const sent=byeOthers(null);
+    destroyPeers(livePeers.slice(),sent);
     NET.diag=diag.join(' ');
     netStatus('netErrCode');
   };
   const allFailed=()=>{if(!won&&remaining<=0)finishFail();};
+  // Overall deadline: a wrong code now errors in ~12s worst case (was
+  // ~20s), and each transport stage (ctl open / welcome) gets 7s.
+  const overallTimer=setTimeout(()=>{diag.push('overall:timeout');finishFail();},12000);
+  cleanups.push({peer:null,fn:()=>clearTimeout(overallTimer)});
   netAddTransports(guestId,false,(tag,make)=>{
     if(tag==='P')remaining--;
     remaining++;
     let peer;
     try{peer=make();}catch(e){diag.push(tag+':init');remaining--;allFailed();return;}
     livePeers.push(peer);
-    let settled=false,stage='open-wait',helloTimer=null;
-    const timer=setTimeout(()=>fail('timeout@'+stage),20000);
+    let settled=false,stage='open-wait',helloTimer=null,stageTimer=null;
+    const timer=setTimeout(()=>fail('timeout@'+stage),12000);
+    const cleanup=()=>{clearTimeout(timer);clearTimeout(stageTimer);clearInterval(helloTimer);};
+    cleanups.push({peer,fn:cleanup});
+    const armStage=()=>{
+      clearTimeout(stageTimer);
+      stageTimer=setTimeout(()=>fail('timeout@'+stage),7000);
+    };
     const fail=type=>{
-      if(settled)return;settled=true;clearTimeout(timer);clearInterval(helloTimer);
+      if(settled||finished||won)return;settled=true;cleanup();
       diag.push(tag+':'+type);
       if(!helloCtls.length)try{peer.destroy();}catch(e){}
       remaining--;allFailed();
     };
     peer.on('open',()=>{
-      if(settled||won)return;
+      if(settled||won||finished)return;
       let conn;
       try{conn=peer.connect(hostId,{label:'ctl',reliable:true,serialization:'json'});}
       catch(e){fail('init');return;}
-      stage='ctl-wait';
+      stage='ctl-wait';armStage();
       conn.on('open',()=>{
-        if(settled||won)return;
-        stage='welcome-wait';helloCtls.push(conn);
-        const hello=()=>{if(!won&&!settled)try{conn.send({t:'hello',name:monMyName(),token:myToken()});}catch(e){}};
+        if(settled||won||finished)return;
+        stage='welcome-wait';armStage();helloCtls.push(conn);
+        const hello=()=>{if(!won&&!settled&&!finished)try{conn.send({t:'hello',name:monMyName(),token:myToken()});}catch(e){}};
         hello();
         helloTimer=setInterval(hello,2000);
       });
       conn.on('data',d=>{
-        if(d&&d.t==='welcome'&&!won&&!settled){
-          won=true;settled=true;clearTimeout(timer);clearInterval(helloTimer);
-          livePeers.forEach(p=>{if(p!==peer)try{p.destroy();}catch(e){}});
+        if(d&&d.t==='welcome'&&!won&&!settled&&!finished){
+          won=true;settled=true;cleanup();
+          cancelTransports(peer);
+          const sent=byeOthers(conn);
+          destroyPeers(livePeers.filter(p=>p!==peer),sent);
           NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
+          if(d.roomId!==NET.roomId){lastStateSeq=-1;countedRound=-1;banner=null;lastBannerSeq=0;rematchCount=0;myRematchVote=false;}
+          NET.roomId=d.roomId||null;NET.lastHostSeen=Date.now();netExitByeSent=false;
           NET.conns={host:conn};mySeat=d.seat;
           NET.humans=d.humans;NET.names=d.names||{};NET.started=d.started;
           if(d.rules)RULES=sanitizeRules(d.rules);
@@ -2226,9 +3071,14 @@ function netJoinRoom(){
           NET.busy=false;netStatusKey='';NET.diag='';
           netDrawUI();
           if(d.state)netApplyState(d.state);
-        }else if(d&&d.t==='reject'&&!won){
-          finished=true;NET.busy=false;clearInterval(helloTimer);
-          livePeers.forEach(p=>{try{p.destroy();}catch(e){}});
+        }else if(d&&d.t==='reject'&&!won&&!finished){
+          // A reject (full / already started) is authoritative for this
+          // code: cancel all other transports so a split-brain welcome
+          // from another host cannot override it afterwards.
+          finished=true;settled=true;NET.busy=false;
+          cancelTransports(null);
+          const sent=byeOthers(conn);
+          destroyPeers(livePeers.slice(),sent);
           netStatus(d.reason==='full'?'netErrFull':'netErrRace');
         }else if(won&&NET.peer===peer)netGuestOnData(d);
       });
@@ -2239,7 +3089,7 @@ function netJoinRoom(){
       conn.on('error',()=>{if(!settled)fail('channel');});
     });
     peer.on('disconnected',()=>{
-      if(!peer.destroyed)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
+      if(!peer.destroyed&&!finished)setTimeout(()=>{try{peer.reconnect();}catch(e){}},1200);
     });
     peer.on('error',err=>{
       if(!settled)fail((err&&err.type)||'error');
@@ -2250,26 +3100,86 @@ function netHostOnConn(conn){
   const pid=conn.peer;
   NET.connList[pid]=NET.connList[pid]||[];
   if(!NET.connList[pid].includes(conn))NET.connList[pid].push(conn);
+  // Drop connections that never say hello (M9).
+  setTimeout(()=>{
+    if(NET.seatOf[pid]===undefined){
+      const list=NET.connList[pid]||[];const i=list.indexOf(conn);
+      if(i>=0)list.splice(i,1);
+      if(!list.length)delete NET.connList[pid];
+      try{conn.close();}catch(e){}
+    }
+  },30000);
+  const rejectConn=reason=>{
+    try{conn.send({t:'reject',reason});}catch(e){}
+    const list=NET.connList[pid]||[];const i=list.indexOf(conn);
+    if(i>=0)list.splice(i,1);
+    if(!list.length)delete NET.connList[pid];
+    if(NET.conns[pid]===conn)delete NET.conns[pid];
+    setTimeout(()=>{try{conn.close();}catch(e){}},300);
+  };
   conn.on('data',d=>{
+    if(NET.seatOf[conn.peer]!==undefined)NET.lastSeen[conn.peer]=Date.now();
+    if(d&&d.t==='pong')return;
+    if(d&&d.t==='away'){
+      const awaySeat=NET.seatOf[conn.peer];
+      if(awaySeat!==undefined){
+        NET.lastSeen[conn.peer]=Date.now()+90000;
+        // Backgrounded turn player gets a capped one-off grace so a
+        // brief app switch does not instantly auto-pass them; once
+        // per turn so it cannot be used to stall repeatedly.
+        const key=roundId+':'+turn+':'+fieldHistory.length+':'+(pendingChoice?pendingChoice.pi:'');
+        if(NET.started&&!over&&turnDeadline&&awaySeat===turn&&awayExtKey!==key){
+          awayExtKey=key;turnDeadline+=15000;netBroadcastState();
+        }
+      }
+      return;
+    }
     if(d&&d.t==='hello'){
+      if(netStatusKey==='netReissued')netStatusKey='';
       NET.names[mySeat]=monMyName();
       let exist=NET.seatOf[conn.peer];
       if(exist===undefined&&d.token){const ts=Object.keys(NET.tokenOf).find(k=>NET.tokenOf[k]===d.token);if(ts!==undefined)exist=+ts;}
       if(exist!==undefined&&d.token)NET.tokenOf[exist]=d.token;
-      if(exist!==undefined){NET.humans[exist]=true;NET.seatOf[conn.peer]=exist;NET.conns[conn.peer]=conn;NET.names[exist]=monSanitizeName(d.name);
-        conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,
-                   state:NET.started?netStateFor(exist):null});return;}
-      if(NET.started&&!over){conn.send({t:'reject',reason:'race'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
+      if(exist!==undefined){
+        const newName=monSanitizeName(d.name);
+        const changed=!NET.humans[exist]||NET.names[exist]!==newName;
+        NET.humans[exist]=true;NET.seatOf[conn.peer]=exist;NET.conns[conn.peer]=conn;NET.names[exist]=newName;
+        delete NET.leftNames[exist];NET.lastSeen[conn.peer]=Date.now();
+        conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,roomId:NET.roomId,
+                   state:NET.started?netStateFor(exist,++NET.stateSeq):null});
+        if(changed){
+          // Broadcast name/human changes to other guests (M3), throttled
+          // per seat so hello spam cannot amplify into broadcast spam.
+          const nowBc=Date.now();
+          if(nowBc-(NET.helloBcAt[exist]||0)>=2000){
+            NET.helloBcAt[exist]=nowBc;
+            netBroadcastLobby();if(NET.started)netBroadcastState();netDrawUI();
+          }else if(!NET.helloBcTimer[exist]){
+            NET.helloBcTimer[exist]=setTimeout(()=>{
+              delete NET.helloBcTimer[exist];
+              if(NET.mode==='host'&&NET.humans[exist]){
+                NET.helloBcAt[exist]=Date.now();
+                netBroadcastLobby();if(NET.started)netBroadcastState();netDrawUI();
+              }
+            },2000);
+          }
+        }
+        return;
+      }
+      // No new seats once a series has started, including between rounds:
+      // a late joiner would steal a CPU seat and inherit its result (H2).
+      if(NET.started){rejectConn('race');return;}
       const free=Array.from({length:playerCount},(_,i)=>i).find(p=>p!==mySeat&&!NET.humans[p]);
-      if(free===undefined){conn.send({t:'reject',reason:'full'});setTimeout(()=>{try{conn.close();}catch(e){}},300);return;}
+      if(free===undefined){rejectConn('full');return;}
       NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;NET.names[free]=monSanitizeName(d.name);if(d.token)NET.tokenOf[free]=d.token;
-      conn.send({t:'welcome',seat:free,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,
-                 state:NET.started?netStateFor(free):null});
+      delete NET.leftNames[free];NET.lastSeen[conn.peer]=Date.now();
+      conn.send({t:'welcome',seat:free,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,roomId:NET.roomId,
+                 state:NET.started?netStateFor(free,++NET.stateSeq):null});
       netBroadcastLobby();netDrawUI();
       return;
     }
     const seat=NET.seatOf[conn.peer];
-    if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d);
+    if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d,conn.peer);
     if(d&&d.t==='bye')netGuestGone(conn.peer);
   });
   const dropped=()=>{
@@ -2282,14 +3192,18 @@ function netHostOnConn(conn){
   };
   conn.on('close',dropped);
 }
-$('soloBtn').onclick=()=>{paused=false;$('lobby').style.display='none';newGame();};
+$('soloBtn').onclick=()=>{paused=false;$('lobby').style.display='none';newGame();focusHandCard();};
 $('netCreateBtn').onclick=()=>netCreateRoom();
 $('netJoinBtn').onclick=()=>netJoinRoom();
 $('netCodeInput').addEventListener('keydown',e=>{if(e.key==='Enter')netJoinRoom();});
-$('netCopyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code||'');netStatusKey='';$('netStatus').innerText=T[lang].netCopied;}catch(e){}};
+$('netCopyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code||'');netStatusKey='';$('netStatus').innerText=T[lang].netCopied;}catch(e){$('netStatus').innerText=T[lang].shareFail;}};
 $('netLeaveBtn').onclick=()=>netLeaveRoom();
+$('netLeaveGameBtn').onclick=()=>netLeaveRoom();
+$('netLeaveResultBtn').onclick=()=>{$('result').style.display='none';netLeaveRoom();};
+$('netLobbyResultBtn').onclick=()=>{netReturnToLobby();};
 $('netStartBtn').onclick=()=>{
   if(NET.mode!=='host')return;
+  if(netStatusKey==='netReissued')netStatusKey='';
   const keep=NET.started&&over&&!seriesOver;
   NET.started=true;paused=false;$('lobby').style.display='none';
   netBroadcastLobby();newGame(keep);
@@ -2301,9 +3215,15 @@ newGame();paused=true;$('lobby').style.display='flex';netDrawUI();
 (function(){
   var link=document.getElementById('back');
   if(!link||window.__monLeaveConfirm)return;window.__monLeaveConfirm=true;
-  function en(){try{var q=new URLSearchParams(location.search).get('lang');if(q)return q==='en';
-    return localStorage.getItem('mon-lang')==='en';}catch(e){return false;}}
+  function en(){
+    try{if(typeof lang!=='undefined')return lang==='en';}catch(e){}
+    try{var q=new URLSearchParams(location.search).get('lang');if(q)return q==='en';
+    return safeGet('mon-lang')==='en';}catch(e){return false;}
+  }
   var ov=document.createElement('div');
+  ov.id='monLeaveOv';
+  ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+  ov.setAttribute('aria-labelledby','monLeaveTitle');
   ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:none;align-items:center;justify-content:center;padding:18px;font-family:inherit';
   ov.innerHTML='<div style="background:#fff;color:#263238;border-radius:20px;padding:20px;width:min(92vw,360px);text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)">'
     +'<h2 id="monLeaveTitle" style="margin:0 0 8px;font-size:20px"></h2>'
@@ -2313,17 +3233,47 @@ newGame();paused=true;$('lobby').style.display='flex';netDrawUI();
     +'<button id="monLeaveGo" type="button" style="border:0;border-radius:999px;padding:12px 22px;font-size:16px;font-weight:800;cursor:pointer;background:#eceff1;color:#37474f"></button>'
     +'</div></div>';
   document.body.appendChild(ov);
-  ov.querySelector('#monLeaveStay').addEventListener('click',function(){ov.style.display='none';});
-  ov.addEventListener('click',function(e){if(e.target===ov)ov.style.display='none';});
-  ov.querySelector('#monLeaveGo').addEventListener('click',function(){location.href=link.href;});
+  var stay=ov.querySelector('#monLeaveStay'),go=ov.querySelector('#monLeaveGo');
+  var prevFocus=null;
+  function close(){
+    if(ov.style.display!=='flex')return;
+    ov.style.display='none';
+    if(typeof uiDialogClosed==='function')uiDialogClosed();
+    if(prevFocus&&prevFocus.focus)prevFocus.focus();else link.focus();
+  }
+  window.__monLeaveClose=close;
+  stay.addEventListener('click',close);
+  ov.addEventListener('click',function(e){if(e.target===ov)close();});
+  go.addEventListener('click',function(){
+    try{if(typeof netExitBye==='function')netExitBye();}catch(e){}
+    location.href=link.href;
+  });
+  document.addEventListener('keydown',function(e){
+    if(ov.style.display!=='flex')return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}
+    else if(e.key==='Tab'){
+      e.preventDefault();e.stopPropagation();
+      (document.activeElement===stay?go:stay).focus();
+    }
+  },true);
   link.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
     var isEn=en();
+    var lobby=document.getElementById('lobby'),result=document.getElementById('result');
+    var inLobby=lobby&&lobby.style.display==='flex';
+    var inResult=result&&result.style.display==='flex';
+    var inGame=!inLobby&&!inResult;
     ov.querySelector('#monLeaveTitle').textContent=isEn?'Quit and go back?':'やめて戻る？';
-    ov.querySelector('#monLeaveText').textContent=isEn?'The current game will end.':'今のゲームは終わるよ。';
-    ov.querySelector('#monLeaveStay').textContent=isEn?'Keep playing':'つづける';
-    ov.querySelector('#monLeaveGo').textContent=isEn?'Quit':'やめて戻る';
+    ov.querySelector('#monLeaveText').textContent=inGame
+      ?(isEn?'The current game will end.':'今のゲームは終わるよ。')
+      :(inResult?(isEn?'Leave the result screen?':'結果画面を離れるよ。')
+                :(isEn?'Go back from the lobby?':'ロビーから戻るよ。'));
+    stay.textContent=inGame?(isEn?'Keep playing':'つづける'):(isEn?'Stay':'ここにいる');
+    go.textContent=isEn?'Quit':'やめて戻る';
+    prevFocus=document.activeElement;
     ov.style.display='flex';
+    if(typeof uiDialogOpened==='function')uiDialogOpened();
+    stay.focus();
   },true);
 })();
 </script>
