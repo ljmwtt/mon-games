@@ -327,7 +327,7 @@ function stats(){
   try{const s=JSON.parse(localStorage.getItem('daifugo-stats')||'{}');
   return{wins:+s.wins||0,games:+s.games||0};}catch(e){return{wins:0,games:0};}
 }
-let hintOn=localStorage.getItem('daifugo-hint')!=='off';let hintCache={key:'',ids:null};
+let hintOn=localStorage.getItem('daifugo-hint')!=='off';let hintCache={key:'',ids:null};let renderedFieldSig=null;
 let players=[],field=null,fieldOwner=-1,turn=0,revolution=false,passes=0,finished=[],fouls=[],over=false,selected=new Set(),cursor=0,busy=false,lastMsg='';
 let jBack=false,boundSuits=null,suitStreakSuits=null,suitStreak=0,dir=1,pendingChoice=null,pendingQueue=[],pendingCtx=null,prevOrder=null;
 const RULE_KEYS=['cut8','revolution','stairs','spade3','foul','pass7','discard10','jback','shibari','miyako','skip5','reverse9'];
@@ -769,9 +769,13 @@ function render(){
     d.innerHTML=inner;
     $('opps').appendChild(d);
   }
-  const f=$('field');f.innerHTML='';
-  if(field)field.cards.forEach(c=>f.appendChild(cardEl(c)));
-  else f.innerHTML='<div class="empty">'+t.fieldEmpty+'</div>';
+  const f=$('field');
+  const fieldSig=field?field.cards.map(c=>c.id).join(','):'empty:'+lang;
+  if(fieldSig!==renderedFieldSig){
+    renderedFieldSig=fieldSig;f.innerHTML='';
+    if(field)field.cards.forEach(c=>f.appendChild(cardEl(c)));
+    else f.innerHTML='<div class="empty">'+t.fieldEmpty+'</div>';
+  }
   ensureSeries();$('seriesBadge').textContent=t.seriesNow(seriesRound+(over?0:1),seriesPoints[mySeat]||0);
   $('rev').style.display=effRev()?'block':'none';
   $('rev').textContent=jBack?t.jbackMsg:t.revOn;
