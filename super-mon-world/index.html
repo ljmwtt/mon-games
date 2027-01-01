@@ -1660,7 +1660,7 @@ function townWaterZones(){
   return [];
 }
 function townWaterZoneFor(p){
-  var zs=townWaterZones();
+  var zs=alleyCourse()?[[21,33],[55,65],[69,79],[83,93],[125,155]]:townWaterZones();
   for(var i=0;i<zs.length;i++){
     var overlap=Math.min(p.x+p.w,zs[i][1]*TILE)-Math.max(p.x,zs[i][0]*TILE);
     if(overlap>8) return zs[i];
