@@ -1692,92 +1692,7 @@ function updateIvyEnemy(ivy,p,dt){
       else{ ivy.mode='idle'; ivy.cool=1.6; ivy.handX=ivy.x; ivy.handY=ivy.y; ivy.handGone=false; }
     }
   }
-  var ivyHandPx=ivy.handX*TILE, ivyHandPy=ivy.handY*TILE;
-  var ivyCorePx=ivy.x*TILE, ivyCorePy=ivy.y*TILE;
-  var ivyTouch=!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
-    p.x<ivyHandPx+16&&p.x+p.w>ivyHandPx-16&&p.y<ivyHandPy+16&&p.y+p.h>ivyHandPy-16;
-  var ivyCoreTouch=p.x<ivyCorePx+18&&p.x+p.w>ivyCorePx-18&&
-    p.y<ivyCorePy+18&&p.y+p.h>ivyCorePy-18;
-  if(ivyTouch||ivyCoreTouch){
-    var ivyWasVuln=(p.invuln||0)<=0;
-    hurtPlayer();
-    if(p.dead) return false;
-    if(ivyWasVuln&&ivy.mode!=='retract'){ ivy.mode='retract'; ivy.t=0; }
-  }
-  return true;
-}
-function ivyIceBallHit(b,ivy){
-  if(!ivy||ivy.mode==='gone') return false;
-  var ivyCx=ivy.x*TILE, ivyCy=ivy.y*TILE;
-  var ivyHx=ivy.handX*TILE, ivyHy=ivy.handY*TILE;
-  var ivyBx=b.x+8, ivyBy=b.y+8;
-  var ivyEyeDx=ivyBx-ivyCx, ivyEyeDy=ivyBy-ivyCy;
-  /* Ice balls never defeat an ivy enemy: the ball breaks on the body,
-     hand, arm or stem and the ivy enemy is left unchanged. Only a
-     sliding frozen enemy (ivyFrozenHit) can defeat it. */
-  var ivyHitBody=(ivyEyeDx*ivyEyeDx)/(38*38)+(ivyEyeDy*ivyEyeDy)/(52*52)<=1;
-  var ivyHitStem=!ivy.stemCut&&b.x<ivyCx+22&&b.x+b.w>ivyCx-22&&
-    b.y<GROUND_Y*TILE&&b.y+b.h>ivyCy-34;
-  var ivyHitHand=!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
-    b.x<ivyHx+18&&b.x+b.w>ivyHx-18&&b.y<ivyHy+18&&b.y+b.h>ivyHy-18;
-  var ivyHitArm=false;
-  if(!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold'||ivy.mode==='retract')){
-    var ivyArmDx=ivyHx-ivyCx, ivyArmDy=ivyHy-ivyCy;
-    var ivyArmLen2=ivyArmDx*ivyArmDx+ivyArmDy*ivyArmDy;
-    var ivyArmT=ivyArmLen2>0?((ivyBx-ivyCx)*ivyArmDx+(ivyBy-ivyCy)*ivyArmDy)/ivyArmLen2:0;
-    ivyArmT=Math.max(0,Math.min(1,ivyArmT));
-    var ivyArmPx=ivyCx+ivyArmDx*ivyArmT, ivyArmPy=ivyCy+ivyArmDy*ivyArmT;
-    var ivyArmDist2=(ivyBx-ivyArmPx)*(ivyBx-ivyArmPx)+(ivyBy-ivyArmPy)*(ivyBy-ivyArmPy);
-    ivyHitArm=ivyArmDist2<=18*18;
-  }
-  if(ivyHitBody||ivyHitStem||ivyHitHand||ivyHitArm){
-    burst(ivyBx,ivyBy,'#bde8ff',12,140);
-    burst(ivyBx,ivyBy,'#7a9a4e',8,110);
-    sfx('break');
-    return true;
-  }
-  return false;
-}
-function ivyFrozenHit(e,ivy){
-  if(!ivy||ivy.mode==='gone') return false;
-  var ivyCx=ivy.x*TILE, ivyCy=ivy.y*TILE;
-  var ivyHx=ivy.handX*TILE, ivyHy=ivy.handY*TILE;
-  if(!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
-     e.x<ivyHx+18&&e.x+e.w>ivyHx-18&&e.y<ivyHy+18&&e.y+e.h>ivyHy-18){
-    ivy.handGone=true;
-    ivy.tx=ivy.handX; ivy.ty=ivy.handY;
-    ivy.mode='retract'; ivy.t=0;
-    burst(ivyHx,ivyHy,'#bde8ff',16,160);
-    burst(ivyHx,ivyHy,'#7a9a4e',12,130);
-    sfx('freeze'); sfx('break');
-    shatterFrozen(e,(e.chain||0)+1);
-    return true;
-  }
-  /* A sliding frozen enemy that reaches the eye body defeats the ivy
-     enemy. One that only reaches the thick stem cuts the stem instead:
-     the eye body stays alive at the same height and does not fall. */
-  var ivyFrozenCx=e.x+e.w/2, ivyFrozenCy=e.y+e.h/2;
-  var ivyFrozenDx=ivyFrozenCx-ivyCx, ivyFrozenDy=ivyFrozenCy-ivyCy;
-  var ivyFrozenHitBody=(ivyFrozenDx*ivyFrozenDx)/(38*38)+
-    (ivyFrozenDy*ivyFrozenDy)/(52*52)<=1;
-  if(ivyFrozenHitBody){
-    ivy.mode='gone'; ivy.t=0;
-    addScore(200,ivyCx,ivyCy-36); sfx('freeze'); sfx('break');
-    burst(ivyCx,ivyCy,'#bde8ff',20,180);
-    burst(ivyCx,ivyCy,'#7a9a4e',16,150);
-    shatterFrozen(e,(e.chain||0)+1);
-    return true;
-  }
-  if(!ivy.stemCut&&e.x<ivyCx+22&&e.x+e.w>ivyCx-22&&
-     e.y<GROUND_Y*TILE&&e.y+e.h>ivyCy+18){
-    ivy.stemCut=true;
-    burst(ivyCx,Math.min(e.y+e.h/2,GROUND_Y*TILE-18),'#bde8ff',16,160);
-    burst(ivyCx,Math.min(e.y+e.h/2,GROUND_Y*TILE-18),'#7a9a4e',14,140);
-    sfx('freeze'); sfx('break');
-    shatterFrozen(e,(e.chain||0)+1);
-    return true;
-  }
-  return false;
+  return ivyPlayerContact(ivy,p);
 }
 function alleyLampAlpha(localX){
   if(localX!==57&&localX!==83) return 1;
@@ -3239,6 +3154,219 @@ function capeSpinSide(p){
     return Math.floor((p.spinAge||0)/4)%2===0?p.face:-p.face;
   return 0;
 }
+
+/* Shared contact handling. Enemy, ivy-enemy, boss-projectile, snowball,
+   ice-ball, sliding frozen-enemy and sliding-shell outcomes are decided
+   here so every course uses the same movement and hit rules. Course
+   builders still own placement and water-zone ranges. */
+function activeIvys(){
+  if(alleyCourse()&&townMapKind==='alley') return alleyIvy?[alleyIvy]:[];
+  if(courseIdx===15) return waterwayIvys;
+  return [];
+}
+function hurtPlayerFromHazard(){
+  var wasVuln=(player.invuln||0)<=0;
+  hurtPlayer();
+  return {wasVuln:wasVuln,dead:!!player.dead};
+}
+function ivyHitPart(rect,ivy,opts){
+  if(!ivy||ivy.mode==='gone') return null;
+  opts=opts||{};
+  var cx=ivy.x*TILE, cy=ivy.y*TILE;
+  var hx=ivy.handX*TILE, hy=ivy.handY*TILE;
+  var handRadius=opts.handRadius||18;
+  var hitHand=!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
+    rect.x<hx+handRadius&&rect.x+rect.w>hx-handRadius&&
+    rect.y<hy+handRadius&&rect.y+rect.h>hy-handRadius;
+  var hitBody;
+  if(opts.bodyRect){
+    hitBody=rect.x<cx+18&&rect.x+rect.w>cx-18&&
+      rect.y<cy+18&&rect.y+rect.h>cy-18;
+  }else{
+    var dx=rect.x+rect.w/2-cx, dy=rect.y+rect.h/2-cy;
+    hitBody=(dx*dx)/(38*38)+(dy*dy)/(52*52)<=1;
+  }
+  var hitStem=!ivy.stemCut&&opts.stemTop!==undefined&&
+    rect.x<cx+22&&rect.x+rect.w>cx-22&&
+    rect.y<GROUND_Y*TILE&&rect.y+rect.h>cy+opts.stemTop;
+  var hitArm=false;
+  if(opts.arm&&!ivy.handGone&&
+     (ivy.mode==='lunge'||ivy.mode==='hold'||ivy.mode==='retract')){
+    var bx=rect.x+rect.w/2, by=rect.y+rect.h/2;
+    var armDx=hx-cx, armDy=hy-cy;
+    var armLen2=armDx*armDx+armDy*armDy;
+    var armT=armLen2>0?((bx-cx)*armDx+(by-cy)*armDy)/armLen2:0;
+    armT=Math.max(0,Math.min(1,armT));
+    var armPx=cx+armDx*armT, armPy=cy+armDy*armT;
+    hitArm=(bx-armPx)*(bx-armPx)+(by-armPy)*(by-armPy)<=18*18;
+  }
+  var order=opts.order||['hand','body','stem','arm'];
+  var hits={hand:hitHand,body:hitBody,stem:hitStem,arm:hitArm};
+  for(var i=0;i<order.length;i++) if(hits[order[i]]) return order[i];
+  return null;
+}
+function ivyPlayerContact(ivy,p){
+  /* Cape spin does not defeat the ivy enemy or its hand, from above or
+     from the side: contact hurts the player, as before. */
+  if(!ivyHitPart(p,ivy,{bodyRect:true,handRadius:16,order:['hand','body']}))
+    return true;
+  var hit=hurtPlayerFromHazard();
+  if(hit.dead) return false;
+  if(hit.wasVuln&&ivy.mode!=='retract'){ ivy.mode='retract'; ivy.t=0; }
+  return true;
+}
+function capeAttackActive(p,allowSpinJump){
+  return p.capeAtkT>0||(!!allowSpinJump&&p.spinning);
+}
+function capeSpinEnemyHit(p,e,spikeStomp,nearOnly){
+  var side=capeSpinSide(p);
+  return side!==0&&!spikeStomp&&Math.sign(e.x-p.x)===side&&
+    Math.abs(e.x-p.x)<52&&(!nearOnly||Math.abs(e.y-p.y)<48);
+}
+function defeatEnemyByContact(e,color){
+  e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
+  burst(e.x+12,e.y+12,color||'#ffe0b2',10,130);
+}
+function slidingEnemyHit(e){
+  if(e.state==='frozenslide'){
+    var ivys=activeIvys();
+    for(var i=0;i<ivys.length;i++){
+      var ivy=ivys[i];
+      var part=ivyHitPart(e,ivy,{stemTop:18,order:['hand','body','stem']});
+      if(!part) continue;
+      var cx=ivy.x*TILE, cy=ivy.y*TILE;
+      var hx=ivy.handX*TILE, hy=ivy.handY*TILE;
+      if(part==='hand'){
+        ivy.handGone=true;
+        ivy.tx=ivy.handX; ivy.ty=ivy.handY;
+        ivy.mode='retract'; ivy.t=0;
+        burst(hx,hy,'#bde8ff',16,160);
+        burst(hx,hy,'#7a9a4e',12,130);
+        sfx('freeze'); sfx('break');
+      }else if(part==='body'){
+        /* A sliding frozen enemy that reaches the eye body defeats the
+           ivy enemy. */
+        ivy.mode='gone'; ivy.t=0;
+        addScore(200,cx,cy-36); sfx('freeze'); sfx('break');
+        burst(cx,cy,'#bde8ff',20,180);
+        burst(cx,cy,'#7a9a4e',16,150);
+      }else{
+        /* One that only reaches the thick stem cuts the stem instead:
+           the eye body stays alive at the same height and does not fall. */
+        ivy.stemCut=true;
+        var cutY=Math.min(e.y+e.h/2,GROUND_Y*TILE-18);
+        burst(cx,cutY,'#bde8ff',16,160);
+        burst(cx,cutY,'#7a9a4e',14,140);
+        sfx('freeze'); sfx('break');
+      }
+      shatterFrozen(e,(e.chain||0)+1);
+      return true;
+    }
+    return enemies.some(function(o){
+      if(o!==e&&!o.dead&&o.state!=='frozenslide'&&overlap(e,o)){
+        if(o.state==='frozen') shatterFrozen(o,0);
+        else{ o.dead=true; o.squash=0.4; sfx('kick');
+          burst(o.x+12,o.y+12,'#bde8ff',10,130); }
+        e.chain=(e.chain||0)+1; chainAward(e.chain-1,o.x+12,o.y-4);
+        shatterFrozen(e,e.chain+1);
+        return true;
+      }
+      return false;
+    });
+  }
+  if(e.state==='shellmove'){
+    /* Sliding shells hit ordinary enemies only, as before: no ivy-enemy
+       or boss hit is added here. */
+    enemies.forEach(function(o){
+      if(o!==e&&!o.dead&&o.state!=='shellmove'&&overlap(e,o)){
+        o.dead=true; o.squash=0.4; chainAward(e.chain||0,o.x+12,o.y-4);
+        e.chain=(e.chain||0)+1; sfx('kick');
+        burst(o.x+12,o.y+12,'#c5e1a5',10,130);
+      }
+    });
+    return true;
+  }
+  return false;
+}
+function iceBallHit(b){
+  var hitSnow=false;
+  snowballs.forEach(function(sb){ if(!sb.dead&&!sb.forming&&overlap(b,sb)) hitSnow=true; });
+  bossSnowballs.forEach(function(sb){ if(overlap(b,sb)) hitSnow=true; });
+  if(hitSnow){ burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break'); return true; }
+  var ivys=activeIvys();
+  for(var i=0;i<ivys.length;i++){
+    /* Ice balls never defeat an ivy enemy: the ball breaks on the body,
+       hand, arm or stem and the ivy enemy is left unchanged. Only a
+       sliding frozen enemy can defeat it or cut its stem. */
+    if(ivyHitPart(b,ivys[i],{stemTop:-34,arm:true,
+        order:['body','stem','hand','arm']})){
+      burst(b.x+8,b.y+8,'#bde8ff',12,140);
+      burst(b.x+8,b.y+8,'#7a9a4e',8,110);
+      sfx('break');
+      return true;
+    }
+  }
+  if(boss&&boss.mode!=='wait'&&boss.mode!=='defeated'&&overlap(b,boss)){
+    burst(b.x+8,b.y+8,'#bde8ff',16,160); sfx('break');
+    if(boss.kind!=='snowman'&&(boss.iceCool||0)<=0){
+      boss.frostT=0.9; boss.iceCool=2.4; boss.flash=0.3; sfx('freeze');
+      burst(boss.x+boss.w/2,boss.y+24,'#bde8ff',18,170);
+    }
+    return true;
+  }
+  var used=false;
+  enemies.forEach(function(e){
+    if(used||e.dead||!e.active||gateHiddenEnemy(e)) return;
+    if(!overlap(b,e)) return;
+    used=true;
+    if(isSnowmanWalker(e)){
+      burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break');
+    }else if(e.state==='frozen'||e.state==='frozenslide'){
+      shatterFrozen(e,0);
+    }else freezeEnemy(e);
+  });
+  return used;
+}
+function applyWaterCurrent(p,dt){
+  if(courseIdx===7&&p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
+  if(courseIdx===7&&p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
+  if(courseIdx===7&&p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
+  var pcxT=(p.x+p.w/2)/TILE, pcyT=(p.y+p.h/2)/TILE;
+  if(courseIdx===7&&Math.abs(pcxT-LAKE_BUBBLE_VENT.x)<1.6&&pcyT>LAKE_BUBBLE_VENT.y-11&&pcyT<LAKE_BUBBLE_VENT.y+0.5){
+    p.vy-=1250*dt;
+    p.vx+=(LAKE_BUBBLE_VENT.x-pcxT)*90*dt;
+    if(!keys.jump&&p.vy<-195) p.vy=-195;
+    if(frame%4===0) particles.push({x:LAKE_BUBBLE_VENT.x*TILE+(Math.random()*36-18),
+      y:p.y+p.h,vx:(Math.random()-0.5)*16,vy:-120-Math.random()*70,t:0,life:0.8,
+      color:'rgba(196,233,251,0.95)',size:2.8+Math.random()*2.4});
+  }
+  var wdx=pcxT-LAKE_WHIRLPOOL.x, wdy=pcyT-LAKE_WHIRLPOOL.y;
+  var wdist=Math.sqrt(wdx*wdx+wdy*wdy);
+  if(courseIdx===7&&wdist>0.25&&wdist<LAKE_WHIRLPOOL.r){
+    var wfall=1-wdist/LAKE_WHIRLPOOL.r;
+    var wtan=620*wfall+180, wpull=150*wfall;
+    p.vx+=(-wdy/wdist*wtan-wdx/wdist*wpull)*dt;
+    p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
+    p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
+  }
+  if(courseIdx===15){
+    var swimCap=(keys.run||keys.spin)?235:140;
+    p.swimCurrentT=0.6;
+    if(p.y+p.h/2>townWaterY()+6) p.vy-=300*dt;
+    p.vx-=(waterwayGateOpen?900:760)*dt;
+    p.vx=clamp(p.vx,-swimCap-(waterwayGateOpen?150:110),0);
+  }
+}
+function waterSurfaceScreenY(offset){
+  return townWaterY()-cam.y+(offset||0);
+}
+function drawWaterWaveRow(y,spacing,offset,halfWidth,rise,x0,x1){
+  for(var wx=x0+offset;wx<x1;wx+=spacing){
+    ctx.beginPath(); ctx.moveTo(wx,y);
+    ctx.quadraticCurveTo(wx+halfWidth,y-rise,wx+halfWidth*2,y);
+    ctx.stroke();
+  }
+}
 function updatePlayer(dt){
   var p=player;
   if(p.iceCool>0) p.iceCool-=dt;
@@ -3492,10 +3620,9 @@ function updatePlayer(dt){
             continue;
           }
           if(p.starT>0) continue;
-          var ghWasVuln=(p.invuln||0)<=0;
-          hurtPlayer();
-          if(p.dead) return;
-          if(ghWasVuln&&gh.mode!=='flee'){ gh.mode='flee'; gh.t=0; gh.cover=false; sfx('ghost'); }
+          var ghHit=hurtPlayerFromHazard();
+          if(ghHit.dead) return;
+          if(ghHit.wasVuln&&gh.mode!=='flee'){ gh.mode='flee'; gh.t=0; gh.cover=false; sfx('ghost'); }
         }
       }
     }
@@ -3523,33 +3650,7 @@ function updatePlayer(dt){
     }
     if(keys.down&&!jumpPressed&&!spinPressed) p.vy+=760*dt;
     else if(!(jumpPressed||spinPressed)) p.vy-=p.vy*Math.min(1,1.6*dt)-26*dt;
-    if(courseIdx===7&&p.x<24*TILE&&p.y<24*TILE){ p.vx+=70*dt; p.vy+=60*dt; }
-    if(courseIdx===7&&p.y>76*TILE&&p.x>70*TILE&&p.x<113*TILE) p.vx+=110*dt;
-    if(courseIdx===7&&p.x>=113*TILE&&p.x<122*TILE&&p.y>40*TILE) p.vy-=150*dt;
-    var pcxT=(p.x+p.w/2)/TILE, pcyT=(p.y+p.h/2)/TILE;
-    if(courseIdx===7&&Math.abs(pcxT-LAKE_BUBBLE_VENT.x)<1.6&&pcyT>LAKE_BUBBLE_VENT.y-11&&pcyT<LAKE_BUBBLE_VENT.y+0.5){
-      p.vy-=1250*dt;
-      p.vx+=(LAKE_BUBBLE_VENT.x-pcxT)*90*dt;
-      if(!keys.jump&&p.vy<-195) p.vy=-195;
-      if(frame%4===0) particles.push({x:LAKE_BUBBLE_VENT.x*TILE+(Math.random()*36-18),
-        y:p.y+p.h,vx:(Math.random()-0.5)*16,vy:-120-Math.random()*70,t:0,life:0.8,
-        color:'rgba(196,233,251,0.95)',size:2.8+Math.random()*2.4});
-    }
-    var wdx=pcxT-LAKE_WHIRLPOOL.x, wdy=pcyT-LAKE_WHIRLPOOL.y;
-    var wdist=Math.sqrt(wdx*wdx+wdy*wdy);
-    if(courseIdx===7&&wdist>0.25&&wdist<LAKE_WHIRLPOOL.r){
-      var wfall=1-wdist/LAKE_WHIRLPOOL.r;
-      var wtan=620*wfall+180, wpull=150*wfall;
-      p.vx+=(-wdy/wdist*wtan-wdx/wdist*wpull)*dt;
-      p.vy+=( wdx/wdist*wtan-wdy/wdist*wpull)*dt;
-      p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
-    }
-    if(courseIdx===15){
-      p.swimCurrentT=0.6;
-      if(p.y+p.h/2>townWaterY()+6) p.vy-=300*dt;
-      p.vx-=(waterwayGateOpen?900:760)*dt;
-      p.vx=clamp(p.vx,-swimCap-(waterwayGateOpen?150:110),0);
-    }
+    applyWaterCurrent(p,dt);
     p.vy=clamp(p.vy,-560,235);
     p.sx=p.vx/7.5; p.sy=p.vy/7.5;
     p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
@@ -3998,36 +4099,7 @@ function updateIceBalls(dt){
     if(player&&!player.dead&&overlap(b,player)){
       if(b.leftPlayer){ burst(b.x+8,b.y+8,'#bde8ff',12,140); sfx('break'); return false; }
     }else b.leftPlayer=true;
-    var hitSnow=false;
-    snowballs.forEach(function(sb){ if(!sb.dead&&!sb.forming&&overlap(b,sb)) hitSnow=true; });
-    bossSnowballs.forEach(function(sb){ if(overlap(b,sb)) hitSnow=true; });
-    if(hitSnow){ burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break'); return false; }
-    if(alleyCourse()&&townMapKind==='alley'&&ivyIceBallHit(b,alleyIvy)) return false;
-    if(courseIdx===15){
-      for(var wivbi=0;wivbi<waterwayIvys.length;wivbi++){
-        if(ivyIceBallHit(b,waterwayIvys[wivbi])) return false;
-      }
-    }
-    if(boss&&boss.mode!=='wait'&&boss.mode!=='defeated'&&overlap(b,boss)){
-      burst(b.x+8,b.y+8,'#bde8ff',16,160); sfx('break');
-      if(boss.kind!=='snowman'&&(boss.iceCool||0)<=0){
-        boss.frostT=0.9; boss.iceCool=2.4; boss.flash=0.3; sfx('freeze');
-        burst(boss.x+boss.w/2,boss.y+24,'#bde8ff',18,170);
-      }
-      return false;
-    }
-    var used=false;
-    enemies.forEach(function(e){
-      if(used||e.dead||!e.active||gateHiddenEnemy(e)) return;
-      if(!overlap(b,e)) return;
-      used=true;
-      if(isSnowmanWalker(e)){
-        burst(b.x+8,b.y+8,'#ffffff',12,140); sfx('break');
-      }else if(e.state==='frozen'||e.state==='frozenslide'){
-        shatterFrozen(e,0);
-      }else freezeEnemy(e);
-    });
-    if(used) return false;
+    if(iceBallHit(b)) return false;
     if(b.y>ROWS*TILE+60||Math.abs(b.x-(player?player.x:0))>VW*2.2) return false;
     return true;
   });
@@ -4094,21 +4166,7 @@ function updateEnemies(dt){
         var fh=moveCollide(e,dt,false);
         if(e.state==='frozenslide'){
           if(fh.left||fh.right){ shatterFrozen(e,(e.chain||0)+1); }
-          else if((alleyCourse()&&townMapKind==='alley'&&ivyFrozenHit(e,alleyIvy))||
-                  (courseIdx===15&&waterwayIvys.some(function(ivy){ return ivyFrozenHit(e,ivy); }))){}
-          else{
-            enemies.some(function(o){
-              if(o!==e&&!o.dead&&o.state!=='frozenslide'&&overlap(e,o)){
-                if(o.state==='frozen') shatterFrozen(o,0);
-                else{ o.dead=true; o.squash=0.4; sfx('kick');
-                  burst(o.x+12,o.y+12,'#bde8ff',10,130); }
-                e.chain=(e.chain||0)+1; chainAward(e.chain-1,o.x+12,o.y-4);
-                shatterFrozen(e,e.chain+1);
-                return true;
-              }
-              return false;
-            });
-          }
+          else slidingEnemyHit(e);
         }
         if(courseIdx===9&&e.onGround){
           var fTx=Math.floor((e.x+e.w/2)/TILE);
@@ -4128,12 +4186,7 @@ function updateEnemies(dt){
       e.vy=Math.min(e.vy+1800*dt,620);
       var h=moveCollide(e,dt,false);
       if(h.left||h.right){ e.vx=-e.vx; sfx('bump'); }
-      enemies.forEach(function(o){
-        if(o!==e&&!o.dead&&o.state!=='shellmove'&&overlap(e,o)){
-          o.dead=true; o.squash=0.4; chainAward(e.chain||0,o.x+12,o.y-4); e.chain=(e.chain||0)+1; sfx('kick');
-          burst(o.x+12,o.y+12,'#c5e1a5',10,130);
-        }
-      });
+      slidingEnemyHit(e);
     }else if(e.kind==='diver'){
       e.t+=dt;
       if(e.mode==='perch'){
@@ -4253,23 +4306,19 @@ function updateEnemies(dt){
         p.x+=(e.vx>0?-3:3);
         return;
       }
-      if(p.invuln<=0) hurtPlayer();
+      if(p.invuln<=0) hurtPlayerFromHazard();
       return;
     }
     if(e.held||e.heldGrace>0) return;
-    var capeSide=capeSpinSide(p);
     var spikeStomp=e.kind==='spike'&&p.vy>40&&(p.y+p.h-e.y)<20;
-    if(capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52&&Math.abs(e.y-p.y)<48){
-      e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
-      burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
+    if(capeSpinEnemyHit(p,e,spikeStomp,true)){
+      defeatEnemyByContact(e); return;
     }
     if(!overlap(p,e)) return;
-    if(p.starT>0){ e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
-      burst(e.x+12,e.y+12,'#ffd83d',12,150); return; }
-    if(!e.active&&capeSide===0&&!(p.slideT>0)&&!p.slopeSlide) return;
-    if((capeSide!==0&&!spikeStomp&&Math.sign(e.x-p.x)===capeSide&&Math.abs(e.x-p.x)<52)||p.slideT>0||p.slopeSlide){
-      e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
-      burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
+    if(p.starT>0){ defeatEnemyByContact(e,'#ffd83d'); return; }
+    if(!e.active&&capeSpinSide(p)===0&&!(p.slideT>0)&&!p.slopeSlide) return;
+    if(capeSpinEnemyHit(p,e,spikeStomp,false)||p.slideT>0||p.slopeSlide){
+      defeatEnemyByContact(e); return;
     }
     var stomping=(p.vy>40&&(p.y+p.h-e.y)<20)||
       (e.kind==='fish'&&(p.y+p.h-e.y)<18&&p.y+p.h/2<e.y+e.h/2);
@@ -4289,7 +4338,7 @@ function updateEnemies(dt){
     if(stomping){
       if(e.kind==='spike'){
         if(p.spinning){ sfx('kick'); p.vy=-660; p.sy=p.vy/7.5; p.onGround=false; }
-        else hurtPlayer();
+        else hurtPlayerFromHazard();
         return;
       }
       if(e.kind==='turtle'&&(e.state==='walk'||e.state==='shellmove')&&!p.spinning){
@@ -4313,9 +4362,9 @@ function updateEnemies(dt){
       }
       p.onGround=false;
     }else if(e.state==='shellmove'&&p.invuln<=0){
-      hurtPlayer();
+      hurtPlayerFromHazard();
     }else if(e.state==='walk'){
-      hurtPlayer();
+      hurtPlayerFromHazard();
     }
   });
 }
@@ -4394,10 +4443,10 @@ function updateSnowballs(dt){
         p.vy=p.spinning?-660:(keys.jump?-580:-400); p.sy=p.vy/7.5; p.onGround=false;
         return false;
       }
-      if(p.capeAtkT>0||p.slideT>0){
+      if(capeAttackActive(p,false)||p.slideT>0){
         burst(b.x+b.w/2,b.y+b.h/2,'#ffffff',18,190); sfx('kick'); return false;
       }
-      hurtPlayer();
+      hurtPlayerFromHazard();
     }
     if(b.y>ROWS*TILE+60||Math.abs(b.x-(player?player.x:0))>VW*2.4) return false;
     return true;
@@ -4461,7 +4510,7 @@ function updateIcicles(dt){
          p.x+p.w>ic.x-7&&p.x<ic.x+7&&p.y+p.h>ic.y+8&&p.y<ic.y+ic.len-3){
         burst(ic.x,ic.y+ic.len,'#bde8ff',16,180); sfx('break');
         ic.state='gone'; ic.t=4;
-        hurtPlayer();
+        hurtPlayerFromHazard();
         return;
       }
       if(ic.y+ic.len>=surfaceBelowY(ic.x,ic.top+ic.len)){
@@ -4631,13 +4680,13 @@ function updateBossSnowballs(dt){
       return false;
     }else if(p&&!p.dead&&state==='play'&&overlap(p,sb)){
       if(p.vy<=30&&(p.y+p.h-sb.y)<30){
-      }else if(p.capeAtkT>0||p.slideT>0||p.spinning){
+      }else if(capeAttackActive(p,true)||p.slideT>0){
         burst(sb.x+sb.r,sb.y+sb.r,'#ffffff',18,190); sfx('kick');
         if(p.spinning){ p.vy=-660; p.sy=p.vy/7.5; p.onGround=false; }
         return false;
       }else{
         burst(sb.x+sb.r,sb.y+sb.r,'#ffffff',18,190); sfx('kick');
-        hurtPlayer();
+        hurtPlayerFromHazard();
         return false;
       }
     }
@@ -4740,7 +4789,7 @@ function updateSnowBoss(dt){
     }else if(onTop&&p.vy<-120&&(feet-b.y)<76){
       if(feet>surfY+2) p.y=surfY-p.h+2;
     }else if(inHead||inBody){
-      hurtPlayer();
+      hurtPlayerFromHazard();
       p.vx=(pcx<cx?-1:1)*240; p.sx=p.vx/7.5;
       p.vy=Math.min(p.vy,-220); p.sy=p.vy/7.5; p.onGround=false;
     }
@@ -4903,11 +4952,11 @@ function updateBoss(dt){
     pr.t+=dt; pr.x+=pr.vx*dt; pr.y+=pr.vy*dt; pr.vy+=240*dt;
     if(pr.t>3||pr.y>GROUND_Y*TILE||pr.x<ARENA_L-40||pr.x>ARENA_R+60) return false;
     if(state==='play'&&overlap(player,pr)){
-      if(player.spinning||player.capeAtkT>0){
+      if(capeAttackActive(player,true)){
         addScore(100,pr.x,pr.y-6); sfx('kick');
         burst(pr.x+8,pr.y+8,'#fff8e1',8,110); return false;
       }
-      hurtPlayer(); return false;
+      hurtPlayerFromHazard(); return false;
     }
     return true;
   });
@@ -4920,7 +4969,7 @@ function updateBoss(dt){
         player.vy=-560; player.sy=player.vy/7.5;
         burst(sw.x+15,sw.y+10,'#ffe0b2',10,130); return false;
       }
-      hurtPlayer(); return false;
+      hurtPlayerFromHazard(); return false;
     }
     return true;
   });
@@ -5044,7 +5093,7 @@ function updateBoss(dt){
     var headHit=p.vy>40&&(p.y+p.h-b.y)<32;
     if(headHit&&b.invuln<=0) bossHit();
     else if(!headHit){
-      hurtPlayer();
+      hurtPlayerFromHazard();
       p.vx=(pcx<cx?-1:1)*220; p.sx=p.vx/7.5;
     }
   }
@@ -6278,7 +6327,7 @@ function drawWaterwayBackground(){
     }
   }
   /* water surface stays tied to the waterway floor as the camera rises */
-  var wy=townWaterY()-cam.y-4;
+  var wy=waterSurfaceScreenY(-4);
   /* pipes with more dripping water */
   for(var pk=Math.floor(cam.x*0.7/128)-1;pk<Math.floor(cam.x*0.7/128)+6;pk++){
     var px=pk*128-cam.x*0.7;
@@ -6297,10 +6346,8 @@ function drawWaterwayBackground(){
   }
   if(wy<VH){ ctx.fillStyle='rgba(12,74,104,0.92)'; ctx.fillRect(0,wy,VW,VH-wy); }
   ctx.strokeStyle='rgba(170,228,244,0.75)'; ctx.lineWidth=3; ctx.lineCap='round';
-  for(var wx=-((cam.x+frame*1.5)%64);wx<VW;wx+=64){
-    ctx.beginPath(); ctx.moveTo(wx,wy+8); ctx.quadraticCurveTo(wx+16,wy+2,wx+32,wy+8); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(wx+20,wy+22); ctx.quadraticCurveTo(wx+34,wy+17,wx+48,wy+22); ctx.stroke();
-  }
+  drawWaterWaveRow(wy+8,64,-((cam.x+frame*1.5)%64),16,6,0,VW);
+  drawWaterWaveRow(wy+22,64,-((cam.x+frame*1.5)%64)+20,14,5,0,VW);
   /* thin fog drifting just above the water */
   for(var fk=0;fk<5;fk++){
     var fx=((fk*173-frame*0.55)%(VW+260)+(VW+260))%(VW+260)-130;
@@ -8863,9 +8910,7 @@ function drawWaterwayExtras(){
     ctx.fillStyle=g; ctx.fillRect(x1,wy,x2-x1,ROWS*TILE-cam.y-wy);
     ctx.strokeStyle='rgba(210,245,252,0.9)'; ctx.lineWidth=2.6; ctx.lineCap='round';
     var spd=(zi===3&&waterwayGateOpen)?3.4:2.1;
-    for(var wx=x1-40+(44-((frame*spd)%44));wx<x2-18;wx+=44){
-      ctx.beginPath(); ctx.moveTo(wx,wy+9); ctx.quadraticCurveTo(wx+11,wy+4,wx+22,wy+9); ctx.stroke();
-    }
+    drawWaterWaveRow(wy+9,44,-40+(44-((frame*spd)%44)),11,5,x1,x2-18);
   });
   var lx=260.5*TILE-cam.x, gy=11*TILE-cam.y;
   if(lx>-90&&lx<VW+90){
@@ -9004,7 +9049,7 @@ function drawVeniceCanals(){
   ctx.restore();
 }
 function drawTownWaterOverlay(){
-  var fy=Math.max(VH-30,townWaterY()-cam.y);
+  var fy=Math.max(VH-30,waterSurfaceScreenY(0));
   ctx.save();
   ctx.beginPath();
   townWaterZones().forEach(function(z){
