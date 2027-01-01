@@ -1645,7 +1645,7 @@ function resetAlleyGhost(){
 resetAlleyGhost();
 var alleyIvy=null;
 function mkIvyEnemy(x,y){
-  return {x:x,y:y,mode:'idle',t:0,cool:0,handX:x,handY:y,tx:x,ty:y,handGone:false};
+  return {x:x,y:y,mode:'idle',t:0,cool:0,handX:x,handY:y,tx:x,ty:y,handGone:false,stemCut:false};
 }
 function resetAlleyIvy(){
   alleyIvy=mkIvyEnemy(46.8,8.65);
@@ -1716,7 +1716,7 @@ function ivyIceBallHit(b,ivy){
      hand, arm or stem and the ivy enemy is left unchanged. Only a
      sliding frozen enemy (ivyFrozenHit) can defeat it. */
   var ivyHitBody=(ivyEyeDx*ivyEyeDx)/(38*38)+(ivyEyeDy*ivyEyeDy)/(52*52)<=1;
-  var ivyHitStem=b.x<ivyCx+22&&b.x+b.w>ivyCx-22&&
+  var ivyHitStem=!ivy.stemCut&&b.x<ivyCx+22&&b.x+b.w>ivyCx-22&&
     b.y<GROUND_Y*TILE&&b.y+b.h>ivyCy-34;
   var ivyHitHand=!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
     b.x<ivyHx+18&&b.x+b.w>ivyHx-18&&b.y<ivyHy+18&&b.y+b.h>ivyHy-18;
@@ -1753,13 +1753,27 @@ function ivyFrozenHit(e,ivy){
     shatterFrozen(e,(e.chain||0)+1);
     return true;
   }
-  /* the thick stem runs from the body down to the ground, so a sliding
-     frozen enemy hits it instead of passing underneath the body */
-  if(e.x<ivyCx+22&&e.x+e.w>ivyCx-22&&e.y<GROUND_Y*TILE&&e.y+e.h>ivyCy-34){
+  /* A sliding frozen enemy that reaches the eye body defeats the ivy
+     enemy. One that only reaches the thick stem cuts the stem instead:
+     the eye body stays alive at the same height and does not fall. */
+  var ivyFrozenCx=e.x+e.w/2, ivyFrozenCy=e.y+e.h/2;
+  var ivyFrozenDx=ivyFrozenCx-ivyCx, ivyFrozenDy=ivyFrozenCy-ivyCy;
+  var ivyFrozenHitBody=(ivyFrozenDx*ivyFrozenDx)/(38*38)+
+    (ivyFrozenDy*ivyFrozenDy)/(52*52)<=1;
+  if(ivyFrozenHitBody){
     ivy.mode='gone'; ivy.t=0;
     addScore(200,ivyCx,ivyCy-36); sfx('freeze'); sfx('break');
     burst(ivyCx,ivyCy,'#bde8ff',20,180);
     burst(ivyCx,ivyCy,'#7a9a4e',16,150);
+    shatterFrozen(e,(e.chain||0)+1);
+    return true;
+  }
+  if(!ivy.stemCut&&e.x<ivyCx+22&&e.x+e.w>ivyCx-22&&
+     e.y<GROUND_Y*TILE&&e.y+e.h>ivyCy+18){
+    ivy.stemCut=true;
+    burst(ivyCx,Math.min(e.y+e.h/2,GROUND_Y*TILE-18),'#bde8ff',16,160);
+    burst(ivyCx,Math.min(e.y+e.h/2,GROUND_Y*TILE-18),'#7a9a4e',14,140);
+    sfx('freeze'); sfx('break');
     shatterFrozen(e,(e.chain||0)+1);
     return true;
   }
@@ -7337,19 +7351,43 @@ function drawTownHouseExtras(){
       var ivyGone=ivy2.mode==='gone';
       var ivyShake=ivy2.mode==='rustle'?Math.sin(frame*1.6)*2.6:Math.sin(frame*0.05)*0.8;
       var ivyHandSx=ivy2.handX*TILE-cam.x, ivyHandSy=ivy2.handY*TILE-cam.y;
-      /* thick stem from the body down to the ground */
-      ctx.strokeStyle=ivyGone?'#5c4e2c':'#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
-      ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
-      ctx.quadraticCurveTo(ivx+7,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx,GROUND_Y*TILE-cam.y);
-      ctx.stroke();
-      ctx.strokeStyle=ivyGone?'#6e5a2e':'#3d5c33'; ctx.lineWidth=4;
-      ctx.beginPath(); ctx.moveTo(ivx-2,ivyTop+12);
-      ctx.quadraticCurveTo(ivx+5,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx-2,GROUND_Y*TILE-cam.y);
-      ctx.stroke();
-      for(var ivst2=0;ivst2<3;ivst2++){
-        var ivstemY=ivyTop+34+ivst2*22;
-        if(ivstemY<GROUND_Y*TILE-cam.y-6)
-          circle(ivx+((ivst2%2)?8:-8),ivstemY,4.6,ivyGone?'#6e5a2e':((ivst2%2)?'#4a6e3e':'#2e4a2a'));
+      /* thick stem from the body down to the ground; once a sliding
+         frozen enemy cuts it, only a short stub under the body and a
+         stump at the ground remain, and the body stays at its height */
+      if(ivy2.stemCut&&!ivyGone){
+        ctx.strokeStyle='#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
+        ctx.quadraticCurveTo(ivx+3,ivyTop+24,ivx+1,ivyTop+34);
+        ctx.stroke();
+        ctx.strokeStyle='#3d5c33'; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(ivx-2,ivyTop+12);
+        ctx.quadraticCurveTo(ivx+1,ivyTop+24,ivx-1,ivyTop+34);
+        ctx.stroke();
+        circle(ivx+1,ivyTop+35,4.8,'#c9d6a0');
+        ctx.strokeStyle='#2e4a26'; ctx.lineWidth=9;
+        ctx.beginPath(); ctx.moveTo(ivx,GROUND_Y*TILE-cam.y);
+        ctx.quadraticCurveTo(ivx+3,GROUND_Y*TILE-cam.y-10,ivx+1,GROUND_Y*TILE-cam.y-19);
+        ctx.stroke();
+        ctx.strokeStyle='#3d5c33'; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(ivx-2,GROUND_Y*TILE-cam.y);
+        ctx.quadraticCurveTo(ivx+1,GROUND_Y*TILE-cam.y-10,ivx-1,GROUND_Y*TILE-cam.y-19);
+        ctx.stroke();
+        circle(ivx+1,GROUND_Y*TILE-cam.y-20,4.8,'#c9d6a0');
+        circle(ivx+9,GROUND_Y*TILE-cam.y-12,4.6,'#4a6e3e');
+      }else{
+        ctx.strokeStyle=ivyGone?'#5c4e2c':'#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
+        ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
+        ctx.quadraticCurveTo(ivx+7,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx,GROUND_Y*TILE-cam.y);
+        ctx.stroke();
+        ctx.strokeStyle=ivyGone?'#6e5a2e':'#3d5c33'; ctx.lineWidth=4;
+        ctx.beginPath(); ctx.moveTo(ivx-2,ivyTop+12);
+        ctx.quadraticCurveTo(ivx+5,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx-2,GROUND_Y*TILE-cam.y);
+        ctx.stroke();
+        for(var ivst2=0;ivst2<3;ivst2++){
+          var ivstemY=ivyTop+34+ivst2*22;
+          if(ivstemY<GROUND_Y*TILE-cam.y-6)
+            circle(ivx+((ivst2%2)?8:-8),ivstemY,4.6,ivyGone?'#6e5a2e':((ivst2%2)?'#4a6e3e':'#2e4a2a'));
+        }
       }
       if(!ivyGone&&(ivy2.mode==='lunge'||ivy2.mode==='hold'||ivy2.mode==='retract')){
         var ivyMidX=(ivx+ivyHandSx)/2, ivyMidY=(ivyTop+ivyHandSy)/2-26;
@@ -12608,8 +12646,8 @@ window.SHIRO_GAME={
   get gateInside(){return gateInside;},
   get alleyGhost(){return alleyGhost?{x:+alleyGhost.x.toFixed(2),alpha:+alleyGhost.alpha.toFixed(2),mode:alleyGhost.mode,stage:alleyGhost.stage,face:alleyGhost.face,cover:!!alleyGhost.cover}:null;},
   get alleyGhosts(){return alleyGhosts.map(function(g){return {x:+g.x.toFixed(2),home:g.home,alpha:+g.alpha.toFixed(2),mode:g.mode,stage:g.stage,face:g.face,cover:!!g.cover};});},
-  get alleyIvy(){return alleyIvy?{x:alleyIvy.x,y:alleyIvy.y,mode:alleyIvy.mode,handX:+alleyIvy.handX.toFixed(2),handY:+alleyIvy.handY.toFixed(2),tx:+alleyIvy.tx.toFixed(2),ty:+alleyIvy.ty.toFixed(2),handGone:!!alleyIvy.handGone}:null;},
-  get waterwayIvys(){return waterwayIvys.map(function(v){return {x:v.x,y:v.y,mode:v.mode,handX:+v.handX.toFixed(2),handY:+v.handY.toFixed(2),handGone:!!v.handGone};});},
+  get alleyIvy(){return alleyIvy?{x:alleyIvy.x,y:alleyIvy.y,mode:alleyIvy.mode,handX:+alleyIvy.handX.toFixed(2),handY:+alleyIvy.handY.toFixed(2),tx:+alleyIvy.tx.toFixed(2),ty:+alleyIvy.ty.toFixed(2),handGone:!!alleyIvy.handGone,stemCut:!!alleyIvy.stemCut}:null;},
+  get waterwayIvys(){return waterwayIvys.map(function(v){return {x:v.x,y:v.y,mode:v.mode,handX:+v.handX.toFixed(2),handY:+v.handY.toFixed(2),handGone:!!v.handGone,stemCut:!!v.stemCut};});},
   get alleyGimmicks(){return {windowOff:alleyWindowOff,lamp57:+alleyLampAlpha(57).toFixed(2),lamp83:+alleyLampAlpha(83).toFixed(2)};},
   get levelW(){return LEVEL_W;},
   get entranceFade(){return entranceFade;},
