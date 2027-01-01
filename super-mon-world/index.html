@@ -4038,7 +4038,7 @@ function throwHeldIceBall(){
   spawnIceBall(p.face,inLakeWater(p));
   if(keys.up&&!inLakeWater(p)){
     var thrown=iceBalls[iceBalls.length-1];
-    if(thrown){ thrown.vx=p.face*160; thrown.vy=-640; }
+    if(thrown){ thrown.vx=p.face*160; thrown.vy=-800; }
   }
   sfx('iceball');
 }
