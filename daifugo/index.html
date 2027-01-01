@@ -11,6 +11,13 @@
   #band{position:fixed;top:0;left:0;right:0;height:44px;background:#111;color:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;z-index:60}
   #band>*{flex:none}
   :focus-visible{outline:3px solid #4fc3f7;outline-offset:2px}
+  /* audit6: light-blue focus outline is only 2.0:1 on the white boxes */
+  #lobby .box :focus-visible,#result .box :focus-visible,#rules .box :focus-visible,#monLeaveOv :focus-visible{outline-color:#0277bd}
+  .srOnly{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+  @media (forced-colors:active){
+    #timerBar{background:Highlight;forced-color-adjust:none}
+    .opp.turn{outline:3px solid Highlight;outline-offset:-3px}
+  }
   #band a{color:#fff;text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap;align-self:stretch;display:flex;align-items:center;padding:0 4px}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
   #band button{background:#333;color:#fff;border:1px solid #666;border-radius:8px;padding:6px 10px;min-height:32px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -36,10 +43,10 @@
   #badges{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;min-height:0;flex:none;max-width:100%}
   #msg,#field{flex:none}
   #seriesBadge{background:rgba(0,0,0,.38);color:#ffd75e;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px}
-  #rev,#bind,#dirBadge,#jbackBadge{display:none;background:#e5382b;color:#fff;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px;box-shadow:0 3px 0 #8e1f16}
+  #rev,#bind,#dirBadge,#jbackBadge{display:none;background:#c62828;color:#fff;font-weight:900;border-radius:999px;padding:3px 14px;font-size:14px;box-shadow:0 3px 0 #8e1f16}
   #bind{background:#6a1b9a;box-shadow:0 3px 0 #38006b}
   #dirBadge{background:#1565c0;box-shadow:0 3px 0 #003c8f}
-  #jbackBadge{background:#ef6c00;box-shadow:0 3px 0 #9e4200}
+  #jbackBadge{background:#bf5600;box-shadow:0 3px 0 #7a3700}
   #field{display:flex;justify-content:center;align-items:center;min-height:114px;position:relative;background:rgba(0,0,0,.18);border:2px solid rgba(255,255,255,.14);border-radius:16px;padding:6px 18px;min-width:min(320px,86vw)}
   #field .empty{opacity:.75;font-weight:700;border:2px dashed rgba(255,255,255,.4);border-radius:12px;padding:18px 26px}
   .card{width:58px;height:82px;background:#fff;border-radius:8px;border:1.5px solid #bbb;box-shadow:0 3px 8px rgba(0,0,0,.35);position:relative;flex:none;color:#222;user-select:none;overflow:hidden}
@@ -75,7 +82,7 @@
   #rules .box{background:#fff;color:#263238;border-radius:18px;padding:16px 20px 12px;width:min(94vw,440px);max-height:calc(100dvh - 76px);overflow:hidden;line-height:1.65;font-size:14.5px;display:flex;flex-direction:column}
   #rulesList{overflow:auto;min-height:0;flex:1 1 auto}
   #rules .rulesFoot{flex:none;text-align:center;padding-top:10px;background:#fff;box-shadow:0 -6px 12px rgba(0,0,0,.08)}
-  #rulesList li.offRule{opacity:.55}
+  #rulesList li.offRule{opacity:.72}
   #rules h2{margin:0 0 8px;font-size:19px}
   #rules ul{margin:0 0 12px;padding-left:20px}
   #result{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:56px 12px 12px}
@@ -145,7 +152,7 @@
   #targetLbl{white-space:nowrap}
   #targetRange{width:min(120px,30vw);height:34px;accent-color:#2e7d4f;cursor:pointer;margin:0}
   #targetRange:disabled{cursor:default;opacity:.55}
-  .targetEnd{font-size:12px;opacity:.65}
+  .targetEnd{font-size:12px;opacity:.75}
   @media (max-width:480px){
     .card{width:46px;height:66px}
     .card .ct2{font-size:25px}
@@ -462,7 +469,7 @@
 </div>
 <main>
   <div id="opps"></div>
-  <div id="timerWrap" aria-live="off"><span id="timerLabel"></span><div id="timerTrack"><div id="timerBar"></div></div></div>
+  <div id="timerWrap" aria-live="off"><span id="timerLive" class="srOnly" aria-live="polite" aria-atomic="true"></span><span id="timerLabel"></span><div id="timerTrack"><div id="timerBar"></div></div></div>
   <div id="mid">
     <div id="badges"><div id="seriesBadge"></div><div id="rev"></div><div id="jbackBadge"></div><div id="bind"></div><div id="dirBadge"></div></div>
     <div id="field" role="group"></div>
@@ -480,7 +487,7 @@
     <div id="stats"></div>
   </div>
 </main>
-<div id="banner" aria-hidden="true"></div><div id="bubbleLayer" aria-hidden="true"></div>
+<div id="banner" aria-hidden="true"></div><div id="bubbleLayer" aria-hidden="true"></div><div id="stampLive" class="srOnly" aria-live="polite" aria-atomic="true"></div>
 <div id="lobby" role="dialog" aria-modal="true" aria-labelledby="lobbyTitle"><div class="box" id="lobbyBox">
   <h2 id="lobbyTitle"></h2>
   <div class="sub" id="lobbySub"></div>
@@ -505,7 +512,7 @@
     <div class="row"><button class="act main" id="netStartBtn" type="button"></button>
     <button class="act" id="netLeaveBtn" type="button"></button></div>
   </div>
-  <div id="netStatus"></div>
+  <div id="netStatus" role="status" aria-live="polite"></div>
 </div><div id="lobbyHint"></div></div>
 <div id="rules" role="dialog" aria-modal="true" aria-labelledby="rulesTitle"><div class="box">
   <h2 id="rulesTitle"></h2>
@@ -591,14 +598,14 @@ const T={
   netHostLeft:'The host left the room.',netLeftCpu:n=>n+' left. A CPU takes over.',player:n=>'Player '+n,host:'Host',cpuFill:'CPU',
   timeUp:n=>n+' ran out of time',timer:n=>n+'s left',rematchWait:'Waiting for the host',rematchReq:n=>n+(n===1?' wants a rematch':' want a rematch'),
   stamps:['Nice!','Wow!','What?!','Ouch…','Hot!','Go go!'],
-  ruleBox:'Rules',playersLbl:'Players',roundsLbl:'',targetLbl:n=>'First to '+n+' wins',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n, on:'ON',off:'OFF',ruleNote:'Pick the rules here.',ruleNoteGuest:'The host picks. Guests can view.',
+  ruleBox:'Rules',playersLbl:'Players',roundsLbl:'',targetLbl:n=>'First to '+n+' wins',shibariLbl:'Bind after',times:n=>n+'x',people:n=>n+(n===1?' player':' players'),on:'ON',off:'OFF',ruleNote:'Pick the rules here.',ruleNoteGuest:'The host picks. Guests can view.',
   ruleNames:{cut8:'8-cut',revolution:'Revolution',stairs:'Stairs',spade3:'Spade 3',foul:'Foul finish',pass7:'7-pass',discard10:'10-discard',jback:'J-back',shibari:'Suit bind',miyako:'Capital fall',kenjo:'Tribute',skip5:'5-skip',reverse9:'9-reverse'},
   give:'Give',discard:'Discard',givePrompt:n=>'Pick cards to give ('+n+' left)',discardPrompt:n=>'Pick cards to discard ('+n+' left)',kenjoReturn:'Return',kenjoPrompt:(n,m)=>'Pick tribute to return'+(n?' to '+(n==='You'?'you':n):'')+' ('+m+' left)',kenjoReady:n=>'Tap Return'+(n?' (to '+(n==='You'?'you':n)+')':''),kenjoReturned:(n,m,c)=>n+' returned '+(c>1?c+' cards':'a card')+' to '+(m==='You'?'you':m),choiceReady:l=>'Tap '+l,foulTag:'(Foul)',offTag:'(OFF)',selBadShape:"That isn't a set or stairs",selBadType:'Match the field shape and count',selBadCount:(n,m)=>'The field has '+m+(m===1?' card':' cards')+'. Play '+m,selWeak:'Play something stronger than the field',selBound:'Bound! Only that suit can be played',
   gave:(n,m,c)=>n+' gave '+(c>1?c+' cards':'a card')+' to '+(m==='You'?'you':m),discarded:(n,c)=>n+' discarded '+(c>1?c+' cards':'a card'),
   jbackMsg:'J-back! Strength flips for this field',bindMsg:s=>'Bound! Only '+s, bound:s=>'Bound '+s,
   skipMsg:(n,c)=>n==='You'?'You are skipped':n+(c>1?' are skipped':' is skipped'),reverseMsg:'9-reverse! Order flipped',dirRev:'Reversed',
   kenjoMsg:'Tribute done',miyakoMsg:n=>n+' fell to Daihinmin…',
-  points:n=>n+' pts',plusPoints:n=>'+'+n+' pts',totalPoints:n=>'Total '+n+' pts',seriesNow:(r,pts,target)=>'Game '+r+' · You '+pts+' / '+target+' pts',
+  points:n=>n+(n===1?' pt':' pts'),plusPoints:n=>'+'+n+(n===1?' pt':' pts'),totalPoints:n=>'Total '+n+(n===1?' pt':' pts'),seriesNow:(r,pts,target)=>'Game '+r+' · You '+pts+' / '+target+' pts',
   resultRound:r=>'Result (game '+r+')',seriesChampion:(names,pts)=>'Series winner: '+names+' ('+pts+' pts)',
   ranksByCount:{2:['Daifugo','Daihinmin'],3:['Daifugo','Heimin','Daihinmin'],4:['Daifugo','Fugo','Hinmin','Daihinmin'],5:['Daifugo','Fugo','Heimin','Hinmin','Daihinmin'],6:['Daifugo','Fugo','Upper Heimin','Lower Heimin','Hinmin','Daihinmin']},
   rulesTitle:'How to play Daifugo',rulesList:[
@@ -741,9 +748,35 @@ function rnd(n){return Math.floor(Math.random()*n);}
 function isHuman(p){return !!NET.humans[p];}
 function monSanitizeName(n){if(typeof n!=='string')return '';
   // Pre-truncate before the regex/Array.from so a multi-MB name is cheap,
-  // and strip Cf/bidi controls (zero-width, RLO, BOM...) so reserved
-  // names cannot be impersonated with invisible characters.
-  return Array.from(n.slice(0,128).replace(/[\u0000-\u001f\u007f\u00ad\u061c\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufeff]/g,'').trim()).slice(0,10).join('');}
+  // and strip Cf/bidi controls (zero-width, RLO, BOM...), variation
+  // selectors (incl. VS16), tag characters and CGJ so reserved names
+  // cannot be impersonated with invisible characters (audit6).
+  // ZWJ (U+200D) is kept only between pictographs so legit emoji
+  // sequences (family etc.) survive while "Y<ZWJ>ou" does not.
+  const chars=Array.from(n.slice(0,128).replace(/[\u0000-\u001f\u007f\u00ad\u034f\u061c\u180b-\u180e\u200b\u200c\u200e\u200f\u202a-\u202e\u2060-\u2064\u2066-\u206f\ufe00-\ufe0f\ufeff\u{e0000}-\u{e007f}]/gu,'').trim());
+  const pic=c=>{try{return /\p{Extended_Pictographic}/u.test(c);}catch(e){return false;}};
+  return chars.filter((c,i)=>c!=='\u200d'||(i>0&&i<chars.length-1&&pic(chars[i-1])&&pic(chars[i+1]))).slice(0,10).join('');
+}
+// Reserved-name comparison (audit6): NFKC + accent strip + Cyrillic/
+// Greek lookalikes + trailing punctuation/honorifics, so "You.",
+// "Y\u043eu", "CPU 2", "\u30db\u30b9\u30c8\u3055\u3093" cannot impersonate a seat.
+function reservedNameCmp(nm){
+  const look={'\u0430':'a','\u0435':'e','\u043e':'o','\u0440':'p','\u0441':'c','\u0443':'y','\u0445':'x','\u0456':'i','\u0458':'j','\u0455':'s','\u04bb':'h','\u03b1':'a','\u03bf':'o','\u03c1':'p','\u03c4':'t','\u03c5':'u','\u03c7':'x','\u0454':'e'};
+  let cmp=String(nm||'').normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  cmp=Array.from(cmp).map(c=>look[c.toLowerCase()]||c).join('');
+  cmp=cmp.replace(/(\u3055\u3093|\u3061\u3083\u3093|\u304f\u3093|\u69d8)$/,'');
+  cmp=cmp.replace(/[\s.\u3002\uff0e!\uff01?\uff1f\u30fb]+$/,'');
+  return cmp;
+}
+function isReservedName(nm,hostName){
+  if(!nm)return true;
+  const cmp=reservedNameCmp(nm),low=cmp.toLowerCase();
+  if(cmp==='\u3042\u306a\u305f'||low==='you'||low==='host'||cmp==='\u30db\u30b9\u30c8')return true;
+  if(/^cpu\d*$/i.test(cmp.replace(/[\s\-_]+/g,'')))return true;
+  if(hostName&&nm!==hostName&&cmp===reservedNameCmp(hostName))return true;
+  if(hostName&&nm===hostName)return true;
+  return false;
+}
 let hostNameSeen=null;
 function refreshHostName(){
   if(NET.mode!=='host')return;
@@ -754,8 +787,19 @@ function refreshHostName(){
 function monMyName(){try{var s=JSON.parse(safeGet('mon-drive-session'));if(s&&s.exp>Date.now())return monSanitizeName(s.name);}catch(e){}return '';}
 function sanitizeNames(obj){
   const o={};
-  if(obj&&typeof obj==='object')Object.keys(obj).forEach(k=>{
-    const i=+k;if(Number.isInteger(i)&&i>=0&&i<6)o[i]=monSanitizeName(obj[k]);});
+  if(obj&&typeof obj==='object'&&!Array.isArray(obj)){
+    // Direct seat lookups only: walking every key of a forged
+    // 200k-key names object was a linear-time sink (audit6).
+    const hostNm=monSanitizeName(obj[0]);
+    for(let i=0;i<6;i++){
+      if(obj[i]===undefined)continue;
+      let nm=monSanitizeName(obj[i]);
+      // Names arriving via state/lobby/welcome get the same reserved
+      // check as hello names, except the host seat itself (audit6).
+      if(i!==0&&nm&&isReservedName(nm,hostNm))nm='';
+      o[i]=nm;
+    }
+  }
   return o;
 }
 function escHtml(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -765,7 +809,10 @@ function myToken(){
   // used to mint a fresh token and silently break rejoin-by-token.
   if(myTokenCache)return myTokenCache;
   let t=safeGet('daifugo-token');
-  if(!t){t='t'+Math.random().toString(36).slice(2,12);safeSet('daifugo-token',t);}
+  // An over-long / malformed stored token is rejected by the host
+  // (1-64 chars), silently breaking rejoin: mint a fresh one (audit6).
+  if(!t||!/^[A-Za-z0-9_-]{1,64}$/.test(t)){
+    t='t'+Math.random().toString(36).slice(2,12);safeSet('daifugo-token',t);}
   myTokenCache=t;return t;
 }
 // Base display name is the same from every seat: the logged-in name, or
@@ -855,6 +902,30 @@ function composeMsg(parts){
   if(parts.length===1)return parts[0];
   return {code:parts[0].code,args:parts[0].args,parts};
 }
+// Append/prepend one part without adding a nesting level (guest
+// msgCode validation caps depth; composed prefixes already nest).
+function appendMsgPart(msg,part){
+  if(!msg)return part;
+  if(Array.isArray(msg.parts))return Object.assign({},msg,{parts:[...msg.parts,part]});
+  const out={code:msg.code,args:msg.args,parts:[{code:msg.code,args:msg.args},part]};
+  if(msg.prefix)out.prefix=msg.prefix;
+  if(msg.prefixUntil)out.prefixUntil=msg.prefixUntil;
+  return out;
+}
+function prependMsgPart(msg,part){
+  if(!msg)return part;
+  if(Array.isArray(msg.parts))return Object.assign({},msg,{parts:[part,...msg.parts]});
+  const out={code:msg.code,args:msg.args,parts:[part,{code:msg.code,args:msg.args}]};
+  if(msg.prefix)out.prefix=msg.prefix;
+  if(msg.prefixUntil)out.prefixUntil=msg.prefixUntil;
+  return out;
+}
+function msgHasCode(m,code){
+  if(!m)return false;
+  if(m.code===code&&!Array.isArray(m.parts))return true;
+  if(Array.isArray(m.parts)&&m.parts.some(x=>msgHasCode(x,code)))return true;
+  return msgHasCode(m.prefix,code);
+}
 function setMsgParts(parts){
   lastMsgCode=composeMsg(parts);
   lastMsg=formatMsg(lastMsgCode);
@@ -898,7 +969,7 @@ function uiDialogClosed(){
     // from the host, so resync instead. Host/solo extend only when the
     // turn/pending/deadline are unchanged since the dialog opened, and
     // the remaining time is capped at 30s.
-    if(NET.mode==='guest'){if(typeof netGuestHello==='function')netGuestHello();}
+    if(NET.mode==='guest'){if(typeof netGuestHello==='function')netGuestHello(true);}
     else if(turnDeadline&&dialogPause.snap&&dialogPause.snap.turn===turn&&
         dialogPause.snap.pending===pendingChoice&&dialogPause.snap.deadline===turnDeadline&&
         dialogPause.snap.round===roundId){
@@ -1266,6 +1337,15 @@ function doPlay(pi,cards){
   // J-back from this same play would never apply: do not set/announce
   // them. Revolution and 9-reverse persist through the cut.
   const has8=RULES.cut8&&countRank(cards,'8')>0;
+  // Will this play leave the rotation (directly, or by giving/
+  // discarding the last cards), and does it end the round? Effects
+  // that cannot apply after that (5-skip wrapping everyone, 9-reverse,
+  // J-back on the final play) are not announced (audit6). The state
+  // toggles still happen so foul judgement is unchanged.
+  const choiceCards0=(RULES.pass7?countRank(cards,'7'):0)+(RULES.discard10?countRank(cards,'10'):0);
+  const willExit=hand.length===0||(choiceCards0>0&&hand.length<=choiceCards0);
+  const activeAfterExit=activeCount()-(willExit?1:0);
+  const endsRound=willExit&&activeAfterExit<=1;
   // 縛り（同じマークが shibariCount 回続いたら発動）
   if(RULES.shibari&&!boundSuits){
     const nowSuits=suitSet(cards);
@@ -1286,11 +1366,13 @@ function doPlay(pi,cards){
   }
   // Jバック
   if(RULES.jback&&countRank(cards,'J')>0&&!has8){
-    jBack=!jBack;effects.push({msg:{code:'jbackMsg',args:[]},banner:'jbackBanner',sound:[660,.14,'square',.06]});
+    jBack=!jBack;
+    if(!endsRound)effects.push({msg:{code:'jbackMsg',args:[]},banner:'jbackBanner',sound:[660,.14,'square',.06]});
   }
   // 9リバース
   if(RULES.reverse9&&countRank(cards,'9')%2===1){
-    dir=-dir;effects.push({msg:{code:'reverseMsg',args:[]},sound:[440,.14,'square',.06]});
+    dir=-dir;
+    if(!endsRound)effects.push({msg:{code:'reverseMsg',args:[]},sound:[440,.14,'square',.06]});
   }
   // Cap skips at the number of other active players so the marked
   // (fieldPassed) players and the turn advance agree; skipping everyone
@@ -1299,13 +1381,19 @@ function doPlay(pi,cards){
   if(skips>0&&activeCount()>1){
     let t=pi;const skipped=[];
     for(let k=0;k<skips;k++){t=nextActive(t);skipped.push(t);if(!fieldPassed.includes(t))fieldPassed.push(t);}
-    effects.push({msg:{code:'skipMsg',args:[{ps:skipped}]},sound:[580,.1,'sine',.06]});
+    // Finishing play whose skip wraps every remaining player: the
+    // field clears and the first "skipped" player leads, so do not
+    // announce a skip (same for a game-ending skip). A non-finishing
+    // skip-all re-lead keeps the accurate skip message (audit6).
+    // Turn outcome for foul vs clean finishes was already the same
+    // advance; only the announcement differed.
+    if(!(willExit&&skips>=activeAfterExit))
+      effects.push({msg:{code:'skipMsg',args:[{ps:skipped}]},sound:[580,.1,'sine',.06]});
   }
   // Finishing with an 8 (directly, or by giving/discarding the last
   // cards for a 7/10 in the same play): no "play again" cut message or
   // banner, the finisher is out. The field still clears as before.
-  const choiceCards=(RULES.pass7?countRank(cards,'7'):0)+(RULES.discard10?countRank(cards,'10'):0);
-  const willEmpty=hand.length===0||(choiceCards>0&&hand.length<=choiceCards);
+  const willEmpty=willExit;
   if(has8&&!willEmpty)effects.push({msg:{code:'cut',args:[]},banner:'cut',sound:[990,.12,'square',.06]});
   const effectMsgs=effects.map(e=>e.msg);
   const bannerCodes=effects.map(e=>e.banner).filter(Boolean);
@@ -1383,6 +1471,12 @@ function endGame(lastPi,foul,prefixMsg){
   if(firstCount){countedRound=roundId;s.games++;if(finished[0]===mySeat)s.wins++;}
   saveStats(s);
   if(firstCount)endSound();
+  // A foul that ends the game is announced in the message too, not
+  // only in the result-row tag (audit6). Miyako naming the same
+  // fouler already says it, so do not repeat it then.
+  if(foul&&lastPi!==undefined&&!msgHasCode(prefixMsg,'foul')&&
+     !(miyako&&finished[finished.length-1]===lastPi))
+    prefixMsg=appendMsgPart(prefixMsg,{code:'foul',args:[{p:lastPi}]});
   if(miyako)setMsgWithPrefix('miyakoMsg',[{p:finished[finished.length-1]}],prefixMsg);
   else setMsgWithPrefix('finished',[{p:finished[0]},{r:0}],prefixMsg);
   stickyMsg=null;stickyUntil=0; // final msg keeps its prefix; no re-attach
@@ -1397,13 +1491,30 @@ function cpuChoose(pi){
   const plays=legalPlays(hand);
   if(!plays.length)return null;
   const finishing=plays.filter(x=>x.cards.length===hand.length&&!isFoulFinishAfter(x.cards,x.play));
-  if(finishing.length)return finishing[0].cards;
   // Winning finish via the 7-pass / 10-discard choice emptying the
   // hand (also the timeout auto-play path, which calls cpuChoose).
   const choiceWin=plays.filter(x=>{
     const need=(RULES.pass7?countRank(x.cards,'7'):0)+(RULES.discard10?countRank(x.cards,'10'):0);
     return need>0&&hand.length-x.cards.length<=need&&!isFoulFinishAfter(x.cards,x.play);
   });
+  if(finishing.length&&choiceWin.length&&RULES.pass7){
+    // Finishing by giving the last card(s) away adds their value to
+    // the recipient's hand, which the finisher scores: strictly more
+    // points than the direct finish at the same rank (e.g. pair 7
+    // direct vs single 7 + give the other 7). Prefer it (audit6).
+    const givenValue=x=>{
+      const rest=hand.filter(c=>!x.cards.includes(c));
+      const needGive=Math.min(countRank(x.cards,'7'),rest.length);
+      if(!needGive)return 0;
+      const str=c=>c.joker?100:(effRev()?12-rankVal(c.rank):rankVal(c.rank));
+      return rest.slice().sort((a,b)=>str(a)-str(b)).slice(0,needGive)
+        .reduce((a,c)=>a+cardPointValue(c),0);
+    };
+    const better=choiceWin.map(x=>({x,v:givenValue(x)})).filter(o=>o.v>0)
+      .sort((a,b)=>b.v-a.v||effStrength(a.x.play)-effStrength(b.x.play));
+    if(better.length)return better[0].x.cards;
+  }
+  if(finishing.length)return finishing[0].cards;
   if(choiceWin.length){
     choiceWin.sort((a,b)=>effStrength(a.play)-effStrength(b.play));
     return choiceWin[0].cards;
@@ -1418,6 +1529,24 @@ function cpuChoose(pi){
   if(safePool.length)pool=safePool;
   else if(pool.length&&field)return null;
   if(!pool.length){if(field)return null;pool=plays;}
+  if(!field&&activeCount()>1){
+    // Do not lead the weakest single into a 1-card next opponent who
+    // then finishes first: prefer a multi-card lead they cannot
+    // follow, else a strong single (audit6). Counts only, no peeking
+    // at the opponent's actual card.
+    const nxt=nextActive(pi);
+    if(nxt!==pi&&(players[nxt]||[]).length===1){
+      const nonFoul=pool.filter(x=>!(x.cards.length===hand.length&&isFoulFinishAfter(x.cards,x.play)));
+      const cand=nonFoul.length?nonFoul:pool;
+      const multi=cand.filter(x=>x.cards.length>=2);
+      if(multi.length)pool=multi;
+      else{
+        const strong=cand.filter(x=>effStrength(x.play)>=9);
+        if(strong.length)pool=strong;
+        else if(cand.length)pool=[cand.slice().sort((a,b)=>effStrength(b.play)-effStrength(a.play))[0]];
+      }
+    }
+  }
   pool.sort((a,b)=>{
     const sa=effStrength(a.play),sb=effStrength(b.play);
     const ja=a.cards.some(c=>c.joker)?1:0,jb=b.cards.some(c=>c.joker)?1:0;
@@ -1427,7 +1556,11 @@ function cpuChoose(pi){
       return sa-sb||b.cards.length-a.cards.length;
     }
     const score=x=>effStrength(x.play)-x.cards.length*2+(x.cards.some(c=>c.joker)?30:0)+(x.cards.some(c=>!c.joker&&c.rank==='8')?6:0);
-    return score(a)-score(b);
+    // Tie: longer play / stairs first instead of breaking a same-suit
+    // run for a pair of equal score (audit6).
+    return score(a)-score(b)||b.cards.length-a.cards.length||
+      ((a.play.type==='stairs'?0:1)-(b.play.type==='stairs'?0:1))||
+      effStrength(a.play)-effStrength(b.play);
   });
   const best=pool[0];
   if(field&&hand.length>4&&effStrength(best.play)>=11&&Math.random()<.45)return null;
@@ -1495,6 +1628,62 @@ function leadComboIds(hand){
     }
   }
   return ids;
+}
+// Touch (audit6): re-tapping a selected card's vacated bottom strip
+// deselects it instead of selecting the neighbour underneath, and a
+// simultaneous two-card tap selects both (click-only handling ate
+// the multi-touch gesture). Single taps keep the click path, so
+// drag-off still does not select.
+let handSuppressClickUntil=0,handSuppressIdx=new Set();
+function resolveHandTapIdx(i,x,y){
+  if(!x&&!y)return i;
+  const cards=$('hand').children;
+  const sel=[...selected].filter(j=>j!==i).sort((a,b)=>b-a);
+  for(const j of sel){
+    const el=cards[j];
+    if(!el||!el.classList.contains('sel'))continue;
+    const r=el.getBoundingClientRect();
+    let lift=16;
+    try{const m=/matrix\([^)]*,\s*(-?[\d.]+)\)/.exec(getComputedStyle(el).transform||'');
+      if(m)lift=-parseFloat(m[1]);}catch(e){}
+    if(lift>0&&x>=r.left&&x<=r.right&&y>r.bottom&&y<=r.bottom+lift)return j;
+  }
+  return i;
+}
+let handPointers=new Map(),handTapQueue=[],handMultiTouch=false;
+function initHandTouch(){
+  const hand=$('hand');
+  if(!hand||hand._touchInit)return;hand._touchInit=true;
+  hand.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse')return;
+    const card=e.target&&e.target.closest?e.target.closest('.card'):null;
+    if(!card||!hand.contains(card))return;
+    handPointers.set(e.pointerId,{idx:+card.dataset.idx,x:e.clientX,y:e.clientY,at:Date.now()});
+    if(handPointers.size>=2)handMultiTouch=true;
+  });
+  const finish=(e,cancelled)=>{
+    const rec=handPointers.get(e.pointerId);
+    if(!rec)return;
+    handPointers.delete(e.pointerId);
+    if(!cancelled&&handMultiTouch&&Date.now()-rec.at<800&&
+       Math.hypot(e.clientX-rec.x,e.clientY-rec.y)<16)handTapQueue.push(rec);
+    if(handPointers.size!==0)return;
+    const taps=handTapQueue,multi=handMultiTouch;
+    handTapQueue=[];handMultiTouch=false;
+    if(!multi||taps.length<2)return;
+    if(turn!==mySeat||over||busy||paused||dialogOpen())return;
+    const idxs=[];
+    taps.forEach(t=>{const idx=resolveHandTapIdx(t.idx,t.x,t.y);
+      if(!idxs.includes(idx))idxs.push(idx);});
+    clearErrorMsg();
+    idxs.forEach(idx=>{cursor=idx;toggleSelect(idx);});
+    beep(700,.05,'sine',.06);
+    handSuppressIdx=new Set(idxs.concat(taps.map(t=>t.idx)));
+    handSuppressClickUntil=Date.now()+800;
+    render();
+  };
+  hand.addEventListener('pointerup',e=>finish(e,false));
+  hand.addEventListener('pointercancel',e=>finish(e,true));
 }
 function render(){
   const t=T[lang];netUpdateLeaveBtns();
@@ -1648,10 +1837,12 @@ function render(){
     d.tabIndex=(handActive&&i===cursor)?0:-1; // roving tabindex: one Tab stop for the hand
     if(!handActive)d.setAttribute('aria-disabled','true');
     d.dataset.idx=i;
-    d.onclick=()=>{
+    d.onclick=e=>{
+      if(Date.now()<handSuppressClickUntil&&handSuppressIdx.has(i))return;
       if(turn!==mySeat||over||busy||paused||dialogOpen())return;
-      cursor=i;clearErrorMsg();
-      toggleSelect(i);
+      const idx=resolveHandTapIdx(i,e?e.clientX:0,e?e.clientY:0);
+      cursor=idx;clearErrorMsg();
+      toggleSelect(idx);
       beep(700,.05,'sine',.06);render();
     };
     hand.appendChild(d);
@@ -1689,28 +1880,37 @@ function render(){
     if(tgt)try{tgt.focus({preventScroll:true});}catch(e){tgt.focus();}
   }
 }
+// Guest busy-unlock timers carry an action id: action 1's timer must
+// not unlock action 2 sent after a fast state return (audit6).
+let guestActionSeq=0;
+function armBusyUnlock(stillMine){
+  const id=++guestActionSeq;
+  setTimeout(()=>{if(id===guestActionSeq&&busy&&stillMine()){busy=false;render();}},3000);
+}
 function tryPlay(){
   if(turn!==mySeat||over||busy||paused||dialogOpen())return;
   if(pendingChoice&&pendingChoice.pi===mySeat){
     const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]).filter(Boolean);
     if(cards.length!==choiceNeed(pendingChoice))return;
     selected=new Set();cursor=0;
-    if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'choice',ids:cards.map(c=>c.id),id:cards[0].id});
-      setTimeout(()=>{if(busy&&pendingChoice&&pendingChoice.pi===mySeat){busy=false;render();}},3000);focusHandCard();return;}
+    if(NET.mode==='guest'){
+      if(!cards.length)return; // pendingChoice count 0 guard (audit6)
+      busy=true;render();netSend({t:'act',a:'choice',ids:cards.map(c=>c.id),id:cards[0].id});
+      armBusyUnlock(()=>!!(pendingChoice&&pendingChoice.pi===mySeat));focusHandCard();return;}
     resolveChoices(mySeat,cards);focusHandCard();return;
   }
   const cards=[...selected].sort((a,b)=>a-b).map(i=>players[mySeat][i]);
   const p=analyze(cards);
   if(!p||!beats(p,field)){setMsg('noPlay');beep(200,.15,'sawtooth',.07);render();return;}
   selected=new Set();cursor=0;
-  if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'play',ids:cards.map(c=>c.id)});setTimeout(()=>{if(busy&&turn===mySeat){busy=false;render();}},3000);focusHandCard();return;}
+  if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'play',ids:cards.map(c=>c.id)});armBusyUnlock(()=>turn===mySeat);focusHandCard();return;}
   doPlay(mySeat,cards);focusHandCard();
 }
 function tryPass(){
   if(turn!==mySeat||over||busy||paused||pendingChoice||dialogOpen())return;
   if(!field){setMsg('mustLead');render();return;}
   selected=new Set();cursor=0;
-  if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'pass'});setTimeout(()=>{if(busy&&turn===mySeat){busy=false;render();}},3000);focusHandCard();return;}
+  if(NET.mode==='guest'){busy=true;render();netSend({t:'act',a:'pass'});armBusyUnlock(()=>turn===mySeat);focusHandCard();return;}
   doPass(mySeat);focusHandCard();
 }
 function canEditRules(){return NET.mode!=='guest'&&!NET.started;}
@@ -1727,7 +1927,9 @@ function buildRuleUI(){
   [2,3,4,5,6].forEach(n=>{
     const b=document.createElement('button');b.type='button';
     b.className='countBtn'+(playerCount===n?' on':'');
-    b.textContent=t.people(n);b.dataset.focusKey='count:'+n;b.setAttribute('aria-pressed',playerCount===n?'true':'false');
+    b.textContent=lang==='ja'?t.people(n):String(n);
+    b.setAttribute('aria-label',t.people(n));
+    b.dataset.focusKey='count:'+n;b.setAttribute('aria-pressed',playerCount===n?'true':'false');
     b.disabled=!canEditRules()||n<humans;
     b.onclick=()=>{if(!canEditRules()||n<Object.keys(NET.humans).length)return;
       playerCount=n;prevOrder=null;resetSeries();savePrefs();
@@ -1791,13 +1993,20 @@ function updateLobbyHint(){
     // would otherwise cover the right end of the status line.
     const stEl=$('netStatus');let stVisible=false;
     if(stEl&&stEl.innerText.trim()){const sr=stEl.getBoundingClientRect(),br=box.getBoundingClientRect();
-      stVisible=sr.bottom>br.top&&sr.top<br.bottom;}
+      // Fully visible only: a half-clipped second line still needs
+      // the scroll hint (audit6).
+      stVisible=sr.top>=br.top&&sr.bottom<=br.bottom+1;}
     const show=!stVisible&&$('lobby').style.display==='flex'&&box.scrollHeight>box.clientHeight+4&&box.scrollTop+box.clientHeight<box.scrollHeight-4;
     hint.style.display=show?'block':'none';
-    // Keep the hint clear of the sticky room actions.
+    // Keep the hint clear of the sticky room actions: measure from
+    // the lobby overlay bottom past the box edge + sticky row, or
+    // the pill hides behind the Start/Leave footer (audit6).
     const actRow=document.querySelector('#netRoom .row:last-child');
-    hint.style.bottom=($('netRoom')&&$('netRoom').style.display!=='none'&&actRow)
-      ?(Math.round(actRow.getBoundingClientRect().height)+20)+'px':'14px';
+    if($('netRoom')&&$('netRoom').style.display!=='none'&&actRow){
+      const lobbyR=$('lobby').getBoundingClientRect(),boxR=box.getBoundingClientRect();
+      hint.style.bottom=Math.round((lobbyR.bottom-boxR.bottom)+
+        actRow.getBoundingClientRect().height+26)+'px';
+    }else hint.style.bottom='14px';
   }
   const rh=$('resultHint'),rb=$('resultBox');
   if(rh&&rb){
@@ -1877,6 +2086,7 @@ window.addEventListener('resize',()=>{
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))closeRules();});
 $('lobbyBox').addEventListener('scroll',updateLobbyHint);
 if($('resultBox'))$('resultBox').addEventListener('scroll',updateLobbyHint);
+initHandTouch();
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
 $('clearBtn').onclick=clearSelection;
@@ -1995,11 +2205,18 @@ document.addEventListener('keydown',e=>{
   }
   const ae=document.activeElement;
   const tag=ae&&ae.tagName;
-  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(ae&&ae.isContentEditable))return;
   const root=overlayRoot();
+  if(root&&(e.key==='ArrowUp'||e.key==='ArrowDown')&&ae&&
+     (ae.id==='targetRange'||ae.id==='netCodeInput')){
+    // Slider/code-input Up/Down navigate the lobby instead of
+    // silently changing the target / doing nothing (audit6).
+    moveNavFocus(root,e.key==='ArrowDown'?1:-1,overlayPreferred(root));
+    e.preventDefault();return;
+  }
+  if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(ae&&ae.isContentEditable))return;
   if(root){
-    // Focused slider keeps Left/Right (native adjust); Up/Down navigate.
-    if(ae&&ae.id==='targetRange'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
+    // Focused slider keeps Left/Right/Home/End/Page keys (native adjust).
+    if(ae&&ae.id==='targetRange'&&['ArrowLeft','ArrowRight','Home','End','PageUp','PageDown'].includes(e.key))return;
     if(e.key.startsWith('Arrow')){
       moveNavFocus(root,(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1,overlayPreferred(root));
       e.preventDefault();
@@ -2313,7 +2530,11 @@ function netShimPeer(bus,myId,isHost){
     try{bus.close();}catch(e){}
   };
   function sendSig(to,msg){
-    msg.v=1;msg.from=myId;msg.token=peer._token;
+    msg.v=1;msg.from=myId;
+    // Claim token only where it is compared: stamping it on relay/
+    // answer/ice leaked it to every guest (audit6). Old peers only
+    // read token on claim, so this stays protocol-compatible.
+    if(msg.k==="claim")msg.token=peer._token;
     bus.publish(to,msg);
   }
   function dropPC(rec){
@@ -2461,6 +2682,10 @@ function netShimPeer(bus,myId,isHost){
     var key=msg.from+"|"+msg.sid;
     var rec=peer._pcs[key];
     if(rec&&msg.restart&&!rec.pcDead){
+      // Same answer throttle as duplicate non-restart offers: a
+      // restart-offer flood used to force an answer per offer (audit6).
+      if(Date.now()-(rec._restartAnsAt||0)<500)return;
+      rec._restartAnsAt=Date.now();
       rec.pc.setRemoteDescription({type:"offer",sdp:msg.sdp}).then(function(){
         return rec.pc.createAnswer();
       }).then(function(ans){
@@ -2600,11 +2825,15 @@ function netShimPeer(bus,myId,isHost){
     if(msg.k==="answer"){
       var rec=peer._pcs[msg.from+"|guest"];
       if(rec&&msg.sid!==rec.sid)return;
-      if(rec&&(!rec.answered||msg.restart)){
+      // Validate before marking answered: a malformed answer used to
+      // poison the record so the legit answer was ignored (audit6).
+      if(rec&&(!rec.answered||msg.restart)&&
+         typeof msg.sdp==="string"&&msg.sdp.length<=30000){
         rec.answered=true;
         if(rec.relayAcked)clearInterval(rec.offerTimer);
         rec.pc.setRemoteDescription({type:"answer",sdp:msg.sdp})
-          .then(function(){flushCands(rec);}).catch(function(){});
+          .then(function(){flushCands(rec);})
+          .catch(function(){rec.answered=false;});
       }
       return;
     }
@@ -2905,6 +3134,7 @@ function netUpdateLeaveBtns(){
 }
 function netDrawUI(){
   const t=T[lang];if(!$('lobby'))return;
+  refreshHostName();
   const inRoom=NET.mode==='host'||NET.mode==='guest';
   $('netIdle').style.display=inRoom?'none':'block';
   $('netRoom').style.display=inRoom?'':'none';
@@ -2991,10 +3221,13 @@ let lastGuestHelloAt=0;
 // Guest resync: re-hello (token) so the host answers with a fresh
 // welcome+state. Throttled; used on visibility return, bus recovery,
 // and dialog close.
-function netGuestHello(){
+function netGuestHello(force){
   if(NET.mode!=='guest')return;
-  const now=Date.now();if(now-lastGuestHelloAt<1000)return;lastGuestHelloAt=now;
-  netSend({t:'hello',name:monMyName(),token:myToken()});
+  const now=Date.now();if(!force&&now-lastGuestHelloAt<1000)return;lastGuestHelloAt=now;
+  // Carry a rematch vote in the hello so a lost vote is resent on
+  // reconnect/heal instead of leaving the button dead (audit6).
+  netSend({t:'hello',name:monMyName(),token:myToken(),
+    rematch:(myRematchVote&&over)?1:undefined});
 }
 // Host only, between rounds/series (result screen): reopen the lobby so
 // rules/target/count can change and new guests can join, without
@@ -3050,6 +3283,8 @@ function compactHumanSeats(){
   NET.welcomeConn=remap(NET.welcomeConn||{});NET.welcomeExempt=remap(NET.welcomeExempt||{});
   Object.keys(NET.welcomeTimer||{}).forEach(k=>clearTimeout(NET.welcomeTimer[k]));
   NET.welcomeTimer={};
+  Object.keys(NET.helloBcTimer||{}).forEach(k=>clearTimeout(NET.helloBcTimer[k]));
+  NET.helloBcTimer={};
   Object.keys(NET.seatOf).forEach(pid=>{if(map[NET.seatOf[pid]]!==undefined)NET.seatOf[pid]=map[NET.seatOf[pid]];});
   if(map[mySeat]!==undefined)mySeat=map[mySeat];
 }
@@ -3103,6 +3338,15 @@ function updateTimerUI(){
   bar.className=low?'low':'';
   wrap.classList.toggle('low',low);
   label.textContent=T[lang].timer(Math.ceil(left/1000));
+  // Announce low time once per deadline for screen readers (the
+  // timer itself stays aria-live=off so it does not chatter).
+  const tl=$('timerLive');
+  if(tl){
+    if(low&&turn===mySeat&&updateTimerUI._announced!==turnDeadline){
+      updateTimerUI._announced=turnDeadline;
+      tl.textContent=T[lang].timer(Math.ceil(left/1000));
+    }else if(!low&&tl.textContent)tl.textContent='';
+  }
 }
 let timerWarn={key:'',sec:99};
 setInterval(()=>{
@@ -3201,8 +3445,26 @@ function markCountedUid(uid){
   return true;
 }
 function validCard(c){
-  return !!c&&typeof c==='object'&&Number.isInteger(c.id)&&
-    (c.joker===true||(RANKS.includes(c.rank)&&Number.isInteger(c.suit)&&c.suit>=0&&c.suit<=3));
+  if(!c||typeof c!=='object'||!Number.isInteger(c.id))return false;
+  if(c.joker===true)return c.id===52||c.id===53;
+  return RANKS.includes(c.rank)&&Number.isInteger(c.suit)&&c.suit>=0&&c.suit<=3&&
+    c.id===c.suit*13+rankVal(c.rank);
+}
+// Capped key count with early exit: counting a forged 200k-key object
+// must not walk all of it (audit6).
+function keyCountCapped(obj,cap){
+  let n=0;
+  for(const k in obj){if(Object.prototype.hasOwnProperty.call(obj,k)){n++;if(n>cap)return n;}}
+  return n;
+}
+function validNamesShape(obj){
+  if(obj===undefined)return true;
+  if(!obj||typeof obj!=='object'||Array.isArray(obj))return false;
+  if(keyCountCapped(obj,6)>6)return false;
+  return Object.keys(obj).every(k=>{
+    const i=+k;
+    return Number.isInteger(i)&&i>=0&&i<6&&String(i)===k&&
+      typeof obj[k]==='string'&&obj[k].length<=64;});
 }
 const NET_MAX_SEQ=1000000;
 function validSeqValue(v){return Number.isInteger(v)&&v>=0&&v<=NET_MAX_SEQ;}
@@ -3214,13 +3476,13 @@ function seqAcceptable(v){
 }
 function validHumansShape(h,count){
   return !!h&&typeof h==='object'&&!Array.isArray(h)&&
+    keyCountCapped(h,count)<=count&&
     Object.keys(h).every(k=>{const i=+k;
       return Number.isInteger(i)&&i>=0&&i<count&&String(i)===k;});
 }
 function sanitizeHumans(h,count){
   const o={};
-  if(h&&typeof h==='object')Object.keys(h).forEach(k=>{
-    const i=+k;if(Number.isInteger(i)&&i>=0&&i<count&&h[k])o[i]=true;});
+  if(h&&typeof h==='object')for(let i=0;i<count;i++)if(h[i])o[i]=true;
   return o;
 }
 const MSG_CODES=new Set(['bindMsg','cut','fieldClear','finished','foul',
@@ -3262,37 +3524,58 @@ function validStateShape(st){
   if(!st||typeof st!=='object'||Array.isArray(st))return false;
   const count=[2,3,4,5,6].includes(st.count)?st.count:playerCount;
   const seatOk=v=>Number.isInteger(v)&&v>=0&&v<count;
-  if(st.seat!==undefined&&!seatOk(st.seat))return false;
+  // Seat and seq are always sent by a legit host; seq-less state used
+  // to regress a guest who was ahead (audit6).
+  if(!seatOk(st.seat))return false;
+  if(!seqAcceptable(st.seq))return false;
   if(!Array.isArray(st.hand)||st.hand.length>27||!st.hand.every(validCard))return false;
-  if(!Array.isArray(st.counts)||st.counts.length<count||
-     !st.counts.slice(0,count).every(n=>Number.isInteger(n)&&n>=0&&n<=27))return false;
+  if(!Array.isArray(st.counts)||st.counts.length!==count||
+     !st.counts.every(n=>Number.isInteger(n)&&n>=0&&n<=27))return false;
+  if(st.counts[st.seat]!==st.hand.length)return false;
+  if(st.counts.reduce((a,n)=>a+n,0)>54)return false;
   if(!seatOk(st.turn))return false;
   const seatList=a=>Array.isArray(a)&&a.length<=count&&a.every(seatOk)&&new Set(a).size===a.length;
   if(!seatList(st.finished)||!seatList(st.fouls))return false;
+  if(st.over){
+    // Over means a full finishing order; over+empty finished used to
+    // count a stats game with an empty result (audit6).
+    if(st.finished.length!==count)return false;
+    if(!st.fouls.every(i=>st.finished.includes(i)))return false;
+  }else if(st.finished.some(i=>st.fouls.includes(i)))return false;
+  const handIds=new Set(st.hand.map(c=>c.id));
+  if(handIds.size!==st.hand.length)return false;
   if(st.field!==null&&st.field!==undefined){
     const f=st.field;
     if(typeof f!=='object'||!Array.isArray(f.cards)||!f.cards.length||f.cards.length>13||
        !f.cards.every(validCard)||(f.type!=='set'&&f.type!=='stairs')||
-       f.count!==f.cards.length||typeof f.strength!=='number')return false;
+       f.count!==f.cards.length||!Number.isInteger(f.strength)||
+       !((f.strength>=0&&f.strength<=12)||f.strength===100))return false;
+    const fIds=f.cards.map(c=>c.id);
+    if(new Set(fIds).size!==fIds.length)return false;
+    if(fIds.some(id=>handIds.has(id)))return false;
+    if(f.rank!==undefined&&f.rank!==null&&!RANKS.includes(f.rank))return false;
+    if(f.lo!==undefined&&f.lo!==null&&!(Number.isInteger(f.lo)&&f.lo>=0&&f.lo<=12))return false;
+    if(f.hi!==undefined&&f.hi!==null&&!(Number.isInteger(f.hi)&&f.hi>=0&&f.hi<=12))return false;
   }
   if(st.fieldHistory!==undefined&&(!Array.isArray(st.fieldHistory)||st.fieldHistory.length>60||
-     !st.fieldHistory.every(a=>Array.isArray(a)&&a.length<=13&&a.every(validCard))))return false;
+     !st.fieldHistory.every(a=>Array.isArray(a)&&a.length>=1&&a.length<=13&&a.every(validCard)&&
+       new Set(a.map(c=>c.id)).size===a.length&&!a.some(c=>handIds.has(c.id)))))return false;
   if(st.pendingChoice!==null&&st.pendingChoice!==undefined){
     const q=st.pendingChoice;
     if(typeof q!=='object'||!seatOk(q.pi)||
        !['pass7','discard10','kenjo'].includes(q.kind)||
-       !Number.isInteger(q.count)||q.count<0||q.count>13||
+       !Number.isInteger(q.count)||q.count<1||q.count>13||
+       st.counts[q.pi]<1||
        (q.to!==undefined&&!seatOk(q.to)))return false;
   }
   // Bounds for every remaining field, checked before any mutation: a
   // malformed/forged state must not poison seq, hang render with a
   // huge banner/suit list, or blow the stack via nested msgCode.
-  if(st.seq!==undefined&&!seqAcceptable(st.seq))return false;
   if(st.roundId!==undefined&&
      !(Number.isInteger(st.roundId)&&st.roundId>=0&&st.roundId<=NET_MAX_SEQ))return false;
   if(st.turnLeft!==undefined&&
      !(typeof st.turnLeft==='number'&&isFinite(st.turnLeft)&&
-       st.turnLeft>=0&&st.turnLeft<=120000))return false;
+       st.turnLeft>=0&&st.turnLeft<=32000))return false;
   if(st.rematch!==undefined&&
      !(Number.isInteger(st.rematch)&&st.rematch>=0&&st.rematch<=count))return false;
   if(st.seriesRound!==undefined&&
@@ -3308,9 +3591,8 @@ function validStateShape(st){
   if(st.suitStreak!==undefined&&
      !(Number.isInteger(st.suitStreak)&&st.suitStreak>=0&&st.suitStreak<=10))return false;
   if(st.humans!==undefined&&!validHumansShape(st.humans,count))return false;
-  if(st.names!==undefined&&(typeof st.names!=='object'||st.names===null||Array.isArray(st.names)))return false;
-  if(st.leftNames!==undefined&&st.leftNames!==null&&
-     (typeof st.leftNames!=='object'||Array.isArray(st.leftNames)))return false;
+  if(!validNamesShape(st.names))return false;
+  if(st.leftNames!==null&&!validNamesShape(st.leftNames))return false;
   if(st.roomId!==undefined&&st.roomId!==null&&
      !(typeof st.roomId==='string'&&st.roomId.length<=64))return false;
   if(st.roundUid!==undefined&&
@@ -3327,7 +3609,7 @@ function validStateShape(st){
     const b=st.banner;
     if(typeof b!=='object'||Array.isArray(b)||!validSeqValue(b.seq))return false;
     if(b.code!==undefined&&!BANNER_CODES.has(b.code))return false;
-    if(b.codes!==undefined&&(!Array.isArray(b.codes)||b.codes.length>8||
+    if(b.codes!==undefined&&(!Array.isArray(b.codes)||b.codes.length>4||
        !b.codes.every(c=>BANNER_CODES.has(c))))return false;
   }
   return true;
@@ -3390,12 +3672,26 @@ function netApplyState(st){
     else{$('result').style.display='flex';refreshStampButtons();}
   }
   render();
+  if(NET.mode==='guest'&&myRematchVote&&over&&rematchCount===0)
+    netSend({t:'act',a:'rematch'});
+}
+// Shared guest transition back to the room lobby (lobby packet and
+// welcome-with-no-state heal both run it; audit6).
+function netGuestLobbyReset(){
+  paused=true;busy=false;over=false;turnDeadline=0;prevOrder=null;resetSeries();
+  rematchVotes={};rematchCount=0;myRematchVote=false;banner=null;
+  pendingChoice=null;pendingQueue=[];pendingCtx=null;selected=new Set();cursor=0;setMsg(null);
+  field=null;fieldHistory=[];fieldOwner=-1;finished=[];fouls=[];
+  $('result').style.display='none';$('againBtn').disabled=false;$('lobby').style.display='flex';
 }
 function netGuestOnData(d){
-  if(!d)return;
-  if(d.t!=='away')NET.lastHostSeen=Date.now();
+  if(!d||NET.mode!=='guest')return;
+  if(d.t!=='away'){NET.lastHostSeen=Date.now();delete NET.awayAt.host;}
   if(d.t==='ping'){
     netSend({t:'pong'});
+    // Lost rematch vote heal: resend while voted and still over;
+    // the host ignores duplicates (audit6).
+    if(myRematchVote&&over)netSend({t:'act',a:'rematch'});
     // Periodic heal for a lost state/lobby packet (relay is QoS0):
     // ping carries the host seq; if we are behind (or started/over
     // disagree), re-hello for a fresh welcome+state. netGuestHello
@@ -3419,9 +3715,9 @@ function netGuestOnData(d){
     const lcount=[2,3,4,5,6].includes(d.count)?d.count:playerCount;
     if(d.humans!==undefined&&!validHumansShape(d.humans,lcount))return;
     if(d.seat!==undefined&&!(Number.isInteger(d.seat)&&d.seat>=0&&d.seat<lcount))return;
-    if(d.names!==undefined&&(typeof d.names!=='object'||d.names===null||Array.isArray(d.names)))return;
-    if(d.seq!==undefined&&!seqAcceptable(d.seq))return;
-    if(Number.isInteger(d.seq)){if(d.seq<lastStateSeq)return;lastStateSeq=d.seq;}
+    if(!validNamesShape(d.names))return;
+    if(!seqAcceptable(d.seq))return;
+    if(d.seq<lastStateSeq)return;lastStateSeq=d.seq;
     if(d.roomId)NET.roomId=d.roomId;
     if(d.humans!==undefined)NET.humans=sanitizeHumans(d.humans,lcount);
     NET.names=sanitizeNames(d.names);NET.started=!!d.started;
@@ -3430,10 +3726,7 @@ function netGuestOnData(d){
     if([2,3,4,5,6].includes(d.count))playerCount=d.count;
     if(d.shibariCount===2||d.shibariCount===3)shibariCount=d.shibariCount;
     if(d.target!==undefined)targetPoints=sanitizeTarget(d.target);
-    if(!NET.started){paused=true;busy=false;over=false;turnDeadline=0;prevOrder=null;resetSeries();rematchVotes={};rematchCount=0;myRematchVote=false;banner=null;
-      pendingChoice=null;pendingQueue=[];pendingCtx=null;selected=new Set();cursor=0;setMsg(null);
-      field=null;fieldHistory=[];fieldOwner=-1;finished=[];fouls=[];
-      $('result').style.display='none';$('againBtn').disabled=false;$('lobby').style.display='flex';}
+    if(!NET.started)netGuestLobbyReset();
     netDrawUI();if(!NET.started)render();}
   else if(d.t==='state')netApplyState(d.state);
   else if(d.t==='welcome'){
@@ -3446,10 +3739,12 @@ function netGuestOnData(d){
     const wcount=[2,3,4,5,6].includes(d.count)?d.count:playerCount;
     if(d.humans!==undefined&&!validHumansShape(d.humans,wcount))return;
     if(d.seat!==undefined&&!(Number.isInteger(d.seat)&&d.seat>=0&&d.seat<wcount))return;
-    if(d.names!==undefined&&(typeof d.names!=='object'||d.names===null||Array.isArray(d.names)))return;
+    if(!validNamesShape(d.names))return;
     if(d.state!==undefined&&d.state!==null&&!validStateShape(d.state))return;
+    // Welcome seat must match the state seat (audit6).
+    if(d.state&&Number.isInteger(d.seat)&&d.state.seat!==d.seat)return;
     const wseq=d.seq!==undefined?d.seq:(d.state?d.state.seq:undefined);
-    if(wseq!==undefined&&(!seqAcceptable(wseq)||wseq<lastStateSeq))return;
+    if(!seqAcceptable(wseq)||wseq<lastStateSeq)return;
     if(d.roomId)NET.roomId=d.roomId;
     if(Number.isInteger(d.seat))mySeat=d.seat;
     if(d.humans!==undefined)NET.humans=sanitizeHumans(d.humans,wcount);
@@ -3460,10 +3755,20 @@ function netGuestOnData(d){
     if(d.target!==undefined)targetPoints=sanitizeTarget(d.target);
     if(d.state&&d.state.banner)lastBannerSeq=d.state.banner.seq;
     if(d.state)netApplyState(d.state);
+    else if(!NET.started){netGuestLobbyReset();netDrawUI();render();}
     else{netDrawUI();render();}
-    if(Number.isInteger(wseq)&&wseq>lastStateSeq)lastStateSeq=wseq;
+    if(wseq>lastStateSeq)lastStateSeq=wseq;
   }
-  else if(d.t==='stamp'){if(!NET.started||over)return;showStamp(d.seat,d.s);}
+  else if(d.t==='stamp'){
+    if(!NET.started||over)return;
+    // Seat/rate validation on receipt (audit6): no impersonating
+    // self or a nonexistent seat, at most one bubble per seat / 2s.
+    if(!Number.isInteger(d.seat)||d.seat<0||d.seat>=playerCount||d.seat===mySeat)return;
+    if(!Number.isInteger(d.s)||d.s<0||d.s>=T[lang].stamps.length)return;
+    const nowSt=Date.now();
+    if(nowSt-(NET.stampLast[d.seat]||0)<2000)return;
+    NET.stampLast[d.seat]=nowSt;
+    showStamp(d.seat,d.s);}
   else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
 }
 // Rejected guest action: send that guest the current state (throttled
@@ -3529,9 +3834,15 @@ function netGuestGone(pid){
   const stillHere=Object.keys(NET.seatOf).some(p2=>NET.seatOf[p2]===seat&&netCtlConn(p2));
   if(stillHere)return;
   delete NET.humans[seat];delete NET.names[seat];delete NET.stampLast[seat];
+  delete NET.awayAt[seat];
   if(leftName&&leftName!==T[lang].cpu(seat))NET.leftNames[seat]=leftName;
   delete rematchVotes[seat];rematchCount=Object.keys(rematchVotes).length;
   setMsg('netLeftCpu',{v:leftName});
+  // Keep the disconnect notice in front of the auto-choice result
+  // (kenjo return etc.) instead of being overwritten by it (audit6).
+  if(pendingChoice&&pendingCtx)
+    pendingCtx.prefixMsg=prependMsgPart(pendingCtx.prefixMsg,
+      {code:'netLeftCpu',args:[{v:leftName}]});
   netBroadcastLobby();
   if(NET.started&&!over&&pendingChoice&&pendingChoice.pi===seat){
     const cards=autoChoiceCards(seat,pendingChoice.kind,choiceNeed(pendingChoice));
@@ -3709,7 +4020,15 @@ function positionBubbles(){
 }
 function showStamp(seat,i){
   const text=T[lang].stamps[i];if(!text)return;
+  if(!Number.isInteger(seat)||seat<0||seat>=playerCount)return;
   beep(980,.07,'sine',.05);
+  // Announce opponent stamps (bubbles are aria-hidden); own stamp is
+  // already known from the button press, so no double announce.
+  if(seat!==mySeat){
+    const sl=$('stampLive');
+    if(sl){const m=name(seat)+': '+text;
+      sl.textContent=sl.textContent===m?m+' ':m;}
+  }
   if(!bubbleAnchor(seat))return;
   const b=document.createElement('div');b.className='bubble';b.textContent=text;
   $('bubbleLayer').appendChild(b);
@@ -3861,9 +4180,10 @@ function validJoinWelcome(d){
   const count=[2,3,4,5,6].includes(d.count)?d.count:playerCount;
   if(d.humans!==undefined&&!validHumansShape(d.humans,count))return false;
   if(!(Number.isInteger(d.seat)&&d.seat>=0&&d.seat<count))return false;
-  if(d.names!==undefined&&(typeof d.names!=='object'||d.names===null||Array.isArray(d.names)))return false;
-  if(d.seq!==undefined&&!validSeqValue(d.seq))return false;
+  if(!validNamesShape(d.names))return false;
+  if(!validSeqValue(d.seq))return false;
   if(d.state!==undefined&&d.state!==null&&!validStateShape(d.state))return false;
+  if(d.state&&d.state.seat!==d.seat)return false;
   return true;
 }
 function netJoinRoom(){
@@ -3938,7 +4258,7 @@ function netJoinRoom(){
       conn.on('open',()=>{
         if(settled||won||finished)return;
         stage='welcome-wait';armStage();helloCtls.push(conn);
-        const hello=()=>{if(!won&&!settled&&!finished)try{conn.send({t:'hello',name:monMyName(),token:myToken()});}catch(e){}};
+        const hello=()=>{if(!won&&!settled&&!finished)try{conn.send({t:'hello',name:monMyName(),token:myToken(),rematch:(myRematchVote&&over)?1:undefined});}catch(e){}};
         hello();
         helloTimer=setInterval(hello,2000);
       });
@@ -4028,7 +4348,15 @@ function netHostOnConn(conn){
     // Dropped/rejected connections must not act: only conns still in
     // the seat's connection list are heard.
     if(!(NET.connList[conn.peer]||[]).includes(conn))return;
-    if(!(d&&d.t==='away')&&NET.seatOf[conn.peer]!==undefined)NET.lastSeen[conn.peer]=Date.now();
+    // Hello/act only on ctl conns: a hello on a state-label conn used
+    // to seat a ghost whose welcome nobody reads (audit6).
+    if(conn.label==='state'&&d&&(d.t==='hello'||d.t==='act'))return;
+    if(!(d&&d.t==='away')&&NET.seatOf[conn.peer]!==undefined){
+      NET.lastSeen[conn.peer]=Date.now();
+      // Proof of return (pong/hello/act): clear the away-grace cap so
+      // a second genuine hide within 60s still gets grace (audit6).
+      delete NET.awayAt[NET.seatOf[conn.peer]];
+    }
     if(d&&d.t==='pong')return;
     if(d&&d.t==='away'){
       const awaySeat=NET.seatOf[conn.peer];
@@ -4067,26 +4395,37 @@ function netHostOnConn(conn){
       // default Player N instead of impersonating another seat.
       const cleanName=raw=>{
         const nm=monSanitizeName(raw);
-        // Compare NFKC + accent-stripped so fullwidth/combining forms
-        // (Ｙｏｕ, You+U+0301) cannot impersonate reserved names;
-        // zero-width/bidi chars are already stripped by sanitize.
-        const cmp=nm.normalize('NFKC').normalize('NFD')
-          .replace(/[\u0300-\u036f]/g,'');
-        const low=cmp.toLowerCase();
-        const hostCmp=(NET.names[mySeat]||'').normalize('NFKC');
-        if(!nm||cmp==='あなた'||low==='you'||low==='host'||cmp==='ホスト'||
-           /^cpu\d*$/i.test(cmp)||nm===NET.names[mySeat]||
-           (hostCmp&&cmp===hostCmp))return '';
-        return nm;
+        return isReservedName(nm,NET.names[mySeat])?'':nm;
       };
       let exist=NET.seatOf[conn.peer];
+      const ownSeat=exist!==undefined;
       if(exist===undefined&&tok){const ts=Object.keys(NET.tokenOf).find(k=>NET.tokenOf[k]===tok);if(ts!==undefined)exist=+ts;}
-      // Never overwrite a seat's token on mismatch: a seated guest
-      // presenting another seat's token must not steal that seat on
-      // rejoin. Only fill an empty token slot.
-      if(exist!==undefined&&tok&&!NET.tokenOf[exist])NET.tokenOf[exist]=tok;
+      // Token hello for a seat still held live by another pid (second
+      // tab / sniffed token): move the seat to the new pid and drop
+      // the old connection instead of seating both (audit6).
+      let transferred=false;
+      if(exist!==undefined&&!ownSeat){
+        const others=Object.keys(NET.seatOf).filter(pid2=>
+          pid2!==conn.peer&&NET.seatOf[pid2]===exist&&netCtlConn(pid2));
+        if(others.length){
+          transferred=true;
+          others.forEach(pid2=>{
+            const conns=(NET.connList[pid2]||[]).slice();
+            delete NET.seatOf[pid2];delete NET.conns[pid2];
+            delete NET.connList[pid2];delete NET.lastSeen[pid2];
+            conns.forEach(c=>{try{c.close();}catch(e){}});
+          });
+        }
+      }
+      // Never overwrite a seat's token on mismatch, and never copy
+      // another seat's token into an empty slot (audit6).
+      if(exist!==undefined&&tok&&!NET.tokenOf[exist]&&
+         !Object.keys(NET.tokenOf).some(k=>+k!==exist&&NET.tokenOf[k]===tok))
+        NET.tokenOf[exist]=tok;
       if(exist!==undefined){
-        const newName=cleanName(d.name);
+        // A transferred live seat keeps its name: the new pid cannot
+        // rename someone else's seat by presenting their token.
+        const newName=(transferred&&NET.names[exist])?NET.names[exist]:cleanName(d.name);
         const changed=!NET.humans[exist]||NET.names[exist]!==newName;
         NET.humans[exist]=true;NET.seatOf[conn.peer]=exist;NET.conns[conn.peer]=conn;NET.names[exist]=newName;
         delete NET.leftNames[exist];NET.lastSeen[conn.peer]=Date.now();
@@ -4122,6 +4461,12 @@ function netHostOnConn(conn){
           },wait);
         }
         if(rearmed)netBroadcastState();
+        if(d.rematch&&over&&!rematchVotes[exist]){
+          rematchVotes[exist]=true;
+          rematchCount=Object.keys(rematchVotes).length;
+          setMsg('rematchReq',rematchCount);
+          netBroadcastState();render();showResult();
+        }
         if(changed){
           // Broadcast name/human changes to other guests (M3), throttled
           // per seat so hello spam cannot amplify into broadcast spam.
@@ -4147,6 +4492,7 @@ function netHostOnConn(conn){
       const free=Array.from({length:playerCount},(_,i)=>i).find(p=>p!==mySeat&&!NET.humans[p]);
       if(free===undefined){rejectConn('full');return;}
       NET.humans[free]=true;NET.conns[conn.peer]=conn;NET.seatOf[conn.peer]=free;NET.names[free]=cleanName(d.name);
+      delete NET.awayAt[free];
       // Always set/delete the seat token on (re)assignment: a retained
       // token from a departed guest must not let them hijack the seat
       // back from a no-token guest who took it.
@@ -4194,7 +4540,16 @@ $('netCodeInput').addEventListener('input',e=>{
   if(v.length>6)netStatus('netErrFormat');
   else if(netStatusKey==='netErrFormat')netStatus('');
 });
-$('netCopyBtn').onclick=async()=>{try{await navigator.clipboard.writeText(NET.code||'');netStatusKey='';$('netStatus').innerText=T[lang].netCopied;}catch(e){$('netStatus').innerText=T[lang].shareFail;}revealNetStatus();};
+$('netCopyBtn').onclick=async()=>{
+  try{await navigator.clipboard.writeText(NET.code||'');netStatus('netCopied');}
+  catch(e){netStatus('shareFail');}
+  // Feedback via the status key so a language switch re-renders it
+  // in the new language instead of replacing it (audit6); expires
+  // back to the members/share line after a few seconds.
+  const k=netStatusKey;
+  setTimeout(()=>{if(netStatusKey===k&&(k==='netCopied'||k==='shareFail')){
+    netStatusKey='';netDrawUI();}},4000);
+};
 $('netLeaveBtn').onclick=()=>netLeaveRoom();
 $('netLeaveGameBtn').onclick=()=>netLeaveRoom();
 $('netLeaveResultBtn').onclick=()=>{$('result').style.display='none';netLeaveRoom();};
