@@ -12,45 +12,45 @@
   html,body{height:100%}
   body{margin:0;font-family:"Hiragino Maru Gothic ProN","Zen Maru Gothic","Hiragino Sans",sans-serif;background:#7ec8e8;color:#263238;overflow:hidden}
   button{font-family:inherit;cursor:pointer}
-  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#173a5e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 12px;z-index:50}
+  #band{position:fixed;top:0;left:0;right:0;height:44px;background:#173a5e;color:#fff;display:flex;align-items:center;gap:10px;padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));z-index:50}
   #band a{color:#fff;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap}
   #band .gname{margin-left:auto;font-weight:900;letter-spacing:.08em;font-size:16px;white-space:nowrap}
   #band .gname .en{font-size:11px;opacity:.75;letter-spacing:.18em;margin-left:6px}
   .bandBtn{white-space:nowrap;background:#26507e;color:#fff;border:1px solid #4a7db0;border-radius:8px;padding:4px 9px;font-weight:800;font-size:13px;min-height:30px}
   #app{padding-top:44px;height:100dvh;display:flex;flex-direction:column}
            
-  #hud{display:flex;align-items:stretch;gap:6px;padding:6px 8px 4px;background:linear-gradient(180deg,#a8dcf5,#8fd0f0)}
+  #hud{display:flex;align-items:stretch;gap:6px;padding:6px max(8px,env(safe-area-inset-right)) 4px max(8px,env(safe-area-inset-left));background:linear-gradient(180deg,#a8dcf5,#8fd0f0)}
   #dateBox{flex:0 0 auto;background:#173a5e;color:#fff;border-radius:12px;padding:4px 10px;text-align:center;line-height:1.15;display:flex;flex-direction:column;justify-content:center}
   #dateBox .y{font-size:10px;font-weight:800;opacity:.85;letter-spacing:.06em}
   #dateBox .m{font-size:19px;font-weight:900;white-space:nowrap}
   #destBox{flex:1 1 auto;min-width:0;background:#fff7e0;border:2px solid #f2b705;border-radius:12px;padding:3px 10px;display:flex;align-items:center;gap:8px}
   #destBox .flag{font-size:20px;flex:0 0 auto}
   #destBox .dt{min-width:0;line-height:1.2}
-  #destBox .dl{font-size:10px;font-weight:900;color:#b07d00;letter-spacing:.08em}
+  #destBox .dl{font-size:10px;font-weight:900;color:#8d6200;letter-spacing:.08em}
   #destName{font-size:17px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #destBonus{margin-left:auto;text-align:right;flex:0 0 auto;line-height:1.2}
-  #destBonus .dl{font-size:10px;font-weight:900;color:#b07d00}
+  #destBonus .dl{font-size:10px;font-weight:900;color:#8d6200}
   #destBonus .db{font-size:15px;font-weight:900;color:#c62828;white-space:nowrap}
-  #ranks{display:flex;gap:6px;padding:2px 8px 6px;background:#8fd0f0}
+  #ranks{display:flex;gap:6px;padding:2px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));background:#8fd0f0}
   .rank{flex:1 1 0;min-width:0;background:rgba(255,255,255,.88);border:2px solid transparent;border-radius:12px;padding:3px 7px;line-height:1.25;position:relative}
   .rank.turn{border-color:#f2b705;background:#fff;box-shadow:0 2px 8px rgba(0,60,110,.25)}
   .rank .rn{font-size:12px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:4px}
   .rank .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
   .rank .ra{font-size:13px;font-weight:900;white-space:nowrap}
-  .rank .rc{font-size:10px;font-weight:700;color:#607d8b;line-height:1.3;overflow-wrap:anywhere}
+  .rank .rc{font-size:10px;font-weight:700;color:#546e7a;line-height:1.3;overflow-wrap:anywhere}
   .rank .god{position:absolute;top:-9px;right:2px;font-size:15px;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
   .neg{color:#c62828!important}
            
   #mapWrap{flex:1 1 auto;position:relative;min-height:0;background:#7ec8e8}
   #map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
   .mapBtn{position:absolute;z-index:5;background:rgba(255,255,255,.94);border:2px solid #90a4ae;border-radius:999px;font-weight:900;font-size:13px;padding:7px 13px;box-shadow:0 2px 6px rgba(0,50,90,.3);color:#173a5e}
-  #overviewBtn{right:10px;top:10px}
-  #speedBtn{right:10px;top:52px}
+  #overviewBtn{right:max(10px,env(safe-area-inset-right));top:10px}
+  #speedBtn{right:max(10px,env(safe-area-inset-right));top:52px}
   #banner{position:absolute;left:calc(50% - 46px);top:16%;transform:translate(-50%,-50%) scale(.8);z-index:8;background:rgba(23,58,94,.93);color:#fff;font-weight:900;font-size:clamp(18px,5.4vw,30px);padding:12px 22px;border-radius:18px;border:3px solid #ffd83d;text-align:center;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;max-width:min(92%,calc(100% - 108px));line-height:1.35;box-shadow:0 10px 30px rgba(0,40,80,.45)}
   #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
   #banner .sub{display:block;font-size:.62em;color:#ffd83d;margin-top:2px}
                     
-  #panel{flex:0 0 auto;background:#fffdf4;border-top:3px solid #f2b705;padding:7px 10px calc(8px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+  #panel{flex:0 0 auto;background:#fffdf4;border-top:3px solid #f2b705;padding:7px max(10px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:6px}
   #msg{font-size:15px;font-weight:800;line-height:1.45;min-height:44px;max-height:68px;overflow:auto;display:flex;align-items:center}
   #msg .who{flex:0 0 auto;width:13px;height:13px;border-radius:50%;margin-right:7px;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
   #controls{display:flex;align-items:center;gap:10px}
@@ -64,16 +64,16 @@
   #rollBtn:active{transform:translateY(3px);box-shadow:0 1px 0 #bf360c}
   #rollBtn:disabled{background:linear-gradient(180deg,#b0bec5,#90a4ae);box-shadow:0 4px 0 #607d8b;cursor:default}
   #stepsBox{flex:0 0 auto;text-align:center;line-height:1.15;min-width:64px}
-  #stepsBox .sl{font-size:10px;font-weight:900;color:#78909c;letter-spacing:.08em}
+  #stepsBox .sl{font-size:10px;font-weight:900;color:#546e7a;letter-spacing:.08em}
   #stepsNum{font-size:26px;font-weight:900;color:#e64a19}
   #cards{display:flex;gap:6px;flex-wrap:wrap;min-height:0}
-  #panelHint{display:none;margin:4px 0 0;font-size:12px;font-weight:700;color:#90a4ae;line-height:1.7}
+  #panelHint{display:none;margin:4px 0 0;font-size:12px;font-weight:700;color:#546e7a;line-height:1.7}
   #cards:empty{display:none}
   .cardBtn{border:2px solid #7e57c2;background:linear-gradient(180deg,#ede7f6,#d1c4e9);color:#4527a0;border-radius:12px;font-weight:900;font-size:13px;padding:7px 11px;box-shadow:0 3px 0 #7e57c2}
   .cardBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #7e57c2}
   .cardBtn:disabled{opacity:.45;box-shadow:none}
              
-  .overlay{position:fixed;inset:0;background:rgba(10,35,60,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:56px 16px 12px}
+  .overlay{position:fixed;inset:0;background:rgba(10,35,60,.55);z-index:40;display:none;align-items:center;justify-content:center;padding:56px max(16px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
   .overlay.open{display:flex}
   .sheet{background:#fffdf4;border-radius:22px;border:3px solid #f2b705;width:min(94vw,430px);max-height:min(88dvh,calc(100dvh - 72px));overflow:auto;padding:18px;box-shadow:0 18px 44px rgba(0,30,60,.5)}
   .sheet h2{margin:0 0 4px;font-size:22px;color:#173a5e}
@@ -81,7 +81,7 @@
   .prop{display:flex;align-items:center;gap:9px;background:#fff;border:2px solid #e0d9c0;border-radius:14px;padding:9px 11px;margin-bottom:8px}
   .prop .pi{flex:1 1 auto;min-width:0}
   .prop .pn{font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .prop .pd{font-size:12px;font-weight:800;color:#78909c}
+  .prop .pd{font-size:12px;font-weight:800;color:#546e7a}
   .prop .pd b{color:#2e7d32}
   .buyBtn{flex:0 0 auto;border:0;border-radius:12px;background:linear-gradient(180deg,#66bb6a,#2e7d32);color:#fff;font-weight:900;font-size:14px;padding:10px 13px;box-shadow:0 3px 0 #1b5e20;white-space:nowrap}
   .buyBtn:disabled{background:#cfd8dc;box-shadow:none;color:#78909c}
@@ -96,7 +96,7 @@
   table.settle td,table.settle th{padding:7px 6px;border-bottom:1px solid #eee3bd;text-align:right;white-space:nowrap}
   table.settle td:first-child,table.settle th:first-child{text-align:left;white-space:normal;word-break:break-word;line-height:1.45}
              
-  #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px 16px calc(18px + env(safe-area-inset-bottom,0px));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
+  #title{position:fixed;inset:0;top:44px;z-index:25;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;padding:14px max(16px,env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left));overflow-y:auto;overscroll-behavior:contain;background:linear-gradient(180deg,#8fd4f2 0%,#4aa3d8 55%,#2f7fb8 100%);text-align:center}
   #title[hidden]{display:none}
   #title>*{flex:none}
   #title .logo{font-size:clamp(44px,13vw,76px);font-weight:900;color:#fff;letter-spacing:.06em;text-shadow:0 4px 0 #e64a19,0 8px 0 rgba(0,0,0,.18),0 14px 34px rgba(0,50,90,.55);line-height:1.05}
@@ -105,7 +105,7 @@
   .titleCard{background:rgba(255,253,244,.96);border:3px solid #f2b705;border-radius:22px;padding:16px;width:min(94vw,400px);box-shadow:0 16px 40px rgba(0,40,80,.4)}
   .years{display:flex;gap:8px}
   .yearBtn{flex:1;min-height:52px;border:2px solid #b0bec5;background:#fff;border-radius:14px;font-weight:900;font-size:17px;color:#455a64;line-height:1.2}
-  .yearBtn small{display:block;font-size:10px;color:#90a4ae;font-weight:800}
+  .yearBtn small{display:block;font-size:10px;color:#546e7a;font-weight:800}
   .yearBtn.sel{border-color:#e64a19;background:#fff3e0;color:#bf360c}
   .howto{text-align:left;font-size:13px;font-weight:700;color:#546e7a;line-height:1.6;margin:12px 2px 0}
                  
@@ -145,8 +145,12 @@
     .titleCard{padding:10px 12px}
     .yearBtn{min-height:44px}
   }
+  @media (prefers-reduced-motion:reduce){
+    .die.rolling{animation:none}
+    #banner{transition:none}
+  }
   @media (max-width:360px){
-    #band{gap:6px;padding:0 8px}
+    #band{gap:6px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}
     #band a{font-size:13px}
     #band .gname{font-size:15px}
     #band .gname .en{display:none}
@@ -164,7 +168,7 @@
 <header id="band">
   <a href="../?lang=ja" id="backLink">← MON-GAMES</a>
   <button class="bandBtn" id="langBtn">EN</button>
-  <button class="bandBtn" id="soundBtn" aria-label="sound">🔊</button>
+  <button class="bandBtn" id="soundBtn" aria-label="sound" aria-pressed="true">🔊</button>
   <span class="gname"><span data-ja="もんてつ" data-en="MONTETSU">もんてつ</span><span class="en">MONTETSU</span></span>
 </header>
 <div id="app">
@@ -184,7 +188,7 @@
     <div id="banner"></div>
   </div>
   <div id="panel">
-    <div id="msg"><span id="msgText"></span></div>
+    <div id="msg" aria-live="polite"><span id="msgText"></span></div>
     <div id="controls">
       <div id="diceBox"><div class="die" id="die1"></div><div class="die" id="die2" hidden></div></div>
       <div id="stepsBox" hidden><div class="sl" id="stepsLabel">のこり</div><div id="stepsNum">0</div></div>
@@ -203,17 +207,18 @@
   </div>
   <div class="titleCard">
     <div class="years" id="years">
-      <button class="yearBtn" data-years="1">1年<small data-ja="約5分" data-en="~5 min">約5分</small></button>
-      <button class="yearBtn sel" data-years="2">2年<small data-ja="約10分" data-en="~10 min">約10分</small></button>
-      <button class="yearBtn" data-years="3">3年<small data-ja="約15分" data-en="~15 min">約15分</small></button>
+      <button class="yearBtn" data-years="1" aria-pressed="false">1年<small data-ja="約5分" data-en="~5 min">約5分</small></button>
+      <button class="yearBtn sel" data-years="2" aria-pressed="true">2年<small data-ja="約10分" data-en="~10 min">約10分</small></button>
+      <button class="yearBtn" data-years="3" aria-pressed="false">3年<small data-ja="約15分" data-en="~15 min">約15分</small></button>
     </div>
     <button class="bigBtn" id="startBtn">🚂 スタート</button>
     <button class="ghostBtn" id="continueBtn" hidden>つづきから</button>
-    <p class="howto" id="howtoText">🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。</p>
+    <p class="howto" id="titleMsg" hidden></p>
+    <p class="howto" id="howtoText">🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ついた人がほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。</p>
   </div>
 </div>
 
-<div class="overlay" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="overlay" id="modal"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 'use strict';
@@ -306,7 +311,9 @@ const PLAYERS_DEF=[
 const MONTHS_JA=['4月','5月','6月','7月','8月','9月','10月','11月','12月','1月','2月','3月'];
 const MONTHS_EN=['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
                                               
-let lang=(new URLSearchParams(location.search).get('lang')==='en')?'en':'ja';
+let lang=(()=>{try{const q=new URLSearchParams(location.search).get('lang');
+  if(q==='en'||q==='ja')return q;
+  if(localStorage.getItem('mon-lang')==='en')return 'en';}catch(e){}return 'ja';})();
 const T={
  year:y=>lang==='ja'?y+'年目':'Year '+y,
  dest:()=>lang==='ja'?'目的地':'DESTINATION',
@@ -354,7 +361,7 @@ let G=null;
 function newGame(years){
   cardMode=null;
   G={years,monthIdx:0,turn:0,dest:null,destBonus:0,god:-1,over:false,
-     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0,resumeTurn:0};
+     players:PLAYERS_DEF.map(d=>({...d,pos:'tokyo',prev:null,cash:10000,cards:[],arrivals:0,incomeTotal:0,rx:ST.tokyo.x,ry:ST.tokyo.y})),lastArriver:-1,streak:0,resumeTurn:0,settledMonth:-1,pendingBuy:null};
   pickDest('tokyo',true);
 }
 function assets(p){let v=p.cash;for(const id of ORDER)for(const pr of ST[id].props)if(pr.owner===G.players.indexOf(p))v+=pr.price;return v;}
@@ -363,18 +370,25 @@ function infl(){return 1+Math.floor(G.monthIdx/12)*0.25;}
 function pickDest(fromId,first){
   const d=distMap(fromId);
   const occupied=new Set(G.players.map(p=>p.pos));
-  const cand=ORDER.filter(id=>d[id]>=(first?9:11)&&ST[id].type==='prop'&&!occupied.has(id));
-  G.dest=cand[Math.floor(Math.random()*cand.length)]||'sapporo';
+  let cand=[];
+  for(const minD of [first?9:11,9,7,5,3,1]){
+    cand=ORDER.filter(id=>d[id]>=minD&&ST[id].type==='prop'&&!occupied.has(id)&&id!==fromId);
+    if(cand.length)break;
+  }
+  if(!cand.length)cand=ORDER.filter(id=>ST[id].type==='prop'&&id!==fromId);
+  G.dest=cand[Math.floor(Math.random()*cand.length)];
   G.destBonus=Math.round(Math.min(12000,(2000+d[G.dest]*280)*infl())/10)*10;
 }
 
                                                
 let AC=null,soundOn=true,audioReady=false;
+try{if(localStorage.getItem('mon-muted')==='1')soundOn=false;}catch(e){}
 addEventListener('pointerdown',()=>{audioReady=true;if(AC&&AC.state==='suspended')AC.resume();});
 addEventListener('keydown',()=>{audioReady=true;if(AC&&AC.state==='suspended')AC.resume();});
 function beep(f,t=0.12,type='square',vol=0.06,when=0){
-  if(!soundOn||!audioReady)return;
+  if(!soundOn||!audioReady||document.hidden)return;
   try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state!=='running'){const pr=AC.resume();if(pr&&pr.catch)pr.catch(()=>{});return;}
     const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+when;
     o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);
     g.gain.exponentialRampToValueAtTime(0.0001,s+t);o.connect(g).connect(AC.destination);
@@ -394,7 +408,7 @@ const SFX={
                                 
 let bgmStep=0;
 setInterval(()=>{
-  if(!soundOn||!G||G.over||!$('title').hidden)return;
+  if(!soundOn||!G||G.over||!$('title').hidden||document.hidden)return;
   const scale=[523,587,659,784,880,784,659,587];
   const bass=[262,196,220,247];
   beep(scale[bgmStep%8],0.34,'triangle',0.022);
@@ -906,7 +920,7 @@ async function cpuBuy(p,s){
     await sleep(800);
   }
 }
-async function humanBuy(p,s){await waitUserSheetClosed();
+async function humanBuy(p,s){G.pendingBuy=s.id;saveGame(0,true);await waitUserSheetClosed();
   msg(l=>l==='ja'?`${stName(s)}に着いた！物件を買えます。`:`You arrived in ${stName(s)}! You can buy properties.`,p.color);
   return new Promise(resolve=>{
     const pi=0;
@@ -930,16 +944,16 @@ async function humanBuy(p,s){await waitUserSheetClosed();
       sheet.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
         const pr=s.props[+b.dataset.buy];
         if(p.cash<pr.price)return;
-        pr.owner=pi;p.cash-=pr.price;SFX.buy();burst(s.x,s.y,p.color,20);renderHUD();saveGame(1);draw();
+        pr.owner=pi;p.cash-=pr.price;SFX.buy();burst(s.x,s.y,p.color,20);renderHUD();saveGame(0,true);draw();
       });
       const ba=$('buyAll');
       if(ba)ba.onclick=()=>{
         const sorted=s.props.filter(pr=>pr.owner<0).sort((a,b)=>b.rate-a.rate);
         let bought=0;
         for(const pr of sorted)if(p.cash>=pr.price){pr.owner=pi;p.cash-=pr.price;bought++;}
-        if(bought){SFX.buy();burst(s.x,s.y,p.color,26);renderHUD();saveGame(1);draw();}
+        if(bought){SFX.buy();burst(s.x,s.y,p.color,26);renderHUD();saveGame(0,true);draw();}
       };
-      $('buyDone').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');resolve();};
+      $('buyDone').onclick=()=>{G.pendingBuy=null;sheetRender=null;$('modal').classList.remove('open');resolve();};
     };
     sheetRender=draw;draw();$('modal').classList.add('open');
   });
@@ -1068,13 +1082,17 @@ async function settlement(final){await waitUserSheetClosed();
     }
     return {p,income,detail,sold};
   });
+  // monthIdx was already advanced past March by gameLoop; save the March
+  // state so a reload resumes by skipping this settlement exactly once.
+  G.settledMonth=G.monthIdx-1;
+  const advancedMonth=G.monthIdx;G.monthIdx=G.settledMonth;saveGame(4);G.monthIdx=advancedMonth;
   renderHUD();
   await new Promise(resolve=>{
     const sheet=$('sheet');
     const render=()=>{sheet.innerHTML=`<h2>🧾 ${lang==='ja'?'3月 決算':'March Settlement'}</h2>
       <p class="lead">${lang==='ja'?'物件の収益が入りました。★は独占で2倍！':'Property income paid. ★ = monopoly 2×!'}</p>
       <table class="settle"><tr><th></th><th>${lang==='ja'?'収益':'Income'}</th><th>${T.assets()}</th></tr>
-      ${rows.map(r=>`<tr><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${r.p.color}"></span> ${plName(r.p)}<br><small style="color:#90a4ae">${r.detail.map(d=>'<span style="white-space:nowrap">'+stName(ST[d.id])+(d.mono?'★':'')+' +'+T.manShort(d.inc)+'</span>').join(lang==='ja'?'・<wbr>':' / ')||(lang==='ja'?'物件なし':'No properties')}${r.sold&&r.sold.length?'<br><span style="color:#c62828">'+(lang==='ja'?'借金で売却: ':'Sold for debt: ')+r.sold.map(n=>n[lang==='ja'?0:1]).join(lang==='ja'?'・':', ')+'</span>':''}</small></td>
+      ${rows.map(r=>`<tr><td><span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${r.p.color}"></span> ${plName(r.p)}<br><small style="color:#546e7a">${r.detail.map(d=>'<span style="white-space:nowrap">'+stName(ST[d.id])+(d.mono?'★':'')+' +'+T.manShort(d.inc)+'</span>').join(lang==='ja'?'・<wbr>':' / ')||(lang==='ja'?'物件なし':'No properties')}${r.sold&&r.sold.length?'<br><span style="color:#c62828">'+(lang==='ja'?'借金で売却: ':'Sold for debt: ')+r.sold.map(n=>n[lang==='ja'?0:1]).join(lang==='ja'?'・':', ')+'</span>':''}</small></td>
         <td>+${T.manShort(r.income)}</td><td>${T.manShort(assets(r.p))}</td></tr>`).join('')}</table>
       <button class="bigBtn" id="settleOk">${final?(lang==='ja'?'最終結果へ':'Final results'):(lang==='ja'?'次の年へ 🚂':'Next year 🚂')}</button>`;
     $('settleOk').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');resolve();};};
@@ -1083,6 +1101,12 @@ async function settlement(final){await waitUserSheetClosed();
 }
 async function gameLoop(){
   let startI=G.resumeTurn||0;G.resumeTurn=0;
+  if(G.pendingBuy&&ST[G.pendingBuy]&&startI===0){
+    G.turn=0;busy=true;renderHUD();renderCards();
+    if(!overview)focusCam(G.players[0].pos);
+    await humanBuy(G.players[0],ST[G.pendingBuy]);
+    saveGame(1);startI=1;
+  }
   while(!G.over){
     for(let i=startI;i<4;i++){
       await takeTurn(G.players[i]);
@@ -1091,18 +1115,19 @@ async function gameLoop(){
     }
     startI=0;
     const mi=G.monthIdx%12;
+    const alreadySettled=mi===11&&G.settledMonth===G.monthIdx;
     G.monthIdx++;
-    if(mi===11){  
+    if(mi===11){
       const final=G.monthIdx>=G.years*12;
-      await settlement(final);
+      if(!alreadySettled)await settlement(final);
       if(final){await finishGame();return;}
       saveGame(0);
-    }
+    }else saveGame(0);
     if(G.monthIdx===G.years*12-1){
       banner(l=>'🏁 '+(l==='ja'?'最後の月！':'Final month!'),
         l=>l==='ja'?'3月の決算で勝敗が決まります':'March settlement decides it',1700);
       await sleep(1500);
-    }else if(mi!==11&&Math.random()<0.22)await monthlyEvent();
+    }else if(mi!==11&&Math.random()<0.22){await monthlyEvent();saveGame(0);}
     renderHUD();
   }
 }
@@ -1110,14 +1135,14 @@ async function monthlyEvent(){
   const r=Math.random();
   if(r<0.4){
     const amt=Math.round(500*infl());
-    G.players.forEach(p=>p.cash+=amt);SFX.card();
+    G.players.forEach(p=>p.cash+=amt);saveGame(0);SFX.card();
     banner(l=>'🎉 '+(l==='ja'?'観光ブーム！':'Tourism boom!'),
       l=>(l==='ja'?'全員 +':'Everyone +')+T.man(amt),1600);
     msg(l=>l==='ja'?`日本中が観光ブーム！全員に${T.man(amt)}入った。`
                    :`Tourism boom across Japan! Everyone +${T.man(amt)}.`);
   }else if(r<0.7){
     const amt=Math.round(300*infl());
-    G.players.forEach(p=>p.cash-=amt);SFX.bad();
+    G.players.forEach(p=>p.cash-=amt);saveGame(0);SFX.bad();
     banner(l=>'📈 '+(l==='ja'?'物価高…':'Prices rising…'),
       l=>(l==='ja'?'全員 −':'Everyone −')+T.man(amt),1600);
     msg(l=>l==='ja'?`物価が上がって全員${T.man(amt)}の出費。`
@@ -1125,22 +1150,27 @@ async function monthlyEvent(){
   }else{
     const last=G.players[ranks()[3].i];
     const keys=Object.keys(CARDS),c=keys[Math.floor(Math.random()*keys.length)];
-    if(last.cards.length<5)last.cards.push(c);
-    SFX.card();
+    const got=last.cards.length<5;
+    if(got)last.cards.push(c);
+    saveGame(0);
+    if(got)SFX.card();else SFX.bad();
     banner(l=>'🎁 '+(l==='ja'?'応援カード！':'Support card!'),
-      l=>plName(last)+' '+CARDS[c].icon+(l==='ja'?CARDS[c].ja:CARDS[c].en),1600);
-    msg(l=>l==='ja'?`最下位の${plName(last)}に応援カードが届いた！`
-                   :`A support card for last-place ${plName(last)}!`,last.color);
+      l=>got?plName(last)+' '+CARDS[c].icon+(l==='ja'?CARDS[c].ja:CARDS[c].en)
+            :(l==='ja'?plName(last)+'のカードはいっぱい':plName(last)+"'s hand is full"),1600);
+    msg(l=>got?(l==='ja'?`最下位の${plName(last)}に応援カードが届いた！`
+                   :`A support card for last-place ${plName(last)}!`)
+              :(l==='ja'?`最下位の${plName(last)}に応援カードが届いたが、カードがいっぱいで受け取れなかった。`
+                   :`A support card came for last-place ${plName(last)}, but their hand was full.`),last.color);
   }
   renderHUD();await sleep(1500);
 }
 async function finishGame(){await waitUserSheetClosed();
-  G.over=true;localStorage.removeItem('montetsu-save');
+  G.over=true;try{localStorage.removeItem('montetsu-save');}catch(e){}
   const rk=ranks(),win=G.players[rk[0].i];
   SFX.goal();
   for(let k=0;k<5;k++)setTimeout(()=>burst(ST[win.pos].x+(Math.random()-0.5)*160,ST[win.pos].y-40,
     ['#ffd83d','#ff7043','#4fc3f7','#aed581'][k%4],36),k*260);
-  overview=true;cam.tx=380;cam.ty=560;cam.tzoom=fitZoom();
+  overview=true;cam.tx=380;cam.ty=560;cam.tzoom=fitZoom();$('overviewBtn').textContent=T.follow();
   renderHUD();renderCards();setRoll(false);
   msg(l=>l==='ja'?`優勝は${plName(win)}！`:`${plName(win)} wins!`,win.color);
   await new Promise(resolve=>{
@@ -1150,7 +1180,7 @@ async function finishGame(){await waitUserSheetClosed();
       <table class="settle"><tr><th></th><th>${T.cash()}</th><th>${T.assets()}</th></tr>
       ${rk.map((r,i)=>{const p=G.players[r.i];
         const propN=ORDER.reduce((a,id)=>a+ST[id].props.filter(pr=>pr.owner===r.i).length,0);
-        return `<tr><td>${['🥇','🥈','🥉','4.'][i]} <span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${p.color}"></span> ${plName(p)}<br><small style="color:#90a4ae">🚩×${p.arrivals}　🏠×${propN}　${lang==='ja'?'収益':'Income'} +${T.manShort(p.incomeTotal||0)}</small></td>
+        return `<tr><td>${['🥇','🥈','🥉','4.'][i]} <span class="dot" style="display:inline-block;width:11px;height:11px;border-radius:50%;background:${p.color}"></span> ${plName(p)}<br><small style="color:#546e7a">🚩×${p.arrivals}　🏠×${propN}　${lang==='ja'?'収益':'Income'} +${T.manShort(p.incomeTotal||0)}</small></td>
         <td>${T.manShort(p.cash)}</td><td><b>${T.manShort(r.a)}</b></td></tr>`;}).join('')}</table>
       <button class="bigBtn" id="againBtn">${lang==='ja'?'もう一度あそぶ':'Play again'}</button>`;
     $('againBtn').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');$('title').hidden=false;refreshContinue();resolve();};};
@@ -1161,20 +1191,24 @@ async function finishGame(){await waitUserSheetClosed();
 function saveGame(nextTurn,godDone){if(!G||G.over)return;
   try{localStorage.setItem('montetsu-save',JSON.stringify({
     v:2,years:G.years,monthIdx:G.monthIdx,nextTurn:(nextTurn===undefined?0:nextTurn),dest:G.dest,destBonus:G.destBonus,god:G.god,
-    lastArriver:G.lastArriver,streak:G.streak,cardMode:cardMode,godDone:godDone===true,
+    lastArriver:G.lastArriver,streak:G.streak,cardMode:cardMode,godDone:godDone===true,settledMonth:G.settledMonth,pendingBuy:G.pendingBuy,
     players:G.players.map(p=>({pos:p.pos,prev:p.prev,cash:p.cash,cards:p.cards,arrivals:p.arrivals,incomeTotal:p.incomeTotal||0})),
     owners:ORDER.map(id=>ST[id].props.map(pr=>pr.owner))}));}catch(e){}
 }
 function loadGame(){
-  try{const s=JSON.parse(localStorage.getItem('montetsu-save'));if(!s||typeof s!=='object')return false;
+  try{const s=JSON.parse(localStorage.getItem('montetsu-save'));if(!s||typeof s!=='object'||Array.isArray(s))return false;
+    if(!Array.isArray(s.players)||s.players.length!==4)return false;
     const years=[1,2,3].includes(s.years)?s.years:2;
     newGame(years);
     G.monthIdx=Number.isFinite(s.monthIdx)?Math.max(0,Math.min(years*12-1,s.monthIdx|0)):0;
-    if(ST[s.dest]){G.dest=s.dest;
+    if(ST[s.dest]&&ST[s.dest].type==='prop'){G.dest=s.dest;
       G.destBonus=Number.isFinite(s.destBonus)?Math.max(0,Math.min(12000,s.destBonus)):G.destBonus;}
-    G.god=(s.god>=-1&&s.god<4)?s.god|0:-1;
-    G.resumeTurn=(s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn|0:0;  
-    G.lastArriver=(s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver|0:-1;  
+    G.god=(Number.isInteger(s.god)&&s.god>=-1&&s.god<4)?s.god:-1;
+    G.resumeTurn=(Number.isInteger(s.nextTurn)&&s.nextTurn>=0&&s.nextTurn<=4)?s.nextTurn:0;
+    G.lastArriver=(Number.isInteger(s.lastArriver)&&s.lastArriver>=-1&&s.lastArriver<4)?s.lastArriver:-1;
+    G.settledMonth=(Number.isInteger(s.settledMonth)&&(s.settledMonth===-1||
+      (s.settledMonth%12===11&&s.settledMonth<=G.monthIdx)))?s.settledMonth:-1;
+    G.pendingBuy=(ST[s.pendingBuy]&&ST[s.pendingBuy].type==='prop')?s.pendingBuy:null;
     G.streak=Number.isFinite(s.streak)?Math.max(0,Math.min(99,s.streak|0)):0;
     cardMode=s.cardMode==='express'?'express':null;
     G.resumeGodDone=s.godDone===true&&G.resumeTurn===0;
@@ -1191,10 +1225,10 @@ function loadGame(){
     ORDER.forEach(id=>ST[id].props.forEach(pr=>pr.owner=-1));
     if(Array.isArray(s.owners))ORDER.forEach((id,k)=>{
       const row=Array.isArray(s.owners[k])?s.owners[k]:[];
-      ST[id].props.forEach((pr,j)=>{const o=row[j];pr.owner=(o>=-1&&o<4)?o|0:-1;});});
+      ST[id].props.forEach((pr,j)=>{const o=row[j];pr.owner=(Number.isInteger(o)&&o>=-1&&o<4)?o:-1;});});
     return true;}catch(e){return false;}
 }
-function refreshContinue(){$('continueBtn').hidden=!localStorage.getItem('montetsu-save');}
+function refreshContinue(){let has=false;try{has=!!localStorage.getItem('montetsu-save');}catch(e){}$('continueBtn').hidden=!has;}
                                                
 let drag=null,pinching=false;
 const pointers=new Map();
@@ -1212,6 +1246,7 @@ canvas.addEventListener('wheel',e=>{
   zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*0.0015));
 },{passive:false});
 canvas.addEventListener('pointerdown',e=>{
+  if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.button!==0){e.preventDefault();return;}
   pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
   try{canvas.setPointerCapture(e.pointerId);}catch(err){}
   if(pointers.size===2){pinching=true;drag=null;}
@@ -1240,7 +1275,8 @@ canvas.addEventListener('pointermove',e=>{
   if(!drag||pinching)return;
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;
-  if(drag.moved){cam.tx-=dx/cam.zoom;cam.ty-=dy/cam.zoom;cam.x=cam.tx;cam.y=cam.ty;drag.x=e.clientX;drag.y=e.clientY;}
+  if(drag.moved){cam.tx-=dx/cam.zoom;cam.ty-=dy/cam.zoom;cam.x=cam.tx;cam.y=cam.ty;drag.x=e.clientX;drag.y=e.clientY;
+    if(overview){overview=false;$('overviewBtn').textContent=T.overview();}}
 });
 function endPointer(e){
   pointers.delete(e.pointerId);
@@ -1255,6 +1291,7 @@ addEventListener('click',e=>{
     e.preventDefault();e.stopPropagation();}
 },true);
 canvas.addEventListener('pointerup',e=>{
+  if((e.pointerType==='mouse'||e.pointerType==='pen')&&e.button!==0){pointers.delete(e.pointerId);return;}
   suppressClickUntil=Date.now()+350;suppressClickX=e.clientX;suppressClickY=e.clientY;
   if(endPointer(e))return;
   const wasDrag=drag&&drag.moved;drag=null;
@@ -1283,14 +1320,39 @@ function pickByDirection(dx,dy){
     if(score>bs){bs=score;best=id;}}
   if(best&&bs>0.25){const r=moveResolve;moveResolve=null;r(best);}
 }
+new MutationObserver(()=>{
+  if(!$('modal').classList.contains('open'))return;
+  const b=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#infoClose,#backStay,button:not([disabled])');
+  if(b)b.focus();
+}).observe($('modal'),{attributes:true,attributeFilter:['class']});
 addEventListener('keydown',e=>{
   if(e.repeat)return;
   const k=e.key;
+  if(k==='Tab'){
+    const modalOpen=$('modal').classList.contains('open');
+    const titleOpen=!$('title').hidden;
+    if(modalOpen||titleOpen){
+      const scope=modalOpen?$('sheet'):$('title');
+      const items=[...$('band').querySelectorAll('a,button'),
+        ...scope.querySelectorAll('button:not([disabled])')].filter(el=>!el.closest('[hidden]'));
+      if(items.length){
+        const idx=items.indexOf(document.activeElement);
+        e.preventDefault();
+        const next=e.shiftKey?(idx<=0?items.length-1:idx-1):(idx<0||idx===items.length-1?0:idx+1);
+        items[next].focus();
+      }
+      return;
+    }
+  }
   if($('modal').classList.contains('open')&&k.startsWith('Arrow'))return;
   if(k==='ArrowLeft')pickByDirection(-1,0);
   else if(k==='ArrowRight')pickByDirection(1,0);
   else if(k==='ArrowUp')pickByDirection(0,-1);
   else if(k==='ArrowDown')pickByDirection(0,1);
+  else if(k==='Escape'){
+    if($('modal').classList.contains('open')&&userSheetOpen){
+      const b=$('sheet').querySelector('#propsClose,#infoClose,#backStay');if(b)b.click();}
+  }
   else if(k===' '||k==='Enter'){
     const tg=e.target;
     if(tg&&tg.closest&&tg.closest('button,a,input,select,textarea'))return;
@@ -1302,18 +1364,22 @@ addEventListener('keydown',e=>{
   }
 });
                                                   
-let padPrev=[];
+let padPrev=[],padWasConnected=false;
 setInterval(()=>{
   const gp=navigator.getGamepads&&[...navigator.getGamepads()].find(g=>g&&g.connected);
-  if(!gp)return;
+  if(!gp){padPrev=[];padWasConnected=false;return;}
   const b=gp.buttons.map(x=>x.pressed);
+  if(!padWasConnected){padWasConnected=true;padPrev=b;return;}
   const hit=i=>b[i]&&!padPrev[i];
   const modalOpen=$('modal').classList.contains('open');
   if(!modalOpen&&hit(14))pickByDirection(-1,0);
   if(!modalOpen&&hit(15))pickByDirection(1,0);
   if(!modalOpen&&hit(12))pickByDirection(0,-1);
   if(!modalOpen&&hit(13))pickByDirection(0,1);
-  if(hit(0)){  
+  if(hit(1)&&modalOpen&&userSheetOpen){
+    const btn=$('sheet').querySelector('#propsClose,#infoClose,#backStay');if(btn)btn.click();}
+  if(hit(0)){
+    audioReady=true;if(AC&&AC.state==='suspended')AC.resume();
     if(!$('title').hidden)$('startBtn').click();
     else if($('modal').classList.contains('open')){
       const btn=$('sheet').querySelector('#buyDone,#settleOk,#againBtn,#propsClose,#backStay,#infoClose');if(btn)btn.click();}
@@ -1326,7 +1392,7 @@ setInterval(()=>{
 let selYears=2;
 $('years').querySelectorAll('.yearBtn').forEach(b=>b.onclick=()=>{
   selYears=+b.dataset.years;
-  $('years').querySelectorAll('.yearBtn').forEach(x=>x.classList.toggle('sel',x===b));
+  $('years').querySelectorAll('.yearBtn').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-pressed',x===b?'true':'false');});
   beep(880,0.08,'triangle',0.06);
 });
 function startPlay(keepOwners){
@@ -1339,15 +1405,34 @@ function startPlay(keepOwners){
   gameLoop();
 }
 $('startBtn').onclick=()=>{newGame(selYears);SFX.goal();startPlay();};
-$('continueBtn').onclick=()=>{if(loadGame()){SFX.card();startPlay(true);}};
+$('continueBtn').onclick=()=>{if(loadGame()){SFX.card();startPlay(true);}
+  else{
+    let readError=false;try{localStorage.getItem('montetsu-save');}catch(e){readError=true;}
+    const tm=$('titleMsg');
+    if(readError){
+      tm.dataset.ja='つづきのデータを読み込めませんでした。ブラウザの保存設定を確認してください。';
+      tm.dataset.en='Could not read the saved game. Check your browser storage settings.';
+    }else{
+      try{localStorage.removeItem('montetsu-save');}catch(e){}refreshContinue();
+      tm.dataset.ja='つづきのデータが壊れていたので消しました。年数を選んでスタートしてください。';
+      tm.dataset.en='The saved game was corrupted and has been cleared. Pick a length and start!';
+    }
+    tm.textContent=lang==='ja'?tm.dataset.ja:tm.dataset.en;tm.hidden=false;}};
 $('overviewBtn').onclick=()=>{
   overview=!overview;
   if(overview){cam.tx=380;cam.ty=560;cam.tzoom=fitZoom();$('overviewBtn').textContent=T.follow();}
   else if(G)focusCam(G.players[G.turn].pos);
 };
 $('speedBtn').onclick=()=>{fast=!fast;$('speedBtn').textContent=fast?T.normal():T.fast();};
-$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)SFX.card();};
-$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';applyLang();};
+$('soundBtn').onclick=()=>{soundOn=!soundOn;$('soundBtn').textContent=soundOn?'🔊':'🔇';
+  $('soundBtn').setAttribute('aria-pressed',soundOn?'true':'false');
+  try{localStorage.setItem('mon-muted',soundOn?'0':'1');}catch(e){}
+  if(soundOn)SFX.card();};
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';
+  try{localStorage.setItem('mon-lang',lang);}catch(e){}
+  try{const u=new URL(location.href);
+    if(u.searchParams.has('lang')){u.searchParams.set('lang',lang);history.replaceState(null,'',u.toString());}}catch(e){}
+  applyLang();};
 $('backLink').addEventListener('click',e=>{
   if($('title').hidden&&G&&!G.over){
     e.preventDefault();
@@ -1355,6 +1440,7 @@ $('backLink').addEventListener('click',e=>{
       if(!userSheetOpen)return;
       userSheetOpen=false;sheetRender=null;$('modal').classList.remove('open');
     }
+    userSheetOpen=true;
     const sheet=$('sheet');
     const render=()=>{sheet.innerHTML=`<h2>🚂 ${lang==='ja'?'トップにもどりますか？':'Back to the top page?'}</h2>
       <p class="lead">${lang==='ja'
@@ -1362,7 +1448,7 @@ $('backLink').addEventListener('click',e=>{
         :'Your game is saved. Use “Continue” on the title screen to resume.'}</p>
       <button class="bigBtn" id="backStay">${lang==='ja'?'つづける':'Keep playing'}</button>
       <button class="ghostBtn" id="backLeave">${lang==='ja'?'トップにもどる':'Back to top'}</button>`;
-    $('backStay').onclick=()=>{sheetRender=null;$('modal').classList.remove('open');};
+    $('backStay').onclick=()=>{userSheetOpen=false;sheetRender=null;$('modal').classList.remove('open');};
     $('backLeave').onclick=()=>{location.href=$('backLink').href;};};
     sheetRender=render;render();$('modal').classList.add('open');
   }
@@ -1384,8 +1470,8 @@ function applyLang(){
   $('startBtn').textContent=lang==='ja'?'🚂 スタート':'🚂 Start';
   $('continueBtn').textContent=lang==='ja'?'つづきから':'Continue';
   $('howtoText').innerHTML=lang==='ja'
-    ?'🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。'
-    :'🎲 Move the number you roll. Tap a station to choose your route (arrow keys work too).<br>🚩 Land exactly on the goal for a bonus!<br>🏠 Buy local specialty shops; they pay income every March.<br>👹 When someone reaches the goal, the Trickster haunts whoever is farthest away and steals money. Bump into someone to pass it on.<br>🃏 card station, + lucky, − expense. Tap any station for info. Drag or pinch the map to zoom.';
+    ?'🎲 サイコロの目だけ駅を進みます。進む駅はタップ（矢印キーでもOK）。<br>🚩 目的地にぴったり止まるとボーナス！<br>🏠 物件駅では名産品のお店を買えます。3月の決算で収益が入ります。<br>👹 目的地に着いたとき、一番遠い人に「いたずら神」がついてお金を取られます。ついた人がほかの人に重なると移ります。<br>🃏カード駅 ＋いいこと駅 −出費駅。駅をタップすると情報が見られます。地図はドラッグ／ピンチで拡大できます。'
+    :'🎲 Move the number you roll. Tap a station to choose your route (arrow keys work too).<br>🚩 Land exactly on the goal for a bonus!<br>🏠 Buy local specialty shops; they pay income every March.<br>👹 When someone reaches the goal, the Trickster haunts whoever is farthest away and steals money. It moves on when its host bumps into someone else.<br>🃏 card station, + lucky, − expense. Tap any station for info. Drag or pinch the map to zoom.';
   document.querySelectorAll('.yearBtn').forEach(b=>{
     b.firstChild.textContent=b.dataset.years+(lang==='ja'?'年':' yr');});
   $('panelHint').textContent=lang==='ja'
@@ -1395,6 +1481,8 @@ function applyLang(){
   document.querySelector('#title .logoEn').style.display=lang==='ja'?'':'none';
   renderHUD();renderCards();showMsg();
   if(lastBanner)showBanner();
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';
+  $('soundBtn').setAttribute('aria-pressed',soundOn?'true':'false');
   $('soundBtn').setAttribute('aria-label',lang==='ja'?'音':'Sound');
   $('langBtn').setAttribute('aria-label',lang==='ja'?'Switch to English':'日本語に切り替える');
   canvas.setAttribute('aria-label',lang==='ja'?'日本地図':'Japan map');
