@@ -7352,8 +7352,8 @@ function drawTownHouseExtras(){
       var ivyShake=ivy2.mode==='rustle'?Math.sin(frame*1.6)*2.6:Math.sin(frame*0.05)*0.8;
       var ivyHandSx=ivy2.handX*TILE-cam.x, ivyHandSy=ivy2.handY*TILE-cam.y;
       /* thick stem from the body down to the ground; once a sliding
-         frozen enemy cuts it, only a short stub under the body and a
-         stump at the ground remain, and the body stays at its height */
+         frozen enemy cuts it, only a short stub under the body
+         remains, and the body stays at its height */
       if(ivy2.stemCut&&!ivyGone){
         ctx.strokeStyle='#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
         ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
@@ -7364,16 +7364,6 @@ function drawTownHouseExtras(){
         ctx.quadraticCurveTo(ivx+1,ivyTop+24,ivx-1,ivyTop+34);
         ctx.stroke();
         circle(ivx+1,ivyTop+35,4.8,'#c9d6a0');
-        ctx.strokeStyle='#2e4a26'; ctx.lineWidth=9;
-        ctx.beginPath(); ctx.moveTo(ivx,GROUND_Y*TILE-cam.y);
-        ctx.quadraticCurveTo(ivx+3,GROUND_Y*TILE-cam.y-10,ivx+1,GROUND_Y*TILE-cam.y-19);
-        ctx.stroke();
-        ctx.strokeStyle='#3d5c33'; ctx.lineWidth=4;
-        ctx.beginPath(); ctx.moveTo(ivx-2,GROUND_Y*TILE-cam.y);
-        ctx.quadraticCurveTo(ivx+1,GROUND_Y*TILE-cam.y-10,ivx-1,GROUND_Y*TILE-cam.y-19);
-        ctx.stroke();
-        circle(ivx+1,GROUND_Y*TILE-cam.y-20,4.8,'#c9d6a0');
-        circle(ivx+9,GROUND_Y*TILE-cam.y-12,4.6,'#4a6e3e');
       }else{
         ctx.strokeStyle=ivyGone?'#5c4e2c':'#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
         ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
