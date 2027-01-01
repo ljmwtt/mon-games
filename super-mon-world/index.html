@@ -3441,7 +3441,7 @@ function updatePlayer(dt){
       p.pitch=clamp(p.vy/240,-0.9,1.1)*p.face;
     }
     if(courseIdx===15){
-      if(p.y+p.h/2>townWaterY()+6) p.vy-=300*dt;
+      if(p.y+p.h/2>townWaterY()-28) p.vy-=300*dt;
       p.vx-=(waterwayGateOpen?460:380)*dt;
       p.vx=clamp(p.vx,-swimCap-(waterwayGateOpen?150:110),swimCap);
     }
@@ -3451,7 +3451,7 @@ function updatePlayer(dt){
     jumpPressed=false; spinPressed=false; runPressed=false;
     var swimHit=moveCollide(p,dt,true);
     if(courseIdx===11||courseIdx===15||alleyCourse()){
-      if(courseIdx===15&&p.y>ROWS*TILE-p.h-2){ p.y=ROWS*TILE-p.h-2; if(p.vy>0)p.vy=0; }
+      if(courseIdx===15&&p.y>ROWS*TILE-p.h-32){ p.y=ROWS*TILE-p.h-32; if(p.vy>0)p.vy=0; }
       if(p.y>ROWS*TILE+40){ p.dead=true; state='dead'; deadT=0.6; stopMusicNotes(); sfx('die'); return; }
       if(p.townZone){
         var zx0=p.townZone[0]*TILE, zx1=p.townZone[1]*TILE-p.w;
