@@ -944,7 +944,7 @@ var COURSES=[
   {id:'3-2',name:'ゴンドラのうんが',theme:'town',stage:3,w:228,check:118,checkY:11,checkSpawn:[118,11],goal:212,secret:99.8,secretY:11,secretBand:true,timer:300},
   {id:'3-3',name:'ぶきみなうらみち',theme:'town',stage:3,w:160,check:76,checkY:11,checkSpawn:[76,11],goal:150,spawnX:3,timer:300},
   {id:'3-4',name:'チクタクはぐるま',theme:'town',stage:3,w:204,rows:26,groundY:22,check:88,checkY:16,checkSpawn:[88,16],goal:192,goalY:9,spawnX:7,timer:300},
-  {id:'3-5',name:'ちかすいろ',theme:'town',stage:3,w:180,check:90,checkY:11,checkSpawn:[90,11],goal:164,spawnX:3,timer:300}
+  {id:'3-5',name:'ちかすいろ',theme:'town',stage:3,w:320,check:144,checkY:11,checkSpawn:[144,11],goal:304,spawnX:3,timer:420}
 ];
 var STAGES=[
   {n:1,name:'おか',open:true,star:'#43c465'},
@@ -1593,6 +1593,12 @@ function fish(tx,ty){
   e.y=ty*TILE+3; e.baseX=e.x; e.baseY=e.y; e.t=(tx%7)*0.9;
   enemies.push(e);
 }
+function leapFish(tx,phase){
+  var e=mkEnemy('fish',tx);
+  e.leap=true; e.baseX=e.x; e.baseY=12.55*TILE; e.y=e.baseY;
+  e.t=phase||0; e.period=5.2; e.warn=false; e.leaping=false;
+  enemies.push(e);
+}
 function diver(tx,ty){
   var e=mkEnemy('diver',tx);
   e.y=surfaceYAt(e.x+12)-6*TILE+3; e.homeX=e.x; e.homeY=e.y; e.mode='perch'; e.t=0; e.cool=0.6; e.shadowX=e.x+12;
@@ -1647,7 +1653,7 @@ function alleyCourse(){ return courseIdx===12; }
 function townWaterY(){ return GROUND_Y*TILE+66; }
 var waterwayGateOpen=false, waterwayGateT=0;
 function townWaterZones(){
-  if(courseIdx===15) return [[31,38],[71,78],[111,118],[151,158]];
+  if(courseIdx===15) return [[31,65],[98,132],[165,231],[264,298]];
   if(courseIdx===11) return [[0,19],[55,59],[77,95],[112,117],[153,196]];
   if(alleyCourse()) return [[0,65],[69,79],[83,228]];
   if(courseIdx===13) return [[27,34],[91,105],[133,141]];
@@ -2685,33 +2691,33 @@ function switchGearScene(toInside){
 }
 var SIGNS_15=[
   {tx:5,lines:['ちかすいろだよ。','いかだに乗って流れを渡ろう！','落ちても流れに乗って泳げるよ。']},
-  {tx:143,lines:['水門のレバーだよ。','レバーの前で下を押そう！']}
+  {tx:256,lines:['水門のレバーだよ。','レバーの前で下を押そう！']}
 ];
 function buildCourse15(){
   SIGNS=SIGNS_15;
-  ground(0,30); ground(38,70); ground(78,110); ground(118,150); ground(158,179);
-  [31,37,71,77,111,117,151,157].forEach(function(x){ set(x,12,'plat'); });
-  raftPlat(33,11.35,1.6,5.4,-1.2,3.6,false);
-  raftPlat(73,11.35,1.6,5.0,0.8,3.6,false);
-  raftPlat(112.2,11.35,1.0,4.6,-1.4,2.8,false);
-  raftPlat(115.2,11.35,1.0,4.6,1.7,2.8,false);
-  raftPlat(153,11.35,1.6,5.2,0,3.6,true);
-  for(var gy=8;gy<=11;gy++) set(151,gy,'hard'); set(151,13,'hard');
+  ground(0,30); ground(65,97); ground(132,164); ground(231,263); ground(298,319);
+  [31,64,98,131,165,230,264,297].forEach(function(x){ set(x,12,'plat'); });
+  raftPlat(46.4,11.35,15,18,-1.2,3.6,false);
+  raftPlat(113.4,11.35,15,17,0.8,3.6,false);
+  raftPlat(180.4,11.35,15,18,0,2.8,false);
+  raftPlat(213.5,11.35,15,18,Math.PI,2.8,false);
+  raftPlat(279.4,11.35,15,18,0,3.6,true);
+  for(var gy=8;gy<=11;gy++) set(264,gy,'hard'); set(264,13,'hard');
   blocks(10,8,'?'); blocks(16,8,'I'); walker(22); coinRow(12,7,4); turtle(27);
-  coinRow(32,9,5); fish(34,12.4);
-  blocks(44,8,'B?B'); spike(52); coinRow(46,7,3); walker(60); blocks(66,8,'P'); flyer(64,5);
-  coinRow(72,9,5); fish(75,12.4);
-  blocks(84,8,'?'); coinRow(86,7,3); turtle(96); spike(102); blocks(106,8,'F');
-  coinRow(112,9,5); fish(114,12.4);
-  blocks(124,8,'I'); coinRow(126,7,3); walker(134); spike(139);
-  coinRow(152,9,5); fish(155,12.4);
-  blocks(162,8,'P'); turtle(170);
+  coinRow(46,9,5); leapFish(38,0.6); leapFish(49,2.3); leapFish(58,4.0);
+  blocks(71,8,'B?B'); spike(79); coinRow(73,7,3); walker(87); blocks(93,8,'P'); flyer(91,5);
+  coinRow(113,9,5); leapFish(105,1.4); leapFish(116,3.1); leapFish(125,4.8);
+  blocks(138,8,'?'); coinRow(140,7,3); turtle(150); spike(156); blocks(160,8,'F');
+  coinRow(196,9,5); leapFish(174,0.9); leapFish(185,2.6); leapFish(207,4.3); leapFish(218,1.8);
+  blocks(237,8,'I'); coinRow(239,7,3); walker(247); spike(252);
+  coinRow(279,9,5); leapFish(272,2.0); leapFish(283,3.7); leapFish(292,0.4);
+  blocks(302,8,'P'); turtle(310);
   bigCoins=[
-    {x:34*TILE+16,y:7*TILE+16,taken:false},
-    {x:58*TILE+16,y:6*TILE+16,taken:false},
-    {x:92*TILE+16,y:6*TILE+16,taken:false},
-    {x:114*TILE+16,y:7*TILE+16,taken:false},
-    {x:154*TILE+16,y:7*TILE+16,taken:false}
+    {x:48*TILE+16,y:7*TILE+16,taken:false},
+    {x:85*TILE+16,y:6*TILE+16,taken:false},
+    {x:146*TILE+16,y:6*TILE+16,taken:false},
+    {x:198*TILE+16,y:7*TILE+16,taken:false},
+    {x:280*TILE+16,y:7*TILE+16,taken:false}
   ];
 }
 function openingEn(){
@@ -3264,19 +3270,19 @@ function updatePlayer(dt){
     }
   }
   if(state==='play'&&courseIdx===15&&!waterwayGateOpen&&p.onGround&&keys.down&&
-     Math.abs(p.x+p.w/2-147.5*TILE)<42&&Math.abs(p.y+p.h-11*TILE)<7){
+     Math.abs(p.x+p.w/2-260.5*TILE)<42&&Math.abs(p.y+p.h-11*TILE)<7){
     waterwayGateOpen=true; waterwayGateT=0; sfx('lever'); sfx('rumble');
-    for(var wgy=8;wgy<=11;wgy++) delete tiles[key(151,wgy)]; delete tiles[key(151,13)];
+    for(var wgy=8;wgy<=11;wgy++) delete tiles[key(264,wgy)]; delete tiles[key(264,13)];
     platforms.forEach(function(pl){
       if(pl.kind==='raft'&&pl.sluice) pl.phase=-Math.PI/2-platT*Math.PI*2/pl.period;
     });
-    burst(151.5*TILE,10*TILE,'#9fd4e8',30,220);
-    floats.push({x:147.5*TILE,y:8.6*TILE,text:'水門が開いた！',t:0});
+    burst(264.5*TILE,10*TILE,'#9fd4e8',30,220);
+    floats.push({x:260.5*TILE,y:8.6*TILE,text:'水門が開いた！',t:0});
     addScore(500);
   }
   if(courseIdx===15&&waterwayGateOpen&&waterwayGateT<2){
     waterwayGateT+=dt;
-    if(frame%3===0) particles.push({x:151.5*TILE+(Math.random()*20-10),y:11.4*TILE,
+    if(frame%3===0) particles.push({x:264.5*TILE+(Math.random()*20-10),y:11.4*TILE,
       vx:120+Math.random()*120,vy:-30-Math.random()*50,t:0,life:0.7,
       color:'rgba(196,233,251,0.95)',size:2.6+Math.random()*2});
   }
@@ -3725,7 +3731,7 @@ function updatePlayer(dt){
     floats.push({x:GOAL_X,y:COURSES[7].leverY*TILE-150,text:'仕掛けが解除された！',t:0});
     clearCourse(false,true);
   }else if(courseIdx!==7&&!cDef.bossCourse&&!townSubMap&&!inTownWater(p)&&((courseIdx!==11&&!alleyCourse())||p.y+p.h<=(GROUND_Y+1)*TILE)&&p.x+p.w>GOAL_X&&state==='play'&&(!boss||boss.defeated)&&
-           (cDef.goalY===undefined?p.x<229*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
+           (cDef.goalY===undefined?p.x<GOAL_X+25*TILE:(p.x<GOAL_X+2.5*TILE&&p.y+p.h<=(cDef.goalY+2)*TILE))){
     clearCourse(false);
   }
 }
@@ -3862,7 +3868,7 @@ function shatterFrozen(e,chain){
 }
 function meltFrozen(e){
   e.state=e.prevState||'walk'; e.frozenT=0; e.vx=0; e.vy=0;
-  if(e.kind==='flyer'||e.kind==='fish'){ e.baseX=e.x; e.baseY=e.y; }
+  if(e.kind==='flyer'||(e.kind==='fish'&&!e.leap)){ e.baseX=e.x; e.baseY=e.y; }
   if(e.kind==='diver'){ e.mode='perch'; e.homeX=e.x; e.homeY=e.y; e.cool=1.0; e.t=0; }
   if(e.state==='shell') e.shellT=0;
   e.dir=(player&&player.x<e.x)?1:-1;
@@ -4085,6 +4091,23 @@ function updateEnemies(dt){
         e.dir=cx<0?-1:1;
         if(dist<14){ e.mode='perch'; e.t=0; e.cool=1.3; }
       }
+    }else if(e.kind==='fish'&&e.leap){
+      e.t+=dt;
+      var lcyc=e.t%e.period;
+      e.warn=lcyc>e.period-0.8;
+      var wasLeap=e.leaping;
+      e.leaping=lcyc<1.15;
+      if(e.leaping){
+        var lu=lcyc/1.15;
+        e.y=e.baseY-Math.sin(lu*Math.PI)*3.0*TILE;
+        e.dir=lu<0.5?1:-1;
+      }else{
+        e.y=e.baseY+Math.sin(e.t*1.8)*6;
+      }
+      e.x=e.baseX;
+      if(e.leaping!==wasLeap) burst(e.x+12,12.3*TILE,'rgba(196,233,251,0.95)',10,110);
+      if(e.warn&&frame%6===0) particles.push({x:e.x+12+(Math.random()*24-12),y:12.25*TILE,
+        vx:0,vy:-36-Math.random()*30,t:0,life:0.45,color:'rgba(220,245,252,0.95)',size:2.4});
     }else if(e.kind==='fish'){
       e.t+=dt;
       var fnx=e.baseX+Math.sin(e.t*0.7)*(courseIdx===15?1.2:3)*TILE;
@@ -7923,6 +7946,12 @@ function drawEnemyBody(e){
     circle(x+12,y+8+sh,5,'#1e7a38'); circle(x+12,y+8+sh,2.4,'#a5d6a7');
     return;
   }
+  if(e.kind==='fish'&&e.leap&&e.warn){
+    var wr=10+((frame*0.9)%14);
+    ctx.strokeStyle='rgba(220,245,252,0.9)'; ctx.lineWidth=2.2; ctx.lineCap='round';
+    ctx.beginPath(); ctx.ellipse(x+12,12.3*TILE-cam.y,wr,wr*0.32,0,0,6.283); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(x+12,12.3*TILE-cam.y,wr*0.55,wr*0.18,0,0,6.283); ctx.stroke();
+  }
   if(e.kind==='fish'){
     var wag=Math.sin(frame*0.6+e.spin)*4;
     ctx.fillStyle='#e65100';
@@ -8652,7 +8681,7 @@ function drawWaterwayExtras(){
       ctx.lineTo(wx+19,wy+19); ctx.moveTo(wx+24,wy+24); ctx.lineTo(wx+19,wy+29); ctx.stroke();
     }
   });
-  var lx=147.5*TILE-cam.x, gy=11*TILE-cam.y;
+  var lx=260.5*TILE-cam.x, gy=11*TILE-cam.y;
   if(lx>-90&&lx<VW+90){
     R(lx-16,gy-8,32,8,'#3d5a80'); R(lx-16,gy-8,32,3,'#c4e9fb');
     circle(lx,gy-12,9,'#2a4a73'); circle(lx,gy-12,5,'#7fd4f7');
@@ -8664,7 +8693,7 @@ function drawWaterwayExtras(){
     circle(tipX-2,tipY-2,2.4,'rgba(255,255,255,0.85)');
   }
   if(!waterwayGateOpen){
-    var gx=151*TILE-cam.x, gy2=8*TILE-cam.y;
+    var gx=264*TILE-cam.x, gy2=8*TILE-cam.y;
     if(gx>-80&&gx<VW+80){
       R(gx-5,gy2-14,42,14,'#2c4a55'); R(gx-5,gy2-14,42,4,'#3d6472');
       for(var bi=0;bi<4;bi++){
