@@ -2651,6 +2651,7 @@ window.addEventListener("deviceorientation",function(e){
   gyroHasDev=true;
   if(phonePadStickOnly()) return;                                              
   if(gyroRecalibrate&&gyroOn&&state==="playing"&&!document.hidden&&
+     !window.__monPaused&&
      !(document.getElementById("superOverlay")&&
        !document.getElementById("superOverlay").hidden)){
                                                                                 
@@ -2678,7 +2679,9 @@ function superOverlayOpen(){
 }
 function applyGyro(dt){
   if(phonePadStickOnly()) return;
-  if(document.hidden||superOverlayOpen()){ requestGyroRecalibrate(); return; }
+  if(document.hidden||superOverlayOpen()||window.__monPaused){
+    requestGyroRecalibrate(); return;
+  }
   if(!gyroOn||!gyroCalibrated||state!=="playing") return;
   if(!isFinite(gyroTargetYaw)||!isFinite(gyroTargetPitch)){
     requestGyroRecalibrate(); return;
@@ -2913,7 +2916,8 @@ function feedPadGyro(yawDps,pitchDps,dt){
     padGyroBias.yaw=clamp(padGyroBias.yaw+(yawDps-padGyroBias.yaw)*0.02,-6,6);
     padGyroBias.pitch=clamp(padGyroBias.pitch+(pitchDps-padGyroBias.pitch)*0.02,-6,6);
   }
-  if(!(dt>0)||state!=="playing"||!gyroOn||document.hidden||superOverlayOpen()) return;
+  if(!(dt>0)||state!=="playing"||!gyroOn||document.hidden||
+     superOverlayOpen()||window.__monPaused) return;
   var yaw=yawDps-padGyroBias.yaw, pitch=pitchDps-padGyroBias.pitch;
                                                                      
                                                          
@@ -3144,7 +3148,7 @@ window.addEventListener("keydown",function(e){
       if(sb2) sb2.focus();
       requestGyroRecalibrate();
     }
-    else if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+    else if(e.key==="Tab"||e.key==="ArrowDown"||e.key==="ArrowUp"){
       e.preventDefault();
       var items=Array.prototype.slice.call(
         sup.querySelectorAll("#superList button:not([disabled])"));
@@ -3152,7 +3156,8 @@ window.addEventListener("keydown",function(e){
       if(cancel) items.push(cancel);
       if(items.length){
         var idx=items.indexOf(document.activeElement);
-        idx=(idx+(e.key==="ArrowDown"?1:-1)+items.length)%items.length;
+        var dirn=(e.key==="ArrowDown"||(e.key==="Tab"&&!e.shiftKey))?1:-1;
+        idx=(idx+dirn+items.length)%items.length;
         items[idx].focus();
       }
     }
@@ -3248,6 +3253,13 @@ canvas.addEventListener("pointermove",function(e){
   if(p.kind==="stick"){
     var rect=stageEl.getBoundingClientRect();
     p.x=e.clientX-rect.left; p.y=e.clientY-rect.top;
+    if(p.rebase){
+      p.rebase=false; p.ox=p.x; p.oy=p.y;
+      stickVec={x:0,y:0,mag:0};
+      stickBase.style.left=p.x+"px"; stickBase.style.top=p.y+"px";
+      stickKnob.style.transform="translate(-50%,-50%)";
+      return;
+    }
     var dx=p.x-p.ox, dy=p.y-p.oy, len=Math.hypot(dx,dy), max=54;
     var cl=Math.min(len,max);
     var nx=len>0?dx/len:0, ny=len>0?dy/len:0;
@@ -3468,6 +3480,8 @@ function updateFighterCommon(f,dt){
         f.vis.group.position.set(f.x,f.y,f.z);
         f.vis.group.rotation.y=f.heading;
         if(f.vis.body){ f.vis.body.position.y=0; f.vis.body.rotation.x=0; }
+        if(f.vis.gun) f.vis.gun.rotation.x=0;
+        if(f.vis.head) f.vis.head.rotation.x=0;
       }
       if(f.isPlayer){ camYaw=Math.PI/2; camPitch=-0.14; requestGyroRecalibrate();
         el.bigMsg.textContent=""; el.bigMsg.style.fontSize=""; }
@@ -4392,7 +4406,7 @@ function syncStage(){
   if((w!==stageW||h!==stageH)&&typeof pointers!=="undefined"&&pointers.stick){
     var sp=pointers[pointers.stick];
     if(sp&&sp.kind==="stick"){
-      sp.ox=sp.x; sp.oy=sp.y;
+      sp.ox=sp.x; sp.oy=sp.y; sp.rebase=true;
       stickVec={x:0,y:0,mag:0};
       stickBase.style.left=sp.x+"px"; stickBase.style.top=sp.y+"px";
       stickKnob.style.transform="translate(-50%,-50%)";
