@@ -882,16 +882,24 @@ function applyLang(){
 var AC=null, masterGain=null, musicGain=null, sfxGain=null, soundOn=true;
 try{ if(localStorage.getItem("mon-muted")==="1") soundOn=false; }catch(e){}
 function initAudio(){
-  if (AC){ if (AC.state==="suspended") AC.resume(); return; }
+  if (AC){
+    if (AC.state==="suspended"||AC.state==="interrupted"){
+      try{ var pr=AC.resume(); if(pr&&pr.catch) pr.catch(function(){}); }catch(e){}
+    }
+    return;
+  }
   try{
     AC = new (window.AudioContext||window.webkitAudioContext)();
     masterGain = AC.createGain(); masterGain.gain.value = soundOn?0.9:0; masterGain.connect(AC.destination);
     musicGain = AC.createGain(); musicGain.gain.value = 0.40; musicGain.connect(masterGain);
     sfxGain = AC.createGain(); sfxGain.gain.value = 0.9; sfxGain.connect(masterGain);
+    if (AC.state==="suspended"||AC.state==="interrupted"){
+      try{ var pr2=AC.resume(); if(pr2&&pr2.catch) pr2.catch(function(){}); }catch(e){}
+    }
   }catch(e){ AC=null; }
 }
 function tone(freq,dur,type,vol,slideTo,dest,when){
-  if(!AC) return;
+  if(!AC||AC.state!=="running") return;
   var t=AC.currentTime+(when||0), o=AC.createOscillator(), g=AC.createGain();
   o.type=type||"sine"; o.frequency.setValueAtTime(freq,t);
   if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(20,slideTo),t+dur);
@@ -900,7 +908,7 @@ function tone(freq,dur,type,vol,slideTo,dest,when){
 }
 var noiseBuf=null;
 function noiseS(dur,vol,filterFreq,type,when,dest){
-  if(!AC) return;
+  if(!AC||AC.state!=="running") return;
   if(!noiseBuf){
     noiseBuf=AC.createBuffer(1,AC.sampleRate*0.5,AC.sampleRate);
     var d=noiseBuf.getChannelData(0);
@@ -3238,6 +3246,7 @@ canvas.addEventListener("pointerdown",function(e){
   if(e.pointerType!=="mouse"&&px<stageW*0.45&&py>stageH*0.32&&!pointers.stick){
     pointers[e.pointerId]={kind:"stick",ox:px,oy:py,x:px,y:py};
     pointers.stick=e.pointerId;
+    stickVec={x:0,y:0,mag:0};
     stickBase.style.display="block";
     stickBase.style.left=px+"px"; stickBase.style.top=py+"px";
     stickKnob.style.transform="translate(-50%,-50%)";
@@ -4694,6 +4703,11 @@ function poll(t){
   var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
   padIndex=gp?gp.index:-1;
   if(!gp){ releaseButtons(); clearPadStick(); sensPrev={}; superPrev={}; sensOpenPrev=false; return; }
+  if(window.__monPaused){
+    releaseButtons(); clearPadStick(); suppressHeld(gp);
+    sensPrev={}; superPrev={}; sensOpenPrev=false;
+    return;
+  }
   if(superNav(gp)) return;
   if(sensNav(gp,t)){ sensOpenPrev=!!(gp.buttons[3]&&gp.buttons[3].pressed); return; }
   var yBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
@@ -4757,9 +4771,13 @@ window.addEventListener('gamepaddisconnected',function(e){
                                                                       
                                                                   
                                      
-window.addEventListener('blur',function(){
-  releaseButtons(); clearPadStick(); sensPrev={}; superPrev={};
-});
+function resetPadState(){
+  releaseButtons(); clearPadStick();
+  sensPrev={}; superPrev={}; sensOpenPrev=false; suppressed={};
+  sensWasHidden=true; superWasHidden=true;
+}
+window.addEventListener('blur',resetPadState);
+document.addEventListener('visibilitychange',resetPadState);
 if(navigator.getGamepads)start();
 })();
 </script>
