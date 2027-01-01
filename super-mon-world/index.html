@@ -3917,7 +3917,7 @@ function spawnIceBall(dir,underwater){
   var p=player;
   iceBalls.push({x:p.x+p.w/2+dir*16-8,y:p.y+(underwater?2:4),w:16,h:16,
     vx:dir*(underwater?260:340),vy:underwater?0:-160,
-    t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false});
+    t:0,life:underwater?1.6:3,underwater:!!underwater,rot:0,onGround:false,leftPlayer:false});
   burst(p.x+p.w/2+dir*18,p.y+18,'#bde8ff',6,80);
 }
 function holdIceBall(){
@@ -3995,6 +3995,9 @@ function updateIceBalls(dt){
     if(hit.down&&!b.underwater) b.vy=-270;
     if(frame%3===0) particles.push({x:b.x+8,y:b.y+8,vx:-b.vx*0.08,vy:-24,
       t:0,life:0.4,color:'rgba(196,233,251,0.9)',size:2.6});
+    if(player&&!player.dead&&overlap(b,player)){
+      if(b.leftPlayer){ burst(b.x+8,b.y+8,'#bde8ff',12,140); sfx('break'); return false; }
+    }else b.leftPlayer=true;
     var hitSnow=false;
     snowballs.forEach(function(sb){ if(!sb.dead&&!sb.forming&&overlap(b,sb)) hitSnow=true; });
     bossSnowballs.forEach(function(sb){ if(overlap(b,sb)) hitSnow=true; });
