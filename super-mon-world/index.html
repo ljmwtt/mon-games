@@ -7346,6 +7346,9 @@ function drawTownHouseExtras(){
   var ivyDrawList=(townMapKind==='alley'&&alleyIvy)?[alleyIvy]:(courseIdx===15?waterwayIvys:[]);
   for(var ivydi=0;ivydi<ivyDrawList.length;ivydi++){
     var ivy2=ivyDrawList[ivydi];
+    /* a defeated ivy enemy leaves nothing behind: no withered body,
+       no stem and no stump */
+    if(ivy2.mode==='gone') continue;
     var ivx=ivy2.x*TILE-cam.x, ivyTop=ivy2.y*TILE-cam.y;
     if(ivx>-140&&ivx<VW+140){
       var ivyGone=ivy2.mode==='gone';
