@@ -4563,8 +4563,9 @@ function confirmReturnToLobby(action,fromRoom){
                          :'部屋を出てロビーへ戻るよ。')
                    :(isEn?'The current game will end and you will return to the lobby.'
                          :'対戦を終えてロビーへ戻るよ。'),
-      stay:isEn?'Cancel':'やめる',
-      go:isEn?'Return':'戻る'});
+      stay:fromRoom?(isEn?'Stay in room':'部屋に残る')
+                   :(isEn?'Keep playing':'対戦を続ける'),
+      go:isEn?'Return to lobby':'ロビーへ戻る'});
   }else action();
 }
 $('netLeaveBtn').onclick=()=>confirmReturnToLobby(()=>netLeaveRoom(),true);
