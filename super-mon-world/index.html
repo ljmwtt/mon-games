@@ -2925,6 +2925,7 @@ function moveCollide(e,dt,isPlayer){
   }
   var townSwim=isPlayer&&inTownWater(e);
   function townWaterTile(tx3,ty3){
+    if(alleyCourse()) return false;
     if(!townSwim||!e.townZone) return false;
     if(tx3<e.townZone[0]||tx3>=e.townZone[1]) return false;
     var tt=get(tx3,ty3); return tt==='ground'||tt==='dirt';
