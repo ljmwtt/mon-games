@@ -2699,8 +2699,8 @@ function buildCourse15(){
   [31,64,98,131,165,230,264,297].forEach(function(x){ set(x,12,'plat'); });
   raftPlat(46.4,11.35,15,18,-1.2,3.6,false);
   raftPlat(113.4,11.35,15,17,0.8,3.6,false);
-  raftPlat(180.4,11.35,15,18,0,2.8,false);
-  raftPlat(213.5,11.35,15,18,Math.PI,2.8,false);
+  raftPlat(180.25,11.35,15,18,0,2.8,false);
+  raftPlat(213.65,11.35,15,18,Math.PI,2.8,false);
   raftPlat(279.4,11.35,15,18,0,3.6,true);
   for(var gy=8;gy<=11;gy++) set(264,gy,'hard'); set(264,13,'hard');
   blocks(10,8,'?'); blocks(16,8,'I'); walker(22); coinRow(12,7,4); turtle(27);
@@ -8606,7 +8606,7 @@ function drawPlatforms(){
       var ry=y+bobR;
       ctx.strokeStyle='rgba(190,240,250,0.75)'; ctx.lineWidth=2.4; ctx.lineCap='round';
       for(var wi=0;wi<3;wi++){
-        var wxr=x-16-wi*14+((frame*2.2)%14);
+        var wxr=x+4+wi*((pl.w-24)/2)+((frame*2.2)%10);
         ctx.beginPath(); ctx.moveTo(wxr,ry+20+wi*3); ctx.lineTo(wxr+10,ry+20+wi*3); ctx.stroke();
       }
       for(var li=0;li<4;li++){
