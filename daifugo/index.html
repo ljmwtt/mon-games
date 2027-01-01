@@ -4550,10 +4550,28 @@ $('netCopyBtn').onclick=async()=>{
   setTimeout(()=>{if(netStatusKey===k&&(k==='netCopied'||k==='shareFail')){
     netStatusKey='';netDrawUI();}},4000);
 };
-$('netLeaveBtn').onclick=()=>netLeaveRoom();
-$('netLeaveGameBtn').onclick=()=>netLeaveRoom();
-$('netLeaveResultBtn').onclick=()=>{$('result').style.display='none';netLeaveRoom();};
-$('netLobbyResultBtn').onclick=()=>{
+// Returning to the lobby ends the current game, so a stray tap must
+// not do it at once: ask first (the shared leave overlay also freezes
+// the 30s turn timer while it is open, via uiDialogOpened/Closed).
+function confirmReturnToLobby(action,fromRoom){
+  if(window.__monConfirmReturn){
+    const isEn=lang==='en';
+    window.__monConfirmReturn(action,{
+      title:fromRoom?(isEn?'Leave the room?':'部屋を出る？')
+                     :(isEn?'Back to lobby?':'ロビーに戻る？'),
+      text:fromRoom?(isEn?'You will leave the room and return to the lobby.'
+                         :'部屋を出てロビーへ戻るよ。')
+                   :(isEn?'The current game will end and you will return to the lobby.'
+                         :'対戦を終えてロビーへ戻るよ。'),
+      stay:isEn?'Cancel':'やめる',
+      go:isEn?'Return':'戻る'});
+  }else action();
+}
+$('netLeaveBtn').onclick=()=>confirmReturnToLobby(()=>netLeaveRoom(),true);
+$('netLeaveGameBtn').onclick=()=>confirmReturnToLobby(()=>netLeaveRoom());
+$('netLeaveResultBtn').onclick=()=>confirmReturnToLobby(
+  ()=>{$('result').style.display='none';netLeaveRoom();});
+$('netLobbyResultBtn').onclick=()=>confirmReturnToLobby(()=>{
   if(NET.mode==='host'){netReturnToLobby();return;}
   if(NET.mode)return;
   // Solo result: back to the lobby to change rules/count/target,
@@ -4563,7 +4581,7 @@ $('netLobbyResultBtn').onclick=()=>{
   banner=null;setMsg(null);
   $('lobby').style.display='flex';netDrawUI();
   newGame();paused=true;turnDeadline=0;render();netDrawUI();
-};
+});
 $('netStartBtn').onclick=()=>{
   if(NET.mode!=='host')return;
   if(netStatusKey==='netReissued')netStatusKey='';
@@ -4598,8 +4616,10 @@ newGame();paused=true;$('lobby').style.display='flex';netDrawUI();
   document.body.appendChild(ov);
   var stay=ov.querySelector('#monLeaveStay'),go=ov.querySelector('#monLeaveGo');
   var prevFocus=null;
+  var pendingAction=null;
   function close(){
     if(ov.style.display!=='flex')return;
+    pendingAction=null;
     ov.style.display='none';
     if(typeof uiDialogClosed==='function')uiDialogClosed();
     if(prevFocus&&prevFocus.focus)prevFocus.focus();else link.focus();
@@ -4608,9 +4628,26 @@ newGame();paused=true;$('lobby').style.display='flex';netDrawUI();
   stay.addEventListener('click',close);
   ov.addEventListener('click',function(e){if(e.target===ov)close();});
   go.addEventListener('click',function(){
+    var act=pendingAction;
+    if(act){close();act();return;}
     try{if(typeof netExitBye==='function')netExitBye();}catch(e){}
     location.href=link.href;
   });
+  // Same overlay, reused for in-game returns to the lobby: only the
+  // "go" button runs the action; "stay", Escape and outside taps
+  // close it and leave the game untouched.
+  window.__monConfirmReturn=function(action,labels){
+    if(ov.style.display==='flex')return;
+    ov.querySelector('#monLeaveTitle').textContent=labels.title;
+    ov.querySelector('#monLeaveText').textContent=labels.text;
+    stay.textContent=labels.stay;
+    go.textContent=labels.go;
+    pendingAction=action;
+    prevFocus=document.activeElement;
+    ov.style.display='flex';
+    if(typeof uiDialogOpened==='function')uiDialogOpened();
+    stay.focus();
+  };
   document.addEventListener('keydown',function(e){
     if(e.isComposing||e.keyCode===229)return;
     if(ov.style.display!=='flex')return;
@@ -4622,6 +4659,7 @@ newGame();paused=true;$('lobby').style.display='flex';netDrawUI();
   },true);
   link.addEventListener('click',function(e){
     e.preventDefault();e.stopPropagation();
+    pendingAction=null;
     var isEn=en();
     var lobby=document.getElementById('lobby'),result=document.getElementById('result');
     var inLobby=lobby&&lobby.style.display==='flex';
