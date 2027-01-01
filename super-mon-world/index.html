@@ -6235,6 +6235,8 @@ function drawWaterwayBackground(){
       }
     }
   }
+  /* water surface stays tied to the waterway floor as the camera rises */
+  var wy=townWaterY()-cam.y-4;
   /* pipes with more dripping water */
   for(var pk=Math.floor(cam.x*0.7/128)-1;pk<Math.floor(cam.x*0.7/128)+6;pk++){
     var px=pk*128-cam.x*0.7;
@@ -6242,18 +6244,16 @@ function drawWaterwayBackground(){
     R(px+3,0,3,64,'rgba(140,190,205,0.25)');
     for(var dr=0;dr<2;dr++){
       var dPhase=((frame*1.7+pk*53+dr*97)%150)/150;
-      var dy=72+dPhase*168;
+      var dy=72+dPhase*Math.max(40,wy-64);
       ctx.fillStyle='rgba(170,220,235,'+(0.85-dPhase*0.35)+')';
       ctx.beginPath(); ctx.ellipse(px+8,dy,2.6,5.4,0,0,6.283); ctx.fill();
-      if(dPhase>0.93){
+      if(dPhase>0.93&&wy<VH){
         ctx.strokeStyle='rgba(190,240,250,'+(0.7*(1-dPhase)/0.07)+')'; ctx.lineWidth=1.6;
-        ctx.beginPath(); ctx.ellipse(px+8,VH-26,(dPhase-0.93)*260,2.4,0,0,6.283); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(px+8,wy+8,(dPhase-0.93)*260,2.4,0,0,6.283); ctx.stroke();
       }
     }
   }
-  /* water surface */
-  var wy=VH-34;
-  ctx.fillStyle='rgba(12,74,104,0.92)'; ctx.fillRect(0,wy,VW,VH-wy);
+  if(wy<VH){ ctx.fillStyle='rgba(12,74,104,0.92)'; ctx.fillRect(0,wy,VW,VH-wy); }
   ctx.strokeStyle='rgba(170,228,244,0.75)'; ctx.lineWidth=3; ctx.lineCap='round';
   for(var wx=-((cam.x+frame*1.5)%64);wx<VW;wx+=64){
     ctx.beginPath(); ctx.moveTo(wx,wy+8); ctx.quadraticCurveTo(wx+16,wy+2,wx+32,wy+8); ctx.stroke();
