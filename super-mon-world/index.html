@@ -4271,7 +4271,8 @@ function updateEnemies(dt){
       e.dead=true; e.squash=0.45; sfx('kick'); addScore(200,e.x+12,e.y-4);
       burst(e.x+12,e.y+12,'#ffe0b2',10,130); return;
     }
-    var stomping=p.vy>40&&(p.y+p.h-e.y)<20;
+    var stomping=(p.vy>40&&(p.y+p.h-e.y)<20)||
+      (e.kind==='fish'&&(p.y+p.h-e.y)<18&&p.y+p.h/2<e.y+e.h/2);
     if(e.state==='shellmove'&&keys.run&&!p.holding&&!stomping){ grabEnemy(e); return; }
     if(p.flying===1&&!stomping&&e.state!=='shell'){
       p.flying=0;p.phase=0;p.budget=0;p.spinTurnT=18;p.invuln=Math.max(p.invuln,1);
@@ -4286,7 +4287,7 @@ function updateEnemies(dt){
       return;
     }
     if(stomping){
-      if(e.kind==='spike'||e.kind==='fish'){
+      if(e.kind==='spike'){
         if(p.spinning){ sfx('kick'); p.vy=-660; p.sy=p.vy/7.5; p.onGround=false; }
         else hurtPlayer();
         return;
