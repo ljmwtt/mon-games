@@ -1648,12 +1648,12 @@ function mkIvyEnemy(x,y){
   return {x:x,y:y,mode:'idle',t:0,cool:0,handX:x,handY:y,tx:x,ty:y,handGone:false};
 }
 function resetAlleyIvy(){
-  alleyIvy=mkIvyEnemy(46.8,8.15);
+  alleyIvy=mkIvyEnemy(46.8,8.65);
 }
 resetAlleyIvy();
 var waterwayIvys=[];
 function resetWaterwayIvys(){
-  waterwayIvys=[84.8,151.8,243.8].map(function(x){ return mkIvyEnemy(x,8.15); });
+  waterwayIvys=[84.8,151.8,243.8].map(function(x){ return mkIvyEnemy(x,8.65); });
 }
 resetWaterwayIvys();
 function updateIvyEnemy(ivy,p,dt){
@@ -1711,7 +1711,8 @@ function ivyIceBallHit(b,ivy){
   var ivyCx=ivy.x*TILE, ivyCy=ivy.y*TILE;
   var ivyHx=ivy.handX*TILE, ivyHy=ivy.handY*TILE;
   var ivyEyeDx=(b.x+8)-ivyCx, ivyEyeDy=(b.y+8)-ivyCy;
-  if(ivyEyeDx*ivyEyeDx+ivyEyeDy*ivyEyeDy<=20*20){
+  /* tall body hitbox: a normal ground-level ice ball arcs below the eye */
+  if((ivyEyeDx*ivyEyeDx)/(38*38)+(ivyEyeDy*ivyEyeDy)/(52*52)<=1){
     ivy.mode='gone'; ivy.t=0;
     addScore(200,ivyCx,ivyCy-36); sfx('freeze'); sfx('break');
     burst(ivyCx,ivyCy,'#bde8ff',20,180);
@@ -1740,6 +1741,33 @@ function ivyIceBallHit(b,ivy){
       sfx('break');
       return true;
     }
+  }
+  return false;
+}
+function ivyFrozenHit(e,ivy){
+  if(!ivy||ivy.mode==='gone') return false;
+  var ivyCx=ivy.x*TILE, ivyCy=ivy.y*TILE;
+  var ivyHx=ivy.handX*TILE, ivyHy=ivy.handY*TILE;
+  if(!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
+     e.x<ivyHx+18&&e.x+e.w>ivyHx-18&&e.y<ivyHy+18&&e.y+e.h>ivyHy-18){
+    ivy.handGone=true;
+    ivy.tx=ivy.handX; ivy.ty=ivy.handY;
+    ivy.mode='retract'; ivy.t=0;
+    burst(ivyHx,ivyHy,'#bde8ff',16,160);
+    burst(ivyHx,ivyHy,'#7a9a4e',12,130);
+    sfx('freeze'); sfx('break');
+    shatterFrozen(e,(e.chain||0)+1);
+    return true;
+  }
+  /* the thick stem runs from the body down to the ground, so a sliding
+     frozen enemy hits it instead of passing underneath the body */
+  if(e.x<ivyCx+22&&e.x+e.w>ivyCx-22&&e.y<GROUND_Y*TILE&&e.y+e.h>ivyCy-34){
+    ivy.mode='gone'; ivy.t=0;
+    addScore(200,ivyCx,ivyCy-36); sfx('freeze'); sfx('break');
+    burst(ivyCx,ivyCy,'#bde8ff',20,180);
+    burst(ivyCx,ivyCy,'#7a9a4e',16,150);
+    shatterFrozen(e,(e.chain||0)+1);
+    return true;
   }
   return false;
 }
@@ -4055,6 +4083,8 @@ function updateEnemies(dt){
         var fh=moveCollide(e,dt,false);
         if(e.state==='frozenslide'){
           if(fh.left||fh.right){ shatterFrozen(e,(e.chain||0)+1); }
+          else if((alleyCourse()&&townMapKind==='alley'&&ivyFrozenHit(e,alleyIvy))||
+                  (courseIdx===15&&waterwayIvys.some(function(ivy){ return ivyFrozenHit(e,ivy); }))){}
           else{
             enemies.some(function(o){
               if(o!==e&&!o.dead&&o.state!=='frozenslide'&&overlap(e,o)){
@@ -7313,6 +7343,20 @@ function drawTownHouseExtras(){
       var ivyGone=ivy2.mode==='gone';
       var ivyShake=ivy2.mode==='rustle'?Math.sin(frame*1.6)*2.6:Math.sin(frame*0.05)*0.8;
       var ivyHandSx=ivy2.handX*TILE-cam.x, ivyHandSy=ivy2.handY*TILE-cam.y;
+      /* thick stem from the body down to the ground */
+      ctx.strokeStyle=ivyGone?'#5c4e2c':'#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(ivx,ivyTop+12);
+      ctx.quadraticCurveTo(ivx+7,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx,GROUND_Y*TILE-cam.y);
+      ctx.stroke();
+      ctx.strokeStyle=ivyGone?'#6e5a2e':'#3d5c33'; ctx.lineWidth=4;
+      ctx.beginPath(); ctx.moveTo(ivx-2,ivyTop+12);
+      ctx.quadraticCurveTo(ivx+5,(ivyTop+GROUND_Y*TILE-cam.y)/2,ivx-2,GROUND_Y*TILE-cam.y);
+      ctx.stroke();
+      for(var ivst2=0;ivst2<3;ivst2++){
+        var ivstemY=ivyTop+34+ivst2*22;
+        if(ivstemY<GROUND_Y*TILE-cam.y-6)
+          circle(ivx+((ivst2%2)?8:-8),ivstemY,4.6,ivyGone?'#6e5a2e':((ivst2%2)?'#4a6e3e':'#2e4a2a'));
+      }
       if(!ivyGone&&(ivy2.mode==='lunge'||ivy2.mode==='hold'||ivy2.mode==='retract')){
         var ivyMidX=(ivx+ivyHandSx)/2, ivyMidY=(ivyTop+ivyHandSy)/2-26;
         ctx.strokeStyle='#2e4a26'; ctx.lineWidth=9; ctx.lineCap='round';
