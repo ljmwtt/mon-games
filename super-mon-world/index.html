@@ -1710,37 +1710,31 @@ function ivyIceBallHit(b,ivy){
   if(!ivy||ivy.mode==='gone') return false;
   var ivyCx=ivy.x*TILE, ivyCy=ivy.y*TILE;
   var ivyHx=ivy.handX*TILE, ivyHy=ivy.handY*TILE;
-  var ivyEyeDx=(b.x+8)-ivyCx, ivyEyeDy=(b.y+8)-ivyCy;
-  /* tall body hitbox: a normal ground-level ice ball arcs below the eye */
-  if((ivyEyeDx*ivyEyeDx)/(38*38)+(ivyEyeDy*ivyEyeDy)/(52*52)<=1){
-    ivy.mode='gone'; ivy.t=0;
-    addScore(200,ivyCx,ivyCy-36); sfx('freeze'); sfx('break');
-    burst(ivyCx,ivyCy,'#bde8ff',20,180);
-    burst(ivyCx,ivyCy,'#7a9a4e',16,150);
-    return true;
+  var ivyBx=b.x+8, ivyBy=b.y+8;
+  var ivyEyeDx=ivyBx-ivyCx, ivyEyeDy=ivyBy-ivyCy;
+  /* Ice balls never defeat an ivy enemy: the ball breaks on the body,
+     hand, arm or stem and the ivy enemy is left unchanged. Only a
+     sliding frozen enemy (ivyFrozenHit) can defeat it. */
+  var ivyHitBody=(ivyEyeDx*ivyEyeDx)/(38*38)+(ivyEyeDy*ivyEyeDy)/(52*52)<=1;
+  var ivyHitStem=b.x<ivyCx+22&&b.x+b.w>ivyCx-22&&
+    b.y<GROUND_Y*TILE&&b.y+b.h>ivyCy-34;
+  var ivyHitHand=!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
+    b.x<ivyHx+18&&b.x+b.w>ivyHx-18&&b.y<ivyHy+18&&b.y+b.h>ivyHy-18;
+  var ivyHitArm=false;
+  if(!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold'||ivy.mode==='retract')){
+    var ivyArmDx=ivyHx-ivyCx, ivyArmDy=ivyHy-ivyCy;
+    var ivyArmLen2=ivyArmDx*ivyArmDx+ivyArmDy*ivyArmDy;
+    var ivyArmT=ivyArmLen2>0?((ivyBx-ivyCx)*ivyArmDx+(ivyBy-ivyCy)*ivyArmDy)/ivyArmLen2:0;
+    ivyArmT=Math.max(0,Math.min(1,ivyArmT));
+    var ivyArmPx=ivyCx+ivyArmDx*ivyArmT, ivyArmPy=ivyCy+ivyArmDy*ivyArmT;
+    var ivyArmDist2=(ivyBx-ivyArmPx)*(ivyBx-ivyArmPx)+(ivyBy-ivyArmPy)*(ivyBy-ivyArmPy);
+    ivyHitArm=ivyArmDist2<=18*18;
   }
-  if(!ivy.handGone&&(ivy.mode==='lunge'||ivy.mode==='hold')&&
-     b.x<ivyHx+18&&b.x+b.w>ivyHx-18&&b.y<ivyHy+18&&b.y+b.h>ivyHy-18){
-    ivy.handGone=true;
-    ivy.tx=ivy.handX; ivy.ty=ivy.handY;
-    ivy.mode='retract'; ivy.t=0;
-    burst(ivyHx,ivyHy,'#bde8ff',16,160);
-    burst(ivyHx,ivyHy,'#7a9a4e',12,130);
-    sfx('freeze'); sfx('break');
+  if(ivyHitBody||ivyHitStem||ivyHitHand||ivyHitArm){
+    burst(ivyBx,ivyBy,'#bde8ff',12,140);
+    burst(ivyBx,ivyBy,'#7a9a4e',8,110);
+    sfx('break');
     return true;
-  }
-  if(b.x<ivyCx+20&&b.x+b.w>ivyCx-20&&b.y<ivyCy+20&&b.y+b.h>ivyCy-20){
-    var ivyRelX=ivyCx-(b.x+8), ivyRelY=ivyCy-(b.y+8);
-    var ivySp2=b.vx*b.vx+b.vy*b.vy;
-    var ivyTca=ivySp2>0?(ivyRelX*b.vx+ivyRelY*b.vy)/ivySp2:0;
-    var ivyClosest2=ivyRelX*ivyRelX+ivyRelY*ivyRelY-
-      (ivyTca>0?ivyTca*ivyTca*ivySp2:0);
-    if(ivyClosest2>20*20){
-      burst(b.x+8,b.y+8,'#bde8ff',12,140);
-      burst(b.x+8,b.y+8,'#7a9a4e',8,110);
-      sfx('break');
-      return true;
-    }
   }
   return false;
 }
