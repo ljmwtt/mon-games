@@ -58,7 +58,6 @@
   #hand .card.rowStart{margin-left:0}
   #hand .card.leadCombo{outline:2px dashed rgba(255,215,94,.95);outline-offset:-2px}
   #hand .card.dim{filter:brightness(.78) saturate(.75)}
-  #hand .card.foulHint{transform:translateY(-6px);outline:3px solid #e5382b;box-shadow:0 0 0 2px #fff,0 0 10px rgba(229,56,43,.8)}
   #hand .card.sel{transform:translateY(-16px);outline:3px solid #ffd75e;filter:none;z-index:3}
   #hand .card.cursor{outline:3px solid #4fc3f7;z-index:2}
   #hand .card.sel.cursor{outline:3px solid #ffd75e;box-shadow:0 0 0 5px rgba(79,195,247,.7)}
@@ -68,7 +67,7 @@
   button.act:disabled{opacity:.55;cursor:default}
   button.act:active:not(:disabled){transform:translateY(3px);box-shadow:none}
   #stats{text-align:center;font-size:13px;opacity:.9;font-weight:700;padding-bottom:2px}
-  #rules{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:30;align-items:center;justify-content:center;padding:56px 16px 16px}
+  #rules{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;align-items:center;justify-content:center;padding:56px 16px 16px}
   #rules .box{background:#fff;color:#263238;border-radius:18px;padding:18px 20px;width:min(94vw,440px);max-height:calc(100dvh - 76px);overflow:auto;line-height:1.65;font-size:14.5px}
   #rules h2{margin:0 0 8px;font-size:19px}
   #rules ul{margin:0 0 12px;padding-left:20px}
@@ -87,10 +86,10 @@
   @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
   #field .fieldPlay.latest .card{animation:pop .28s ease}
   @keyframes pop{from{transform:translateY(26px) scale(.8);opacity:0}to{transform:none;opacity:1}}
-  #banner{position:fixed;left:50%;top:34%;transform:translate(-50%,-50%) scale(.7);background:#e5382b;color:#fff;font-weight:900;font-size:30px;padding:10px 34px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:25;opacity:0;pointer-events:none;max-width:94vw;text-align:center;line-height:1.3}
+  #banner{position:fixed;left:0;right:0;margin:0 auto;top:34%;width:max-content;transform:translateY(-50%) scale(.7);background:#e5382b;color:#fff;font-weight:900;font-size:30px;padding:10px 34px;border-radius:999px;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:25;opacity:0;pointer-events:none;max-width:94vw;text-align:center;line-height:1.3}
   #banner.multi{font-size:20px;padding:8px 22px;border-radius:24px;word-break:keep-all;overflow-wrap:break-word}
   #banner.show{animation:bannerIn 1.5s ease forwards}
-  @keyframes bannerIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}18%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}30%{transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-62%) scale(1)}}
+  @keyframes bannerIn{0%{opacity:0;transform:translateY(-50%) scale(.6)}18%{opacity:1;transform:translateY(-50%) scale(1.08)}30%{transform:translateY(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateY(-62%) scale(1)}}
   #timerWrap{display:none;align-items:center;gap:10px;width:min(520px,94vw);margin:6px auto 2px;padding:5px 14px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);border-radius:999px}
   #timerLabel{font-weight:900;font-size:16px;white-space:nowrap;min-width:76px;text-align:center}
   #timerTrack{flex:1;height:14px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden}
@@ -106,7 +105,7 @@
   @keyframes bub{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}82%{opacity:1}100%{opacity:0}}
   #myBubble{position:relative;height:0}
   #lobby{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:35;align-items:center;justify-content:center;padding:54px 12px 12px}
-  #lobbyHint{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:5px 16px;pointer-events:none;z-index:2;white-space:nowrap}
+  #lobbyHint,#resultHint{display:none;position:absolute;bottom:14px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-weight:900;font-size:13px;border-radius:999px;padding:5px 16px;pointer-events:none;z-index:2;white-space:nowrap}
   #lobby .box{background:#fff;color:#263238;border-radius:20px;padding:14px 16px;width:min(94vw,420px);max-height:calc(100dvh - 70px);overflow:auto;text-align:center;box-shadow:0 18px 44px rgba(0,0,0,.5)}
   #lobby h2{margin:0;font-size:21px}
   #lobby .sub{font-weight:700;opacity:.75;margin-bottom:8px;font-size:13.5px}
@@ -115,8 +114,10 @@
   #netCodeInput{font-family:inherit;font-size:20px;font-weight:900;letter-spacing:.25em;text-align:center;text-transform:uppercase;width:180px;padding:10px;border:2px solid #bbb;border-radius:12px}
   #netCodeBig{font-size:34px;font-weight:900;letter-spacing:.3em;color:#1d5c38}
   #netStatus{white-space:pre-line;font-weight:700;line-height:1.6;min-height:24px;font-size:14px}
-  #members{text-align:left;margin:10px auto;max-width:300px}
-  #members .m{display:flex;justify-content:space-between;font-weight:800;padding:6px 10px;border-bottom:1px solid #eee}
+  #members{text-align:left;margin:6px auto;max-width:300px}
+  #members .m{display:flex;justify-content:space-between;font-weight:800;padding:4px 10px;border-bottom:1px solid #eee}
+  /* Room actions stay reachable: sticky footer inside the scrolling lobby box. */
+  #netRoom .row:last-child{position:sticky;bottom:0;background:#fff;z-index:3;padding:8px 0 4px;margin:6px 0 0;box-shadow:0 -6px 12px rgba(0,0,0,.10)}
   #members .m .tag{color:#1d5c38}
   button.act.alt{background:#2e7d4f;color:#fff}
   #ruleBox{border:2px solid #d7e8dc;background:#f4faf5;border-radius:16px;padding:8px;margin:0 0 8px}
@@ -168,6 +169,10 @@
   }
   @media (orientation:portrait) and (max-height:660px){
     .opp{min-height:50px}.backs{display:none}
+    #badges{gap:4px}
+    #seriesBadge,#rev,#bind,#dirBadge,#jbackBadge{font-size:11.5px;padding:2px 8px}
+    #field{min-height:80px}
+    #msg{max-height:54px;overflow:auto}
     #hand{min-height:78px}#handWrap{padding-top:12px}
     #msg{font-size:14px;min-height:21px}
     #btns{padding:4px 0 0}button.act{padding:9px 12px}
@@ -286,10 +291,80 @@
   @media (prefers-reduced-motion:reduce){
     #hand .card{transition:none}
     #field .fieldPlay.latest .card{animation:none}
-    #banner.show{animation:none;opacity:1;transform:translate(-50%,-50%)}
+    #banner.show{animation:none;opacity:1;transform:translateY(-50%)}
     .bubble{animation:none}
     #timerBar{transition:none}
     button.act:active:not(:disabled){transform:none}
+  }
+
+  /* audit3: narrow/short portrait game fit (320x568 4-6p badges+msg) */
+  @media (orientation:portrait) and (max-width:340px) and (max-height:700px){
+    main{padding:48px 8px 6px}
+    #opps{grid-template-columns:repeat(3,minmax(92px,1fr));gap:6px}
+    .opp{min-height:44px;padding:3px 4px;border-radius:11px}
+    .opp .nm{font-size:12px;gap:3px}.opp .pts{font-size:11px}
+    .opp .ct{font-size:11px}.opp .rank{font-size:12px}
+    #timerWrap{margin:3px auto 0;padding:2px 10px}
+    #timerLabel{font-size:13px;min-width:62px}#timerTrack{height:11px}
+    #mid{gap:4px}
+    #badges{gap:4px}
+    #seriesBadge,#rev,#bind,#dirBadge,#jbackBadge{font-size:11px;padding:2px 7px}
+    #field{min-height:76px;padding:4px 10px}
+    #msg{font-size:13px;line-height:1.25;min-height:20px;padding:2px 10px;max-height:54px;overflow:auto}
+    #handWrap{padding-top:10px}
+    #hand{min-height:70px}
+    #btns{padding:4px 0 0;gap:6px}
+    button.act{font-size:14px;padding:8px 12px}
+    #stamps{gap:4px;padding-top:2px}
+    #stamps button{font-size:11px;padding:4px 7px}
+    #stats{font-size:11.5px;padding:0}
+  }
+  /* audit3: 320 lobby rule labels + result fit */
+  @media (max-width:340px){
+    .ruleBtn{font-size:11px;padding:5px 1px;white-space:normal;line-height:1.15;overflow:visible}
+    #result{padding:48px 10px 10px}
+    #result .box{padding:12px 12px;max-height:calc(100dvh - 60px)}
+    #result h2{font-size:20px;margin:0 0 4px}
+    #seriesWinner{font-size:15px;margin:0 0 4px;line-height:1.35}
+    #rematchInfo{min-height:0!important;font-size:12.5px}
+    #result .row{font-size:12.5px;padding:2px 6px;line-height:1.3}
+    #result .btns{margin-top:10px;gap:8px}
+    #result button.act{font-size:13.5px;padding:8px 14px}
+  }
+  /* audit3: short landscape msg cap + opp panel fit + compact room */
+  @media (orientation:landscape) and (max-height:520px){
+    #members{margin:4px auto}
+    #members .m{padding:2px 8px;font-size:13.5px}
+    #netCodeBig{font-size:27px}
+    #netRoom button.act{padding:7px 16px;font-size:14.5px}
+  }
+  @media (orientation:landscape) and (max-height:400px){
+    #msg{font-size:14px;line-height:1.25;min-height:23px;padding:2px 12px;max-height:54px;overflow:auto}
+    #mid{gap:4px}
+  }
+  @media (orientation:portrait){
+    #lobbyBox.inRoom #netRoom{display:contents}
+  }
+  /* audit3: 568x320 multi-effect msg over hand */
+  @media (orientation:landscape) and (max-height:340px){
+    #mid{gap:3px;padding-top:28px}
+    #badges{gap:4px}
+    #seriesBadge,#rev,#bind,#dirBadge,#jbackBadge{font-size:10.5px;padding:1px 6px}
+    #field{min-height:80px;padding:4px 10px}
+    #msg{font-size:13.5px;max-height:44px}
+    #handWrap{padding-top:8px}
+    #hand{min-height:72px}
+    main.bigHand #mid{padding-top:30px;gap:3px}
+    main.bigHand #field{min-height:72px}
+    main.bigHand #msg{font-size:13px;max-height:32px}
+    main.bigHand #seriesBadge,main.bigHand #rev,main.bigHand #bind,main.bigHand #dirBadge,main.bigHand #jbackBadge{font-size:10px;padding:1px 5px}
+  }
+  @media (orientation:landscape) and (max-height:520px) and (max-width:700px){
+    .opp{padding:2px 6px;row-gap:1px}
+    .opp .nm{font-size:12.5px;line-height:1.1}
+    .opp .ct{font-size:11.5px;line-height:1.1}
+    .opp .rank{font-size:13px}
+    .backs{height:14px}.back{width:10px;height:14px;margin-left:-5px}
   }
 </style>
 </head>
@@ -354,7 +429,7 @@
   <ul id="rulesList"></ul>
   <div style="text-align:center"><button class="act main" id="rulesClose" type="button"></button></div>
 </div></div>
-<div id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="box">
+<div id="result" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="box" id="resultBox">
   <h2 id="resultTitle"></h2>
   <div id="seriesWinner"></div>
   <div id="rematchInfo" style="font-weight:800;color:#1d5c38;min-height:20px"></div>
@@ -365,7 +440,7 @@
     <button class="act" id="netLobbyResultBtn" type="button" style="display:none"></button>
     <button class="act" id="netLeaveResultBtn" type="button" style="display:none"></button>
   </div>
-</div></div>
+</div><div id="resultHint"></div></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
@@ -374,7 +449,7 @@ function safeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 let lang=new URLSearchParams(location.search).get('lang')||safeGet('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',copied:'コピーした！',shared:'シェアした！',shareFail:'コピーできなかった',foulWarn:'反則上がりになる',leadCombo:'組・階段で出せる',turnNow:'いまの番',handLbl:n=>'あなたの手札 '+n+' 枚',fieldLbl:'場',jbackBanner:'Jバック！',scrollHint:'↓ スクロールできるよ',suitNames:['スペード','ハート','ダイヤ','クラブ'],jokerName:'ジョーカー',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',copied:'コピーした！',shared:'シェアした！',shareFail:'コピーできなかった',leadCombo:'組・階段で出せる',turnNow:'いまの番',soundLbl:'音',handLbl:n=>'あなたの手札 '+n+' 枚',fieldLbl:'場',jbackBanner:'Jバック！',scrollHint:'↓ スクロールできるよ',suitNames:['スペード','ハート','ダイヤ','クラブ'],jokerName:'ジョーカー',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',revBadge:'革命中',jbackBadge:'Jバック中',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
@@ -407,7 +482,7 @@ const T={
    '8を出すと場が流れて、もう一度出せる（8切り）。',
    '4枚以上を一度に出すと革命。強さが逆転する（もう一度で戻る）。',
    'ジョーカー1枚には、スペードの3で勝てる（スペ3返し）。',
-   '8・2・ジョーカー・革命になる出し方で上がると反則上がりで大貧民。革命中は3で上がるのも反則。',
+   '8・ジョーカー・革命になる出し方で上がると反則上がりで大貧民。強さが逆転していないときは2、逆転しているとき（革命中・Jバック中）は3で上がるのも反則。',
    '7を出すと、出した7の枚数だけ次の人に手札を渡す（7渡し）。10を出すと、出した10の枚数だけ手札を捨てる（10捨て）。',
    'Jを出すとその場が流れるまで強さが逆転する（Jバック）。',
    '同じマークが続くと、そのマークしか出せなくなる（縛り）。',
@@ -418,7 +493,7 @@ const T={
    '最初はダイヤの3を持っている人から。',
    'キーボード：←→でカーソル、スペースで選択、Enterで出す、Pでパス、Cで選択解除、Escでダイアログを閉じる。ロビー・結果でも矢印キーで移動できる。',
    '場が空きのとき、組・階段で出せるカードは黄色い破線で示す。手札が多いときは2列になる。コントローラ：十字キー／スティックで移動、A選択、X出す、Bパス、Y選択解除。ロビー・結果・ルールでも十字キーとAで操作できる。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',copied:'Copied!',shared:'Shared!',shareFail:'Copy failed',foulWarn:'foul finish',leadCombo:'can lead as a set or stairs',turnNow:'taking a turn',handLbl:n=>'Your hand, '+n+(n===1?' card':' cards'),fieldLbl:'Field',jbackBanner:'J-back!',scrollHint:'↓ Scroll for more',suitNames:['spades','hearts','diamonds','clubs'],jokerName:'Joker',
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',copied:'Copied!',shared:'Shared!',shareFail:'Copy failed',leadCombo:'can lead as a set or stairs',turnNow:'taking a turn',soundLbl:'Sound',handLbl:n=>'Your hand, '+n+(n===1?' card':' cards'),fieldLbl:'Field',jbackBanner:'J-back!',scrollHint:'↓ Scroll for more',suitNames:['spades','hearts','diamonds','clubs'],jokerName:'Joker',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+(n===1?' card left':' cards left'),fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',revBadge:'Revolution',jbackBadge:'J-back',
   fieldClear:n=>'Field cleared. '+n+' leads',finished:(n,r)=>n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
@@ -451,7 +526,7 @@ const T={
    'Playing an 8 clears the field and you lead again (8-cut).',
    'Playing 4+ cards at once is a revolution: strength flips (again to flip back).',
    'The 3 of spades beats a lone joker.',
-   'Finishing with an 8, a 2, the joker, or a revolution play is a foul: Daihinmin. During revolution, finishing with a 3 is also a foul.',
+   'Finishing with an 8, the joker, or a revolution play is a foul: Daihinmin. Finishing with a 2 is a foul while strength is normal; while strength is flipped (revolution or J-back), finishing with a 3 is a foul instead.',
    'Playing 7s: give that many cards to the next player. Playing 10s: discard that many cards.',
    'Playing a J flips strength until the field clears (J-back).',
    'The same suit(s) continuing for the chosen number of plays binds the field to that suit.',
@@ -563,8 +638,8 @@ function showResult(){
 function effRev(){return revolution!==jBack;}
 function cardStrength(c){return c.joker?100:rankVal(c.rank);}
 let mySeat=0,paused=true,roundId=0,countedRound=-1,bannerSeq=0,lastBannerSeq=0,banner=null,turnDeadline=0,rematchVotes={};
-let rematchCount=0,myRematchVote=false,lastStateSeq=-1,countedRoundKey=safeGet('daifugo-counted-round')||'',cpuScheduled=false,cpuTimer=null,netExitByeSent=false,netCodeReissued=false;
-const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},tokenOf:{},humans:{0:true},names:{},code:null,started:false,busy:false,diag:'',hostDiag:{},roomId:null,stateSeq:0,lastSeen:{},lastHostSeen:0,lastPingAt:0,leftNames:{},stampLast:{},helloBcAt:{},helloBcTimer:{}};
+let rematchCount=0,myRematchVote=false,lastStateSeq=-1,cpuScheduled=false,cpuTimer=null,netExitByeSent=false,netCodeReissued=false;
+const NET={mode:null,peer:null,peers:[],conns:{},connList:{},seatOf:{},tokenOf:{},humans:{0:true},names:{},code:null,started:false,busy:false,diag:'',hostDiag:{},roomId:null,stateSeq:0,lastSeen:{},lastHostSeen:0,lastPingAt:0,leftNames:{},stampLast:{},helloBcAt:{},helloBcTimer:{},resyncAt:{},awayAt:{}};
 function rnd(n){return Math.floor(Math.random()*n);}
 function isHuman(p){return !!NET.humans[p];}
 function monSanitizeName(n){if(typeof n!=='string')return '';return Array.from(n.replace(/[\u0000-\u001f\u007f]/g,'').trim()).slice(0,10).join('');}
@@ -650,7 +725,12 @@ function uiDialogOpened(){
 function uiDialogClosed(){
   if(dialogPause.count>0)dialogPause.count--;
   if(dialogPause.count===0&&dialogPause.at){
-    if(turnDeadline)turnDeadline+=Date.now()-dialogPause.at;
+    // Guests mirror the host deadline: extending it locally would drift
+    // from the host, so resync instead. Host/solo extend as before, and
+    // the host tells guests about the extension right away.
+    if(NET.mode==='guest'){if(typeof netGuestHello==='function')netGuestHello();}
+    else if(turnDeadline){turnDeadline+=Date.now()-dialogPause.at;
+      if(NET.mode==='host'&&typeof netBroadcastState==='function')netBroadcastState();}
     dialogPause.at=0;updateTimerUI();
   }
 }
@@ -1082,7 +1162,7 @@ function endGame(lastPi,foul,prefixMsg){
   render();
   showResult();$('againBtn').disabled=false;
   render();netBroadcastState();
-  setTimeout(()=>{if(over){$('result').style.display='flex';try{$('againBtn').focus({preventScroll:true});}catch(e){}}},700);
+  setTimeout(()=>{if(over){$('result').style.display='flex';updateLobbyHint();try{$('againBtn').focus({preventScroll:true});}catch(e){}}},700);
 }
 
 function cpuChoose(pi){
@@ -1174,6 +1254,8 @@ function leadComboIds(hand){
 }
 function render(){
   const t=T[lang];netUpdateLeaveBtns();
+  const aeBefore=document.activeElement;
+  const handHadFocus=!!(aeBefore&&aeBefore.classList&&aeBefore.classList.contains('card')&&$('hand').contains(aeBefore));
   $('opps').innerHTML='';
   for(let k=1;k<playerCount;k++){const i=(mySeat+k)%playerCount;
     const d=document.createElement('div');
@@ -1197,18 +1279,34 @@ function render(){
   }
   const f=$('field');
   const hist=field?(fieldHistory.length?fieldHistory:[field]):[];
-  const fieldSig=field?hist.map(pl=>pl.cards.map(c=>c.id).join('.')).join('|'):'empty:'+lang;
+  // Field geometry from the actual field box: the fan of up to 5 plays
+  // (oldest offset left/up) plus the latest play's card spread must fit
+  // inside the box at every size, so derive both steps from inner size.
+  const land0=(typeof innerHeight!=='undefined'&&typeof innerWidth!=='undefined'&&innerHeight<=520&&innerWidth>innerHeight);
+  const hn0=(players[mySeat]||[]).length;
+  const fcw=land0?(hn0>18?(innerWidth<=700?46:54):(innerWidth<=700?50:60)):(innerWidth<=480?46:58);
+  const fch=land0?(hn0>18?(innerWidth<=700?64:76):(innerWidth<=700?70:84)):(innerWidth<=480?66:82);
+  const shownN=field?Math.min(5,hist.length):0,maxDepth0=Math.max(0,shownN-1);
+  const fn0=field?field.cards.length:0;
+  const innerW=Math.max(fcw,(f.clientWidth||320)-(land0?28:36));
+  const innerH=Math.max(fch,(f.clientHeight||86)-12);
+  const minPlayW=fcw+Math.max(0,fn0-1)*14;
+  const fanStepX=maxDepth0?Math.max(0,Math.min(19,(innerW-minPlayW)/maxDepth0)):0;
+  const fanStepY=maxDepth0?Math.max(0,Math.min(4,(innerH-fch)/maxDepth0)):0;
+  const fanReserve=maxDepth0*fanStepX;
+  const fStepCalc=fn0>1?Math.max(12,Math.min(fcw-16,(innerW-fanReserve-fcw)/(fn0-1))):fcw;
+  const fieldSig=(field?hist.map(pl=>pl.cards.map(c=>c.id).join('.')).join('|'):'empty:'+lang)
+    +'@'+Math.round(innerW)+'x'+Math.round(innerH)+'x'+fcw;
   if(fieldSig!==renderedFieldSig){
     renderedFieldSig=fieldSig;f.innerHTML='';
     if(field){
       const shown=hist.slice(-5),maxDepth=shown.length-1;
-      const stepX=maxDepth?Math.min(20,76/maxDepth):0;
       shown.forEach((pl,i)=>{
         const depth=maxDepth-i;
         const g=document.createElement('div');
         g.className='fieldPlay'+(depth?' prev':' latest');
         g.style.zIndex=i+1;
-        g.style.transform='translate(calc(-50% - '+(depth*stepX)+'px),calc(-50% - '+(depth*4)+'px))';
+        g.style.transform='translate(calc(-50% + '+((maxDepth*fanStepX)/2-depth*fanStepX)+'px),calc(-50% + '+((maxDepth*fanStepY)/2-depth*fanStepY)+'px))';
         pl.cards.forEach(c=>g.appendChild(cardEl(c)));
         f.appendChild(g);
       });
@@ -1226,30 +1324,20 @@ function render(){
   $('bind').textContent=boundSuits?t.bound(boundSuits.map(x=>SUITS[x]).join('')):'';
   $('dirBadge').style.display=dir<0?'block':'none';
   $('dirBadge').textContent=t.dirRev;
-  let playableIds=null,foulIds=null;
+  let playableIds=null;
   if(field&&!over&&turn===mySeat&&!pendingChoice){
     const hand0=players[mySeat]||[];
     const key=hand0.map(c=>c.id).join(',')+'|'+field.cards.map(c=>c.id).join(',')+'|'+field.type+field.strength+'|'+effRev()+'|'+(boundSuits||[]).join('')+'|'+JSON.stringify(RULES)+'|'+shibariCount;
     if(hintCache.key!==key){
-      const ids=new Set(),foulOnly=new Map();
-      legalPlays(hand0).forEach(x=>{
-        const need=(RULES.pass7?countRank(x.cards,'7'):0)+(RULES.discard10?countRank(x.cards,'10'):0);
-        const foulFinish=isFoulFinish(x.cards,x.play)&&(hand0.length-x.cards.length<=need);
-        x.cards.forEach(c=>{ids.add(c.id);
-          foulOnly.set(c.id,foulOnly.has(c.id)?(foulOnly.get(c.id)&&foulFinish):foulFinish);});
-      });
-      const fids=new Set();foulOnly.forEach((v,id)=>{if(v)fids.add(id);});
-      hintCache={key,ids,foulIds:fids};
+      const ids=new Set();
+      legalPlays(hand0).forEach(x=>x.cards.forEach(c=>ids.add(c.id)));
+      hintCache={key,ids};
     }
-    playableIds=hintCache.ids;foulIds=hintCache.foulIds;
+    playableIds=hintCache.ids;
   }
   let leadIds=null;
   if(!field&&!over&&turn===mySeat&&!pendingChoice){
     leadIds=leadComboIds(players[mySeat]||[]);
-    if((players[mySeat]||[]).length===1){
-      const c0=players[mySeat][0];
-      if(isFoulFinish([c0],analyze([c0])))foulIds=new Set([c0.id]);
-    }
   }
   let msg=lastMsg;
   if(pendingChoice&&pendingChoice.pi===mySeat){
@@ -1275,18 +1363,13 @@ function render(){
   $('hand').style.setProperty('--hand-overlap',(-Math.max(0,cw-Math.max(9,hStep)))+'px');
   $('hand').classList.toggle('twoRow',twoRow);
   $('hand').style.minHeight=twoRow?(rowOffset+ch)+'px':'';
-  const fn=field?field.cards.length:0;
-  const histReserve=(field&&fieldHistory.length>1)?76:0;
-  const fStep=fn>1?Math.min(cw-16,(Math.max(cw+40,avail-histReserve)-cw)/(fn-1)):cw;
-  $('field').style.setProperty('--field-overlap',(-Math.max(0,cw-Math.max(14,fStep)))+'px');
+  $('field').style.setProperty('--field-overlap',(-Math.max(0,fcw-fStepCalc))+'px');
   if(cursor>=(players[mySeat]||[]).length)cursor=Math.max(0,(players[mySeat]||[]).length-1);
   const hand=$('hand');hand.innerHTML='';hand.setAttribute('aria-label',t.handLbl(hn));
   (players[mySeat]||[]).forEach((c,i)=>{
     const d=cardEl(c);
-    const isFoulHint=!!(foulIds&&foulIds.has(c.id));
     const isLeadCombo=!!(leadIds&&leadIds.has(c.id));
-    if(playableIds){if(isFoulHint)d.classList.add('foulHint');else if(playableIds.has(c.id))d.classList.add('playable');else if(!selected.has(i))d.classList.add('dim');}
-    else if(isFoulHint)d.classList.add('foulHint');
+    if(playableIds){if(playableIds.has(c.id))d.classList.add('playable');else if(!selected.has(i))d.classList.add('dim');}
     else if(isLeadCombo)d.classList.add('leadCombo');
     if(twoRow&&i>=handRowN)d.style.marginTop=(-(ch-rowOffset))+'px';
     if(i===0||(twoRow&&i===handRowN))d.classList.add('rowStart');
@@ -1294,7 +1377,7 @@ function render(){
     if(i===cursor&&turn===mySeat&&!over)d.classList.add('cursor');
     d.setAttribute('role','button');
     d.setAttribute('aria-pressed',selected.has(i)?'true':'false');
-    d.setAttribute('aria-label',cardName(c)+(isFoulHint?' ('+t.foulWarn+')':(isLeadCombo?' ('+t.leadCombo+')':'')));
+    d.setAttribute('aria-label',cardName(c)+(isLeadCombo?' ('+t.leadCombo+')':''));
     d.tabIndex=(!paused&&!over&&i===cursor)?0:-1; // roving tabindex: one Tab stop for the hand
     d.dataset.idx=i;
     d.onclick=()=>{
@@ -1325,6 +1408,8 @@ function render(){
   if(typeof refreshStampButtons==='function')refreshStampButtons();
   if(typeof positionBubbles==='function')positionBubbles();
   if(typeof updateLobbyHint==='function')updateLobbyHint();
+  if(handHadFocus){const nc=$('hand').children[cursor];
+    if(nc)try{nc.focus({preventScroll:true});}catch(e){nc.focus();}}
 }
 function tryPlay(){
   if(turn!==mySeat||over||busy||paused||dialogOpen())return;
@@ -1353,6 +1438,8 @@ function tryPass(){
 function canEditRules(){return NET.mode!=='guest'&&!NET.started;}
 function buildRuleUI(){
   const t=T[lang];if(!$('ruleGrid'))return;
+  const aeR=document.activeElement;
+  const focusKey=(aeR&&aeR.dataset&&aeR.dataset.focusKey&&$('lobby').contains(aeR))?aeR.dataset.focusKey:null;
   $('ruleBoxTitle').textContent=t.ruleBox;
   $('countLbl').textContent=t.playersLbl;
   $('ruleNote').textContent=t.ruleNote;
@@ -1362,7 +1449,7 @@ function buildRuleUI(){
   [2,3,4,5,6].forEach(n=>{
     const b=document.createElement('button');b.type='button';
     b.className='countBtn'+(playerCount===n?' on':'');
-    b.textContent=t.people(n);b.setAttribute('aria-pressed',playerCount===n?'true':'false');
+    b.textContent=t.people(n);b.dataset.focusKey='count:'+n;b.setAttribute('aria-pressed',playerCount===n?'true':'false');
     b.disabled=!canEditRules()||n<humans;
     b.onclick=()=>{if(!canEditRules()||n<Object.keys(NET.humans).length)return;
       playerCount=n;prevOrder=null;resetSeries();savePrefs();
@@ -1388,7 +1475,7 @@ function buildRuleUI(){
   [2,3].forEach(n=>{
     const b=document.createElement('button');b.type='button';
     b.className='countBtn'+(shibariCount===n?' on':'');
-    b.textContent=t.times(n);b.setAttribute('aria-pressed',shibariCount===n?'true':'false');
+    b.textContent=t.times(n);b.dataset.focusKey='shibari:'+n;b.setAttribute('aria-pressed',shibariCount===n?'true':'false');
     b.disabled=!canEditRules()||!RULES.shibari;
     b.onclick=()=>{if(!canEditRules())return;shibariCount=n;savePrefs();buildRuleUI();
       if(NET.mode==='host')netBroadcastLobby();};
@@ -1398,20 +1485,36 @@ function buildRuleUI(){
   RULE_KEYS.forEach(k=>{
     const b=document.createElement('button');b.type='button';
     b.className='ruleBtn'+(RULES[k]?' on':'');
-    b.textContent=t.ruleNames[k]+' '+(RULES[k]?t.on:t.off);
+    b.textContent=t.ruleNames[k]+' '+(RULES[k]?t.on:t.off);b.dataset.focusKey='rule:'+k;
     b.setAttribute('aria-pressed',RULES[k]?'true':'false');
     b.disabled=!canEditRules();
     b.onclick=()=>{if(!canEditRules())return;RULES[k]=!RULES[k];savePrefs();buildRuleUI();
       if(NET.mode==='host')netBroadcastLobby();};
     g.appendChild(b);
   });
+  if(focusKey){
+    const nb=$('lobby').querySelector('[data-focus-key="'+focusKey+'"]');
+    const fb=(nb&&!nb.disabled)?nb:$('lobby').querySelector('[data-focus-key="rule:shibari"]');
+    if(fb&&!fb.disabled)try{fb.focus({preventScroll:true});}catch(e){fb.focus();}
+  }
 }
 function updateLobbyHint(){
   const hint=$('lobbyHint'),box=$('lobbyBox');
-  if(!hint||!box)return;
-  hint.textContent=T[lang].scrollHint;
-  const show=$('lobby').style.display==='flex'&&box.scrollHeight>box.clientHeight+4&&box.scrollTop+box.clientHeight<box.scrollHeight-4;
-  hint.style.display=show?'block':'none';
+  if(hint&&box){
+    hint.textContent=T[lang].scrollHint;
+    const show=$('lobby').style.display==='flex'&&box.scrollHeight>box.clientHeight+4&&box.scrollTop+box.clientHeight<box.scrollHeight-4;
+    hint.style.display=show?'block':'none';
+    // Keep the hint clear of the sticky room actions.
+    const actRow=document.querySelector('#netRoom .row:last-child');
+    hint.style.bottom=($('netRoom')&&$('netRoom').style.display!=='none'&&actRow)
+      ?(Math.round(actRow.getBoundingClientRect().height)+20)+'px':'14px';
+  }
+  const rh=$('resultHint'),rb=$('resultBox');
+  if(rh&&rb){
+    rh.textContent=T[lang].scrollHint;
+    const showR=$('result').style.display==='flex'&&rb.scrollHeight>rb.clientHeight+4&&rb.scrollTop+rb.clientHeight<rb.scrollHeight-4;
+    rh.style.display=showR?'block':'none';
+  }
 }
 function clearSelection(){
   if(!selected.size||busy||over||paused||dialogOpen()||turn!==mySeat)return false;
@@ -1422,7 +1525,9 @@ function openRules(){
   if($('rules').style.display==='flex')return;
   rulesPrevFocus=document.activeElement;
   $('rules').style.display='flex';uiDialogOpened();
-  $('rulesClose').focus();
+  const rbox=$('rules').querySelector('.box');if(rbox)rbox.scrollTop=0;
+  try{$('rulesClose').focus({preventScroll:true});}catch(e){$('rulesClose').focus();}
+  if(rbox)rbox.scrollTop=0;
 }
 function closeRules(){
   if($('rules').style.display!=='flex')return;
@@ -1440,10 +1545,10 @@ function applyLang(){
   $('rulesTitle').textContent=t.rulesTitle;
   $('rulesList').innerHTML=t.rulesList.map(x=>'<li>'+x+'</li>').join('');
   $('rulesClose').textContent=t.close;
-  $('soundBtn').textContent=soundOn?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',soundOn?'true':'false');
+  $('soundBtn').textContent=soundOn?'🔊':'🔇';$('soundBtn').setAttribute('aria-pressed',soundOn?'true':'false');$('soundBtn').setAttribute('aria-label',t.soundLbl);
   $('lobbyTitle').textContent=t.gname;$('lobbySub').textContent=t.online;
   $('soloBtn').textContent=t.solo;$('netCreateBtn').textContent=t.netCreate;$('netJoinBtn').textContent=t.netJoin;
-  $('netCodeInput').placeholder=t.netCode;$('netCodeLbl').textContent=t.netCode;$('netCopyBtn').textContent=t.netCopy;
+  $('netCodeInput').placeholder=t.netCode;$('netCodeInput').setAttribute('aria-label',t.netCode);$('netCodeLbl').textContent=t.netCode;$('netCopyBtn').textContent=t.netCopy;
   $('netLeaveBtn').textContent=t.netLeave;
   buildStamps();buildRuleUI();netDrawUI();
   safeSet('mon-lang',lang);
@@ -1463,6 +1568,7 @@ window.addEventListener('resize',()=>{
 });
 $('rules').addEventListener('click',e=>{if(e.target===$('rules'))closeRules();});
 $('lobbyBox').addEventListener('scroll',updateLobbyHint);
+if($('resultBox'))$('resultBox').addEventListener('scroll',updateLobbyHint);
 $('playBtn').onclick=tryPlay;
 $('passBtn').onclick=tryPass;
 $('clearBtn').onclick=clearSelection;
@@ -1515,11 +1621,16 @@ function overlayRoot(){
   return null;
 }
 function overlayPreferred(root){
-  if(root.id==='rules')return $('rulesClose');
-  if(root.id==='result')return $('againBtn');
-  if(root.id==='lobby')return $('netRoom').style.display!=='none'?$('netStartBtn'):$('soloBtn');
-  if(root.id==='monLeaveOv')return document.getElementById('monLeaveStay');
-  return null;
+  let cand=null;
+  if(root.id==='rules')cand=$('rulesClose');
+  else if(root.id==='result')cand=$('againBtn');
+  else if(root.id==='lobby')cand=$('netRoom').style.display!=='none'?$('netStartBtn'):$('soloBtn');
+  else if(root.id==='monLeaveOv')cand=document.getElementById('monLeaveStay');
+  const els=navEls(root);
+  if(cand&&els.includes(cand))return cand;
+  // Preferred control hidden/disabled (guest room, rematch wait):
+  // fall back to the first visible, enabled control so Enter/A works.
+  return els[0]||cand;
 }
 function moveCursor(dirName){
   const n=(players[mySeat]||[]).length;
@@ -1528,7 +1639,7 @@ function moveCursor(dirName){
   if(dirName==='left')cursor=(cursor+n-1)%n;
   else if(dirName==='right')cursor=(cursor+1)%n;
   else if(!twoRow)cursor=(cursor+(dirName==='up'?n-1:1))%n;
-  else if(dirName==='down')cursor=cursor+handRowN<n?cursor+handRowN:cursor-handRowN;
+  else if(dirName==='down')cursor=cursor<handRowN?Math.min(n-1,cursor+handRowN):cursor-handRowN;
   else cursor=cursor-handRowN>=0?cursor-handRowN:Math.min(n-1,cursor+handRowN);
   if(cursor<0)cursor=0;
   render();
@@ -1564,10 +1675,13 @@ document.addEventListener('keydown',e=>{
   if(tag==='INPUT'||tag==='TEXTAREA'||tag==='SELECT'||(ae&&ae.isContentEditable))return;
   const root=overlayRoot();
   if(root){
+    // Focused slider keeps Left/Right (native adjust); Up/Down navigate.
+    if(ae&&ae.id==='targetRange'&&(e.key==='ArrowLeft'||e.key==='ArrowRight'))return;
     if(e.key.startsWith('Arrow')){
       moveNavFocus(root,(e.key==='ArrowRight'||e.key==='ArrowDown')?1:-1,overlayPreferred(root));
       e.preventDefault();
-    }else if((e.key==='Enter'||e.key===' ')&&!navEls(root).includes(ae)){
+    }else if((e.key==='Enter'||e.key===' ')&&tag!=='BUTTON'&&tag!=='A'&&!navEls(root).includes(ae)){
+      // A focused button/link (e.g. top band) activates natively.
       focusEl(overlayPreferred(root));e.preventDefault();
     }
     return;
@@ -1621,6 +1735,13 @@ function padStep(gp,now){
   const pressed=i=>b[i]&&!padPrev[i];
   const root=overlayRoot();
   if(root){
+    // Controller adjusts the target slider when it is focused.
+    const tr=document.activeElement;
+    if(tr&&tr.id==='targetRange'&&(fire.left||fire.right)&&!tr.disabled){
+      const nv=Math.max(100,Math.min(2000,(+tr.value||500)+(fire.right?100:-100)));
+      if(nv!==+tr.value){tr.value=nv;tr.dispatchEvent(new Event('input',{bubbles:true}));}
+      padPrev=b;return;
+    }
     if(fire.left||fire.up)moveNavFocus(root,-1,overlayPreferred(root));
     if(fire.right||fire.down)moveNavFocus(root,1,overlayPreferred(root));
     if(pressed(0)){
@@ -2123,6 +2244,7 @@ function netShimPeer(bus,myId,isHost){
   };
   bus.onUp=function(){
     if(peer.destroyed||!peer._opened)return;
+    if(peer._appOnUp)try{peer._appOnUp();}catch(e){}
     if(isHost){
       sendSig(myId,{k:"claim",beat:1});
     }else{
@@ -2379,7 +2501,8 @@ function netDrawUI(){
   const t=T[lang];if(!$('lobby'))return;
   const inRoom=NET.mode==='host'||NET.mode==='guest';
   $('netIdle').style.display=inRoom?'none':'block';
-  $('netRoom').style.display=inRoom?'block':'none';
+  $('netRoom').style.display=inRoom?'':'none';
+  $('lobbyBox').classList.toggle('inRoom',inRoom);
   $('netCodeBig').textContent=NET.code||'';
   $('netCreateBtn').disabled=NET.busy;$('netJoinBtn').disabled=NET.busy;$('soloBtn').disabled=NET.busy;
   let st='';
@@ -2390,7 +2513,7 @@ function netDrawUI(){
   if(inRoom){
     $('members').innerHTML=Array.from({length:playerCount},(_,i)=>i).map(i=>{
       const nm=isHuman(i)?(escHtml(memberName(i))):t.cpuFill;
-      const tag=i===0?t.host:(isHuman(i)?'':'CPU');
+      const tag=i===0?t.host:'';
       return '<div class="m"><span>'+nm+'</span><span class="tag">'+tag+'</span></div>';}).join('');
     $('netStartBtn').style.display=NET.mode==='host'?'':'none';
     $('netStartBtn').textContent=NET.started?t.again:t.netStartAll;
@@ -2405,7 +2528,7 @@ function netResetSolo(){
   NET.mode=null;NET.peers=[];NET.peer=null;NET.conns={};NET.connList={};NET.seatOf={};NET.tokenOf={};
   NET.code=null;NET.humans={0:true};NET.names={};NET.started=false;NET.busy=false;NET.diag='';
   NET.roomId=null;NET.stateSeq=0;NET.lastSeen={};NET.lastHostSeen=0;NET.lastPingAt=0;
-  NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};
+  NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};NET.resyncAt={};NET.awayAt={};
   mySeat=0;paused=false;turnDeadline=0;cpuScheduled=false;netExitByeSent=false;
   banner=null;lastBannerSeq=0;countedRound=-1;pointsCountedRound=-1;lastStateSeq=-1;
   rematchVotes={};rematchCount=0;myRematchVote=false;
@@ -2416,8 +2539,24 @@ function netResetSolo(){
 function netCtlConn(pid){
   if(NET.seatOf[pid]===undefined)return null;
   const list=NET.connList[pid]||[];
+  // The connection that won the join race (set on hello) wins over any
+  // loser transport still in the list, so broadcasts never go to a loser.
+  const cur=NET.conns[pid];
+  if(cur&&cur.open&&cur.label!=='state'&&list.includes(cur))return cur;
   for(let i=list.length-1;i>=0;i--){const c=list[i];if(c.open&&c.label!=='state')return c;}
   return null;
+}
+// Remove one transport connection for a pid and repoint the seat's
+// current connection at a surviving open ctl, if any. Seat stays.
+function netDropConn(pid,conn){
+  const list=NET.connList[pid]||[];
+  const i=list.indexOf(conn);if(i>=0)list.splice(i,1);
+  if(!list.length)delete NET.connList[pid];
+  if(NET.conns[pid]===conn){
+    const surv=(NET.connList[pid]||[]).filter(c=>c.open&&c.label!=='state');
+    if(surv.length)NET.conns[pid]=surv[surv.length-1];
+    else delete NET.conns[pid];
+  }
 }
 function netSendSeated(pid,d){const c=netCtlConn(pid);if(c)try{c.send(d);}catch(e){}}
 function netSendBye(){
@@ -2434,6 +2573,15 @@ function netExitBye(){
   netExitByeSent=true;netSendBye();
 }
 function netSend(d){const c=NET.conns.host;if(c&&c.open)c.send(d);}
+let lastGuestHelloAt=0;
+// Guest resync: re-hello (token) so the host answers with a fresh
+// welcome+state. Throttled; used on visibility return, bus recovery,
+// and dialog close.
+function netGuestHello(){
+  if(NET.mode!=='guest')return;
+  const now=Date.now();if(now-lastGuestHelloAt<1000)return;lastGuestHelloAt=now;
+  netSend({t:'hello',name:monMyName(),token:myToken()});
+}
 // Host only, between rounds/series (result screen): reopen the lobby so
 // rules/target/count can change and new guests can join, without
 // destroying the room. Live guests follow via the lobby broadcast;
@@ -2474,7 +2622,7 @@ function compactHumanSeats(){
   NET.humans=humans;NET.names=names;NET.tokenOf=tokenOf;
   const remap=m=>{const o={};olds.forEach(old=>{if(m[old]!==undefined)o[map[old]]=m[old];});return o;};
   NET.leftNames=remap(NET.leftNames);NET.stampLast=remap(NET.stampLast);
-  NET.helloBcAt=remap(NET.helloBcAt);
+  NET.helloBcAt=remap(NET.helloBcAt);NET.resyncAt=remap(NET.resyncAt);NET.awayAt=remap(NET.awayAt);
   Object.keys(NET.seatOf).forEach(pid=>{if(map[NET.seatOf[pid]]!==undefined)NET.seatOf[pid]=map[NET.seatOf[pid]];});
   if(map[mySeat]!==undefined)mySeat=map[mySeat];
 }
@@ -2584,6 +2732,27 @@ function netBroadcastState(){
   for(const pid in NET.seatOf)
     netSendSeated(pid,{t:'state',state:netStateFor(NET.seatOf[pid],seq)});
 }
+// Counted round uids: a small capped list, so ping-ponging between
+// rooms cannot recount an earlier round (single-key storage could).
+let countedUidsCache=null;
+function countedUids(){
+  if(countedUidsCache)return countedUidsCache;
+  let list=[];
+  try{const d=JSON.parse(safeGet('daifugo-counted-rounds')||'[]');
+    if(Array.isArray(d))list=d.filter(x=>typeof x==='string');}catch(e){}
+  const legacy=safeGet('daifugo-counted-round');
+  if(legacy&&!list.includes(legacy))list.push(legacy);
+  countedUidsCache=list.slice(-30);
+  return countedUidsCache;
+}
+function markCountedUid(uid){
+  const list=countedUids();
+  if(list.includes(uid))return false;
+  list.push(uid);
+  while(list.length>30)list.shift();
+  safeSet('daifugo-counted-rounds',JSON.stringify(list));
+  return true;
+}
 function netApplyState(st){
   if(!st)return;
   if(st.roomId&&NET.roomId&&st.roomId!==NET.roomId)return;
@@ -2624,20 +2793,24 @@ function netApplyState(st){
   busy=false;paused=false;$('lobby').style.display='none';
   if(over){
     const uid=st.roundUid||((st.roomId||NET.code||'room')+':'+st.roundId);
-    if(uid!==countedRoundKey){countedRoundKey=uid;safeSet('daifugo-counted-round',uid);
+    if(markCountedUid(uid)){
       countedRound=roundId;const s=stats();s.games++;if(finished[0]===mySeat)s.wins++;saveStats(s);endSound();}
     showResult();
-    setTimeout(()=>{if(over){$('result').style.display='flex';try{$('againBtn').focus({preventScroll:true});}catch(e){}}},500);
+    setTimeout(()=>{if(over){$('result').style.display='flex';updateLobbyHint();try{$('againBtn').focus({preventScroll:true});}catch(e){}}},500);
   }
   render();
 }
 function netGuestOnData(d){
   if(!d)return;
-  NET.lastHostSeen=Date.now();
+  if(d.t!=='away')NET.lastHostSeen=Date.now();
   if(d.t==='ping'){netSend({t:'pong'});return;}
   // Host tab went to background: give its throttled timers a grace
   // period instead of declaring the host gone after 25s of silence.
-  if(d.t==='away'){NET.lastHostSeen=Date.now()+90000;return;}
+  if(d.t==='away'){
+    // Cap grace refreshes so repeated away messages cannot pin presence.
+    const nowA=Date.now();
+    if(nowA-(NET.awayAt.host||0)>=60000){NET.awayAt.host=nowA;NET.lastHostSeen=nowA+90000;}
+    return;}
   if(d.t==='lobby'){
     if(d.roomId&&NET.roomId&&d.roomId!==NET.roomId)return;
     if(Number.isInteger(d.seq)){if(d.seq<lastStateSeq)return;lastStateSeq=d.seq;}
@@ -2654,10 +2827,35 @@ function netGuestOnData(d){
       $('result').style.display='none';$('againBtn').disabled=false;$('lobby').style.display='flex';}
     netDrawUI();if(!NET.started)render();}
   else if(d.t==='state')netApplyState(d.state);
-  else if(d.t==='stamp')showStamp(d.seat,d.s);
+  else if(d.t==='welcome'){
+    // Resync answer to a re-hello: refresh room info, seed the banner
+    // sequence so a stale banner is not replayed, then apply state.
+    if(d.roomId&&NET.roomId&&d.roomId!==NET.roomId)return;
+    if(d.roomId)NET.roomId=d.roomId;
+    if(Number.isInteger(d.seat))mySeat=d.seat;
+    NET.humans=d.humans||NET.humans;NET.names=d.names||NET.names;NET.started=d.started;
+    if(d.rules)RULES=sanitizeRules(d.rules);
+    if([2,3,4,5,6].includes(d.count))playerCount=d.count;
+    if(d.shibariCount===2||d.shibariCount===3)shibariCount=d.shibariCount;
+    if(d.target!==undefined)targetPoints=sanitizeTarget(d.target);
+    if(d.state&&d.state.banner)lastBannerSeq=d.state.banner.seq;
+    if(d.state)netApplyState(d.state);
+    else{netDrawUI();render();}
+  }
+  else if(d.t==='stamp'){if(!NET.started||over)return;showStamp(d.seat,d.s);}
   else if(d.t==='bye'){netResetSolo();netStatus('netHostLeft');}
 }
+// Rejected guest action: send that guest the current state (throttled
+// per seat) so a dropped/stale action self-heals instead of desyncing.
+function netResyncSeat(seat,pid){
+  const now=Date.now();
+  if(now-(NET.resyncAt[seat]||0)<2000)return;
+  NET.resyncAt[seat]=now;
+  if(NET.started)netSendSeated(pid,{t:'state',state:netStateFor(seat,++NET.stateSeq)});
+  else netSendSeated(pid,{t:'lobby',seat,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,seq:++NET.stateSeq,roomId:NET.roomId});
+}
 function netHostAction(seat,d,pid){
+  const reject=()=>{netResyncSeat(seat,pid);};
   if(d.a==='stamp'){
     if(!NET.started||over)return;
     if(!Number.isInteger(d.s)||d.s<0||d.s>=T[lang].stamps.length)return;
@@ -2666,31 +2864,36 @@ function netHostAction(seat,d,pid){
     NET.stampLast[seat]=now;
     showStamp(seat,d.s);broadcastStamp(seat,d.s,pid);return;
   }
-  if(d.a==='rematch'){if(over){rematchVotes[seat]=true;
+  if(d.a==='rematch'){
+    if(!over){reject();return;}
+    if(rematchVotes[seat])return; // duplicate vote: no rebroadcast
+    rematchVotes[seat]=true;
     rematchCount=Object.keys(rematchVotes).length;
     setMsg('rematchReq',rematchCount);
-    netBroadcastState();render();showResult();}return;}
-  if(over||!NET.started||busy)return;
+    netBroadcastState();render();showResult();return;}
+  if(over||!NET.started||busy){reject();return;}
   if(d.a==='choice'){
-    if(!pendingChoice||pendingChoice.pi!==seat)return;
+    if(!pendingChoice||pendingChoice.pi!==seat){reject();return;}
     const ids=Array.isArray(d.ids)?d.ids:[d.id];
-    if(ids.length!==choiceNeed(pendingChoice)||new Set(ids).size!==ids.length)return;
+    if(ids.length!==choiceNeed(pendingChoice)||new Set(ids).size!==ids.length){reject();return;}
     const cards=ids.map(id=>players[seat].find(c=>c.id===id));
-    if(cards.some(c=>!c))return;
+    if(cards.some(c=>!c)){reject();return;}
     resolveChoices(seat,cards);
     return;
   }
-  if(turn!==seat||pendingChoice)return;
-  if(d.a==='pass'){if(field)doPass(seat);return;}
+  if(turn!==seat||pendingChoice){reject();return;}
+  if(d.a==='pass'){if(field)doPass(seat);else reject();return;}
   if(d.a==='play'){
-    if(!Array.isArray(d.ids)||!d.ids.length||d.ids.length>13)return;
-    if(new Set(d.ids).size!==d.ids.length)return;
+    if(!Array.isArray(d.ids)||!d.ids.length||d.ids.length>13){reject();return;}
+    if(new Set(d.ids).size!==d.ids.length){reject();return;}
     const cards=d.ids.map(id=>players[seat].find(c=>c.id===id));
-    if(cards.some(c=>!c))return;
+    if(cards.some(c=>!c)){reject();return;}
     const p=analyze(cards);
-    if(!p||!beats(p,field))return;
+    if(!p||!beats(p,field)){reject();return;}
     doPlay(seat,cards);
+    return;
   }
+  reject();
 }
 function netGuestGone(pid){
   const seat=NET.seatOf[pid];
@@ -2778,6 +2981,15 @@ setInterval(()=>netHeartbeatTick(),1000);
 if(typeof window!=='undefined'&&window.addEventListener){
   window.addEventListener('pagehide',netExitBye);
   window.addEventListener('beforeunload',netExitBye);
+  // BFCache restore: pagehide already sent bye, so the room is gone.
+  // Reset to solo lobby instead of showing a dead room/game.
+  window.addEventListener('pageshow',e=>{
+    if(e&&e.persisted&&NET.mode){
+      const wasGuest=NET.mode==='guest';
+      netResetSolo();
+      netStatus(wasGuest?'netHostLeft':'netErrConn');
+    }
+  });
 }
 let hiddenAt=0,hiddenDeadlineLeft=null,hiddenTurnKey='',awayExtKey='';
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -2808,6 +3020,7 @@ if(typeof document!=='undefined'&&document.addEventListener){
       else if(turnDeadline<now+10000)turnDeadline=now+10000;
     }
     hiddenDeadlineLeft=null;
+    if(NET.mode==='guest')netGuestHello();
     // CPU catch-up: a step scheduled before hiding may be stuck behind
     // throttled timers; reschedule it now instead of waiting it out.
     if(cpuScheduled&&cpuTimer&&hiddenFor>1500&&!dialogOpen()&&NET.mode!=='guest'){
@@ -2910,7 +3123,7 @@ function netCreateRoom(attempt,fixedCode){
     if(opened){netDrawUI();return;}
     opened=true;NET.mode='host';NET.peer=peer;NET.code=code;
     if(!fixedCode){NET.humans={0:true};mySeat=0;NET.names={0:monMyName()};
-      NET.roomId=netRandId('r');NET.stateSeq=0;NET.lastSeen={};NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};}
+      NET.roomId=netRandId('r');NET.stateSeq=0;NET.lastSeen={};NET.leftNames={};NET.stampLast={};NET.helloBcAt={};NET.helloBcTimer={};NET.resyncAt={};NET.awayAt={};}
     NET.lastPingAt=0;netExitByeSent=false;
     NET.busy=false;
     if(netCodeReissued&&!fixedCode){netCodeReissued=false;netStatus('netReissued');}
@@ -2998,9 +3211,13 @@ function netJoinRoom(){
   const cancelTransports=exceptPeer=>{
     cleanups.forEach(c=>{if(c.peer!==exceptPeer)c.fn();});
   };
-  const byeOthers=exceptConn=>{
+  // loser=true only when a winning transport exists: the host then
+  // drops just that transport and keeps the seat. Plain bye (join
+  // failed / rejected) is a full leave on every transport.
+  const byeOthers=(exceptConn,loser)=>{
     let sent=false;
-    helloCtls.forEach(c=>{if(c!==exceptConn){try{c.send({t:'bye'});sent=true;}catch(e){}}});
+    helloCtls.forEach(c=>{if(c!==exceptConn){
+      try{c.send(loser?{t:'bye',loser:1}:{t:'bye'});sent=true;}catch(e){}}});
     return sent;
   };
   const destroyPeers=(peers,delay)=>{
@@ -3057,11 +3274,15 @@ function netJoinRoom(){
         if(d&&d.t==='welcome'&&!won&&!settled&&!finished){
           won=true;settled=true;cleanup();
           cancelTransports(peer);
-          const sent=byeOthers(conn);
+          const sent=byeOthers(conn,true);
           destroyPeers(livePeers.filter(p=>p!==peer),sent);
           NET.mode='guest';NET.peer=peer;NET.peers=[peer];NET.code=code;
           if(d.roomId!==NET.roomId){lastStateSeq=-1;countedRound=-1;banner=null;lastBannerSeq=0;rematchCount=0;myRematchVote=false;}
+          // Seed banner seq from welcome so a stale banner in the
+          // welcome state is not replayed on (re)join.
+          if(d.state&&d.state.banner)lastBannerSeq=d.state.banner.seq;
           NET.roomId=d.roomId||null;NET.lastHostSeen=Date.now();netExitByeSent=false;
+          peer._appOnUp=()=>netGuestHello();
           NET.conns={host:conn};mySeat=d.seat;
           NET.humans=d.humans;NET.names=d.names||{};NET.started=d.started;
           if(d.rules)RULES=sanitizeRules(d.rules);
@@ -3118,12 +3339,18 @@ function netHostOnConn(conn){
     setTimeout(()=>{try{conn.close();}catch(e){}},300);
   };
   conn.on('data',d=>{
-    if(NET.seatOf[conn.peer]!==undefined)NET.lastSeen[conn.peer]=Date.now();
+    if(!(d&&d.t==='away')&&NET.seatOf[conn.peer]!==undefined)NET.lastSeen[conn.peer]=Date.now();
     if(d&&d.t==='pong')return;
     if(d&&d.t==='away'){
       const awaySeat=NET.seatOf[conn.peer];
       if(awaySeat!==undefined){
-        NET.lastSeen[conn.peer]=Date.now()+90000;
+        // Cap grace refreshes per seat: forged/repeated away messages
+        // cannot keep pinning presence (legit away is sent once on hide).
+        const nowAway=Date.now();
+        if(nowAway-(NET.awayAt[awaySeat]||0)>=60000){
+          NET.awayAt[awaySeat]=nowAway;
+          NET.lastSeen[conn.peer]=nowAway+90000;
+        }
         // Backgrounded turn player gets a capped one-off grace so a
         // brief app switch does not instantly auto-pass them; once
         // per turn so it cannot be used to stall repeatedly.
@@ -3145,8 +3372,14 @@ function netHostOnConn(conn){
         const changed=!NET.humans[exist]||NET.names[exist]!==newName;
         NET.humans[exist]=true;NET.seatOf[conn.peer]=exist;NET.conns[conn.peer]=conn;NET.names[exist]=newName;
         delete NET.leftNames[exist];NET.lastSeen[conn.peer]=Date.now();
+        // Quick rejoin on their own turn: the deadline was cleared when
+        // they left and the CPU step will not act for a human, so re-arm
+        // it now (welcome state then carries the fresh deadline).
+        const rearmed=NET.started&&!over&&turn===exist&&!turnDeadline;
+        if(rearmed)armTurnTimer();
         conn.send({t:'welcome',seat:exist,humans:NET.humans,names:NET.names,started:NET.started,rules:RULES,count:playerCount,shibariCount,target:targetPoints,roomId:NET.roomId,
                    state:NET.started?netStateFor(exist,++NET.stateSeq):null});
+        if(rearmed)netBroadcastState();
         if(changed){
           // Broadcast name/human changes to other guests (M3), throttled
           // per seat so hello spam cannot amplify into broadcast spam.
@@ -3180,11 +3413,18 @@ function netHostOnConn(conn){
     }
     const seat=NET.seatOf[conn.peer];
     if(seat!==undefined&&d&&d.t==='act')netHostAction(seat,d,conn.peer);
-    if(d&&d.t==='bye')netGuestGone(conn.peer);
+    if(d&&d.t==='bye'&&d.loser){
+      // Loser transport of a multi-transport join: drop only this
+      // connection; the seat lives on the winning transport. Only if
+      // no connection at all remains is it a full leave.
+      netDropConn(conn.peer,conn);
+      if(!(NET.connList[conn.peer]||[]).length&&NET.seatOf[conn.peer]!==undefined)
+        netGuestGone(conn.peer);
+    }
+    else if(d&&d.t==='bye')netGuestGone(conn.peer);
   });
   const dropped=()=>{
-    const list=NET.connList[pid]||[];
-    const i=list.indexOf(conn);if(i>=0)list.splice(i,1);
+    netDropConn(pid,conn);
     setTimeout(()=>{
       const alive=(NET.connList[pid]||[]).some(c=>c.open);
       if(!alive&&NET.seatOf[pid]!==undefined)netGuestGone(pid);
