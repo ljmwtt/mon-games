@@ -456,6 +456,34 @@
     #netCodeInput{width:130px}
     #opps{grid-template-columns:repeat(auto-fit,minmax(78px,1fr))}
   }
+  /* Play and pass must not sit side by side: a stray tap passes the turn.
+     Pass/clear stay on the upper row, play is a wide button below them. */
+  #btns{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"pass clear" "play play";gap:14px 32px;width:min(100%,540px);margin:0 auto;padding:10px 4px 2px}
+  #playBtn{grid-area:play;justify-self:center;width:min(80vw,350px);min-height:58px;font-size:20px;background:#ffd75e;color:#5d4300}
+  #passBtn{grid-area:pass;justify-self:start;min-width:132px;min-height:50px;background:#dbeafe;color:#174a7c;border:2px solid #7fb3e0}
+  #clearBtn{grid-area:clear;justify-self:end;min-width:132px;min-height:50px}
+  @media (max-width:480px){
+    #btns{gap:12px 24px;padding:8px 2px 2px}
+    #playBtn{min-height:54px;font-size:19px}
+    #passBtn,#clearBtn{min-width:118px;min-height:47px}
+  }
+  @media (orientation:portrait) and (max-height:660px){
+    #btns{gap:9px 22px;padding:6px 2px 0}
+    #playBtn{min-height:48px}
+    #passBtn,#clearBtn{min-height:42px}
+  }
+  @media (orientation:landscape) and (max-height:520px){
+    #btns{display:flex;flex-direction:column;gap:12px;width:132px;margin:0;padding:0}
+    #btns #playBtn{order:1;width:100%;min-height:52px;font-size:17px}
+    #btns #clearBtn{order:2;width:100%;min-width:0;min-height:38px}
+    #btns #passBtn{order:3;width:100%;min-width:0;min-height:48px;margin-top:20px}
+  }
+  @media (orientation:landscape) and (max-height:360px){
+    #btns{gap:7px}
+    #btns #playBtn{min-height:44px}
+    #btns #clearBtn{min-height:32px}
+    #btns #passBtn{min-height:42px;margin-top:12px}
+  }
 </style>
 </head>
 <body>
@@ -478,8 +506,8 @@
   <div id="handWrap">
     <div id="hand" role="group"></div>
     <div id="btns">
-      <button class="act main" id="playBtn" type="button">出す</button>
-      <button class="act" id="passBtn" type="button">パス</button>
+      <button class="act main" id="playBtn" type="button">カードを出す</button>
+      <button class="act" id="passBtn" type="button">パスする</button>
       <button class="act" id="clearBtn" type="button">選択解除</button>
     </div>
     <div id="myBubble"></div>
@@ -539,7 +567,7 @@ function safeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 let lang=new URLSearchParams(location.search).get('lang')||safeGet('mon-lang')||'ja';
 if(lang!=='en')lang='ja';
 const T={
- ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'出す',pass:'パス',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',copied:'コピーした！',shared:'シェアした！',shareFail:'コピーできなかった',leadCombo:'組・階段で出せる',turnNow:'いまの番',soundLbl:'音',handLbl:n=>'あなたの手札 '+n+' 枚',fieldLbl:'場',jbackBanner:'Jバック！',revOnBanner:'革命！',revOffBanner:'革命が戻った',cutBanner:'8切り！',scrollHint:'↓ スクロールできるよ',suitNames:['スペード','ハート','ダイヤ','クラブ'],jokerName:'ジョーカー',
+ ja:{back:'‹ もんげーむず',gname:'大富豪',rules:'ルール',play:'カードを出す',pass:'パスする',clearSel:'選択解除',close:'とじる',again:'もう一回',nextRound:'次の試合へ',newSeries:'新しいシリーズ',share:'結果をシェア',copied:'コピーした！',shared:'シェアした！',shareFail:'コピーできなかった',leadCombo:'組・階段で出せる',turnNow:'いまの番',soundLbl:'音',handLbl:n=>'あなたの手札 '+n+' 枚',fieldLbl:'場',jbackBanner:'Jバック！',revOnBanner:'革命！',revOffBanner:'革命が戻った',cutBanner:'8切り！',scrollHint:'↓ スクロールできるよ',suitNames:['スペード','ハート','ダイヤ','クラブ'],jokerName:'ジョーカー',
   you:'あなた',cpu:n=>'CPU'+n,cards:n=>'残り '+n+' 枚',fieldEmpty:'場は空き',yourTurn:'あなたの番。カードを選んで「出す」',wait:n=>n+' の番…',
   passed:n=>n+' はパス',played:n=>n+' が出した',cut:'8切り！ もう一度出せる',revOn:'革命！ 強さが逆転',revOff:'革命が戻った',revBadge:'革命中',jbackBadge:'Jバック中',
   fieldClear:n=>'場が流れた。'+n+' から',finished:(n,r)=>n+' は '+r+'！',foul:n=>n+' は反則上がりで大貧民…',noPlay:'その組み合わせは出せない',mustLead:'場が空き。何か出そう',hintNone:'出せるカードがない。パスしよう',
@@ -583,7 +611,7 @@ const T={
    '最初はダイヤの3を持っている人から。',
    'キーボード：←→でカーソル、スペースで選択、Enterで出す、Pでパス、Cで選択解除、Escでダイアログを閉じる。ロビー・結果でも矢印キーで移動できる。',
    '場が空きのとき、組・階段で出せるカードは黄色い破線で示す。手札が多いときは2列になる。コントローラ：十字キー／スティックで移動、A選択、X出す、Bパス、Y選択解除。ロビー・結果・ルールでも十字キーとAで操作できる。']},
- en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play',pass:'Pass',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',copied:'Copied!',shared:'Shared!',shareFail:'Copy failed',leadCombo:'can lead as a set or stairs',turnNow:'taking a turn',soundLbl:'Sound',handLbl:n=>'Your hand, '+n+(n===1?' card':' cards'),fieldLbl:'Field',jbackBanner:'J-back!',revOnBanner:'Revolution!',revOffBanner:'Revolution ended',cutBanner:'8-cut!',scrollHint:'↓ Scroll for more',suitNames:['spades','hearts','diamonds','clubs'],jokerName:'Joker',
+ en:{back:'‹ MON-GAMES',gname:'DAIFUGO',rules:'Rules',play:'Play cards',pass:'Pass turn',clearSel:'Clear',close:'Close',again:'Play again',nextRound:'Next game',newSeries:'New series',share:'Share result',copied:'Copied!',shared:'Shared!',shareFail:'Copy failed',leadCombo:'can lead as a set or stairs',turnNow:'taking a turn',soundLbl:'Sound',handLbl:n=>'Your hand, '+n+(n===1?' card':' cards'),fieldLbl:'Field',jbackBanner:'J-back!',revOnBanner:'Revolution!',revOffBanner:'Revolution ended',cutBanner:'8-cut!',scrollHint:'↓ Scroll for more',suitNames:['spades','hearts','diamonds','clubs'],jokerName:'Joker',
   you:'You',cpu:n=>'CPU'+n,cards:n=>n+(n===1?' card left':' cards left'),fieldEmpty:'Field is empty',yourTurn:'Your turn. Pick cards and tap Play',wait:n=>n+"'s turn…",
   passed:n=>n+' passed',played:n=>n+' played',cut:'8-cut! Play again',revOn:'Revolution! Strength flips',revOff:'Revolution ended',revBadge:'Revolution',jbackBadge:'J-back',
   fieldClear:n=>n==='You'?'Field cleared. You lead':'Field cleared. '+n+' leads',finished:(n,r)=>n==='You'?'You are '+r+'!':n+' is '+r+'!',foul:n=>n+' fouled out…',noPlay:"That combination can't be played",mustLead:'Field is empty. Lead something',hintNone:'Nothing playable. Pass',
