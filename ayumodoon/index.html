@@ -2197,7 +2197,7 @@ function updateBombs(dt){
   }
 }
 function startSuperJump(f,tx,tz){
-  if(!f||!f.alive||f.superJump||state!=="playing") return;
+  if(!f||!f.alive||f.superJump||state!=="playing"||window.__monPaused) return;
   f.prevFireHeld=true;                                                   
   var d=dist2d(f.x,f.z,tx,tz);
   f.superJump={ t:0, dur:clamp(d/24,0.85,1.9), fx:f.x, fz:f.z, fy:f.y, tx:tx, tz:tz };
@@ -2647,7 +2647,7 @@ function recomputeGyroTarget(){
                         -GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
 }
 function applyCamDelta(dYaw,dPitch){
-  if(!isFinite(dYaw)||!isFinite(dPitch)) return;
+  if(!isFinite(dYaw)||!isFinite(dPitch)||window.__monPaused) return;
   camYaw+=dYaw;
   var np=clamp(camPitch+dPitch,-GYRO_PITCH_LIMIT,GYRO_PITCH_LIMIT);
   var applied=np-camPitch;
@@ -3684,7 +3684,7 @@ function updateProjectiles(dt){
     var d=rainDrops[r];
     if(d.delay>0){
       d.delay-=dt;
-      var pulse=1+Math.sin(elapsed*14)*0.08;
+      var pulse=1.5*(1+Math.sin(elapsed*14)*0.08);
       d.warn.scale.set(pulse,pulse,1);
       continue;
     }
