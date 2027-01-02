@@ -524,7 +524,7 @@
 </head>
 <body>
 <div id="stage">
-<canvas id="game"></canvas>
+<canvas id="game" role="img" aria-label="アユモドゥーンの試合画面"></canvas>
 <div id="errBox"></div>
 
 <div id="hud" aria-hidden="true">
@@ -538,7 +538,7 @@
 </div>
 
 <div id="minimapWrap"><canvas id="minimap" width="252" height="174"></canvas></div>
-<div id="feed"></div>
+<div id="feed" aria-live="polite"></div>
 
 <div id="cornerBtns">
   <button class="smallBtn" id="restartBtn" title="最初から" aria-label="最初から"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M21 3v5h-5"/></svg></button>
@@ -567,7 +567,7 @@
 </div>
 
 <div id="chargeWrap"><div id="chargeBar"><div id="chargeFill"></div></div></div>
-<div id="bigMsg"></div>
+<div id="bigMsg" role="status"></div>
 <div id="superOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="superTitle">
   <div class="superPanel">
     <h3 id="superTitle">スーパージャンプ先</h3>
@@ -864,6 +864,9 @@ function applyLang(){
   });
   document.documentElement.lang=LANG;
   document.title=LANG==="en"?"Ayumodoon":"アユモドゥーン";
+  var gameCanvas=document.getElementById("game");
+  if(gameCanvas) gameCanvas.setAttribute("aria-label",
+    LANG==="en"?"Ayumodoon match screen":"アユモドゥーンの試合画面");
   document.querySelectorAll("#weaponSeg button,#modeSeg button,#stageSeg .stageBtn")
     .forEach(function(b){
       b.setAttribute("aria-pressed",b.classList.contains("on")?"true":"false");
@@ -1122,7 +1125,8 @@ var STAGES=[
 ];
 var stageIdx=0, OBSTACLES=[], RAMPS=[], ZONE=STAGES[0].zone;
 function setStageData(idx){
-  stageIdx=clamp(idx,0,STAGES.length-1);
+  if(!isFinite(idx)) idx=0;
+  stageIdx=clamp(Math.round(idx),0,STAGES.length-1);
   OBSTACLES=STAGES[stageIdx].obstacles;
   RAMPS=STAGES[stageIdx].ramps;
   ZONE=STAGES[stageIdx].zone;
@@ -1219,6 +1223,15 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.12;
+canvas.addEventListener("webglcontextlost",function(e){
+  e.preventDefault();
+  var b=document.getElementById("errBox");
+  if(b){ b.style.display="block";
+    b.textContent=(typeof LANG!=="undefined"&&LANG==="en")
+      ?"Graphics context lost. Reloading when it recovers…"
+      :"グラフィックスが停止しました。復帰したら再読み込みします…"; }
+});
+canvas.addEventListener("webglcontextrestored",function(){ location.reload(); });
 if("outputColorSpace" in renderer) renderer.outputColorSpace=THREE.SRGBColorSpace;
 
 var scene=new THREE.Scene();
@@ -1699,8 +1712,10 @@ function updateParticles(dt){
     if(pLife[i]<=0){ pPos[i*3+1]=-50; continue; }
     pLife[i]-=dt;
     pVel[i*3+1]-=16*dt;
+    var prevY=pPos[i*3+1];
     pPos[i*3]+=pVel[i*3]*dt; pPos[i*3+1]+=pVel[i*3+1]*dt; pPos[i*3+2]+=pVel[i*3+2]*dt;
-    if(pPos[i*3+1]<0.06){ pPos[i*3+1]=0.06; pVel[i*3+1]*=-0.25; }
+    var floorY=groundHeightAt(pPos[i*3],pPos[i*3+2],prevY-0.59)+0.06;
+    if(pPos[i*3+1]<floorY){ pPos[i*3+1]=floorY; pVel[i*3+1]*=-0.25; }
   }
   pGeo.attributes.position.needsUpdate=true;
   pGeo.attributes.color.needsUpdate=true;
@@ -1937,6 +1952,10 @@ function makeFighter(team,idx,isPlayer,weapon,gear){
 function resetMatch(){
   fighters.forEach(function(f){
     scene.remove(f.vis.group);
+    f.vis.group.traverse(function(m){
+      if(m.geometry) m.geometry.dispose();
+      if(m.material) m.material.dispose();
+    });
     if(f.superJump&&f.superJump.warn) f.superJump.warn.visible=false;
   });
   fighters=[]; projectiles.forEach(function(p){ p.mesh.visible=false; }); projectiles=[];
@@ -1980,6 +1999,9 @@ function resetMatch(){
   zoneGroup.visible=gameMode==="area";
   document.body.classList.toggle("area",gameMode==="area");
   document.getElementById("feed").innerHTML="";
+  var bm=document.getElementById("bigMsg");
+  if(bm){ bm.textContent=""; bm.style.fontSize=""; }
+  if(typeof bigMsgTimer!=="undefined"&&bigMsgTimer) clearTimeout(bigMsgTimer);
   updateHud(true); lastChargeShown=-1; updateSpecialBtn(); updateInkHud();
   drawMinimap();
 }
@@ -2106,7 +2128,7 @@ function fire(f,power){
   if(player) sfxShot(dist2d(f.x,f.z,player.x,player.z));
 }
 function throwBomb(f){
-  if(!f||!f.alive||f.bombCd>0||f.superJump||state!=="playing") return;
+  if(!f||!f.alive||f.bombCd>0||f.superJump||state!=="playing"||window.__monPaused) return;
   if(f.ink<50){ if(f.isPlayer){ sfxEmpty(); flashInk(); } return; }
   f.ink-=50; f.bombCd=1.1; f.inkDelay=0.6; f.recoil=1;
   var dir=aimDir(f).clone();
@@ -2239,6 +2261,8 @@ function splatFighter(target,attacker){
   if(attacker&&attacker.isPlayer){ playerStats.splats++; addFeed(T("youSplat")(fighterName(target)),"#4dd8ff"); }
   else if(target.isPlayer){
     playerStats.deaths++; showBig(T("splatted"),"#ffb03a",950);
+    var supOv=document.getElementById("superOverlay");
+    if(supOv&&!supOv.hidden){ supOv.hidden=true; requestGyroRecalibrate(); }
                                                                   
                                                             
     addFeed(attacker?T("splattedBy")(fighterName(attacker)):T("splattedInk"),"#ffb03a");
@@ -2248,7 +2272,7 @@ function splatFighter(target,attacker){
   sfxSplatDeath(!!(attacker&&attacker.isPlayer));
 }
 function useSpecial(f){
-  if(!f||!f.alive||f.charge<1||state!=="playing") return;
+  if(!f||!f.alive||f.charge<1||state!=="playing"||window.__monPaused) return;
   f.charge=0;
   if(f.isPlayer){ sfxSpecial(); if(!reducedMotion) shake=Math.max(shake,0.2); lastChargeShown=-1; updateSpecialBtn(); }
   var cx=f.x, cz=f.z;
@@ -2795,7 +2819,16 @@ document.getElementById("gyroBtn").addEventListener("click",function(){
   if(padGyroRange) padGyroRange.addEventListener("input",function(){ setSens("padgyro",parseFloat(padGyroRange.value)); });
   overlay.addEventListener("click",function(e){ if(e.target===overlay) close(); });
   document.addEventListener("keydown",function(e){
-    if(!overlay.hidden&&e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); }
+    if(overlay.hidden) return;
+    if(e.key==="Escape"){ e.preventDefault(); e.stopPropagation(); close(); return; }
+    if(e.key==="Tab"){
+      var items=[stickRange,gyroRange,padGyroRange,resetBtn,closeBtn]
+        .filter(function(x){ return !!x; });
+      var idx=items.indexOf(document.activeElement);
+      e.preventDefault(); e.stopPropagation();
+      idx=(idx+(e.shiftKey?-1:1)+items.length)%items.length;
+      items[idx].focus();
+    }
   },true);
   renderSens();
 })();
@@ -3141,6 +3174,7 @@ var stageW=window.innerWidth, stageH=window.innerHeight;
 var stickBase=document.getElementById("stickBase");
 var stickKnob=document.getElementById("stickKnob");
 window.addEventListener("keydown",function(e){
+  if(window.__monPaused) return;
                                                                      
                                                                    
                            
@@ -3171,7 +3205,8 @@ window.addEventListener("keydown",function(e){
     }
     return;
   }
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].indexOf(e.key)>=0) e.preventDefault();
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].indexOf(e.key)>=0) e.preventDefault();
+  if(e.key===" "&&(state==="playing"||state==="intro")) e.preventDefault();
   keys[e.key.toLowerCase()]=true;
                                                                  
   if(e.code==="ShiftLeft"||e.code==="ShiftRight") shiftCodes[e.code]=true;
@@ -3348,7 +3383,7 @@ bindHold("bombBtn",function(){ if(state==="playing") throwBomb(player); },null);
 bindHold("superBtn",function(){ if(state==="playing") openSuperJump(); },null);
 
 function tryJump(f){
-  if(!f||!f.alive||state!=="playing"||f.superJump) return;
+  if(!f||!f.alive||state!=="playing"||f.superJump||window.__monPaused) return;
   if(f.swimming&&f.y<=f.groundY+0.06){
                                                                           
                                                                       
@@ -3568,7 +3603,7 @@ function updateProjectiles(dt){
                        
       for(var j=0;j<fighters.length;j++){
         var o=fighters[j];
-        if(o.team===p.team||!o.alive) continue;
+        if(o.team===p.team||!o.alive||o.superJump) continue;
         var cy=o.y+(o.swimming?0.35:1.3);
         var dx=p.x-o.x, dy=p.y-cy, dz=p.z-o.z;
         var rr=o.swimming?0.72:1.0;
@@ -3816,7 +3851,7 @@ function syncVisuals(dt){
       var rs=0.8+phase*1.7;
       v.ripple.scale.set(rs,rs,1);
       v.ripple.material.opacity=(1-phase)*0.75*sb;
-      if(f.moveMag>0.3&&Math.random()<dt*14) burst(f.x,0.25,f.z,f.team,2,2.4);
+      if(f.moveMag>0.3&&Math.random()<dt*14) burst(f.x,f.y+0.25,f.z,f.team,2,2.4);
     }else v.ripple.material.opacity=0;
                 
     var showHp=!f.isPlayer&&f.hp<99.5;
@@ -4115,6 +4150,7 @@ function updateZone(dt){
   }
 }
 function startMatch(){
+  if(window.__monPaused) return;
   initAudio();
   el.menuOverlay.hidden=true;
   el.resultOverlay.hidden=true;
@@ -4193,6 +4229,8 @@ function endMatch(koTeam){
     var myPct=Math.min(100,playerStats.paintedCells/paintableTotal*100).toFixed(1);
     el.resultStats.innerHTML=T("stats")(playerStats.splats,playerStats.deaths,myPct);
     el.resultOverlay.hidden=false;
+    var again=document.getElementById("againBtn");
+    if(again) again.focus();
                                                                       
     var token=++resultCountToken;
     var blueFinal=gameMode==="area"?Math.ceil(zoneCount[0]):pb;
@@ -4225,13 +4263,13 @@ function endMatch(koTeam){
       });
     });
     sfxJingle(win&&!draw);
-    for(var i=0;i<6;i++)
+    if(!draw) for(var i=0;i<6;i++)
       burst(rand(-26,26),rand(3,7),rand(-18,18),win?0:1,30,9);
   },1150);
 }
 function openSuperJump(){
-  if(state!=="playing"||!player||!player.alive||player.superJump) return;
-  keys={};                                                  
+  if(state!=="playing"||!player||!player.alive||player.superJump||window.__monPaused) return;
+  releaseAllInput();                                                  
   var list=document.getElementById("superList");
   list.innerHTML="";
   fighters.filter(function(f){ return f.team===0&&!f.isPlayer; }).forEach(function(a){
@@ -4257,6 +4295,7 @@ function openSuperJump(){
   base.textContent=T("base");
   base.addEventListener("click",function(){
     document.getElementById("superOverlay").hidden=true;
+    if(!player.alive||state!=="playing") return;
     var p=spawnPoint(0,player.idx);
     startSuperJump(player,p.x,p.z);
   });
@@ -4430,6 +4469,7 @@ function syncStage(){
 }
 function resize(){
   var w=stageW, h=stageH;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(w,h,false);
   camera.aspect=w/h;
   camera.fov=h>w?72:60;
@@ -4814,6 +4854,16 @@ if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';doc
   function resumeGame(){ try{ window.__monPaused=false; }catch(e){} }
   function close(){ ov.style.display='none'; resumeGame(); }
   ov.querySelector('#monLeaveStay').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){
+    if(ov.style.display!=='flex')return;
+    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
+    if(e.key==='Tab'){
+      var items=[ov.querySelector('#monLeaveStay'),ov.querySelector('#monLeaveGo')];
+      var idx=items.indexOf(document.activeElement);
+      e.preventDefault();e.stopPropagation();
+      items[(idx+(e.shiftKey?-1:1)+items.length)%items.length].focus();
+    }
+  },true);
   ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
   ov.querySelector('#monLeaveGo').addEventListener('click',function(){ location.href=link.href; });
   link.addEventListener('click',function(e){
@@ -4826,6 +4876,7 @@ if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';doc
     ov.querySelector('#monLeaveGo').textContent=isEn?'Quit':'やめて戻る';
     pauseGame();
     ov.style.display='flex';
+    ov.querySelector('#monLeaveStay').focus();
   },true);
 })();
 </script>
