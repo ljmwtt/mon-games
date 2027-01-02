@@ -1110,7 +1110,10 @@ const T={
   cmd:{attack:"⚔ FIGHT",spell:"✨ HIKARI",item:"🌿 HERB",flee:"💨 RUN"},
   enemies:{purun:"Purun",toge:"Thornmouse",kino:"Mushroom Boy",bat:"Dark Bat",rock:"Rocky",wolf:"Night Wolf",owl:"Star Owl",golem:"Star Golem",crow:"Dawn Crow",itachi:"Wind Weasel",boar:"Pinecone Boar"}}
 };
-let lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+const langParam=new URLSearchParams(location.search).get('lang');
+let lang=(langParam==='ja'||langParam==='en')?langParam:(lsGet('mon-lang')||'ja');
 if(lang!=='en')lang='ja';
 const $=id=>document.getElementById(id);
 
@@ -1142,6 +1145,7 @@ function normalizeMate(c,def,stats){
 }
 function normalizeFlags(f){
   const base=freshFlags();if(!f||typeof f!=='object'||Array.isArray(f))return base;
+  const lunaDef=base.luna,soraDef=base.sora;
   const out=Object.assign(base,f);
   out.chests=plainObj(f.chests);out.equip=plainObj(f.equip);
   for(const k of['lantern','starGate','visitedStarry','starChart','chartReported','guardianDown'])
@@ -1149,17 +1153,18 @@ function normalizeFlags(f){
   if(['none','active','found','done'].indexOf(out.subquest)<0)out.subquest='none';
   out.wishes=clampInt(out.wishes,0,999999,0);
   if(out.guardianDown||out.chartReported)out.starChart=true;
-  out.luna=normalizeMate(f.luna,base.luna,lunaStats);
-  if(typeof out.luna.mpBonus!=='number'||!isFinite(out.luna.mpBonus)||out.luna.mpBonus<0)
-    out.luna.mpBonus=(out.chartReported&&out.luna.joined)?4:0;
-  out.luna.mpBonus=clampInt(out.luna.mpBonus,0,99,0);
+  out.luna=normalizeMate(f.luna,lunaDef,lunaStats);
+  out.luna.mpBonus=(out.chartReported&&out.luna.joined)?4:0;
   if(out.luna.joined){
     const wantMp=lunaStats(out.luna.lv).maxmp+out.luna.mpBonus;
     if(out.luna.maxmp<wantMp)out.luna.maxmp=wantMp;
     out.luna.mp=Math.min(out.luna.mp,out.luna.maxmp);
   }
-  out.sora=normalizeMate(f.sora,base.sora,soraStats);
-  if(['none','active','found','joined'].indexOf(out.soraQuest)<0)out.soraQuest=out.sora.joined?'joined':'none';
+  out.sora=normalizeMate(f.sora,soraDef,soraStats);
+  if(out.sora.joined)out.soraQuest='joined';
+  else if(out.chests['pass:23,12']||out.chests['23,12'])out.soraQuest='found';
+  else if(out.soraQuest==='joined')out.soraQuest='found';
+  else if(['none','active','found'].indexOf(out.soraQuest)<0)out.soraQuest='none';
   out.soraMet=out.soraMet===true||out.soraQuest==='active'||out.soraQuest==='joined';
   if(out.lastTown!=='starry')out.lastTown='town';
   return out;
@@ -1168,8 +1173,8 @@ function normalizeHero(){
   hero.name=(typeof hero.name==='string')?Array.from(hero.name).slice(0,6).join(''):'';
   hero.lv=clampInt(hero.lv,1,99,1);
   hero.exp=Math.min(clampInt(hero.exp,0,999999,0),expNext(hero.lv)-1);
-  hero.maxhp=clampInt(hero.maxhp,1,9999,24);
-  hero.maxmp=clampInt(hero.maxmp,0,9999,6);
+  hero.maxhp=clampInt(hero.maxhp,19+hero.lv*5,9999,19+hero.lv*5);
+  hero.maxmp=clampInt(hero.maxmp,4+hero.lv*2,9999,4+hero.lv*2);
   hero.hp=clampInt(hero.hp,1,hero.maxhp,hero.maxhp);
   hero.mp=clampInt(hero.mp,0,hero.maxmp,hero.maxmp);
   hero.atk=clampInt(hero.atk,0,9999,8);
@@ -1232,12 +1237,12 @@ function updateHud(){
     hs.textContent=(lang==='ja'?'ソラ':'SORA')+' Lv'+SO.lv+'　HP '+Math.max(0,SO.hp)+'/'+SO.maxhp+'　MP '+SO.mp+'/'+SO.maxmp;}
   else hs.style.display='none';
 }
-$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';localStorage.setItem('mon-lang',lang);applyLang();};
+$('langBtn').onclick=()=>{lang=lang==='ja'?'en':'ja';lsSet('mon-lang',lang);applyLang();};
 
  
-let AC=null,muted=localStorage.getItem('mon-muted')==='1';
+let AC=null,muted=lsGet('mon-muted')==='1';
 $('muteBtn').textContent=muted?'🔇':'🔊';
-$('muteBtn').onclick=()=>{muted=!muted;localStorage.setItem('mon-muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)audio();};
+$('muteBtn').onclick=()=>{muted=!muted;lsSet('mon-muted',muted?'1':'0');$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted)audio();};
 function audio(){
   if(AC&&AC.state==='closed')AC=null;
   if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)();
@@ -1647,8 +1652,8 @@ function interact(){
                                                                         
       const lx=n.x,ly=n.y,ldir=n.dir;
       showMsg(T[lang].lunaJoin,()=>{
-        const lv=Math.max(2,hero.lv),st=lunaStats(lv);
-        flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp,maxmp:st.maxmp,mpBonus:0};
+        const lv=Math.max(2,hero.lv),st=lunaStats(lv),bonus=flags.chartReported?4:0;
+        flags.luna={joined:true,lv,exp:0,hp:st.maxhp,maxhp:st.maxhp,mp:st.maxmp+bonus,maxmp:st.maxmp+bonus,mpBonus:bonus};
         trail.length=0;
         trail.push({x:lx,y:ly,dir:ldir});
         trail.push({x:player.x,y:player.y,dir:player.dir});
@@ -1804,8 +1809,11 @@ function renderShop(msg){
   const add=(label,disabled,fn)=>{const b=document.createElement('button');
     b.textContent=label;b.disabled=!!disabled;b.onclick=fn;list.appendChild(b);};
   if(shopOpen==='inn'){
-    add(t.innStay,hero.gold<10,()=>{
-      if(hero.gold<10)return;hero.gold-=10;
+    const partyFull=hero.hp>=hero.maxhp&&hero.mp>=hero.maxmp&&
+      (!flags.luna.joined||(flags.luna.hp>=flags.luna.maxhp&&flags.luna.mp>=flags.luna.maxmp))&&
+      (!flags.sora.joined||(flags.sora.hp>=flags.sora.maxhp&&flags.sora.mp>=flags.sora.maxmp));
+    add(t.innStay,hero.gold<10||partyFull,()=>{
+      if(hero.gold<10||partyFull)return;hero.gold-=10;
       hero.hp=hero.maxhp;hero.mp=hero.maxmp;
       if(flags.luna.joined){flags.luna.hp=flags.luna.maxhp;flags.luna.mp=flags.luna.maxmp;}
       if(flags.sora.joined){flags.sora.hp=flags.sora.maxhp;flags.sora.mp=flags.sora.maxmp;}
@@ -1858,13 +1866,15 @@ function activateShopSel(){const b=shopBtns()[shopSel];if(b&&!b.disabled)b.click
 function objectiveText(){
   const ja=lang==='ja',L=flags.luna;
   if(!flags.lantern)return ja?'長老に 話しかけよう':'Talk to the Elder';
-  if(flags.sora.joined)return ja?'港町への道は 岩で ふさがっている。ほしぞら町で 支度を整えよう':'Rocks block the port road. Prepare in Starry Town';
   if(flags.soraQuest==='found')return flags.soraMet
     ?(ja?'かぜの鈴を 風車の丘の ソラに 届けよう':'Take the Wind Bell to Sora on Windmill Hill')
     :(ja?'かぜの鈴の 持ち主を 風車の丘で 探そう':'Find the Wind Bell\'s owner on Windmill Hill');
   if(flags.soraQuest==='active')return ja?'あけぼの峠の東で かぜの鈴を 探そう':'Search the east side of Akebono Pass for the Wind Bell';
+  if(flags.chartReported&&!L.joined)
+    return ja?'噴水の前の ルナを 誘って、あけぼの峠へ 進もう':'Invite Luna by the fountain, then climb Akebono Pass';
+  if(flags.starChart&&!flags.chartReported)return ja?'星図のかけらを 星読みの翁に 見せよう':'Show the star chart fragment to the Stargazer';
+  if(flags.sora.joined)return ja?'港町への道は 岩で ふさがっている。ほしぞら町で 支度を整えよう':'Rocks block the port road. Prepare in Starry Town';
   if(flags.chartReported)return ja?'星見台跡の北、あけぼの峠へ 進もう':'North of the observatory, climb Akebono Pass';
-  if(flags.starChart)return ja?'星図のかけらを 星読みの翁に 見せよう':'Show the star chart fragment to the Stargazer';
   if(L.joined)return ja?'北のほしくず街道から 星見台跡へ。星図のかけらを 手に入れよう':'North on Starfall Road to the old observatory: find the star chart';
   if(flags.visitedStarry||flags.starGate||curMap==='starry')
     return ja?'噴水の前にいる ルナに 話しかけよう':'Talk to Luna by the fountain';
@@ -1973,7 +1983,8 @@ function startGame(fresh){
     normalizeHero();
     flags=normalizeFlags(saveData.flags);
     curMap=MAPS[saveData.map]?saveData.map:'town';
-    player.x=saveData.x||10.5;player.y=saveData.y||13.5;
+    player.x=(typeof saveData.x==='number'&&isFinite(saveData.x))?saveData.x:10.5;
+    player.y=(typeof saveData.y==='number'&&isFinite(saveData.y))?saveData.y:13.5;
                                                                        
                                                                       
                                                                           
@@ -2029,6 +2040,8 @@ function clearDirSources(){
   for(const d of DIRS){kbDirs[d]=false;padDirs[d]=false;}
   touchPointers.clear();syncKeys();paintPad();
 }
+addEventListener('blur',()=>clearDirSources());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearDirSources();});
 const padBtns=[...document.querySelectorAll('#pad button')].filter(b=>DIRS.includes(b.dataset.dir));
 function paintPad(){
   const active=new Set(touchPointers.values());
@@ -2106,7 +2119,7 @@ addEventListener('keydown',e=>{
     else if(!e.repeat&&(e.code==='ArrowDown'||e.code==='KeyS'||e.code==='Tab')){e.preventDefault();moveShopSel(1);}
     else if(!e.repeat&&['Enter','Space','KeyZ'].includes(e.code)){e.preventDefault();activateShopSel();}
     const n=['Digit1','Digit2','Digit3','Digit4'].indexOf(e.code);
-    if(n>=0){const b=$('shopList').children[n];if(b&&!b.disabled)b.click();}
+    if(n>=0&&!e.repeat){const b=$('shopList').children[n];if(b&&!b.disabled)b.click();}
     return;
   }
   if((e.code==='KeyX'||e.code==='Escape')&&!e.repeat){toggleMenu();return;}

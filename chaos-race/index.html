@@ -187,7 +187,7 @@
     #menu #netCodeInput{height:42px;font-size:19px}
     #netCodeText{font-size:24px}
   }
-  #errBox{position:fixed;left:10px;right:10px;top:10px;z-index:99;background:#b00020;color:#fff;font-weight:700;padding:12px 14px;border-radius:12px;display:none;white-space:pre-wrap;font-size:13px}
+  #errBox{position:fixed;left:10px;right:10px;top:56px;z-index:99;background:#b00020;color:#fff;font-weight:700;padding:12px 14px;border-radius:12px;display:none;white-space:pre-wrap;font-size:13px}
   @media (max-width:560px){
                                                                    
     #menu .panel{padding:12px 16px 14px}
@@ -2304,13 +2304,22 @@ function drawBannerCanvas(c,w,h){
   c.fillText(T("banner"),w/2,h/2+2);
 }
 function applyLang(lang){
+  if(lang!=="ja"&&lang!=="en")lang="ja";
   settings.lang=lang;
+  try{localStorage.setItem("mon-lang",lang);}catch(e){}
+  try{var u=new URL(location.href);u.searchParams.set("lang",lang);history.replaceState(null,"",u);}catch(e){}
   document.documentElement.lang=lang;
   document.title=T("title");
   document.querySelectorAll("[data-i18n]").forEach(function(el){el.textContent=T(el.dataset.i18n);});
   document.querySelectorAll("[data-i18n-aria]").forEach(function(el){el.setAttribute("aria-label",T(el.dataset.i18nAria));});
   $("langJa").classList.toggle("sel",lang==="ja");
   $("langEn").classList.toggle("sel",lang==="en");
+  [["btnLeft","ひだり","LEFT"],["btnRight","みぎ","RIGHT"],["btnItem","アイテム","ITEM"],
+   ["btnItemBack","うしろに投げる","Throw back"],["btnDrift","ドリフト","DRIFT"],
+   ["btnBrake","ブレーキ","BRAKE"],["btnAccel","アクセル","GAS"]].forEach(function(a){
+    var el=$(a[0]);if(el)el.setAttribute("aria-label",lang==="en"?a[2]:a[1]);});
+  $("langJa").setAttribute("aria-pressed",lang==="ja"?"true":"false");
+  $("langEn").setAttribute("aria-pressed",lang==="en"?"true":"false");
    
   var monBack=document.getElementById("mon-back"),
       monTitle=document.getElementById("mon-title");
@@ -2377,6 +2386,7 @@ function clamp(v,a,b){return v<a?a:(v>b?b:v);}
 
                                          
 var AC=null,masterGain=null,engineOsc=null,engineOsc2=null,engineGain=null,engineFilter=null,muted=false;
+try{if(localStorage.getItem("mon-muted")==="1")muted=true;}catch(e){}
 var musicGain=null,musicDelay=null,musicDelayWet=null,musicReverb=null,noiseBuffer=null;
 var MUSIC_GAIN=1.6;  
 function initAudio(){
@@ -7907,7 +7917,7 @@ function startCountdown(){
   initAudio();
    
   clearTimeout(countPreviewTimer);
-  setCount(parseInt($("countInput").value,10),true);
+  setCount(($("countInput").value.trim()===""?NaN:Math.round(Number($("countInput").value))),true);
   if(NET.mode==="host"){netHostStartRace();return;}
   setupRace(settings.count);
   enterCountdownScreen();
@@ -7932,6 +7942,7 @@ function enterCountdownScreen(){
   camH=player.h;
   var fx=Math.cos(camH),fz=Math.sin(camH);
   camera.position.set(player.x-fx*12.5,player.y+5.8,player.z-fz*12.5);
+  showSub("",0);
   showMsg("3",0.9);
   updateItemSlot();
   drawMinimap();
@@ -7953,6 +7964,7 @@ function toMenu(){
   stopRaceMusic();
   releaseAllFingers();itemBuffer=null;btnRects=null;
   state="menu";
+  showMsg("",0);showSub("",0);
   initAudio();startMenuMusic();  
   setupRace(settings.count);
   $("menu").classList.remove("hidden");
@@ -7981,7 +7993,7 @@ function setPaused(on){
     return;
   }
   if(on&&(state==="race"||state==="countdown")){
-    releaseAllFingers();itemBuffer=null;
+    releaseAllFingers();itemBuffer=null;keys={};
     pausedFrom=state;state="paused";
     $("restartBtn").classList.remove("hidden");
     $("quitBtn").textContent=T("quit");
@@ -7995,6 +8007,10 @@ function setAutoDrift(on){
   settings.autoDrift=on;
   $("driftSwitch").classList.toggle("on",on);
   $("driftSwitch2").classList.toggle("on",on);
+  $("driftSwitch").setAttribute("role","switch");
+  $("driftSwitch2").setAttribute("role","switch");
+  $("driftSwitch").setAttribute("aria-checked",on?"true":"false");
+  $("driftSwitch2").setAttribute("aria-checked",on?"true":"false");
   $("driftDesc").textContent=T(on?"driftOnDesc":"driftOffDesc");
   $("btnDrift").classList.toggle("hidden",on);
   btnRects=null;
@@ -8021,10 +8037,13 @@ function scheduleCountPreview(){
   },160);
 }
 function selectCourse(idx){
+  if(typeof idx!=="number"||!isFinite(idx))return;
+  idx=Math.max(0,Math.min(COURSES.length-1,Math.round(idx)));
   settings.course=idx;
   updateBestLine();
   document.querySelectorAll("#courseChips .chip").forEach(function(ch){
     ch.classList.toggle("sel",parseInt(ch.dataset.course,10)===idx);
+    ch.setAttribute("aria-pressed",parseInt(ch.dataset.course,10)===idx?"true":"false");
   });
   setCourse(idx);
   if(window.__kartBooted){
@@ -9027,6 +9046,7 @@ function netRenderLobby(){
   idle.classList.toggle("hidden",inRoom);
   lobby.classList.toggle("hidden",!inRoom);
   $("menuPanel").classList.toggle("netGuest",NET.mode==="guest");
+  document.querySelectorAll("#courseChips .chip").forEach(function(ch){ch.disabled=NET.mode==="guest";});
   $("countInput").disabled=NET.mode==="guest";
   $("countRange").disabled=NET.mode==="guest";
   $("netCreateBtn").disabled=NET.busy||NET_EXTERNAL_BLOCKED;
@@ -10577,7 +10597,7 @@ $("netCopyBtn").addEventListener("click",function(){
                                                                     
 (function(){
   try{
-    var m=/[?&]room=([A-Za-z0-9]{6})/.exec(window.location.search||"");
+    var m=/[?&]room=([A-Za-z0-9]{6})(?![A-Za-z0-9])/.exec(window.location.search||"");
     if(m&&!NET_EXTERNAL_BLOCKED){
       $("netJoinRow").classList.remove("hidden");
       $("netCodeInput").value=m[1].toUpperCase();
@@ -11048,6 +11068,7 @@ CTRL_BTNS.forEach(function(b){
 });
 window.addEventListener("keydown",function(ev){
   if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Space"].indexOf(ev.code)>=0)ev.preventDefault();
+  if(ev.code==="Enter"&&(state==="race"||state==="countdown"))ev.preventDefault();
   if(ev.repeat)return;
   if(NET.pauseOverlay&&ev.code!=="KeyP"&&ev.code!=="Escape")return;
   keys[ev.code]=true;
@@ -11061,6 +11082,7 @@ window.addEventListener("keydown",function(ev){
   if(ev.code==="Enter"&&state==="menu"&&!(ev.target&&ev.target.closest&&ev.target.closest("input,textarea,select,button")))startCountdown();
 });
 window.addEventListener("keyup",function(ev){
+  if((ev.code==="Space"||ev.code==="Enter")&&(state==="race"||state==="countdown"))ev.preventDefault();
   keys[ev.code]=false;
   if(ev.code==="Space")itemPressLatch={};
 });
@@ -11087,7 +11109,7 @@ document.querySelectorAll("#courseChips .chip").forEach(function(ch){
  
  
 $("countInput").addEventListener("input",function(){
-  var v=parseInt($("countInput").value,10);
+  var v=($("countInput").value.trim()===""?NaN:Math.round(Number($("countInput").value)));
   if(isFinite(v)&&v>=1&&v<=225){
     settings.count=v;
     $("countRange").value=v;
@@ -11097,7 +11119,7 @@ $("countInput").addEventListener("input",function(){
 });
 $("countInput").addEventListener("change",function(){
   clearTimeout(countPreviewTimer);
-  setCount(parseInt($("countInput").value,10));
+  setCount(($("countInput").value.trim()===""?NaN:Math.round(Number($("countInput").value))));
 });
 $("countInput").addEventListener("focus",function(){$("countInput").select();});
 $("countInput").addEventListener("keydown",function(ev){
@@ -11131,7 +11153,9 @@ $("quitBtn").addEventListener("click",function(){
 $("muteBtn").addEventListener("click",function(){
   initAudio();
   muted=!muted;
+  try{localStorage.setItem("mon-muted",muted?"1":"0");}catch(e){}
   $("muteBtn").textContent=muted?"🔇":"🔊";
+  $("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
   if(masterGain)masterGain.gain.value=muted?0:0.9;
 });
                                                                   
@@ -11257,7 +11281,11 @@ function frame(now){
                                                                   
                                            
 document.title="カオスレース";
-applyLang("ja");
+applyLang((function(){try{var q=new URLSearchParams(location.search).get("lang");
+  if(q==="ja"||q==="en")return q;
+  var m=localStorage.getItem("mon-lang");return (m==="ja"||m==="en")?m:"ja";}catch(e){return "ja";}})());
+$("muteBtn").textContent=muted?"🔇":"🔊";
+$("muteBtn").setAttribute("aria-pressed",muted?"true":"false");
 setCount(225,true);
 setAutoDrift(true);
 function bootKart(){
@@ -11316,13 +11344,20 @@ var MAP={0:['Space',' '],1:['KeyX','x'],2:['KeyZ','z'],3:['KeyC','c'],
 var prev={};
 function send(code,key,down){
   var e=new KeyboardEvent(down?'keydown':'keyup',{code:code,key:key,bubbles:true,cancelable:true});
-  document.dispatchEvent(e); window.dispatchEvent(e);
+  (document.body||document).dispatchEvent(e);
 }
+var polling=false;
 function poll(){
-  requestAnimationFrame(poll);
+  if(polling)return; polling=true;
+  (function loop(){
+  requestAnimationFrame(loop);
   var gps=navigator.getGamepads?navigator.getGamepads():[];
   var gp=null; for(var i=0;i<gps.length;i++){ if(gps[i]&&gps[i].connected){gp=gps[i];break;} }
-  if(!gp)return;
+  if(!gp){
+    Object.keys(prev).forEach(function(c){ send(c,prev[c],false); });
+    prev={};
+    return;
+  }
   var state={};
   gp.buttons.forEach(function(b,i){ if(b.pressed&&MAP[i])state[MAP[i][0]]=MAP[i][1]; });
   var ax=gp.axes[0]||0, ay=gp.axes[1]||0;
@@ -11333,6 +11368,7 @@ function poll(){
   Object.keys(state).forEach(function(c){ if(!prev[c])send(c,state[c],true); });
   Object.keys(prev).forEach(function(c){ if(!state[c])send(c,prev[c],false); });
   prev=state;
+  })();
 }
 window.addEventListener('gamepadconnected',function(){ poll(); });
 if(navigator.getGamepads)poll();
@@ -11371,6 +11407,11 @@ if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';doc
   function resumeGame(){ try{ if(pausedByUs&&typeof setPaused==='function')setPaused(false);pausedByUs=false; }catch(e){} }
   function close(){ ov.style.display='none'; resumeGame(); }
   ov.querySelector('#monLeaveStay').addEventListener('click',close);
+  document.addEventListener('keydown',function(e){
+    if(ov.style.display!=='flex')return;
+    if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();e.stopPropagation();}
+    if(e.code==='Escape')close();
+  },true);
   ov.addEventListener('click',function(e){ if(e.target===ov)close(); });
   ov.querySelector('#monLeaveGo').addEventListener('click',function(){ location.href=link.href; });
   link.addEventListener('click',function(e){
