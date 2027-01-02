@@ -378,7 +378,7 @@
   function isGamePage(){ return /\/(mon-quest|super-mon-world)\//.test(location.pathname); }
   function isEn(){
     var q=new URLSearchParams(location.search).get('lang');
-    if(q) return q==='en';
+    if(q==='en'||q==='ja') return q==='en';
     return rawGet('mon-lang')==='en';
   }
   document.addEventListener('click',function(e){
@@ -886,8 +886,8 @@
     <canvas id="cv" width="512" height="288" aria-label="スーパーモンワールド ゲーム画面"></canvas>
     <button id="reserveBtn" type="button" aria-label="ストックを使う"></button>
     <div id="util">
-      <button id="muteBtn" type="button" title="音のオン・オフ">🔊</button>
-      <button id="pauseBtn" type="button" title="一時停止">⏸</button>
+      <button id="muteBtn" type="button" title="音のオン・オフ" aria-pressed="false">🔊</button>
+      <button id="pauseBtn" type="button" title="一時停止" aria-pressed="false">⏸</button>
     </div>
     <div id="overlay">
       <div class="panel" id="panel">
@@ -1030,6 +1030,21 @@ function courseVisible(i){
   return true;
 }
 if(!save.big||typeof save.big!=='object') save.big={};
+var bigRaw=save.big; save.big={};
+for(var bigKey in bigRaw){
+  var bigIdx=+bigKey;
+  if(!(bigIdx>=0&&bigIdx<COURSES.length&&Math.floor(bigIdx)===bigIdx)) continue;
+  var bigList=Array.isArray(bigRaw[bigKey])?bigRaw[bigKey]:[];
+  var bigSeen={}, bigClean=save.big[bigIdx]||[];
+  bigClean.forEach(function(v){ bigSeen[v]=1; });
+  bigList.forEach(function(v){
+    if(typeof v==='number'&&Math.floor(v)===v&&v>=0&&v<5&&!bigSeen[v]){ bigSeen[v]=1; bigClean.push(v); }
+  });
+  save.big[bigIdx]=bigClean;
+}
+save.cleared=save.cleared.slice(0,COURSES.length).map(function(v){return !!v;});
+save.secret=save.secret.slice(0,COURSES.length).map(function(v){return !!v;});
+save.stars=save.stars.slice(0,STAGES.length).map(function(v){return !!v;});
 if(save.form!=='big'&&save.form!=='cape'&&save.form!=='ice') save.form='small';
 if(save.reserve!=='berry'&&save.reserve!=='feather'&&save.reserve!=='iceflower') save.reserve=null;
 var savedSnapshot=JSON.parse(JSON.stringify(save));
@@ -1079,6 +1094,11 @@ function actionStillHeld(action){
   for(var c in heldCodes) if(heldCodes[c]===action) return true;
   return false;
 }
+function enterOnFocusedButton(e){
+  if(e.code!=='Enter'||!e.isTrusted) return false;
+  var ae=document.activeElement;
+  return !!(ae&&(ae.tagName==='BUTTON'||ae.tagName==='A'));
+}
 window.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowDown','ArrowUp','Space'].indexOf(e.code)>=0) e.preventDefault();
   if(e.repeat) return;
@@ -1086,11 +1106,11 @@ window.addEventListener('keydown',function(e){
   if(entranceLocked()&&e.code!=='KeyM') return;
   if(state==='opening'){
     if(e.code==='Escape') endOpening();
-    else if(e.code==='Enter'||e.code==='Space'||e.code==='ArrowRight') nextOpeningScene();
+    else if((e.code==='Enter'&&!enterOnFocusedButton(e))||e.code==='Space'||e.code==='ArrowRight') nextOpeningScene();
     return;
   }
   if(state==='rift'){
-    if(e.code==='Escape'||e.code==='Enter'||e.code==='ArrowDown'||e.code==='KeyS'){ exitRift(); return; }
+    if(e.code==='Escape'||(e.code==='Enter'&&!enterOnFocusedButton(e))||e.code==='ArrowDown'||e.code==='KeyS'){ exitRift(); return; }
     if(KEYMAP[e.code]==='left'||KEYMAP[e.code]==='right'){
       heldCodes[e.code]=KEYMAP[e.code]; keys[KEYMAP[e.code]]=true; }
     else if(e.code==='KeyM') toggleMute();
@@ -1116,9 +1136,13 @@ window.addEventListener('keydown',function(e){
   else if(e.code==='KeyV') dropReserve();
   else if(e.code==='KeyM') toggleMute();
   else if(e.code==='KeyP'||e.code==='Escape') togglePause();
-  else if(e.code==='Enter') bigAction();
+  else if(e.code==='Enter'){ if(!enterOnFocusedButton(e)) bigAction(); }
 });
 window.addEventListener('keyup',function(e){
+  if(e.code==='Space'&&(state==='play'||state==='pause')){
+    var ae2=document.activeElement;
+    if(ae2&&ae2.tagName==='BUTTON') e.preventDefault();
+  }
   var act=codeAction(e.code);
   if(!act) return;
   delete heldCodes[e.code];
@@ -1156,6 +1180,9 @@ bindPad('btnSpin',pressSpin,function(){keys.spin=false;});
 document.addEventListener('touchmove',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',function(e){e.preventDefault();});
 var AC=null, muted=false, musicStep=0, nextNoteAt=0, musicNodes=[], musicMode='';
+try{ muted=localStorage.getItem('mon-muted')==='1'; }catch(_){}
+function syncMuteBtn(){ var b=document.getElementById('muteBtn'); if(b){ b.textContent=muted?'🔇':'🔊'; b.setAttribute('aria-pressed',muted?'true':'false'); } }
+syncMuteBtn();
 function audio(){
   if(!AC){ try{ AC=new (window.AudioContext||window.webkitAudioContext)(); }catch(_){} }
   if(AC&&AC.state!=='running'){ try{ var pr=AC.resume(); if(pr&&pr.catch)pr.catch(function(){}); }catch(_){} }
@@ -1523,9 +1550,10 @@ function musicTick(){
 }
 function toggleMute(){
   muted=!muted;
+  try{ localStorage.setItem('mon-muted',muted?'1':'0'); }catch(_){}
   stopMusicNotes(); nextNoteAt=0;
   if(!muted) audio();
-  document.getElementById('muteBtn').textContent=muted?'🔇':'🔊';
+  syncMuteBtn();
 }
 var tiles, coins, bigCoins, enemies, items, particles, floats;
 var snowballs=[], snowSpawners=[];
@@ -2780,7 +2808,7 @@ function buildCourse15(){
 function openingEn(){
   try{
     var q=new URLSearchParams(location.search).get('lang');
-    if(q) return q==='en';
+    if(q==='en'||q==='ja') return q==='en';
     return localStorage.getItem('mon-lang')==='en';
   }catch(_){ return false; }
 }
@@ -12401,9 +12429,11 @@ function togglePause(){
   if(state==='play'){ state='pause'; stopMusicNotes(); nextNoteAt=0; }
   else if(state==='pause'){ state='play'; nextNoteAt=0; }
   document.getElementById('mapBtn').style.display=state==='pause'?'block':'none';
+  document.getElementById('pauseBtn').setAttribute('aria-pressed',state==='pause'?'true':'false');
 }
 document.getElementById('mapBtn').addEventListener('click',function(){
   document.getElementById('mapBtn').style.display='none';
+  document.getElementById('pauseBtn').setAttribute('aria-pressed','false');
   score=entryScore; coinCount=entryCoins;
   if(!save.big||typeof save.big!=='object') save.big={};
   save.big[courseIdx]=entryBig.slice();
@@ -12728,18 +12758,25 @@ window.SHIRO_GAME={
   pressJump:pressJump,
   pressSpin:pressSpin,
   snapshot:function(){
-    if(state!=='play'&&state!=='paused') return null;
+    if(state!=='play'&&state!=='pause') return null;
     if(townSubMap) return null;
     return {course:courseIdx,x:player.x,y:player.y,form:player.form,
       lives:lives,score:score,coins:coinCount,big:bigGot,reserve:reserve,
       checkpoint:checkpointHit,time:timeLeft,gateInside:gateInside};
   },
   restore:function(sn){
-    if(!sn||courseLocked(sn.course)) return;
+    if(!sn||typeof sn!=='object'||typeof sn.course!=='number'||Math.floor(sn.course)!==sn.course||!COURSES[sn.course]||courseLocked(sn.course)) return;
+    if(!isFinite(sn.x)||!isFinite(sn.y)) return;
     startCourse(sn.course,false);
-    lives=sn.lives; score=sn.score; coinCount=sn.coins; bigGot=sn.big;
-    reserve=sn.reserve; checkpointHit=sn.checkpoint; timeLeft=sn.time; gateInside=!!sn.gateInside;
-    if(sn.form&&sn.form!=='small') setForm(player,sn.form);
+    lives=Math.max(0,Math.min(99,Math.floor(+sn.lives)||0));
+    score=Math.max(0,Math.floor(+sn.score)||0);
+    coinCount=Math.max(0,Math.floor(+sn.coins)||0);
+    bigGot=Math.max(0,Math.min(5,Math.floor(+sn.big)||0));
+    reserve=(sn.reserve==='berry'||sn.reserve==='feather'||sn.reserve==='iceflower')?sn.reserve:null;
+    checkpointHit=!!sn.checkpoint;
+    timeLeft=isFinite(sn.time)?Math.max(0,sn.time):timeLeft;
+    gateInside=!!sn.gateInside;
+    if(sn.form==='big'||sn.form==='cape'||sn.form==='ice') setForm(player,sn.form);
     player.x=sn.x; player.y=sn.y; player.vx=0; player.vy=0; entranceT=0; entrancePhase=0;
     cam.x=Math.max(0,Math.min(player.x-VW*0.4,LEVEL_W*TILE-VW));
   }
@@ -12854,7 +12891,7 @@ window.SHIRO_GAME={
 (function(){
 var DICT={"スーパーモンワールド": "Super Mon World", "スーパーモンワールド ゲーム画面": "Super Mon World game screen", "ストックを使う": "Use reserve item", "音のオン・オフ": "Sound on/off", "一時停止": "Pause", "ワールド 1-1「はじまりのおか」": "World 1-1: Beginning Hill", "ゴールテープを目指して進もう！": "Reach the goal tape!", "▶ スタート": "▶ START", "タッチ操作ボタン": "Touch controls", "左へ": "Left", "上へ": "Up", "しゃがむ・急降下": "Crouch / dive", "右へ": "Right", "ダッシュ": "Dash", "スピン": "Spin", "スピンジャンプ": "Spin jump", "ジャンプ": "Jump", "チェックポイント!": "Checkpoint!", "ゲームオーバー": "Game Over", "スコア ": "Score ", " ／ コイン ": " / Coins ", "枚": " coins", "もう一度挑戦しよう！": "Try again!", "コースクリア！": "Course Clear!", "大きなコイン ": "Big coins ", "タイム ": "Time ", "秒": "s", "ダッシュボタンで速く走れるよ。": "Hold dash to run fast.", "ジャンプは長押しで高く跳ぶ！": "Hold jump to leap higher!", "敵は踏んでやっつけよう。": "Stomp enemies to beat them.", "カメの甲羅は蹴って飛ばせるよ。": "Kick turtle shells to send them flying.", "ダッシュ長押しで当たると持てるよ。": "Hold dash and touch a shell to carry it.", "はなすと蹴る、上ではなすと上に投げる！": "Release to kick, release with up to throw it up!", "スピンジャンプは敵の上で高く跳ね返るよ。": "Spin jump bounces high off enemies.", "羽根を取るとマントで滑空！": "Grab a feather to glide with the cape!", "ほしのかけら!": "Star Shard!", "一時停止中": "PAUSED", "⏸ ボタンか P キーで再開": "⏸ Press the button or P to resume", "はじまりのおか": "Beginning Hill", "とげのおか": "Thorn Hill", "🔒 まだあそべない": "🔒 Locked", "▶ マップへ": "▶ MAP", "マップへ戻る": "Back to map", "セーブする": "Save", "セーブした！": "Saved!", "セーブしますか？": "Save your progress?", "新しいコースが開いた！": "A new course is open!", "前のコース": "Previous course", "次のコース": "Next course", "トゲトゲは踏むとケガするよ！": "Spiky critters hurt if you stomp them!", "スピンジャンプなら跳ね返れる。": "A spin jump bounces right off.", "甲羅を蹴ればトゲトゲも倒せるよ。": "A kicked shell beats spiky critters too.", "動く足場に乗って谷を渡ろう。": "Ride the moving platform across the valley.", "落ちたら大変！": "Do not fall in!", "とりのおか": "Bird Hill", "とりは踏んでやっつけよう。": "Stomp the birds to beat them.", "横から当たるとケガするよ！": "Bumping into one from the side hurts!", "羽根で飛んだら、空中で左右のリズム！": "Flying with the cape: rock left and right!", "←で頭を上げ、→で頭を下げて高度を保とう。": "Left lifts your head, right dips it. Keep your height!", "動く足場で大きな谷を渡ろう。": "Ride the moving platforms across the big valley.", "羽根で飛んで渡ってもいいよ！": "Or fly across with the cape!", "おかのてっぺん": "Hilltop", "影が来たら、とりが急降下！": "When the shadow comes, the bird dives!", "影から離れてよけよう。": "Step away from the shadow to dodge.", "木の上にも何かあるかも。": "There might be something up in the trees.", "とりおやぶんの弱点は頭だけ！": "The Bird Boss is weak only on its head!", "踏むかスピンで3回当てよう。": "Stomp or spin it 3 times!", "とりおやぶん": "Bird Boss", "羽根を飛ばしてくる！": "It is throwing feathers!", "地面を叩きつけてくる！": "It is slamming the ground!", "やっつけた！": "Got it!", "てっぺんのボスを たおした！": "You beat the hilltop boss!", "ワールド2への道が開いた！": "The road to World 2 is open!", "◀ ワールド選択へ戻る": "◀ WORLD SELECT", "▶ 入る": "▶ ENTER", "🔒 まだ入れない": "🔒 Can't enter yet", "おか": "Hill", "雪": "Snow", "ゆきのやま": "Snowy Mountain", "こおりのどうくつ": "Ice Cave", "こおりのたき": "Frozen Falls", "こおりのちていこ": "Frozen Subterranean Lake", "こごえるかぜ": "Freezing Wind", "くうかんのはざま": "Between Spaces", "つららは揺れたら落ちてくるよ。": "Icicles fall after they tremble.", "影を見て、よけて進もう。": "Watch the shadow and step aside.", "雪玉を氷の壁に当てよう。": "Let the snowball hit the ice wall.", "足場で待つと、転がってくるよ。": "Wait on the ledge and it will roll under you.", "霧の先への道が開いた！": "The road into the fog is open!", "ゆきやま": "Snow Mountain", "秘密の出口を見つけた！": "You found the secret exit!", "氷の壁が壊れた！": "The ice wall broke!", "雪の上はすべるよ！": "Snow is slippery!", "止まりたいときは早めに逆を押そう。": "Press the other way early to stop.", "雪玉が転がってくる！": "Snowballs roll down!", "土管の上に立って下を押すと、": "Stand on the pipe and press down", "氷の洞窟に入れるよ。": "to enter the ice cave.", "土管の下から跳ぶと、": "Jump up into the pipe mouth", "地上へ戻れるよ。": "to return to the surface.", "踏むか、よけて進もう。": "Stomp them or dodge them.", "おかの季節の星を手に入れた！": "You got the Hill Season Star!", "ゆきやまの季節の星を手に入れた！": "You got the Snow Mountain Season Star!", "おかの季節の星": "Hill Season Star", "ゆきやまの季節の星": "Snow Mountain Season Star", "リフトに乗って滝をのぼろう。": "Ride the lifts up the frozen falls.", "落ちても下の足場に戻れるよ。": "If you fall, a ledge below catches you.", "氷のリフトは乗ると沈むよ。": "Ice lifts sink while you stand on them.", "落ちる前に跳び移ろう。": "Jump across before they drop.", "湖の底へ潜ろう。": "Dive to the bottom of the lake.", "ジャンプを繰り返し押して泳ぎ上がろう。": "Jump strokes up, down dives deeper.", "奥のレバーを引こう。": "Pull the lever at the far end.", "レバーの前で下を押すと引けるよ。": "Stand by the lever and press down to pull it.", "仕掛けが解除された！": "The mechanism is released!", "風が吹くと体が流されるよ。": "Wind gusts push you sideways.", "雲の切れ目に落ちないようにね。": "Mind the gaps between the clouds.", "こごえだるま": "Frozen Snowman", "雪玉を踏んでジャンプ！": "Stomp a snowball and bounce!", "高く跳んで頭を3回踏もう。": "Bounce high and stomp its head 3 times.", "回転してくる！": "It is spinning at you!", "踏んだら回転してくるよ！": "Stomp it and it spins at you!", "回転中も雪玉を踏もう！": "Stomp the snowballs even while it spins!", "ゆきやまのボスを たおした！": "You beat the Snow Mountain boss!", "こおりのさか": "Frozen Slope", "みずのみやこ": "Water Capital", "まちのいりぐち": "Town Entrance", "ワールド3「みずのみやこ」への道が開いた！": "The road to World 3, the Water Capital, is open!", "まちのいりぐちだよ。": "This is the town entrance.", "運河と石橋を渡って進もう！": "Cross the canals and stone bridges!", "建物の屋根の上も進めるよ。": "You can run across the rooftops too.", "広場の鐘楼がゴールだよ！": "The bell tower in the plaza is the goal!", "坂を滑りおりよう！": "Slide down the slope!", "左でブレーキ、ジャンプで跳べるよ。": "Brake with left, jump to hop!", "下まで滑りおりた！": "You slid all the way down!", "奥にボスが待っているよ。": "The boss waits ahead.", "ゴールでクリア！2-6坂への道が開いた！": "Goal clear! The road to the 2-6 slope is open!", "上のゴールでクリア！くうかんのはざまへの道が開いた！": "High goal clear! The road to Between Spaces is open!", "ゴンドラのうんが": "Gondola Canal", "ゴンドラに乗って運河を渡ろう。": "Ride the gondola across the canal.", "端で待てば、船が近づいてくるよ。": "Wait at the edge and the boat will come to you.", "船は2そう。タイミングを合わせて": "Two boats here. Time your crossing", "島から乗り換えよう。": "and change boats at the island.", "秘密の出口を見つけた！3-3への上の道が開いた！": "You found the secret exit! The upper road to 3-3 is open!", "ぶきみなうらみち": "Eerie Backstreet", "門の前で上を押すと中へ入れるよ。": "Press up at the gate to go inside.", "右へ歩いても中には入らないよ。": "Walking right does not take you inside.", "チクタクはぐるま": "Tick-Tock Gears", "橋を渡って、階段で門の前へ登ろう！": "Cross the bridge and take the stairs to the gate!", "時計の針の足場に乗ろう。": "Ride the clock-hand platforms.", "針が下に来たら跳び乗ってね。": "Hop on when a hand swings low.", "ゴールでクリア！3-4への右の道が開いた！": "Goal clear! The right road to 3-4 is open!", "「ぶきみなうらみち」クリア！": "Cleared Eerie Backstreet!", "ちかすいろ": "Underground Waterway", "ちかすいろだよ。": "This is the underground waterway.", "いかだに乗って流れを渡ろう！": "Ride the raft across the current!", "落ちても流れに乗って泳げるよ。": "If you fall in, ride the current and swim.", "流れが強くて泳いでは渡れないよ。": "The current is too strong to swim across.", "いかだが2そう。": "Two rafts here.", "乗り換えて向こう岸へ！": "Change rafts to reach the far bank!", "水門のレバーだよ。": "This is the sluice lever.", "レバーの前で下を押そう！": "Stand by the lever and press down!", "水門が開いた！": "The sluice gate opened!", "へ": ""};
 var keys=Object.keys(DICT).sort(function(a,b){return b.length-a.length});
-var lang=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+var lang=(function(){ var q=new URLSearchParams(location.search).get('lang'); if(q==='en'||q==='ja')return q; try{ var v=localStorage.getItem('mon-lang'); if(v==='en'||v==='ja')return v; }catch(e){} return 'ja'; })();
 function tr(s){ if(lang!=='en'||typeof s!=='string')return s;
   for(var i=0;i<keys.length;i++){ if(s.indexOf(keys[i])>=0) s=s.split(keys[i]).join(DICT[keys[i]]); }
   return s; }
@@ -12875,7 +12912,7 @@ var btn=document.createElement('button'); btn.id='langBtn';
 btn.textContent=lang==='en'?'日本語':'EN';
 btn.setAttribute('aria-label','Language / 言語');
 btn.style.cssText='position:fixed;top:10px;right:10px;z-index:9999;background:rgba(16,24,40,.85);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;cursor:pointer';
-btn.onclick=function(){ var next=lang==='en'?'ja':'en'; localStorage.setItem('mon-lang',next);
+btn.onclick=function(){ var next=lang==='en'?'ja':'en'; try{ localStorage.setItem('mon-lang',next); }catch(e){}
   try{ var sn=window.SHIRO_GAME&&window.SHIRO_GAME.snapshot();
     if(sn) sessionStorage.setItem('smw-lang-snap',JSON.stringify(sn));
     else sessionStorage.removeItem('smw-lang-snap'); }catch(e){}
@@ -12919,8 +12956,10 @@ function poll(){
   Object.keys(prev).forEach(function(c){ if(!state[c])send(c,prev[c],false); });
   prev=state;
 }
-window.addEventListener('gamepadconnected',function(){ poll(); });
-if(navigator.getGamepads)poll();
+var pollStarted=false;
+function startPoll(){ if(pollStarted)return; pollStarted=true; poll(); }
+window.addEventListener('gamepadconnected',function(){ startPoll(); });
+if(navigator.getGamepads)startPoll();
 })();
 </script>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Yuji+Boku&family=Rampart+One&family=Racing+Sans+One&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
@@ -12928,14 +12967,14 @@ if(navigator.getGamepads)poll();
 <a href="https://ljmwtt.github.io/mon-games/" style="color:#fff;text-decoration:none;font-weight:800;letter-spacing:.06em;font-size:15px" id="mon-back">‹ もんげーむず</a>
 <span id="mon-title" style="font-family:'DotGothic16',sans-serif;color:#7fd47f;font-size:19px;text-shadow:1px 1px 0 rgba(0,0,0,.6)">スーパーモンワールド</span>
 </div>
-<script>(function(){var l=new URLSearchParams(location.search).get('lang')||localStorage.getItem('mon-lang')||'ja';
+<script>(function(){var l=(function(){var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ja')return q;try{var v=localStorage.getItem('mon-lang');if(v==='en'||v==='ja')return v;}catch(e){}return 'ja';})();
 if(l==='en'){document.getElementById('mon-back').textContent='‹ MON-GAMES';document.getElementById('mon-title').textContent='Super Mon World';}})();</script>
 <script>
 (function(){
   var link=document.getElementById('mon-back')||document.getElementById('backLink')||document.getElementById('back');
   if(!link||window.__monLeaveConfirm)return; window.__monLeaveConfirm=true;
   function playing(){ try{ return !!(typeof state!=='undefined'&&state!=='title'&&state!=='stage'); }catch(e){ return false; } }
-  function en(){ try{ var q=new URLSearchParams(location.search).get('lang'); if(q)return q==='en';
+  function en(){ try{ var q=new URLSearchParams(location.search).get('lang'); if(q==='en'||q==='ja')return q==='en';
     return (localStorage.getItem('mon-lang')==='en')||/MON-GAMES/.test(link.textContent); }catch(e){return false;} }
   var ov=document.createElement('div');
   ov.id='monLeaveConfirm';
